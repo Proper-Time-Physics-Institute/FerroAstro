@@ -133,10 +133,14 @@ jobs:
       - name: Build and test on MSRV
         run: cargo +1.85.0 nextest run --workspace -E 'not binary(compile_fail)'
 
-  # DEP-007: the f128 backend is nightly-only (build.rs probes the compiler), so every other job
+  # DEP-007: the f128 backend is nightly-only (ferro-fidelity-real's build.rs probes the compiler; the
+  # shim's test needs `--cfg fa_nightly`, set below), so every other job
   # compiles it and its test out (issue #37). This job runs exactly that test on one pinned
   # nightly; `--no-tests=fail` makes the job fail if the test is compiled out again (no nightly
   # detected, feature lost), instead of passing with nothing run. Bump the date via PR.
+  # ADR-0017: the backend lives in ferro-fidelity-real (pinned commit, whose own CI runs its f128
+  # tests); here the test is the shim's thin pinned-commit check, through the forwarded `f128`
+  # feature. The job name is a required check and stays as it was.
   f128:
     name: f128 backend (pinned nightly, ferroastro-real --features f128)
     if: github.event_name != 'schedule'
@@ -144,6 +148,9 @@ jobs:
     timeout-minutes: 15
     env:
       FA_F128_TOOLCHAIN: nightly-2026-10-15
+      # ADR-0017: the shim has no build script, so this job states that its toolchain is a nightly;
+      # the cfg gates the shim's f128 test (ferro-fidelity-real probes for itself).
+      RUSTFLAGS: --cfg fa_nightly
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -157,7 +164,7 @@ jobs:
         run: >-
           cargo +"$FA_F128_TOOLCHAIN" nextest run -p ferroastro-real --features f128
           --no-tests=fail --success-output immediate
-          -E 'binary(num006_backends) & test(=f128_backend_agrees_with_double_double)'
+          -E 'binary(pinned) & test(=f128_backend_through_shim_squares_exactly)'
 
   wasm32:
     name: wasm32 (real, core, erfa, time, integrators, forces, analytic, frames, ephem, eih, viewer)
