@@ -10,7 +10,7 @@ Every ADR names its **Confirmation**, meaning the CI check or test that enforces
 |---|---|---|
 | [0000](0000-use-madr.md) | Use MADR for decisions | accepted |
 | [0001](0001-units-frames-time-scales-as-newtypes.md) | Units, frames and time scales as home-grown newtypes | accepted |
-| [0002](0002-real-scalar-and-precision-modes.md) | `Real` scalar trait and precision modes | proposed |
+| [0002](0002-real-scalar-and-precision-modes.md) | `Real` scalar trait and precision modes | proposed (amended by 0017) |
 | [0003](0003-time-scales-hifitime-plus-erfa-port.md) | Time scales: hifitime plus an ERFA port | proposed |
 | [0004](0004-test-vector-provenance-format.md) | Test-vector provenance format | proposed |
 | [0005](0005-contributions-dco-now-cla-later.md) | Contributions: DCO now, CLA later | accepted |
@@ -25,3 +25,4 @@ Every ADR names its **Confirmation**, meaning the CI check or test that enforces
 | [0014](0014-per-body-contribution-protocol.md) | Per-body contribution protocol (P-remove) | accepted (provisional until OI-38) |
 | [0015](0015-evidence-gated-merges.md) | Evidence-gated merges with a human-owned meta surface | proposed |
 | [0016](0016-comparison-models.md) | Comparison models outside the GR ladder (conformal gravity) | accepted |
+| [0017](0017-real-scalar-moves-to-ferro-fidelity.md) | `Real` scalar moves to ferro-fidelity (amends 0002) | proposed |
