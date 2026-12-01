@@ -18,6 +18,12 @@ repository = "https://github.com/Proper-Time-Physics-Institute/FerroAstro"
 
 [workspace.dependencies]
 ferroastro-real = { path = "crates/ferroastro-real", version = "0.0.0", default-features = false, features = ["std"] }
+# The Real trait and its backends live in ferro-fidelity (ADR-0017). Pinned to a full commit SHA,
+# never a branch: FerroAstro's bit-for-bit reproducibility holds for this commit only, and a bump is
+# a PR that re-runs FerroAstro's full CI. Default features off, as for ferroastro-real above: the
+# shim's own features select std, libm or f128. `version` is stated so that cargo-deny's
+# `wildcards = "deny"` does not read the git dependency as a wildcard.
+ferro-fidelity-real = { git = "https://github.com/Proper-Time-Physics-Institute/ferro-fidelity", rev = "c4e7fd431acd4e4c0fe72d123b4b0fb95d0cc91f", version = "0.0.0", default-features = false }
 ferroastro-core = { path = "crates/ferroastro-core", version = "0.0.0" }
 ferroastro-erfa = { path = "crates/ferroastro-erfa", version = "0.0.0" }
 ferroastro-frames = { path = "crates/ferroastro-frames", version = "0.0.0" }
@@ -49,7 +55,6 @@ serde = { version = "1.0.219", features = ["derive"] }
 hifitime = { version = "=4.3.1", default-features = false }
 # Arbitrary-precision oracle for the DEP-012 property tests (dev-dependency only; MIT).
 astro-float = { version = "0.9.6", default-features = false, features = ["std"] }
-libm = "0.2.16"
 proptest = { version = "1.6.0", default-features = false, features = ["std"] }
 criterion = { version = "0.5.1", default-features = false, features = ["cargo_bench_support"] }
 serde_json = "1.0.140"
