@@ -22,6 +22,10 @@ This page states what FerroAstro guarantees about the bits of its results, and w
      - `tools/simd_identity.py` (whole runs from separately built CLIs) on `wp26-p7-epm16-majors-20yr`, a Major-only-EIH scenario so that `EihSoa` runs its lanes; the earlier P7 evidence ran `wp26-headline-substitute-20yr`, which under the all-body EIH (D1) falls back to the scalar `Eih` (M5 review #18, B1; to be re-run).
 4. **Checkpoint and resume continue bit for bit (CI-010).**
 
+5. **The guarantee holds for a FerroAstro commit together with the ferro-fidelity commit it pins (ADR-0017).**
+   - The `Real` backends (f64, double-double, f128), the error-free transformations and Neumaier summation live in `ferro-fidelity-real`. The root `Cargo.toml` pins it to ferro-fidelity commit `c4e7fd431acd4e4c0fe72d123b4b0fb95d0cc91f` (full SHA, never a branch) and `Cargo.lock` records it.
+   - Bumping the SHA can change bits; it is a PR that re-runs FerroAstro's full CI, including the bitwise tests above.
+
 ## Why: the arithmetic rules
 
 - **IEEE-754 binary64 with round-to-nearest.** Rust compiles `+ − × ÷ √` on `f64` to single correctly rounded instructions (SSE2/AVX on x86-64, NEON on aarch64, wasm `f64` ops). It never uses x87 extended precision, never reassociates and never contracts `a·b + c` into a fused multiply-add. FerroAstro uses no "fast-math".
