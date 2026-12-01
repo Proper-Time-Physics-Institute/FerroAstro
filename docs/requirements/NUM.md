@@ -307,6 +307,17 @@ notes: >-
   non-default feature. Cost of f64 + compensated summation (~1.1–1.3×) and of
   emulated f128 are UNVERIFIED estimates; Rust f128 is nightly-only and its
   math/wasm32 support is UNVERIFIED.
+  MOVED 2026-11-30 (ADR-0017): the arithmetic part (the `Real` trait, its
+  backends and their monomorphisation tests, including
+  crates/ferroastro-real/tests/num006_backends.rs and the unit tests in its
+  src/) moved to ferro-fidelity-real, where ferro-fidelity's NUM-003 states it
+  and the evidence lives at the pinned commit
+  c4e7fd431acd4e4c0fe72d123b4b0fb95d0cc91f. The FerroAstro part stays
+  here: the benchmark band (NUM006-F64-BENCH-RATIO) and the tests in other
+  FerroAstro crates that cite NUM-006. The thin test
+  crates/ferroastro-real/tests/pinned.rs checks through the shim that the
+  pinned f64 backend is the inherent binary64 arithmetic bit for bit and that
+  the double-double backend is reachable.
 ```
 
 ### NUM-007 — Ephemeris precision mode (mixed double-double)

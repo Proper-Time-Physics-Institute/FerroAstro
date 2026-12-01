@@ -203,6 +203,15 @@ notes: >-
   UNVERIFIED: whether a DD type can implement simba::RealField cheaply enough
   to use nalgebra in the hot loop; nightly f128 math functions on wasm32 and
   x86_64.
+  MOVED 2026-11-30 (ADR-0017): the `Real` trait and its f64, double-double and
+  f128 backends live in ferro-fidelity-real (ferro-fidelity), pinned at commit
+  c4e7fd431acd4e4c0fe72d123b4b0fb95d0cc91f and re-exported by the
+  ferroastro-real shim until M3 exits. The f128 clause's evidence (the f128 and
+  generic-iteration backend tests) moved with the crate and now verifies
+  ferro-fidelity's DEP-007 there, at that commit. FerroAstro keeps this
+  requirement and its citations in the other crates; the shim's thin test
+  crates/ferroastro-real/tests/pinned.rs checks the f128 backend through the
+  forwarded feature on the pinned nightly (ci.yml `f128` job).
 ```
 
 ### DEP-008 — Clean-room integrators
@@ -438,6 +447,17 @@ notes: >-
   REAL-DD-EXP-REL-ERR test domain was amended to [−600, 700] after a first-run failure caused by
   the subnormal trailing word (bound unchanged; NEEDS HUMAN REVIEW, WP7
   item 3).
+  MOVED 2026-11-30 (ADR-0017): the property tests and the 26 REAL-* vectors
+  cited above moved to ferro-fidelity with the crate (now
+  crates/ferro-fidelity-real/tests/dep012_ulp_bounds.rs and
+  tests/vectors/real-backends.toml there, values and tolerances unchanged).
+  ferro-fidelity's NUM-002 takes this statement and acceptance, and the
+  evidence lives there at the pinned commit
+  c4e7fd431acd4e4c0fe72d123b4b0fb95d0cc91f. FerroAstro keeps this
+  requirement with a thin test that the pinned commit, reached through the
+  ferroastro-real shim, still meets it
+  (crates/ferroastro-real/tests/pinned.rs, an exactly representable
+  double-double product returned exactly).
 ```
 
 ### DEP-013 — MCP server on rmcp
