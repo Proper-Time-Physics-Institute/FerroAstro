@@ -1,0 +1,1272 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling serde v1.0.229
+   Compiling ferroastro-real v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-real)
+   Compiling thiserror v2.0.21
+   Compiling hashbrown v0.17.1
+   Compiling equivalent v1.0.3
+   Compiling toml_write v0.1.2
+   Compiling winnow v0.7.15
+   Compiling cfg-if v1.0.5
+   Compiling version_check v0.9.5
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.154
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.18
+   Compiling typenum v1.20.1
+   Compiling cpufeatures v0.2.17
+   Compiling ferroastro-constants v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-constants)
+   Compiling either v1.19.0
+   Compiling autocfg v1.5.1
+   Compiling libm v0.2.16
+   Compiling libc v0.2.190
+   Compiling zerocopy v0.8.63
+   Compiling ref-cast v1.0.27
+   Compiling regex-syntax v0.8.11
+   Compiling dyn-clone v1.0.20
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling getrandom v0.3.4
+   Compiling unarray v0.1.4
+   Compiling bitflags v2.13.2
+   Compiling anstyle v1.0.14
+   Compiling clap_lex v1.1.1
+   Compiling ciborium-io v0.2.2
+   Compiling cast v0.3.0
+   Compiling same-file v1.0.6
+   Compiling once_cell v1.21.4
+   Compiling anes v0.1.6
+   Compiling oorandom v11.1.5
+   Compiling lexical-util v1.0.7
+   Compiling heck v0.5.0
+   Compiling itertools v0.10.5
+   Compiling walkdir v2.5.0
+   Compiling generic-array v0.14.7
+   Compiling winnow v1.0.4
+   Compiling target-triple v1.0.1
+   Compiling syn v1.0.109
+   Compiling num-traits v0.2.19
+   Compiling clap_builder v4.6.7
+   Compiling indexmap v2.14.2
+   Compiling lazy_static v1.5.1
+   Compiling ferroastro-erfa v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-erfa)
+   Compiling toml_writer v1.1.3+spec-1.1.0
+   Compiling glob v0.3.4
+   Compiling termcolor v1.4.1
+   Compiling lexical-parse-integer v1.0.6
+   Compiling toml_parser v1.1.5+spec-1.1.0
+   Compiling syn v3.0.9
+   Compiling syn v2.0.119
+   Compiling lexical-parse-float v1.0.6
+   Compiling lexical-core v1.0.6
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling digest v0.10.7
+   Compiling criterion-plot v0.5.0
+   Compiling astro-float-num v0.3.7
+   Compiling sha2 v0.10.9
+   Compiling rayon v1.12.0
+   Compiling clap v4.6.7
+   Compiling regex-automata v0.4.18
+   Compiling is-terminal v0.4.17
+   Compiling rand_core v0.9.5
+   Compiling serde_spanned v1.1.2
+   Compiling toml_datetime v1.1.2+spec-1.1.0
+   Compiling rand v0.9.5
+   Compiling rand_xorshift v0.4.0
+   Compiling serde_derive_internals v0.30.0
+   Compiling toml v1.1.8+spec-1.1.0
+   Compiling serde_derive v1.0.229
+   Compiling thiserror-impl v2.0.21
+   Compiling ref-cast-impl v1.0.27
+   Compiling toml_datetime v0.6.11
+   Compiling serde_spanned v0.6.9
+   Compiling zerocopy-derive v0.8.63
+   Compiling snafu-derive v0.9.2
+   Compiling toml_edit v0.22.27
+   Compiling astro-float-macro v0.4.6
+   Compiling schemars_derive v1.2.2
+   Compiling ferroastro-core v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-core)
+   Compiling cobs v0.3.0
+   Compiling astro-float v0.9.6
+   Compiling ferroastro-frames v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-frames)
+   Compiling ferroastro-ephem v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-ephem)
+   Compiling ferroastro-analytic v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-analytic)
+   Compiling ferroastro-precession v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-precession)
+   Compiling snafu v0.9.2
+   Compiling regex v1.13.1
+   Compiling hifitime v4.3.1
+   Compiling ferroastro-time v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-time)
+   Compiling toml v0.8.23
+   Compiling ferroastro-viewer v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-viewer)
+   Compiling ferroastro-integrators v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-integrators)
+   Compiling schemars v1.2.2
+   Compiling postcard v1.1.3
+   Compiling tinytemplate v1.2.1
+   Compiling trybuild v1.0.119
+   Compiling ferroastro-abm v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-abm)
+   Compiling ferroastro-vectors v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-vectors)
+   Compiling ferroastro-testdata v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-testdata)
+   Compiling ferroastro-scenario v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-scenario)
+   Compiling ppv-lite86 v0.2.21
+   Compiling half v2.7.1
+   Compiling ciborium-ll v0.2.2
+   Compiling ciborium v0.2.2
+   Compiling rand_chacha v0.9.0
+   Compiling proptest v1.11.0
+   Compiling ferroastro-system v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-system)
+   Compiling criterion v0.5.1
+   Compiling ferroastro-forces v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-forces)
+   Compiling ferroastro-eih v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-eih)
+   Compiling ferroastro-symplectic v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-symplectic)
+   Compiling ferroastro-propagate v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-propagate)
+   Compiling ferroastro-ladder v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-ladder)
+   Compiling ferroastro-diffrun v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-diffrun)
+   Compiling ferroastro-oracle v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-oracle)
+   Compiling ferroastro-cli v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-cli)
+   Compiling ferroastro-bench v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-bench)
+    Finished `release` profile [optimized] target(s) in 52.52s
+────────────
+ Nextest run ID 3136e6c7-caa7-4dcc-b7fd-10bc2bc94ada with nextest profile: nightly
+    Starting 31 tests across 166 binaries (496 tests skipped, including 38 tests via profile.nightly.default-filter)
+        FAIL [   0.011s] ( 1/31) ferroastro-bench::nightly_speed_table nightly_two_consecutive_speed_tables_are_stable_and_complete
+  stdout ───
+
+    running 1 test
+    test nightly_two_consecutive_speed_tables_are_stable_and_complete ... FAILED
+
+    failures:
+
+    failures:
+        nightly_two_consecutive_speed_tables_are_stable_and_complete
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'nightly_two_consecutive_speed_tables_are_stable_and_complete' (1333639) panicked at crates/ferroastro-bench/tests/nightly_speed_table.rs:187:52:
+    no speed-table directory <workdir>/wt-fa-audit/crates/ferroastro-bench/../../target/bench (No such file or directory (os error 2)): run tools/bench/speed_table.sh (twice), or set FA_BENCH_TABLES=<earlier.json>,<later.json>
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] ( 2/31) ferroastro-eih::mu_star_rate nightly_mu_star_rate_pre_registered_bound
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+        10: mu*' = -5.221737e-11, central difference -5.221716e-11 km^3/s^3, |diff|/max = 3.93e-6
+         1: mu*' = +5.074704e-11, central difference +5.074724e-11 km^3/s^3, |diff|/max = 3.91e-6
+         2: mu*' = +1.507926e-12, central difference +1.507927e-12 km^3/s^3, |diff|/max = 1.60e-8
+       399: mu*' = -2.530199e-12, central difference -2.530199e-12 km^3/s^3, |diff|/max = 2.81e-9
+       301: mu*' = +2.082784e-12, central difference +2.082785e-12 km^3/s^3, |diff|/max = 1.01e-8
+         4: mu*' = +1.416861e-12, central difference +1.416861e-12 km^3/s^3, |diff|/max = 2.37e-9
+         5: mu*' = -7.622331e-12, central difference -7.622331e-12 km^3/s^3, |diff|/max = 1.76e-10
+         6: mu*' = +6.652485e-12, central difference +6.652485e-12 km^3/s^3, |diff|/max = 4.54e-11
+         7: mu*' = -3.841404e-14, central difference -3.841404e-14 km^3/s^3, |diff|/max = 4.63e-14
+         8: mu*' = +1.217455e-15, central difference +1.217455e-15 km^3/s^3, |diff|/max = 1.75e-14
+    C3b: max |mu*' - difference| / max |mu*'| = 3.927e-6
+    test nightly_mu_star_rate_pre_registered_bound ... FAILED
+
+    failures:
+
+    failures:
+        nightly_mu_star_rate_pre_registered_bound
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'nightly_mu_star_rate_pre_registered_bound' (1333638) panicked at crates/ferroastro-eih/tests/mu_star_rate.rs:159:10:
+    called `Result::unwrap()` on an `Err` value: ToleranceExceeded(Deviation { id: "EPH-MUSTAR-RATE-REL", quantity: "max_i |mu*_i'(analytic) - [mu*_i(t+d) - mu*_i(t-d)]/(2d)| / max_i |mu*_i'| along the Newtonian flow (second-order Taylor states), d = 3600 s, header.440 Sun + 8 planets + Moon, double-double", unit: "1", measured: 3.9266828032997374e-6, expected: 0.0, diff: 3.9266828032997374e-6, allowed: 1e-6, tolerance: Tolerance { abs: Some(1e-6), rel: None }, provisional: None })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        PASS [   0.068s] ( 3/31) ferroastro-bench::nightly_speed_table nightly_num024_speed_table_is_complete
+  stdout ───
+
+    running 1 test
+    NUM-024 table: <workdir>/wt-fa-audit/crates/ferroastro-bench/../../docs/validation/speed-tables/run4-wp28-20261021T0009Z.json
+    bench-f-sun-8planets-eih-100yr: median 2.453 s, range 0.057 s, 31765 steps, 0.0772 ms/step, IC hash 145ecfd104ce14710b872b8f73da28889ee2f610b277a0201ab912e30e2f75b8
+    bench-g-sun-8planets-eih-100yr-abm: median 4.338 s, range 0.132 s, 584400 steps, 0.0074 ms/step, IC hash 145ecfd104ce14710b872b8f73da28889ee2f610b277a0201ab912e30e2f75b8
+    bench-h-num024-epm16-f64-40yr: median 57.603 s, range 5.352 s, 233760 steps, 0.2464 ms/step, IC hash 6e6dd086e1b8895d35bedbf827292b10a676bbef23fe536708cfa7acc424f284
+      round-off: 3.246088e-3 km
+      de440: 6.130665e0 km
+    ephemeris-mixed-epm16-40yr: median 203.913 s, range 64.017 s, 233760 steps, 0.8723 ms/step, IC hash 4e2523b61a2ceed3409df7441c90c38c89c9198141039acd22e56c7e6e7e7a87
+      round-off: 2.038162e-5 km
+      de440: 6.127584e0 km
+    bench-j-de440class-mixed-40yr: median 233.850 s, range 75.392 s, 233760 steps, 1.0004 ms/step, IC hash eba686567816a20f7dfea1717b485097283c8ceb2523665ec21c161349128952
+      round-off: 1.225566e-5 km
+      de440: 1.418371e-1 km
+    SUBBOTIN23-T1-WALL-F64-S: 81 s, 0.3465 ms/step
+    SUBBOTIN23-T1-WALL-MIXED-S: 246 s, 1.0524 ms/step
+    SUBBOTIN23-T1-WALL-DD-S: 1920 s, 8.2136 ms/step
+    cost ratio Subbotin 2023 mixed DD / Subbotin 2023 f64: FerroAstro 3.540 (same machine, same invocation), published 3.037
+    cost ratio Subbotin 2023 full DD / Subbotin 2023 f64: FerroAstro – (same machine, same invocation), published 23.704
+    cost ratio Subbotin 2023 full DD / Subbotin 2023 mixed DD: FerroAstro – (same machine, same invocation), published 7.805
+    single-core reference score: [6757.0, 3563.0] MIPS (7-Zip LZMA total rating) (taskset -c 6 7z b -mmt1)
+    test nightly_num024_speed_table_is_complete ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.04s
+
+
+        PASS [   4.995s] ( 4/31) ferroastro-ephem::nightly_de440_every_record nightly_de440_double_double_vs_f64_every_record
+  stdout ───
+
+    running 1 test
+    de440-bsp: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de440.bsp retrieved=2026-11-22 sha256=a4ce9bf9b3282becc9f4b2ac3cebe03a2ae7599981aabd7265fd8482fff7c4b5 bytes=119799808 last_modified="Tue, 22 Dec 2020 00:56:26 GMT" cache=hit
+    1205382 evaluations (f64 and double-double) over every record of every segment
+    EPHEM-F64-DD-ROUNDOFF-RATIO            f64 vs DD      max |diff| 6.500e-1 1 (margin 0.325; at seg 6 rec 787 f 0.9375 comp 0)
+    test nightly_de440_double_double_vs_f64_every_record ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.98s
+
+
+        PASS [ 290.634s] ( 5/31) ferroastro-cli::cli_scenario nightly_checkpoint_resume_1000yr_f64
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    test nightly_checkpoint_resume_1000yr_f64 has been running for over 60 seconds
+    $ ferroastro scenario run <workdir>/wt-fa-audit/crates/ferroastro-cli/../../ci/scenarios/sun-8planets-newton-j2-1000yr.toml --header <workdir>/fa-data/header.440 --output <workdir>/wt-fa-audit/target/tmp/cli-scenario-f64-1000yr/full.bin (114.9 s)
+    scenario sun-8planets-newton-j2-1000yr (f64): IC hash 145ecfd104ce14710b872b8f73da28889ee2f610b277a0201ab912e30e2f75b8; 101 states, 4152 passages, 317636 steps (0 rejected); finished: true
+      constants: DE440 constants table from de440-header sha256 0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359
+      ICs      : header.440 <workdir>/fa-data/header.440 sha256 0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359; header.440 CENTER = 0: X/Y/Z (au) and XD/YD/ZD (au/day, day = 86400 s TDB) are SSB-centred states in the ICRF-aligned DE frame at JDEPOC (TDB); suffixes 1, 2, 4-9 are planetary-system barycentres, B the Earth-Moon barycentre, S the Sun, M the Moon relative to the Earth; AU = header AU (km); the XC block is not used
+      model    : N-body model [Newtonian (no PN gauge)]: 9 bodies (9 Major, 0 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain;   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:;   solar-j2-with-reaction [Newtonian (no PN gauge)] acts on [Major]: J2 = 0.00000021961391516529825 1; reference radius = 696000 km; pole x = 0.12235349347232782 1; pole y = -0.42307208364764326 1; pole z = 0.8977971010607901 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64
+      output   : <workdir>/wt-fa-audit/target/tmp/cli-scenario-f64-1000yr/full.bin sha256 9eb38bd74d51c69f35d24c760c827e2f62eed6e05e6c5f79fde1f961f41acf28
+
+    $ ferroastro scenario run <workdir>/wt-fa-audit/crates/ferroastro-cli/../../ci/scenarios/sun-8planets-newton-j2-1000yr.toml --header <workdir>/fa-data/header.440 --output <workdir>/wt-fa-audit/target/tmp/cli-scenario-f64-1000yr/again.bin (106.3 s)
+    scenario sun-8planets-newton-j2-1000yr (f64): IC hash 145ecfd104ce14710b872b8f73da28889ee2f610b277a0201ab912e30e2f75b8; 101 states, 4152 passages, 317636 steps (0 rejected); finished: true
+      constants: DE440 constants table from de440-header sha256 0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359
+      ICs      : header.440 <workdir>/fa-data/header.440 sha256 0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359; header.440 CENTER = 0: X/Y/Z (au) and XD/YD/ZD (au/day, day = 86400 s TDB) are SSB-centred states in the ICRF-aligned DE frame at JDEPOC (TDB); suffixes 1, 2, 4-9 are planetary-system barycentres, B the Earth-Moon barycentre, S the Sun, M the Moon relative to the Earth; AU = header AU (km); the XC block is not used
+      model    : N-body model [Newtonian (no PN gauge)]: 9 bodies (9 Major, 0 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain;   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:;   solar-j2-with-reaction [Newtonian (no PN gauge)] acts on [Major]: J2 = 0.00000021961391516529825 1; reference radius = 696000 km; pole x = 0.12235349347232782 1; pole y = -0.42307208364764326 1; pole z = 0.8977971010607901 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64
+      output   : <workdir>/wt-fa-audit/target/tmp/cli-scenario-f64-1000yr/again.bin sha256 9eb38bd74d51c69f35d24c760c827e2f62eed6e05e6c5f79fde1f961f41acf28
+
+    $ ferroastro scenario run <workdir>/wt-fa-audit/crates/ferroastro-cli/../../ci/scenarios/sun-8planets-newton-j2-1000yr.toml --header <workdir>/fa-data/header.440 --output <workdir>/wt-fa-audit/target/tmp/cli-scenario-f64-1000yr/first.bin --stop-years 500 --checkpoint <workdir>/wt-fa-audit/target/tmp/cli-scenario-f64-1000yr/checkpoint.bin (39.7 s)
+    checkpoint written: <workdir>/wt-fa-audit/target/tmp/cli-scenario-f64-1000yr/checkpoint.bin
+    scenario sun-8planets-newton-j2-1000yr (f64): IC hash 145ecfd104ce14710b872b8f73da28889ee2f610b277a0201ab912e30e2f75b8; 51 states, 2076 passages, 158807 steps (0 rejected); finished: false
+      constants: DE440 constants table from de440-header sha256 0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359
+      ICs      : header.440 <workdir>/fa-data/header.440 sha256 0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359; header.440 CENTER = 0: X/Y/Z (au) and XD/YD/ZD (au/day, day = 86400 s TDB) are SSB-centred states in the ICRF-aligned DE frame at JDEPOC (TDB); suffixes 1, 2, 4-9 are planetary-system barycentres, B the Earth-Moon barycentre, S the Sun, M the Moon relative to the Earth; AU = header AU (km); the XC block is not used
+      model    : N-body model [Newtonian (no PN gauge)]: 9 bodies (9 Major, 0 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain;   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:;   solar-j2-with-reaction [Newtonian (no PN gauge)] acts on [Major]: J2 = 0.00000021961391516529825 1; reference radius = 696000 km; pole x = 0.12235349347232782 1; pole y = -0.42307208364764326 1; pole z = 0.8977971010607901 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64
+      output   : <workdir>/wt-fa-audit/target/tmp/cli-scenario-f64-1000yr/first.bin sha256 3db030edac4e01002f37a8ae5729c1a7dd26b75855635a7755d1cf9b5006c95b
+
+    $ ferroastro scenario resume <workdir>/wt-fa-audit/crates/ferroastro-cli/../../ci/scenarios/sun-8planets-newton-j2-1000yr.toml --header <workdir>/fa-data/header.440 --checkpoint <workdir>/wt-fa-audit/target/tmp/cli-scenario-f64-1000yr/checkpoint.bin --output <workdir>/wt-fa-audit/target/tmp/cli-scenario-f64-1000yr/rest.bin (29.7 s)
+    scenario sun-8planets-newton-j2-1000yr (f64): IC hash 145ecfd104ce14710b872b8f73da28889ee2f610b277a0201ab912e30e2f75b8; 50 states, 2076 passages, 317636 steps (0 rejected); finished: true
+      constants: DE440 constants table from de440-header sha256 0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359
+      ICs      : header.440 <workdir>/fa-data/header.440 sha256 0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359; header.440 CENTER = 0: X/Y/Z (au) and XD/YD/ZD (au/day, day = 86400 s TDB) are SSB-centred states in the ICRF-aligned DE frame at JDEPOC (TDB); suffixes 1, 2, 4-9 are planetary-system barycentres, B the Earth-Moon barycentre, S the Sun, M the Moon relative to the Earth; AU = header AU (km); the XC block is not used
+      model    : N-body model [Newtonian (no PN gauge)]: 9 bodies (9 Major, 0 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain;   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:;   solar-j2-with-reaction [Newtonian (no PN gauge)] acts on [Major]: J2 = 0.00000021961391516529825 1; reference radius = 696000 km; pole x = 0.12235349347232782 1; pole y = -0.42307208364764326 1; pole z = 0.8977971010607901 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64
+      output   : <workdir>/wt-fa-audit/target/tmp/cli-scenario-f64-1000yr/rest.bin sha256 6054b3bf0889f6403b920f8cd83c16e828229d6432ae5441fd267d77f77d3782
+
+    f64-1000yr: IC hash 145ecfd104ce14710b872b8f73da28889ee2f610b277a0201ab912e30e2f75b8; checkpoint 5069 bytes at t = 1.577882e10 s (158807 steps; 51 states and 2076 passages before it); full run 101 states, 4152 passages, 317636 steps; differing 64-bit words: resumed Some(0), second run Some(0); counters equal: true / true
+    test nightly_checkpoint_resume_1000yr_f64 ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 290.61s
+
+
+        PASS [ 297.607s] ( 6/31) ferroastro-diffrun::nightly_phy012 nightly_phy012_park17_table3_newtonian_contributions
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    JDEPOC 2440400.5; fit window JD 2086295 .. 2816795 TDB; legs -969.570157 yr and 1030.594114 yr
+    28 configurations, 56 legs, 32 threads, store <workdir>/wt-fa-audit/crates/ferroastro-diffrun/../../target/diffrun/store
+    test nightly_phy012_park17_table3_newtonian_contributions has been running for over 60 seconds
+    **Plan** `wp14-phy012`  
+    **Estimator** Park2017 (NUM-011): heliocentric perihelion passages (r.v = 0 rising, Lagrange-interpolated samples), perihelion direction referred to a fixed reference plane; longitude projected: angle of the passage position projected on the reference plane; plane Mercury mean-orbit frame (Park et al. 2017): plane normal to pole RA 280.9876 deg, Dec 61.4481 deg (ICRF); y = z x X_ICRF, x = y x z; fit B + varpi_dot*t + Q*t^2 + sum_i (S_i sin nu_i t + C_i cos nu_i t), 14 frequencies [0nM + 2nV (SW92 T2A), 0nM + 1nV (SW92 T2A), 1nM - 2nV (SW92 T2A), 2nM - 3nV (SW92 T2A), 1nM - 3nV (SW92 T2A), 2nM - 4nV (SW92 T2A), 2nM - 5nV (SW92 T2A), 1nM - 2nE (SW92 T2A), 1nM - 4nE (SW92 T2A), 0nM + 3nJ (SW92 T2A), 0nM + 2nJ (SW92 T2A), 0nM + 1nJ (SW92 T2A), 1nM - 2nJ (SW92 T2A), 0nM + 2nS (SW92 T2A)]; t in Julian centuries from J2000.0 TDB; unweighted least squares (Householder QR); 20 jack-knife blocks; passages located in the sampled relative states (Lagrange interpolant); Lagrange order 8; passages in JD 2086295 .. 2816795 TDB; body Mercury relative to Sun  
+    **Cross-check** Park2017 (NUM-011): heliocentric perihelion passages (r.v = 0 rising, Lagrange-interpolated samples), perihelion direction referred to a fixed reference plane; longitude projected: angle of the passage position projected on the reference plane; plane Mercury mean-orbit frame (Park et al. 2017): plane normal to pole RA 280.9876 deg, Dec 61.4481 deg (ICRF); y = z x X_ICRF, x = y x z; fit B + varpi_dot*t + Q*t^2 + sum_i (S_i sin nu_i t + C_i cos nu_i t), 14 frequencies [0nM + 2nV (SW92 T2A), 0nM + 1nV (SW92 T2A), 1nM - 2nV (SW92 T2A), 2nM - 3nV (SW92 T2A), 1nM - 3nV (SW92 T2A), 2nM - 4nV (SW92 T2A), 2nM - 5nV (SW92 T2A), 1nM - 2nE (SW92 T2A), 1nM - 4nE (SW92 T2A), 0nM + 3nJ (SW92 T2A), 0nM + 2nJ (SW92 T2A), 0nM + 1nJ (SW92 T2A), 1nM - 2nJ (SW92 T2A), 0nM + 2nS (SW92 T2A)]; t in Julian centuries from J2000.0 TDB; unweighted least squares (Householder QR); 20 jack-knife blocks; passages located on IAS15 dense output (NUM-010 events, r.v rising); Lagrange order 8; passages in JD 2086295 .. 2816795 TDB; body Mercury relative to Sun  
+    **Shared IC hash (base bodies)** `6d875b67c73d8a6973668f9f946e2046d13042c8111cd4faf8569f397bada552`  
+    **Constants** DE440 constants table from de440-header sha256 0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359  
+    **IC epoch** JD 2440400.500000 TDB (shared by every leg)
+
+    | configuration | bodies (NAIF) | ϖ̇ (″/cy) | jack-knife σ | formal σ | Q (″/cy²) | rms (″) | passages | cross-check ϖ̇ | steps |
+    |---|---|---|---|---|---|---|---|---|---|
+    | base | [10, 1] | 0.000000 | 0.000000 | 0.000000 | -0.000000 | 0.0000 | 8304 | -0.000000 | 635159 |
+    | base+Venus | [10, 1, 2] | 277.394894 | 0.000582 | 0.001195 | -0.027649 | 0.6276 | 8304 | 277.394894 | 635171 |
+    | base+Earth/Moon | [10, 1, 399, 301] | 90.869103 | 0.000031 | 0.000594 | -0.003971 | 0.3119 | 8304 | 90.869103 | 1034222 |
+    | base+Mars | [10, 1, 4] | 2.479384 | 0.000004 | 0.000048 | 0.000000 | 0.0253 | 8304 | 2.479384 | 635160 |
+    | base+Jupiter | [10, 1, 5] | 154.028732 | 0.000111 | 0.000161 | -0.005497 | 0.0847 | 8304 | 154.028732 | 635167 |
+    | base+Saturn | [10, 1, 6] | 7.365749 | 0.000624 | 0.000859 | -0.000163 | 0.4512 | 8304 | 7.365749 | 635160 |
+    | base+Uranus | [10, 1, 7] | 0.139602 | 0.000208 | 0.000065 | -0.000021 | 0.0339 | 8304 | 0.139602 | 635160 |
+    | base+Neptune | [10, 1, 8] | 0.042068 | 0.000161 | 0.000038 | 0.000013 | 0.0201 | 8304 | 0.042068 | 635160 |
+    | base+Venus+Earth/Moon | [10, 1, 2, 399, 301] | 368.286313 | 0.000244 | 0.000824 | -0.021846 | 0.4326 | 8304 | 368.286313 | 1034233 |
+    | base+Venus+Jupiter | [10, 1, 2, 5] | 431.424369 | 0.001037 | 0.000992 | -0.032861 | 0.5208 | 8304 | 431.424369 | 635172 |
+    | base+Earth/Moon+Mars | [10, 1, 399, 301, 4] | 93.350232 | 0.000031 | 0.000599 | -0.003144 | 0.3145 | 8304 | 93.350232 | 1034225 |
+    | base+Mars+Jupiter | [10, 1, 4, 5] | 156.507766 | 0.000110 | 0.000168 | -0.006552 | 0.0880 | 8304 | 156.507766 | 635167 |
+    | base+Jupiter+Saturn | [10, 1, 5, 6] | 161.353544 | 0.001589 | 0.000254 | -0.014194 | 0.1332 | 8304 | 161.353544 | 635168 |
+    | base+Saturn+Uranus | [10, 1, 6, 7] | 7.505053 | 0.000610 | 0.000861 | -0.000177 | 0.4519 | 8304 | 7.505053 | 635160 |
+    | full | [10, 1, 2, 399, 301, 4, 5, 6, 7, 8, 9] | 532.303644 | 0.001558 | 0.000830 | -0.040903 | 0.4360 | 8304 | 532.303644 | 1034227 |
+    | full-Venus | [10, 1, 399, 301, 4, 5, 6, 7, 8, 9] | 254.885502 | 0.001740 | 0.000696 | -0.024041 | 0.3653 | 8304 | 254.885502 | 1034219 |
+    | full-Earth/Moon | [10, 1, 2, 4, 5, 6, 7, 8, 9] | 441.414849 | 0.001285 | 0.000888 | -0.041988 | 0.4660 | 8304 | 441.414849 | 635171 |
+    | full-Mars | [10, 1, 2, 399, 301, 5, 6, 7, 8, 9] | 529.822218 | 0.001552 | 0.000821 | -0.042030 | 0.4311 | 8304 | 529.822218 | 1034229 |
+    | full-Jupiter | [10, 1, 2, 399, 301, 4, 6, 7, 8, 9] | 378.313452 | 0.000478 | 0.001174 | -0.021208 | 0.6164 | 8304 | 378.313452 | 1034233 |
+    | full-Saturn | [10, 1, 2, 399, 301, 4, 5, 7, 8, 9] | 524.980872 | 0.000299 | 0.000797 | -0.030889 | 0.4188 | 8304 | 524.980872 | 1034228 |
+    | full-Uranus | [10, 1, 2, 399, 301, 4, 5, 6, 8, 9] | 532.161113 | 0.001575 | 0.000828 | -0.040786 | 0.4347 | 8304 | 532.161113 | 1034229 |
+    | full-Neptune | [10, 1, 2, 399, 301, 4, 5, 6, 7, 9] | 532.261266 | 0.001550 | 0.000829 | -0.040908 | 0.4354 | 8304 | 532.261266 | 1034228 |
+    | full-Venus-Earth/Moon | [10, 1, 4, 5, 6, 7, 8, 9] | 164.017489 | 0.001584 | 0.000269 | -0.015401 | 0.1414 | 8304 | 164.017489 | 635167 |
+    | full-Venus-Jupiter | [10, 1, 399, 301, 4, 6, 7, 8, 9] | 100.896426 | 0.000576 | 0.001043 | -0.003959 | 0.5477 | 8304 | 100.896426 | 1034224 |
+    | full-Earth/Moon-Mars | [10, 1, 2, 5, 6, 7, 8, 9] | 438.934993 | 0.001290 | 0.000915 | -0.042291 | 0.4803 | 8304 | 438.934993 | 635172 |
+    | full-Mars-Jupiter | [10, 1, 2, 399, 301, 6, 7, 8, 9] | 375.831827 | 0.000474 | 0.001172 | -0.023386 | 0.6154 | 8304 | 375.831827 | 1034233 |
+    | full-Jupiter-Saturn | [10, 1, 2, 399, 301, 4, 7, 8, 9] | 370.949642 | 0.000305 | 0.000829 | -0.019634 | 0.4353 | 8304 | 370.949642 | 1034232 |
+    | full-Saturn-Uranus | [10, 1, 2, 399, 301, 4, 5, 8, 9] | 524.837962 | 0.000268 | 0.000796 | -0.030767 | 0.4177 | 8304 | 524.837962 | 1034228 |
+
+    | configuration | force model (gauge) and integrator |
+    |---|---|
+    | base | N-body model [Newtonian (no PN gauge)]: 2 bodies (2 Major, 0 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | base+Venus | N-body model [Newtonian (no PN gauge)]: 3 bodies (3 Major, 0 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | base+Earth/Moon | N-body model [Newtonian (no PN gauge)]: 4 bodies (4 Major, 0 Minor, 0 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:   geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | base+Mars | N-body model [Newtonian (no PN gauge)]: 3 bodies (3 Major, 0 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | base+Jupiter | N-body model [Newtonian (no PN gauge)]: 3 bodies (3 Major, 0 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | base+Saturn | N-body model [Newtonian (no PN gauge)]: 3 bodies (3 Major, 0 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | base+Uranus | N-body model [Newtonian (no PN gauge)]: 3 bodies (3 Major, 0 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | base+Neptune | N-body model [Newtonian (no PN gauge)]: 3 bodies (3 Major, 0 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | base+Venus+Earth/Moon | N-body model [Newtonian (no PN gauge)]: 5 bodies (5 Major, 0 Minor, 0 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:   geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | base+Venus+Jupiter | N-body model [Newtonian (no PN gauge)]: 4 bodies (4 Major, 0 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | base+Earth/Moon+Mars | N-body model [Newtonian (no PN gauge)]: 5 bodies (5 Major, 0 Minor, 0 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:   geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | base+Mars+Jupiter | N-body model [Newtonian (no PN gauge)]: 4 bodies (4 Major, 0 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | base+Jupiter+Saturn | N-body model [Newtonian (no PN gauge)]: 4 bodies (4 Major, 0 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | base+Saturn+Uranus | N-body model [Newtonian (no PN gauge)]: 4 bodies (4 Major, 0 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | full | N-body model [Newtonian (no PN gauge)]: 11 bodies (11 Major, 0 Minor, 0 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:   geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | full-Venus | N-body model [Newtonian (no PN gauge)]: 10 bodies (10 Major, 0 Minor, 0 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:   geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | full-Earth/Moon | N-body model [Newtonian (no PN gauge)]: 9 bodies (9 Major, 0 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | full-Mars | N-body model [Newtonian (no PN gauge)]: 10 bodies (10 Major, 0 Minor, 0 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:   geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | full-Jupiter | N-body model [Newtonian (no PN gauge)]: 10 bodies (10 Major, 0 Minor, 0 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:   geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | full-Saturn | N-body model [Newtonian (no PN gauge)]: 10 bodies (10 Major, 0 Minor, 0 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:   geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | full-Uranus | N-body model [Newtonian (no PN gauge)]: 10 bodies (10 Major, 0 Minor, 0 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:   geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | full-Neptune | N-body model [Newtonian (no PN gauge)]: 10 bodies (10 Major, 0 Minor, 0 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:   geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | full-Venus-Earth/Moon | N-body model [Newtonian (no PN gauge)]: 8 bodies (8 Major, 0 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | full-Venus-Jupiter | N-body model [Newtonian (no PN gauge)]: 9 bodies (9 Major, 0 Minor, 0 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:   geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | full-Earth/Moon-Mars | N-body model [Newtonian (no PN gauge)]: 8 bodies (8 Major, 0 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | full-Mars-Jupiter | N-body model [Newtonian (no PN gauge)]: 9 bodies (9 Major, 0 Minor, 0 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:   geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | full-Jupiter-Saturn | N-body model [Newtonian (no PN gauge)]: 9 bodies (9 Major, 0 Minor, 0 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:   geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | full-Saturn-Uranus | N-body model [Newtonian (no PN gauge)]: 9 bodies (9 Major, 0 Minor, 0 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:   geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+
+    | P-add row | value (″/cy; P-add contribution) | σ_rss | cross-check | reference | value − reference |
+    |---|---|---|---|---|---|
+    | Venus | 277.394894 | 0.000582 | 277.394894 | 277.4176 | -0.022706 |
+    | Earth/Moon | 90.869103 | 0.000031 | 90.869103 | 90.8881 | -0.018997 |
+    | Mars | 2.479384 | 0.000004 | 2.479384 | 2.4814 | -0.002016 |
+    | Jupiter | 154.028732 | 0.000111 | 154.028732 | 153.9899 | +0.038832 |
+    | Saturn | 7.365749 | 0.000624 | 7.365749 | 7.3227 | +0.043049 |
+    | Uranus | 0.139602 | 0.000208 | 0.139602 | 0.1425 | -0.002898 |
+    | Neptune | 0.042068 | 0.000161 | 0.042068 | 0.0424 | -0.000332 |
+
+    | P-remove row | value (″/cy; P-remove contribution) | σ_rss | cross-check | reference | value − reference |
+    |---|---|---|---|---|---|
+    | Venus | 277.418142 | 0.002335 | 277.418142 | 277.4176 | +0.000542 |
+    | Earth/Moon | 90.888795 | 0.002020 | 90.888795 | 90.8881 | +0.000695 |
+    | Mars | 2.481426 | 0.002199 | 2.481426 | 2.4814 | +0.000026 |
+    | Jupiter | 153.990192 | 0.001629 | 153.990192 | 153.9899 | +0.000292 |
+    | Saturn | 7.322772 | 0.001586 | 7.322772 | 7.3227 | +0.000072 |
+    | Uranus | 0.142531 | 0.002215 | 0.142531 | 0.1425 | +0.000031 |
+    | Neptune | 0.042378 | 0.002198 | 0.042378 | 0.0424 | -0.000022 |
+
+    | cross term (P-add) row | value (″/cy; Park17 sign = −[ϖ̇(base+X+Y) − ϖ̇(base+X) − ϖ̇(base+Y) + ϖ̇(base)]) | σ_rss | cross-check | reference | value − reference | second difference (″/cy) |
+    |---|---|---|---|---|---|---|
+    | Venus+Earth/Moon | -0.022316 | 0.000632 | -0.022316 | -0.0209 | -0.001416 | 0.022316 |
+    | Venus+Jupiter | -0.000743 | 0.001194 | -0.000743 | -0.0012 | +0.000457 | 0.000743 |
+    | Earth/Moon+Mars | -0.001744 | 0.000044 | -0.001744 | -0.0016 | -0.000144 | 0.001744 |
+    | Mars+Jupiter | 0.000351 | 0.000156 | 0.000351 | 0.0002 | +0.000151 | -0.000351 |
+    | Jupiter+Saturn | 0.040937 | 0.001710 | 0.040937 | 0.0411 | -0.000163 | -0.040937 |
+    | Saturn+Uranus | 0.000298 | 0.000897 | 0.000298 | 0.0004 | -0.000102 | -0.000298 |
+
+    | cross term (P-remove) row | value (″/cy; Park17 sign: pair removal − single removals = −[ϖ̇(full) − ϖ̇(full−X) − ϖ̇(full−Y) + ϖ̇(full−X−Y)]) | σ_rss | cross-check | reference | value − reference | second difference (″/cy) |
+    |---|---|---|---|---|---|---|
+    | Venus+Earth/Moon | -0.020782 | 0.003101 | -0.020782 | -0.0209 | +0.000118 | 0.020782 |
+    | Venus+Jupiter | -0.001116 | 0.002452 | -0.001116 | -0.0012 | +0.000084 | 0.001116 |
+    | Earth/Moon+Mars | -0.001570 | 0.002855 | -0.001570 | -0.0016 | +0.000030 | 0.001570 |
+    | Mars+Jupiter | 0.000199 | 0.002299 | 0.000199 | 0.0002 | -0.000001 | -0.000199 |
+    | Jupiter+Saturn | 0.041038 | 0.001684 | 0.041038 | 0.0411 | -0.000062 | -0.041038 |
+    | Saturn+Uranus | 0.000380 | 0.002251 | 0.000380 | 0.0004 | -0.000020 | -0.000380 |
+
+    model: N-body model [Newtonian (no PN gauge)]: 2 bodies (2 Major, 0 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain
+      newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64
+    IC source: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit; header.440 CENTER = 0: X/Y/Z (au) and XD/YD/ZD (au/day, day = 86400 s TDB) are SSB-centred states in the ICRF-aligned DE frame at JDEPOC (TDB); suffixes 1, 2, 4-9 are planetary-system barycentres, B the Earth-Moon barycentre, S the Sun, M the Moon relative to the Earth; AU = header AU (km); the XC block is not used
+    wall 297.2 s; total IAS15 steps 23371504
+    evidence written to <workdir>/wt-fa-audit/crates/ferroastro-diffrun/../../target/diffrun/phy012-1333626.{md,json}
+    full - base = 532.303644; sum of P-add rows 532.319533; + the six cross terms 532.302750; remainder (higher-order interactions, Pluto) +0.000894 arcsec/cy
+    base (Sun + Mercury) rate 9.231e-10 arcsec/cy: the estimator floor on a closed Kepler orbit (true 0)
+    cross term (P-add) Venus+Earth/Moon: -0.022316 (Park17 sign = −[ϖ̇(base+X+Y) − ϖ̇(base+X) − ϖ̇(base+Y) + ϖ̇(base)]; harness signed sum +0.022316) vs Park17 interaction row -0.0209, difference -0.001416 (information only)
+    cross term (P-add) Venus+Jupiter: -0.000743 (Park17 sign = −[ϖ̇(base+X+Y) − ϖ̇(base+X) − ϖ̇(base+Y) + ϖ̇(base)]; harness signed sum +0.000743) vs Park17 interaction row -0.0012, difference +0.000457 (information only)
+    cross term (P-add) Earth/Moon+Mars: -0.001744 (Park17 sign = −[ϖ̇(base+X+Y) − ϖ̇(base+X) − ϖ̇(base+Y) + ϖ̇(base)]; harness signed sum +0.001744) vs Park17 interaction row -0.0016, difference -0.000144 (information only)
+    cross term (P-add) Mars+Jupiter: +0.000351 (Park17 sign = −[ϖ̇(base+X+Y) − ϖ̇(base+X) − ϖ̇(base+Y) + ϖ̇(base)]; harness signed sum -0.000351) vs Park17 interaction row +0.0002, difference +0.000151 (information only)
+    cross term (P-add) Jupiter+Saturn: +0.040937 (Park17 sign = −[ϖ̇(base+X+Y) − ϖ̇(base+X) − ϖ̇(base+Y) + ϖ̇(base)]; harness signed sum -0.040937) vs Park17 interaction row +0.0411, difference -0.000163 (information only)
+    cross term (P-add) Saturn+Uranus: +0.000298 (Park17 sign = −[ϖ̇(base+X+Y) − ϖ̇(base+X) − ϖ̇(base+Y) + ϖ̇(base)]; harness signed sum -0.000298) vs Park17 interaction row +0.0004, difference -0.000102 (information only)
+    cross term (P-remove) Venus+Earth/Moon: -0.020782 (Park17 sign: pair removal − single removals = −[ϖ̇(full) − ϖ̇(full−X) − ϖ̇(full−Y) + ϖ̇(full−X−Y)]; harness signed sum +0.020782) vs Park17 interaction row -0.0209, difference +0.000118 (ASSERTED)
+    cross term (P-remove) Venus+Jupiter: -0.001116 (Park17 sign: pair removal − single removals = −[ϖ̇(full) − ϖ̇(full−X) − ϖ̇(full−Y) + ϖ̇(full−X−Y)]; harness signed sum +0.001116) vs Park17 interaction row -0.0012, difference +0.000084 (ASSERTED)
+    cross term (P-remove) Earth/Moon+Mars: -0.001570 (Park17 sign: pair removal − single removals = −[ϖ̇(full) − ϖ̇(full−X) − ϖ̇(full−Y) + ϖ̇(full−X−Y)]; harness signed sum +0.001570) vs Park17 interaction row -0.0016, difference +0.000030 (ASSERTED)
+    cross term (P-remove) Mars+Jupiter: +0.000199 (Park17 sign: pair removal − single removals = −[ϖ̇(full) − ϖ̇(full−X) − ϖ̇(full−Y) + ϖ̇(full−X−Y)]; harness signed sum -0.000199) vs Park17 interaction row +0.0002, difference -0.000001 (ASSERTED)
+    cross term (P-remove) Jupiter+Saturn: +0.041038 (Park17 sign: pair removal − single removals = −[ϖ̇(full) − ϖ̇(full−X) − ϖ̇(full−Y) + ϖ̇(full−X−Y)]; harness signed sum -0.041038) vs Park17 interaction row +0.0411, difference -0.000062 (ASSERTED)
+    cross term (P-remove) Saturn+Uranus: +0.000380 (Park17 sign: pair removal − single removals = −[ϖ̇(full) − ϖ̇(full−X) − ϖ̇(full−Y) + ϖ̇(full−X−Y)]; harness signed sum -0.000380) vs Park17 interaction row +0.0004, difference -0.000020 (ASSERTED)
+    PHY-012 Venus      P-add    277.394894 vs Park17 277.4176 : -0.022706 arcsec/cy, margin 4.54 (OUTSIDE), information only (ADR-0014)
+    PHY-012 Earth/Moon P-add    90.869103 vs Park17 90.8881 : -0.018997 arcsec/cy, margin 3.80 (OUTSIDE), information only (ADR-0014)
+    PHY-012 Mars       P-add    2.479384 vs Park17 2.4814 : -0.002016 arcsec/cy, margin 0.40 (within), information only (ADR-0014)
+    PHY-012 Jupiter    P-add    154.028732 vs Park17 153.9899 : +0.038832 arcsec/cy, margin 7.77 (OUTSIDE), information only (ADR-0014)
+    PHY-012 Saturn     P-add    7.365749 vs Park17 7.3227 : +0.043049 arcsec/cy, margin 8.61 (OUTSIDE), information only (ADR-0014)
+    PHY-012 Uranus     P-add    0.139602 vs Park17 0.1425 : -0.002898 arcsec/cy, margin 0.58 (within), information only (ADR-0014)
+    PHY-012 Neptune    P-add    0.042068 vs Park17 0.0424 : -0.000332 arcsec/cy, margin 0.07 (within), information only (ADR-0014)
+    P-add (pre-registered in WP14, now information only): 4 of 7 rows outside the tolerance: ["Venus -0.022706", "Earth/Moon -0.018997", "Jupiter +0.038832", "Saturn +0.043049"]
+    PHY-012 Venus      P-remove 277.418142 vs Park17 277.4176 : +0.000542 arcsec/cy, margin 0.11 (within), ASSERTED
+    PHY-012 Earth/Moon P-remove 90.888795 vs Park17 90.8881 : +0.000695 arcsec/cy, margin 0.14 (within), ASSERTED
+    PHY-012 Mars       P-remove 2.481426 vs Park17 2.4814 : +0.000026 arcsec/cy, margin 0.01 (within), ASSERTED
+    PHY-012 Jupiter    P-remove 153.990192 vs Park17 153.9899 : +0.000292 arcsec/cy, margin 0.06 (within), ASSERTED
+    PHY-012 Saturn     P-remove 7.322772 vs Park17 7.3227 : +0.000072 arcsec/cy, margin 0.01 (within), ASSERTED
+    PHY-012 Uranus     P-remove 0.142531 vs Park17 0.1425 : +0.000031 arcsec/cy, margin 0.01 (within), ASSERTED
+    PHY-012 Neptune    P-remove 0.042378 vs Park17 0.0424 : -0.000022 arcsec/cy, margin 0.00 (within), ASSERTED
+    PHY-012 rows and pair rows outside the tolerance under P-remove (asserted): 0
+    test nightly_phy012_park17_table3_newtonian_contributions ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 297.37s
+
+
+        SLOW [>300.000s] (─────) ferroastro-cli::cli_scenario nightly_checkpoint_resume_1000yr_double_double
+        SLOW [>300.000s] (─────) ferroastro-eih::nightly_num009_eih_tier_cost nightly_num009_tiered_minor_bodies_cost_with_eih_for_all_bodies
+        SLOW [>300.000s] (─────) ferroastro-diffrun::nightly_num019 nightly_num019_solar_j2_and_lense_thirring_contributions_under_eih
+        PASS [ 431.931s] ( 7/31) ferroastro-diffrun::nightly_num019 nightly_num019_solar_j2_and_lense_thirring_contributions_under_eih
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    JDEPOC 2440400.5; fit window JD 2086295 .. 2816795 TDB; legs -969.570157 yr and 1030.594114 yr
+    solar overrides: J2 = 2.25e-7 (source: WP20 N3: J2 = PARK17-J2SUN (Park17 Table 1); WGCCRE 2015 pole; DE440 spin)
+    4 configurations, 8 legs, 32 threads, store <workdir>/wt-fa-audit/crates/ferroastro-diffrun/../../target/diffrun/store-wp20
+    test nightly_num019_solar_j2_and_lense_thirring_contributions_under_eih has been running for over 60 seconds
+    **Plan** `wp20-num019`  
+    **Estimator** Park2017 (NUM-011): heliocentric perihelion passages (r.v = 0 rising, Lagrange-interpolated samples), perihelion direction referred to a fixed reference plane; longitude projected: angle of the passage position projected on the reference plane; plane Mercury mean-orbit frame (Park et al. 2017): plane normal to pole RA 280.9876 deg, Dec 61.4481 deg (ICRF); y = z x X_ICRF, x = y x z; fit B + varpi_dot*t + Q*t^2 + sum_i (S_i sin nu_i t + C_i cos nu_i t), 14 frequencies [0nM + 2nV (SW92 T2A), 0nM + 1nV (SW92 T2A), 1nM - 2nV (SW92 T2A), 2nM - 3nV (SW92 T2A), 1nM - 3nV (SW92 T2A), 2nM - 4nV (SW92 T2A), 2nM - 5nV (SW92 T2A), 1nM - 2nE (SW92 T2A), 1nM - 4nE (SW92 T2A), 0nM + 3nJ (SW92 T2A), 0nM + 2nJ (SW92 T2A), 0nM + 1nJ (SW92 T2A), 1nM - 2nJ (SW92 T2A), 0nM + 2nS (SW92 T2A)]; t in Julian centuries from J2000.0 TDB; unweighted least squares (Householder QR); 20 jack-knife blocks; passages located in the sampled relative states (Lagrange interpolant); Lagrange order 8; passages in JD 2086295 .. 2816795 TDB; body Mercury relative to Sun  
+    **Cross-check** Park2017 (NUM-011): heliocentric perihelion passages (r.v = 0 rising, Lagrange-interpolated samples), perihelion direction referred to a fixed reference plane; longitude projected: angle of the passage position projected on the reference plane; plane Mercury mean-orbit frame (Park et al. 2017): plane normal to pole RA 280.9876 deg, Dec 61.4481 deg (ICRF); y = z x X_ICRF, x = y x z; fit B + varpi_dot*t + Q*t^2 + sum_i (S_i sin nu_i t + C_i cos nu_i t), 14 frequencies [0nM + 2nV (SW92 T2A), 0nM + 1nV (SW92 T2A), 1nM - 2nV (SW92 T2A), 2nM - 3nV (SW92 T2A), 1nM - 3nV (SW92 T2A), 2nM - 4nV (SW92 T2A), 2nM - 5nV (SW92 T2A), 1nM - 2nE (SW92 T2A), 1nM - 4nE (SW92 T2A), 0nM + 3nJ (SW92 T2A), 0nM + 2nJ (SW92 T2A), 0nM + 1nJ (SW92 T2A), 1nM - 2nJ (SW92 T2A), 0nM + 2nS (SW92 T2A)]; t in Julian centuries from J2000.0 TDB; unweighted least squares (Householder QR); 20 jack-knife blocks; passages located on IAS15 dense output (NUM-010 events, r.v rising); Lagrange order 8; passages in JD 2086295 .. 2816795 TDB; body Mercury relative to Sun  
+    **Shared IC hash (base bodies)** `1761981f75551fb2bcf9d4fddae35c8d72197d9885dcdf6fffc5f85cf19dcaa2`  
+    **Constants** DE440 constants table from de440-header sha256 0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359  
+    **IC epoch** JD 2440400.500000 TDB (shared by every leg)
+
+    | configuration | bodies (NAIF) | ϖ̇ (″/cy) | jack-knife σ | formal σ | Q (″/cy²) | rms (″) | passages | cross-check ϖ̇ | steps |
+    |---|---|---|---|---|---|---|---|---|---|
+    | base | [10, 1, 2, 399, 301, 4, 5, 6, 7, 8, 9] | 575.282142 | 0.001531 | 0.000832 | -0.044758 | 0.4371 | 8304 | 575.282142 | 1034229 |
+    | base+J2 | [10, 1, 2, 399, 301, 4, 5, 6, 7, 8, 9] | 575.310594 | 0.001531 | 0.000832 | -0.044761 | 0.4371 | 8304 | 575.310594 | 1034230 |
+    | base+LT | [10, 1, 2, 399, 301, 4, 5, 6, 7, 8, 9] | 575.280128 | 0.001531 | 0.000832 | -0.044758 | 0.4371 | 8304 | 575.280128 | 1034229 |
+    | base+J2+LT | [10, 1, 2, 399, 301, 4, 5, 6, 7, 8, 9] | 575.308579 | 0.001531 | 0.000832 | -0.044761 | 0.4371 | 8304 | 575.308579 | 1034229 |
+
+    | configuration | force model (gauge) and integrator |
+    |---|---|
+    | base | N-body model [PPN isotropic/harmonic]: 11 bodies (11 Major, 0 Minor, 0 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:   geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;   eih-1pn (Park et al. 2021 Eq. 27) [PPN isotropic/harmonic] acts on [Major, Minor]: PPN beta = 1 1; PPN gamma = 1 1; c = 299792.458 km/s; RHS a_j fixed-point iterations (Newtonian a_j) = 0 1; time argument TDB (NUM-017) = 1 1; 1PN sums over the tiered interaction graph, all moving bodies (WP22 D1) = 1 1; Minor bodies as 1PN sources (reaction on Majors) = 1 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64; solar overrides: J2 = 2.25e-7 (source: WP20 N3: J2 = PARK17-J2SUN (Park17 Table 1); WGCCRE 2015 pole; DE440 spin) |
+    | base+J2 | N-body model [PPN isotropic/harmonic]: 11 bodies (11 Major, 0 Minor, 0 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:   geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;   eih-1pn (Park et al. 2021 Eq. 27) [PPN isotropic/harmonic] acts on [Major, Minor]: PPN beta = 1 1; PPN gamma = 1 1; c = 299792.458 km/s; RHS a_j fixed-point iterations (Newtonian a_j) = 0 1; time argument TDB (NUM-017) = 1 1; 1PN sums over the tiered interaction graph, all moving bodies (WP22 D1) = 1 1; Minor bodies as 1PN sources (reaction on Majors) = 1 1;   solar-j2-with-reaction [Newtonian (no PN gauge)] acts on [Major]: J2 = 0.000000225 1; reference radius = 696000 km; pole x = 0.12235349347232782 1; pole y = -0.42307208364764326 1; pole z = 0.8977971010607901 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64; solar overrides: J2 = 2.25e-7 (source: WP20 N3: J2 = PARK17-J2SUN (Park17 Table 1); WGCCRE 2015 pole; DE440 spin) |
+    | base+LT | N-body model [PPN isotropic/harmonic]: 11 bodies (11 Major, 0 Minor, 0 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:   geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;   eih-1pn (Park et al. 2021 Eq. 27) [PPN isotropic/harmonic] acts on [Major, Minor]: PPN beta = 1 1; PPN gamma = 1 1; c = 299792.458 km/s; RHS a_j fixed-point iterations (Newtonian a_j) = 0 1; time argument TDB (NUM-017) = 1 1; 1PN sums over the tiered interaction graph, all moving bodies (WP22 D1) = 1 1; Minor bodies as 1PN sources (reaction on Majors) = 1 1;   solar-lense-thirring-with-reaction [PPN isotropic/harmonic] acts on [Major, Minor]: G S = 12680765843106158 km^5/s^3; PPN gamma = 1 1; c^2 = 89875517873.68175 km^2/s^2; pole x = 0.12235349347232782 1; pole y = -0.42307208364764326 1; pole z = 0.8977971010607901 1; reaction on the Sun = 1 1; reaction from Minor bodies = 1 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64; solar overrides: J2 = 2.25e-7 (source: WP20 N3: J2 = PARK17-J2SUN (Park17 Table 1); WGCCRE 2015 pole; DE440 spin) |
+    | base+J2+LT | N-body model [PPN isotropic/harmonic]: 11 bodies (11 Major, 0 Minor, 0 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:   geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;   eih-1pn (Park et al. 2021 Eq. 27) [PPN isotropic/harmonic] acts on [Major, Minor]: PPN beta = 1 1; PPN gamma = 1 1; c = 299792.458 km/s; RHS a_j fixed-point iterations (Newtonian a_j) = 0 1; time argument TDB (NUM-017) = 1 1; 1PN sums over the tiered interaction graph, all moving bodies (WP22 D1) = 1 1; Minor bodies as 1PN sources (reaction on Majors) = 1 1;   solar-j2-with-reaction [Newtonian (no PN gauge)] acts on [Major]: J2 = 0.000000225 1; reference radius = 696000 km; pole x = 0.12235349347232782 1; pole y = -0.42307208364764326 1; pole z = 0.8977971010607901 1;   solar-lense-thirring-with-reaction [PPN isotropic/harmonic] acts on [Major, Minor]: G S = 12680765843106158 km^5/s^3; PPN gamma = 1 1; c^2 = 89875517873.68175 km^2/s^2; pole x = 0.12235349347232782 1; pole y = -0.42307208364764326 1; pole z = 0.8977971010607901 1; reaction on the Sun = 1 1; reaction from Minor bodies = 1 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64; solar overrides: J2 = 2.25e-7 (source: WP20 N3: J2 = PARK17-J2SUN (Park17 Table 1); WGCCRE 2015 pole; DE440 spin) |
+
+    | P-add row | value (″/cy; P-add contribution) | σ_rss | cross-check | reference | value − reference |
+    |---|---|---|---|---|---|
+    | J2 | 0.028452 | 0.002165 | 0.028452 | 0.0286 | -0.000148 |
+    | LT | -0.002015 | 0.002165 | -0.002015 | -0.002 | -0.000015 |
+
+    | P-remove row | value (″/cy; P-remove contribution) | σ_rss | cross-check | reference | value − reference |
+    |---|---|---|---|---|---|
+    | J2 | 0.028452 | 0.002165 | 0.028452 | 0.0286 | -0.000148 |
+    | LT | -0.002015 | 0.002165 | -0.002015 | -0.002 | -0.000015 |
+
+    | cross term (P-add) row | value (″/cy; Park17 sign = −[ϖ̇(base+X+Y) − ϖ̇(base+X) − ϖ̇(base+Y) + ϖ̇(base)]) | σ_rss | cross-check | reference | value − reference | second difference (″/cy) |
+    |---|---|---|---|---|---|---|
+    | J2+LT | -0.000000 | 0.003062 | -0.000000 | — | — | 0.000000 |
+
+    | cross term (P-remove) row | value (″/cy; Park17 sign: pair removal − single removals = −[ϖ̇(full) − ϖ̇(full−X) − ϖ̇(full−Y) + ϖ̇(full−X−Y)]) | σ_rss | cross-check | reference | value − reference | second difference (″/cy) |
+    |---|---|---|---|---|---|---|
+    | J2+LT | -0.000000 | 0.003062 | -0.000000 | — | — | 0.000000 |
+
+    config base: rate 575.282142 (formal 8.3e-4, jack-knife 1.5e-3); 1034229 steps
+      model: N-body model [PPN isotropic/harmonic]: 11 bodies (11 Major, 0 Minor, 0 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain
+      newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:
+      geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;
+      eih-1pn (Park et al. 2021 Eq. 27) [PPN isotropic/harmonic] acts on [Major, Minor]: PPN beta = 1 1; PPN gamma = 1 1; c = 299792.458 km/s; RHS a_j fixed-point iterations (Newtonian a_j) = 0 1; time argument TDB (NUM-017) = 1 1; 1PN sums over the tiered interaction graph, all moving bodies (WP22 D1) = 1 1; Minor bodies as 1PN sources (reaction on Majors) = 1 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64; solar overrides: J2 = 2.25e-7 (source: WP20 N3: J2 = PARK17-J2SUN (Park17 Table 1); WGCCRE 2015 pole; DE440 spin)
+    config base+J2: rate 575.310594 (formal 8.3e-4, jack-knife 1.5e-3); 1034230 steps
+      model: N-body model [PPN isotropic/harmonic]: 11 bodies (11 Major, 0 Minor, 0 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain
+      newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:
+      geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;
+      eih-1pn (Park et al. 2021 Eq. 27) [PPN isotropic/harmonic] acts on [Major, Minor]: PPN beta = 1 1; PPN gamma = 1 1; c = 299792.458 km/s; RHS a_j fixed-point iterations (Newtonian a_j) = 0 1; time argument TDB (NUM-017) = 1 1; 1PN sums over the tiered interaction graph, all moving bodies (WP22 D1) = 1 1; Minor bodies as 1PN sources (reaction on Majors) = 1 1;
+      solar-j2-with-reaction [Newtonian (no PN gauge)] acts on [Major]: J2 = 0.000000225 1; reference radius = 696000 km; pole x = 0.12235349347232782 1; pole y = -0.42307208364764326 1; pole z = 0.8977971010607901 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64; solar overrides: J2 = 2.25e-7 (source: WP20 N3: J2 = PARK17-J2SUN (Park17 Table 1); WGCCRE 2015 pole; DE440 spin)
+    config base+LT: rate 575.280128 (formal 8.3e-4, jack-knife 1.5e-3); 1034229 steps
+      model: N-body model [PPN isotropic/harmonic]: 11 bodies (11 Major, 0 Minor, 0 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain
+      newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:
+      geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;
+      eih-1pn (Park et al. 2021 Eq. 27) [PPN isotropic/harmonic] acts on [Major, Minor]: PPN beta = 1 1; PPN gamma = 1 1; c = 299792.458 km/s; RHS a_j fixed-point iterations (Newtonian a_j) = 0 1; time argument TDB (NUM-017) = 1 1; 1PN sums over the tiered interaction graph, all moving bodies (WP22 D1) = 1 1; Minor bodies as 1PN sources (reaction on Majors) = 1 1;
+      solar-lense-thirring-with-reaction [PPN isotropic/harmonic] acts on [Major, Minor]: G S = 12680765843106158 km^5/s^3; PPN gamma = 1 1; c^2 = 89875517873.68175 km^2/s^2; pole x = 0.12235349347232782 1; pole y = -0.42307208364764326 1; pole z = 0.8977971010607901 1; reaction on the Sun = 1 1; reaction from Minor bodies = 1 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64; solar overrides: J2 = 2.25e-7 (source: WP20 N3: J2 = PARK17-J2SUN (Park17 Table 1); WGCCRE 2015 pole; DE440 spin)
+    config base+J2+LT: rate 575.308579 (formal 8.3e-4, jack-knife 1.5e-3); 1034229 steps
+      model: N-body model [PPN isotropic/harmonic]: 11 bodies (11 Major, 0 Minor, 0 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain
+      newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:
+      geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;
+      eih-1pn (Park et al. 2021 Eq. 27) [PPN isotropic/harmonic] acts on [Major, Minor]: PPN beta = 1 1; PPN gamma = 1 1; c = 299792.458 km/s; RHS a_j fixed-point iterations (Newtonian a_j) = 0 1; time argument TDB (NUM-017) = 1 1; 1PN sums over the tiered interaction graph, all moving bodies (WP22 D1) = 1 1; Minor bodies as 1PN sources (reaction on Majors) = 1 1;
+      solar-j2-with-reaction [Newtonian (no PN gauge)] acts on [Major]: J2 = 0.000000225 1; reference radius = 696000 km; pole x = 0.12235349347232782 1; pole y = -0.42307208364764326 1; pole z = 0.8977971010607901 1;
+      solar-lense-thirring-with-reaction [PPN isotropic/harmonic] acts on [Major, Minor]: G S = 12680765843106158 km^5/s^3; PPN gamma = 1 1; c^2 = 89875517873.68175 km^2/s^2; pole x = 0.12235349347232782 1; pole y = -0.42307208364764326 1; pole z = 0.8977971010607901 1; reaction on the Sun = 1 1; reaction from Minor bodies = 1 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64; solar overrides: J2 = 2.25e-7 (source: WP20 N3: J2 = PARK17-J2SUN (Park17 Table 1); WGCCRE 2015 pole; DE440 spin)
+    IC source: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit; header.440 CENTER = 0: X/Y/Z (au) and XD/YD/ZD (au/day, day = 86400 s TDB) are SSB-centred states in the ICRF-aligned DE frame at JDEPOC (TDB); suffixes 1, 2, 4-9 are planetary-system barycentres, B the Earth-Moon barycentre, S the Sun, M the Moon relative to the Earth; AU = header AU (km); the XC block is not used
+    IC hash (all configurations): 1761981f75551fb2bcf9d4fddae35c8d72197d9885dcdf6fffc5f85cf19dcaa2
+    wall 431.8 s; total IAS15 steps 4136917
+    evidence written to <workdir>/wt-fa-audit/crates/ferroastro-diffrun/../../target/diffrun/num019-1333635.{md,json}
+    P-remove J2: +0.0284515 arcsec/cy (P-remove contribution; raw signed sum +0.0284515; informational)
+    P-remove LT: -0.0020148 arcsec/cy (P-remove contribution; raw signed sum -0.0020148; informational)
+    cross term (P-add) J2+LT: -0.0000000 arcsec/cy (Park17 sign = −[ϖ̇(base+X+Y) − ϖ̇(base+X) − ϖ̇(base+Y) + ϖ̇(base)]; raw signed sum +0.0000000; informational)
+    cross term (P-remove) J2+LT: -0.0000000 arcsec/cy (Park17 sign: pair removal − single removals = −[ϖ̇(full) − ϖ̇(full−X) − ϖ̇(full−Y) + ϖ̇(full−X−Y)]; raw signed sum +0.0000000; informational)
+    NUM-019 J2 P-add +0.0284515 vs PARK17-J2-RATE 0.0286: -0.0001485 arcsec/cy, margin 0.135
+    NUM-019 LT P-add -0.0020148 vs NUM019-NBODY-LT-CONTRIBUTION -0.002: -0.0000148 arcsec/cy, margin 0.074
+    test nightly_num019_solar_j2_and_lense_thirring_contributions_under_eih ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 431.85s
+
+
+        SLOW [>600.000s] (─────) ferroastro-cli::cli_scenario nightly_checkpoint_resume_1000yr_double_double
+        SLOW [>600.000s] (─────) ferroastro-eih::nightly_num009_eih_tier_cost nightly_num009_tiered_minor_bodies_cost_with_eih_for_all_bodies
+        SLOW [>600.000s] (─────) ferroastro-diffrun::nightly_phy013 nightly_phy013_n_sum_and_asteroid_differential
+        SLOW [>900.000s] (─────) ferroastro-diffrun::nightly_phy014 nightly_phy014_eih_full_rate_with_de440_constants
+        SLOW [>900.000s] (─────) ferroastro-cli::cli_scenario nightly_checkpoint_resume_1000yr_double_double
+        SLOW [>900.000s] (─────) ferroastro-eih::nightly_num009_eih_tier_cost nightly_num009_tiered_minor_bodies_cost_with_eih_for_all_bodies
+        SLOW [>1200.000s] (─────) ferroastro-cli::cli_scenario nightly_checkpoint_resume_1000yr_double_double
+        SLOW [>1200.000s] (─────) ferroastro-eih::nightly_num009_eih_tier_cost nightly_num009_tiered_minor_bodies_cost_with_eih_for_all_bodies
+        SLOW [>1200.000s] (─────) ferroastro-diffrun::nightly_phy013 nightly_phy013_n_sum_and_asteroid_differential
+        PASS [1247.582s] ( 8/31) ferroastro-cli::cli_scenario nightly_checkpoint_resume_1000yr_double_double
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    test nightly_checkpoint_resume_1000yr_double_double has been running for over 60 seconds
+    $ ferroastro scenario run <workdir>/wt-fa-audit/crates/ferroastro-cli/../../ci/scenarios/sun-8planets-newton-j2-1000yr-dd.toml --header <workdir>/fa-data/header.440 --output <workdir>/wt-fa-audit/target/tmp/cli-scenario-dd-1000yr/full.bin (520.1 s)
+    scenario sun-8planets-newton-j2-1000yr-dd (dd): IC hash 20894746544291a05e0c3dbd6ee2f81850a8de2a38d46167d370cf2dad587ab0; 101 states, 4152 passages, 317636 steps (0 rejected); finished: true
+      constants: DE440 constants table from de440-header sha256 0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359
+      ICs      : header.440 <workdir>/fa-data/header.440 sha256 0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359; header.440 CENTER = 0: X/Y/Z (au) and XD/YD/ZD (au/day, day = 86400 s TDB) are SSB-centred states in the ICRF-aligned DE frame at JDEPOC (TDB); suffixes 1, 2, 4-9 are planetary-system barycentres, B the Earth-Moon barycentre, S the Sun, M the Moon relative to the Earth; AU = header AU (km); the XC block is not used
+      model    : N-body model [Newtonian (no PN gauge)]: 9 bodies (9 Major, 0 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain;   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:;   solar-j2-with-reaction [Newtonian (no PN gauge)] acts on [Major]: J2 = 0.00000021961391516529825 1; reference radius = 696000 km; pole x = 0.12235349347232775 1; pole y = -0.4230720836476432 1; pole z = 0.8977971010607901 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, double-double
+      output   : <workdir>/wt-fa-audit/target/tmp/cli-scenario-dd-1000yr/full.bin sha256 85f52f2e3a6d5fbf01a5ed8690486d5cbe2b033981ae96731371fd5b869f2850
+
+    $ ferroastro scenario run <workdir>/wt-fa-audit/crates/ferroastro-cli/../../ci/scenarios/sun-8planets-newton-j2-1000yr-dd.toml --header <workdir>/fa-data/header.440 --output <workdir>/wt-fa-audit/target/tmp/cli-scenario-dd-1000yr/again.bin (379.8 s)
+    scenario sun-8planets-newton-j2-1000yr-dd (dd): IC hash 20894746544291a05e0c3dbd6ee2f81850a8de2a38d46167d370cf2dad587ab0; 101 states, 4152 passages, 317636 steps (0 rejected); finished: true
+      constants: DE440 constants table from de440-header sha256 0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359
+      ICs      : header.440 <workdir>/fa-data/header.440 sha256 0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359; header.440 CENTER = 0: X/Y/Z (au) and XD/YD/ZD (au/day, day = 86400 s TDB) are SSB-centred states in the ICRF-aligned DE frame at JDEPOC (TDB); suffixes 1, 2, 4-9 are planetary-system barycentres, B the Earth-Moon barycentre, S the Sun, M the Moon relative to the Earth; AU = header AU (km); the XC block is not used
+      model    : N-body model [Newtonian (no PN gauge)]: 9 bodies (9 Major, 0 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain;   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:;   solar-j2-with-reaction [Newtonian (no PN gauge)] acts on [Major]: J2 = 0.00000021961391516529825 1; reference radius = 696000 km; pole x = 0.12235349347232775 1; pole y = -0.4230720836476432 1; pole z = 0.8977971010607901 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, double-double
+      output   : <workdir>/wt-fa-audit/target/tmp/cli-scenario-dd-1000yr/again.bin sha256 85f52f2e3a6d5fbf01a5ed8690486d5cbe2b033981ae96731371fd5b869f2850
+
+    $ ferroastro scenario run <workdir>/wt-fa-audit/crates/ferroastro-cli/../../ci/scenarios/sun-8planets-newton-j2-1000yr-dd.toml --header <workdir>/fa-data/header.440 --output <workdir>/wt-fa-audit/target/tmp/cli-scenario-dd-1000yr/first.bin --stop-years 500 --checkpoint <workdir>/wt-fa-audit/target/tmp/cli-scenario-dd-1000yr/checkpoint.bin (185.5 s)
+    checkpoint written: <workdir>/wt-fa-audit/target/tmp/cli-scenario-dd-1000yr/checkpoint.bin
+    scenario sun-8planets-newton-j2-1000yr-dd (dd): IC hash 20894746544291a05e0c3dbd6ee2f81850a8de2a38d46167d370cf2dad587ab0; 51 states, 2076 passages, 158807 steps (0 rejected); finished: false
+      constants: DE440 constants table from de440-header sha256 0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359
+      ICs      : header.440 <workdir>/fa-data/header.440 sha256 0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359; header.440 CENTER = 0: X/Y/Z (au) and XD/YD/ZD (au/day, day = 86400 s TDB) are SSB-centred states in the ICRF-aligned DE frame at JDEPOC (TDB); suffixes 1, 2, 4-9 are planetary-system barycentres, B the Earth-Moon barycentre, S the Sun, M the Moon relative to the Earth; AU = header AU (km); the XC block is not used
+      model    : N-body model [Newtonian (no PN gauge)]: 9 bodies (9 Major, 0 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain;   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:;   solar-j2-with-reaction [Newtonian (no PN gauge)] acts on [Major]: J2 = 0.00000021961391516529825 1; reference radius = 696000 km; pole x = 0.12235349347232775 1; pole y = -0.4230720836476432 1; pole z = 0.8977971010607901 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, double-double
+      output   : <workdir>/wt-fa-audit/target/tmp/cli-scenario-dd-1000yr/first.bin sha256 81b161da01c205a249ef07f03818f5ed838b84b6838790702c3ca5400915f0db
+
+    $ ferroastro scenario resume <workdir>/wt-fa-audit/crates/ferroastro-cli/../../ci/scenarios/sun-8planets-newton-j2-1000yr-dd.toml --header <workdir>/fa-data/header.440 --checkpoint <workdir>/wt-fa-audit/target/tmp/cli-scenario-dd-1000yr/checkpoint.bin --output <workdir>/wt-fa-audit/target/tmp/cli-scenario-dd-1000yr/rest.bin (162.0 s)
+    scenario sun-8planets-newton-j2-1000yr-dd (dd): IC hash 20894746544291a05e0c3dbd6ee2f81850a8de2a38d46167d370cf2dad587ab0; 50 states, 2076 passages, 317636 steps (0 rejected); finished: true
+      constants: DE440 constants table from de440-header sha256 0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359
+      ICs      : header.440 <workdir>/fa-data/header.440 sha256 0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359; header.440 CENTER = 0: X/Y/Z (au) and XD/YD/ZD (au/day, day = 86400 s TDB) are SSB-centred states in the ICRF-aligned DE frame at JDEPOC (TDB); suffixes 1, 2, 4-9 are planetary-system barycentres, B the Earth-Moon barycentre, S the Sun, M the Moon relative to the Earth; AU = header AU (km); the XC block is not used
+      model    : N-body model [Newtonian (no PN gauge)]: 9 bodies (9 Major, 0 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain;   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:;   solar-j2-with-reaction [Newtonian (no PN gauge)] acts on [Major]: J2 = 0.00000021961391516529825 1; reference radius = 696000 km; pole x = 0.12235349347232775 1; pole y = -0.4230720836476432 1; pole z = 0.8977971010607901 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, double-double
+      output   : <workdir>/wt-fa-audit/target/tmp/cli-scenario-dd-1000yr/rest.bin sha256 97a235a27dd98745f4eee70aae5d81b4fd2e10cb3c3387077ecf65de68ccc91c
+
+    dd-1000yr: IC hash 20894746544291a05e0c3dbd6ee2f81850a8de2a38d46167d370cf2dad587ab0; checkpoint 5081 bytes at t = 1.577882e10 s (158807 steps; 51 states and 2076 passages before it); full run 101 states, 4152 passages, 317636 steps; differing 64-bit words: resumed Some(0), second run Some(0); counters equal: true / true
+    test nightly_checkpoint_resume_1000yr_double_double ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 1247.57s
+
+
+        SLOW [>1500.000s] (─────) ferroastro-eih::nightly_num009_eih_tier_cost nightly_num009_tiered_minor_bodies_cost_with_eih_for_all_bodies
+        SLOW [>1800.000s] (─────) ferroastro-diffrun::nightly_phy014 nightly_phy014_eih_full_rate_with_de440_constants
+ TERMINATING [>1800.000s] (─────) ferroastro-eih::nightly_num009_eih_tier_cost nightly_num009_tiered_minor_bodies_cost_with_eih_for_all_bodies
+        SLOW [>1800.000s] (─────) ferroastro-diffrun::nightly_phy013 nightly_phy013_n_sum_and_asteroid_differential
+     TIMEOUT [1800.020s] ( 9/31) ferroastro-eih::nightly_num009_eih_tier_cost nightly_num009_tiered_minor_bodies_cost_with_eih_for_all_bodies
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    REF-003 states from sb441-n373s.bsp (https://ssd.jpl.nasa.gov/ftp/eph/small_bodies/asteroids_de441/sb441-n373s.bsp, sha256 2143113282bfc2b2a0b0b4626125d4f84362339b5a8ae7eea40f4120ca8da10b, retrieved 2026-10-15) at JDEPOC 2440400.5 TDB, Sun-centred ICRF; tools/sample_sb441.py@bcc33205c384ead83c545451c221296f5313927e
+    16 Majors: the 11 DE440 majors + asteroids [2000001, 2000004, 2000002, 2000010, 2000511] (largest header GMs); 338 Minor
+    round 0 A: 16 Major, EIH                               13.597 s, 5172 steps, load 82.0
+    test nightly_num009_tiered_minor_bodies_cost_with_eih_for_all_bodies has been running for over 60 seconds
+    round 0 B: 16 Major + 338 Minor, EIH all bodies       289.735 s, 5172 steps, load 94.3
+    round 0 C: 16 Major + 338 Minor, Newtonian (tiered)    48.083 s, 5172 steps, load 90.3
+    round 0 D: 354 Major, Newtonian (all-mutual)          263.837 s, 5174 steps, load 75.3
+    round 1 A: 16 Major, EIH                                4.712 s, 5172 steps, load 74.5
+    round 1 B: 16 Major + 338 Minor, EIH all bodies       151.023 s, 5172 steps, load 73.7
+    round 1 C: 16 Major + 338 Minor, Newtonian (tiered)    42.920 s, 5172 steps, load 72.3
+    round 1 D: 354 Major, Newtonian (all-mutual)          266.760 s, 5174 steps, load 72.5
+    round 2 A: 16 Major, EIH                                3.650 s, 5172 steps, load 72.5
+    round 2 B: 16 Major + 338 Minor, EIH all bodies       132.961 s, 5172 steps, load 69.5
+    round 2 C: 16 Major + 338 Minor, Newtonian (tiered)    37.748 s, 5172 steps, load 67.4
+    round 2 D: 354 Major, Newtonian (all-mutual)          200.117 s, 5174 steps, load 59.9
+    round 3 A: 16 Major, EIH                                3.117 s, 5172 steps, load 59.9
+    round 3 B: 16 Major + 338 Minor, EIH all bodies       117.270 s, 5172 steps, load 57.5
+    round 3 C: 16 Major + 338 Minor, Newtonian (tiered)    49.264 s, 5172 steps, load 94.7
+
+    (test timed out)
+
+        SLOW [>2400.000s] (─────) ferroastro-diffrun::nightly_phy013 nightly_phy013_n_sum_and_asteroid_differential
+        SLOW [>2700.000s] (─────) ferroastro-diffrun::nightly_phy014 nightly_phy014_eih_full_rate_with_de440_constants
+        SLOW [>3000.000s] (─────) ferroastro-diffrun::nightly_phy013 nightly_phy013_n_sum_and_asteroid_differential
+        PASS [3537.759s] (10/31) ferroastro-diffrun::nightly_phy013 nightly_phy013_n_sum_and_asteroid_differential
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    REF-003 states from sb441-n373s.bsp (https://ssd.jpl.nasa.gov/ftp/eph/small_bodies/asteroids_de441/sb441-n373s.bsp, sha256 2143113282bfc2b2a0b0b4626125d4f84362339b5a8ae7eea40f4120ca8da10b, retrieved 2026-10-15) at JDEPOC 2440400.5 TDB, Sun-centred ICRF; tools/sample_sb441.py@bcc33205c384ead83c545451c221296f5313927e
+    JDEPOC 2440400.5; fit window JD 2086295 .. 2816795 TDB; legs -969.570157 yr and 1030.594114 yr
+    5 configurations, 10 legs, 32 threads
+    test nightly_phy013_n_sum_and_asteroid_differential has been running for over 60 seconds
+    **Plan** `wp15-phy013`  
+    **Estimator** Park2017 (NUM-011): heliocentric perihelion passages (r.v = 0 rising, Lagrange-interpolated samples), perihelion direction referred to a fixed reference plane; longitude projected: angle of the passage position projected on the reference plane; plane Mercury mean-orbit frame (Park et al. 2017): plane normal to pole RA 280.9876 deg, Dec 61.4481 deg (ICRF); y = z x X_ICRF, x = y x z; fit B + varpi_dot*t + Q*t^2 + sum_i (S_i sin nu_i t + C_i cos nu_i t), 14 frequencies [0nM + 2nV (SW92 T2A), 0nM + 1nV (SW92 T2A), 1nM - 2nV (SW92 T2A), 2nM - 3nV (SW92 T2A), 1nM - 3nV (SW92 T2A), 2nM - 4nV (SW92 T2A), 2nM - 5nV (SW92 T2A), 1nM - 2nE (SW92 T2A), 1nM - 4nE (SW92 T2A), 0nM + 3nJ (SW92 T2A), 0nM + 2nJ (SW92 T2A), 0nM + 1nJ (SW92 T2A), 1nM - 2nJ (SW92 T2A), 0nM + 2nS (SW92 T2A)]; t in Julian centuries from J2000.0 TDB; unweighted least squares (Householder QR); 20 jack-knife blocks; passages located in the sampled relative states (Lagrange interpolant); Lagrange order 8; passages in JD 2086295 .. 2816795 TDB; body Mercury relative to Sun  
+    **Cross-check** Park2017 (NUM-011): heliocentric perihelion passages (r.v = 0 rising, Lagrange-interpolated samples), perihelion direction referred to a fixed reference plane; longitude projected: angle of the passage position projected on the reference plane; plane Mercury mean-orbit frame (Park et al. 2017): plane normal to pole RA 280.9876 deg, Dec 61.4481 deg (ICRF); y = z x X_ICRF, x = y x z; fit B + varpi_dot*t + Q*t^2 + sum_i (S_i sin nu_i t + C_i cos nu_i t), 14 frequencies [0nM + 2nV (SW92 T2A), 0nM + 1nV (SW92 T2A), 1nM - 2nV (SW92 T2A), 2nM - 3nV (SW92 T2A), 1nM - 3nV (SW92 T2A), 2nM - 4nV (SW92 T2A), 2nM - 5nV (SW92 T2A), 1nM - 2nE (SW92 T2A), 1nM - 4nE (SW92 T2A), 0nM + 3nJ (SW92 T2A), 0nM + 2nJ (SW92 T2A), 0nM + 1nJ (SW92 T2A), 1nM - 2nJ (SW92 T2A), 0nM + 2nS (SW92 T2A)]; t in Julian centuries from J2000.0 TDB; unweighted least squares (Householder QR); 20 jack-knife blocks; passages located on IAS15 dense output (NUM-010 events, r.v rising); Lagrange order 8; passages in JD 2086295 .. 2816795 TDB; body Mercury relative to Sun  
+    **Shared IC hash (base bodies)** `6d875b67c73d8a6973668f9f946e2046d13042c8111cd4faf8569f397bada552`  
+    **Constants** DE440 constants table from de440-header sha256 0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359  
+    **IC epoch** JD 2440400.500000 TDB (shared by every leg)
+
+    | configuration | bodies (NAIF) | ϖ̇ (″/cy) | jack-knife σ | formal σ | Q (″/cy²) | rms (″) | passages | cross-check ϖ̇ | steps |
+    |---|---|---|---|---|---|---|---|---|---|
+    | base | [10, 1] | 0.000000 | 0.000000 | 0.000000 | -0.000000 | 0.0000 | 8304 | -0.000000 | 635159 |
+    | base+asteroids | [10, 1] | 0.001242 | 0.000000 | 0.000000 | -0.000000 | 0.0000 | 8304 | 0.001242 | 635160 |
+    | planets | [10, 1, 2, 399, 301, 4, 5, 6, 7, 8, 9] | 532.303644 | 0.001558 | 0.000830 | -0.040903 | 0.4360 | 8304 | 532.303644 | 1034227 |
+    | planets+asteroids | [10, 1, 2, 399, 301, 4, 5, 6, 7, 8, 9] | 532.304889 | 0.001558 | 0.000830 | -0.040903 | 0.4360 | 8304 | 532.304889 | 1034228 |
+    | full | [10, 1, 2, 399, 301, 4, 5, 6, 7, 8, 9] | 532.304907 | 0.001558 | 0.000830 | -0.040903 | 0.4360 | 8304 | 532.304907 | 1034228 |
+
+    | configuration | force model (gauge) and integrator |
+    |---|---|
+    | base | N-body model [Newtonian (no PN gauge)]: 2 bodies (2 Major, 0 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | base+asteroids | N-body model [Newtonian (no PN gauge)]: 345 bodies (2 Major, 343 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:   minor-from-majors [Newtonian (no PN gauge)] acts on [Minor, Major]: reaction on Majors = 1 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | planets | N-body model [Newtonian (no PN gauge)]: 11 bodies (11 Major, 0 Minor, 0 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:   geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | planets+asteroids | N-body model [Newtonian (no PN gauge)]: 354 bodies (11 Major, 343 Minor, 0 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:   minor-from-majors [Newtonian (no PN gauge)] acts on [Minor, Major]: reaction on Majors = 1 1;   geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+    | full | N-body model [Newtonian (no PN gauge)]: 393 bodies (11 Major, 346 Minor, 36 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:   minor-from-majors [Newtonian (no PN gauge)] acts on [Minor, Major]: reaction on Majors = 1 1;   ring-fixed-masses [Newtonian (no PN gauge)] acts on [Major, Minor]:   geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+
+    | P-add row | value (″/cy; P-add contribution) | σ_rss | cross-check | reference | value − reference |
+    |---|---|---|---|---|---|
+    | Asteroids | 0.001242 | 0.000000 | 0.001242 | 0.0012 | +0.000042 |
+    | N-SUM (full - base) | 532.304907 | 0.001558 | 532.304907 | — | — |
+
+    | P-remove row | value (″/cy; P-remove contribution) | σ_rss | cross-check | reference | value − reference |
+    |---|---|---|---|---|---|
+    | Asteroids | 0.001245 | 0.002203 | 0.001245 | 0.0012 | +0.000045 |
+    | KBOs+ring | 0.000019 | 0.002203 | 0.000019 | — | — |
+
+    estimator Park2017 (NUM-011): heliocentric perihelion passages (r.v = 0 rising, Lagrange-interpolated samples), perihelion direction referred to a fixed reference plane; longitude projected: angle of the passage position projected on the reference plane; plane Mercury mean-orbit frame (Park et al. 2017): plane normal to pole RA 280.9876 deg, Dec 61.4481 deg (ICRF); y = z x X_ICRF, x = y x z; fit B + varpi_dot*t + Q*t^2 + sum_i (S_i sin nu_i t + C_i cos nu_i t), 14 frequencies [0nM + 2nV (SW92 T2A), 0nM + 1nV (SW92 T2A), 1nM - 2nV (SW92 T2A), 2nM - 3nV (SW92 T2A), 1nM - 3nV (SW92 T2A), 2nM - 4nV (SW92 T2A), 2nM - 5nV (SW92 T2A), 1nM - 2nE (SW92 T2A), 1nM - 4nE (SW92 T2A), 0nM + 3nJ (SW92 T2A), 0nM + 2nJ (SW92 T2A), 0nM + 1nJ (SW92 T2A), 1nM - 2nJ (SW92 T2A), 0nM + 2nS (SW92 T2A)]; t in Julian centuries from J2000.0 TDB; unweighted least squares (Householder QR); 20 jack-knife blocks; passages located in the sampled relative states (Lagrange interpolant); Lagrange order 8; passages in JD 2086295 .. 2816795 TDB; body Mercury relative to Sun; shared IC hash 6d875b67c73d8a6973668f9f946e2046d13042c8111cd4faf8569f397bada552; wall 3537.7 s; IAS15 steps 4373002
+    config base                 2 bodies: rate 0.000000 +/- 0.000000 (jack-knife) arcsec/cy, 8304 passages, 635159 steps; cross-check -0.000000
+    config base+asteroids       2 bodies: rate 0.001242 +/- 0.000000 (jack-knife) arcsec/cy, 8304 passages, 635160 steps; cross-check 0.001242
+    config planets             11 bodies: rate 532.303644 +/- 0.001558 (jack-knife) arcsec/cy, 8304 passages, 1034227 steps; cross-check 532.303644
+    config planets+asteroids   11 bodies: rate 532.304889 +/- 0.001558 (jack-knife) arcsec/cy, 8304 passages, 1034228 steps; cross-check 532.304889
+    config full                11 bodies: rate 532.304907 +/- 0.001558 (jack-knife) arcsec/cy, 8304 passages, 1034228 steps; cross-check 532.304907
+    model (full): N-body model [Newtonian (no PN gauge)]: 393 bodies (11 Major, 346 Minor, 36 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain
+      newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:
+      minor-from-majors [Newtonian (no PN gauge)] acts on [Minor, Major]: reaction on Majors = 1 1;
+      ring-fixed-masses [Newtonian (no PN gauge)] acts on [Major, Minor]:
+      geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64
+    IC source (full): provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit; header.440 CENTER = 0: X/Y/Z (au) and XD/YD/ZD (au/day, day = 86400 s TDB) are SSB-centred states in the ICRF-aligned DE frame at JDEPOC (TDB); suffixes 1, 2, 4-9 are planetary-system barycentres, B the Earth-Moon barycentre, S the Sun, M the Moon relative to the Earth; AU = header AU (km); the XC block is not used; 346 small bodies (0 Major: forces.major_asteroids = none, 346 Minor) placed from REF-003 states from sb441-n373s.bsp (https://ssd.jpl.nasa.gov/ftp/eph/small_bodies/asteroids_de441/sb441-n373s.bsp, sha256 2143113282bfc2b2a0b0b4626125d4f84362339b5a8ae7eea40f4120ca8da10b, retrieved 2026-10-15) at JDEPOC 2440400.5 TDB, Sun-centred ICRF; tools/sample_sb441.py@bcc33205c384ead83c545451c221296f5313927e + the header Sun; KBO ring: 36 fixed masses at 44 au in ECLIPJ2000 (Park et al. 2021 section 2.2; phase and fixed points FerroAstro's, OI-24)
+    N-AST P-add    0.001242 (sigma_rss 0.000000) vs Park17 0.0012: +0.000042 arcsec/cy, margin 0.14 (within), information only (ADR-0014)
+    N-AST P-remove 0.001245 (sigma_rss 0.002203) vs Park17 0.0012: +0.000045 arcsec/cy, margin 0.15 (within), ASSERTED (PHY-019, ADR-0014)
+    PHY-019 N-AST: P-remove 0.001245 arcsec/cy vs 0.0012 +/- 0.0003; frame Park17 mean orbit, epoch JDEPOC 2440400.5, span J2000 +/- 1000 Julian yr, fit quadratic + 14 Table-2 terms, estimator Park2017 (NUM-011): heliocentric perihelion passages (r.v = 0 rising, Lagrange-interpolated samples), perihelion direction referred to a fixed reference plane; longitude projected: angle of the passage position projected on the reference plane; plane Mercury mean-orbit frame (Park et al. 2017): plane normal to pole RA 280.9876 deg, Dec 61.4481 deg (ICRF); y = z x X_ICRF, x = y x z; fit B + varpi_dot*t + Q*t^2 + sum_i (S_i sin nu_i t + C_i cos nu_i t), 14 frequencies [0nM + 2nV (SW92 T2A), 0nM + 1nV (SW92 T2A), 1nM - 2nV (SW92 T2A), 2nM - 3nV (SW92 T2A), 1nM - 3nV (SW92 T2A), 2nM - 4nV (SW92 T2A), 2nM - 5nV (SW92 T2A), 1nM - 2nE (SW92 T2A), 1nM - 4nE (SW92 T2A), 0nM + 3nJ (SW92 T2A), 0nM + 2nJ (SW92 T2A), 0nM + 1nJ (SW92 T2A), 1nM - 2nJ (SW92 T2A), 0nM + 2nS (SW92 T2A)]; t in Julian centuries from J2000.0 TDB; unweighted least squares (Householder QR); 20 jack-knife blocks; passages located in the sampled relative states (Lagrange interpolant); Lagrange order 8; passages in JD 2086295 .. 2816795 TDB; body Mercury relative to Sun
+    KBOs + ring increment: +0.000019 arcsec/cy (reported; Park17 has no KBOs)
+    planets-only 532.303644 arcsec/cy (WP14 full: 532.303644); Clemence 1947 planets-only 531.504 (information only, OI-01, never asserted)
+    PHY-013 N-SUM: full Newtonian 532.304907 arcsec/cy vs 532.3 +/- 0.01: +0.004907, margin 0.491; frame Park17 mean orbit, epoch JDEPOC 2440400.5, span J2000 +/- 1000 Julian yr, fit quadratic + 14 Table-2 terms, estimator Park2017 (NUM-011): heliocentric perihelion passages (r.v = 0 rising, Lagrange-interpolated samples), perihelion direction referred to a fixed reference plane; longitude projected: angle of the passage position projected on the reference plane; plane Mercury mean-orbit frame (Park et al. 2017): plane normal to pole RA 280.9876 deg, Dec 61.4481 deg (ICRF); y = z x X_ICRF, x = y x z; fit B + varpi_dot*t + Q*t^2 + sum_i (S_i sin nu_i t + C_i cos nu_i t), 14 frequencies [0nM + 2nV (SW92 T2A), 0nM + 1nV (SW92 T2A), 1nM - 2nV (SW92 T2A), 2nM - 3nV (SW92 T2A), 1nM - 3nV (SW92 T2A), 2nM - 4nV (SW92 T2A), 2nM - 5nV (SW92 T2A), 1nM - 2nE (SW92 T2A), 1nM - 4nE (SW92 T2A), 0nM + 3nJ (SW92 T2A), 0nM + 2nJ (SW92 T2A), 0nM + 1nJ (SW92 T2A), 1nM - 2nJ (SW92 T2A), 0nM + 2nS (SW92 T2A)]; t in Julian centuries from J2000.0 TDB; unweighted least squares (Householder QR); 20 jack-knife blocks; passages located in the sampled relative states (Lagrange interpolant); Lagrange order 8; passages in JD 2086295 .. 2816795 TDB; body Mercury relative to Sun
+    test nightly_phy013_n_sum_and_asteroid_differential ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3537.70s
+
+
+        SLOW [>3600.000s] (─────) ferroastro-diffrun::nightly_phy014 nightly_phy014_eih_full_rate_with_de440_constants
+        SLOW [>4500.000s] (─────) ferroastro-diffrun::nightly_phy014 nightly_phy014_eih_full_rate_with_de440_constants
+        SLOW [>5400.000s] (─────) ferroastro-diffrun::nightly_phy014 nightly_phy014_eih_full_rate_with_de440_constants
+        SLOW [>6300.000s] (─────) ferroastro-diffrun::nightly_phy014 nightly_phy014_eih_full_rate_with_de440_constants
+        SLOW [>7200.000s] (─────) ferroastro-diffrun::nightly_phy014 nightly_phy014_eih_full_rate_with_de440_constants
+        SLOW [>8100.000s] (─────) ferroastro-diffrun::nightly_phy014 nightly_phy014_eih_full_rate_with_de440_constants
+        SLOW [>9000.000s] (─────) ferroastro-diffrun::nightly_phy014 nightly_phy014_eih_full_rate_with_de440_constants
+        SLOW [>9900.000s] (─────) ferroastro-diffrun::nightly_phy014 nightly_phy014_eih_full_rate_with_de440_constants
+        SLOW [>10800.000s] (─────) ferroastro-diffrun::nightly_phy014 nightly_phy014_eih_full_rate_with_de440_constants
+        SLOW [>11700.000s] (─────) ferroastro-diffrun::nightly_phy014 nightly_phy014_eih_full_rate_with_de440_constants
+        SLOW [>12600.000s] (─────) ferroastro-diffrun::nightly_phy014 nightly_phy014_eih_full_rate_with_de440_constants
+        SLOW [>13500.000s] (─────) ferroastro-diffrun::nightly_phy014 nightly_phy014_eih_full_rate_with_de440_constants
+        SLOW [>14400.000s] (─────) ferroastro-diffrun::nightly_phy014 nightly_phy014_eih_full_rate_with_de440_constants
+        SLOW [>15300.000s] (─────) ferroastro-diffrun::nightly_phy014 nightly_phy014_eih_full_rate_with_de440_constants
+        SLOW [>16200.000s] (─────) ferroastro-diffrun::nightly_phy014 nightly_phy014_eih_full_rate_with_de440_constants
+        SLOW [>17100.000s] (─────) ferroastro-diffrun::nightly_phy014 nightly_phy014_eih_full_rate_with_de440_constants
+        SLOW [>18000.000s] (─────) ferroastro-diffrun::nightly_phy014 nightly_phy014_eih_full_rate_with_de440_constants
+        SLOW [>18900.000s] (─────) ferroastro-diffrun::nightly_phy014 nightly_phy014_eih_full_rate_with_de440_constants
+        SLOW [>19800.000s] (─────) ferroastro-diffrun::nightly_phy014 nightly_phy014_eih_full_rate_with_de440_constants
+        PASS [20697.766s] (11/31) ferroastro-diffrun::nightly_phy014 nightly_phy014_eih_full_rate_with_de440_constants
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    REF-003 states from sb441-n373s.bsp (https://ssd.jpl.nasa.gov/ftp/eph/small_bodies/asteroids_de441/sb441-n373s.bsp, sha256 2143113282bfc2b2a0b0b4626125d4f84362339b5a8ae7eea40f4120ca8da10b, retrieved 2026-10-15) at JDEPOC 2440400.5 TDB, Sun-centred ICRF; tools/sample_sb441.py@bcc33205c384ead83c545451c221296f5313927e
+    JDEPOC 2440400.5; fit window JD 2086295 .. 2816795 TDB; legs -969.570157 yr and 1030.594114 yr
+    2 legs, 32 threads, store <workdir>/wt-fa-audit/crates/ferroastro-diffrun/../../target/diffrun/store-wp23
+    test nightly_phy014_eih_full_rate_with_de440_constants has been running for over 60 seconds
+    **Plan** `wp23-phy014`  
+    **Estimator** Park2017 (NUM-011): heliocentric perihelion passages (r.v = 0 rising, Lagrange-interpolated samples), perihelion direction referred to a fixed reference plane; longitude projected: angle of the passage position projected on the reference plane; plane Mercury mean-orbit frame (Park et al. 2017): plane normal to pole RA 280.9876 deg, Dec 61.4481 deg (ICRF); y = z x X_ICRF, x = y x z; fit B + varpi_dot*t + Q*t^2 + sum_i (S_i sin nu_i t + C_i cos nu_i t), 14 frequencies [0nM + 2nV (SW92 T2A), 0nM + 1nV (SW92 T2A), 1nM - 2nV (SW92 T2A), 2nM - 3nV (SW92 T2A), 1nM - 3nV (SW92 T2A), 2nM - 4nV (SW92 T2A), 2nM - 5nV (SW92 T2A), 1nM - 2nE (SW92 T2A), 1nM - 4nE (SW92 T2A), 0nM + 3nJ (SW92 T2A), 0nM + 2nJ (SW92 T2A), 0nM + 1nJ (SW92 T2A), 1nM - 2nJ (SW92 T2A), 0nM + 2nS (SW92 T2A)]; t in Julian centuries from J2000.0 TDB; unweighted least squares (Householder QR); 20 jack-knife blocks; passages located in the sampled relative states (Lagrange interpolant); Lagrange order 8; passages in JD 2086295 .. 2816795 TDB; body Mercury relative to Sun  
+    **Cross-check** Park2017 (NUM-011): heliocentric perihelion passages (r.v = 0 rising, Lagrange-interpolated samples), perihelion direction referred to a fixed reference plane; longitude projected: angle of the passage position projected on the reference plane; plane Mercury mean-orbit frame (Park et al. 2017): plane normal to pole RA 280.9876 deg, Dec 61.4481 deg (ICRF); y = z x X_ICRF, x = y x z; fit B + varpi_dot*t + Q*t^2 + sum_i (S_i sin nu_i t + C_i cos nu_i t), 14 frequencies [0nM + 2nV (SW92 T2A), 0nM + 1nV (SW92 T2A), 1nM - 2nV (SW92 T2A), 2nM - 3nV (SW92 T2A), 1nM - 3nV (SW92 T2A), 2nM - 4nV (SW92 T2A), 2nM - 5nV (SW92 T2A), 1nM - 2nE (SW92 T2A), 1nM - 4nE (SW92 T2A), 0nM + 3nJ (SW92 T2A), 0nM + 2nJ (SW92 T2A), 0nM + 1nJ (SW92 T2A), 1nM - 2nJ (SW92 T2A), 0nM + 2nS (SW92 T2A)]; t in Julian centuries from J2000.0 TDB; unweighted least squares (Householder QR); 20 jack-knife blocks; passages located on IAS15 dense output (NUM-010 events, r.v rising); Lagrange order 8; passages in JD 2086295 .. 2816795 TDB; body Mercury relative to Sun  
+    **Shared IC hash (base bodies)** `6d875b67c73d8a6973668f9f946e2046d13042c8111cd4faf8569f397bada552`  
+    **Constants** DE440 constants table from de440-header sha256 0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359  
+    **IC epoch** JD 2440400.500000 TDB (shared by every leg)
+
+    | configuration | bodies (NAIF) | ϖ̇ (″/cy) | jack-knife σ | formal σ | Q (″/cy²) | rms (″) | passages | cross-check ϖ̇ | steps |
+    |---|---|---|---|---|---|---|---|---|---|
+    | eih-full | [10, 1, 2, 399, 301, 4, 5, 6, 7, 8, 9] | 575.309161 | 0.001531 | 0.000832 | -0.044761 | 0.4371 | 8304 | 575.309161 | 1034230 |
+
+    | configuration | force model (gauge) and integrator |
+    |---|---|
+    | eih-full | N-body model [PPN isotropic/harmonic]: 393 bodies (11 Major, 346 Minor, 36 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain   newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:   minor-from-majors [Newtonian (no PN gauge)] acts on [Minor, Major]: reaction on Majors = 1 1;   ring-fixed-masses [Newtonian (no PN gauge)] acts on [Major, Minor]:   geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;   eih-1pn (Park et al. 2021 Eq. 27) [PPN isotropic/harmonic] acts on [Major, Minor]: PPN beta = 1 1; PPN gamma = 1 1; c = 299792.458 km/s; RHS a_j fixed-point iterations (Newtonian a_j) = 0 1; time argument TDB (NUM-017) = 1 1; 1PN sums over the tiered interaction graph, all moving bodies (WP22 D1) = 1 1; Minor bodies as 1PN sources (reaction on Majors) = 1 1;   solar-j2-with-reaction [Newtonian (no PN gauge)] acts on [Major]: J2 = 0.00000021961391516529825 1; reference radius = 696000 km; pole x = 0.12235349347232782 1; pole y = -0.42307208364764326 1; pole z = 0.8977971010607901 1;   solar-lense-thirring-with-reaction [PPN isotropic/harmonic] acts on [Major, Minor]: G S = 12680765843106158 km^5/s^3; PPN gamma = 1 1; c^2 = 89875517873.68175 km^2/s^2; pole x = 0.12235349347232782 1; pole y = -0.42307208364764326 1; pole z = 0.8977971010607901 1; reaction on the Sun = 1 1; reaction from Minor bodies = 1 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64 |
+
+    model: N-body model [PPN isotropic/harmonic]: 393 bodies (11 Major, 346 Minor, 36 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain
+      newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:
+      minor-from-majors [Newtonian (no PN gauge)] acts on [Minor, Major]: reaction on Majors = 1 1;
+      ring-fixed-masses [Newtonian (no PN gauge)] acts on [Major, Minor]:
+      geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;
+      eih-1pn (Park et al. 2021 Eq. 27) [PPN isotropic/harmonic] acts on [Major, Minor]: PPN beta = 1 1; PPN gamma = 1 1; c = 299792.458 km/s; RHS a_j fixed-point iterations (Newtonian a_j) = 0 1; time argument TDB (NUM-017) = 1 1; 1PN sums over the tiered interaction graph, all moving bodies (WP22 D1) = 1 1; Minor bodies as 1PN sources (reaction on Majors) = 1 1;
+      solar-j2-with-reaction [Newtonian (no PN gauge)] acts on [Major]: J2 = 0.00000021961391516529825 1; reference radius = 696000 km; pole x = 0.12235349347232782 1; pole y = -0.42307208364764326 1; pole z = 0.8977971010607901 1;
+      solar-lense-thirring-with-reaction [PPN isotropic/harmonic] acts on [Major, Minor]: G S = 12680765843106158 km^5/s^3; PPN gamma = 1 1; c^2 = 89875517873.68175 km^2/s^2; pole x = 0.12235349347232782 1; pole y = -0.42307208364764326 1; pole z = 0.8977971010607901 1; reaction on the Sun = 1 1; reaction from Minor bodies = 1 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64
+    IC source: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit; header.440 CENTER = 0: X/Y/Z (au) and XD/YD/ZD (au/day, day = 86400 s TDB) are SSB-centred states in the ICRF-aligned DE frame at JDEPOC (TDB); suffixes 1, 2, 4-9 are planetary-system barycentres, B the Earth-Moon barycentre, S the Sun, M the Moon relative to the Earth; AU = header AU (km); the XC block is not used; 346 small bodies (0 Major: forces.major_asteroids = none, 346 Minor) placed from REF-003 states from sb441-n373s.bsp (https://ssd.jpl.nasa.gov/ftp/eph/small_bodies/asteroids_de441/sb441-n373s.bsp, sha256 2143113282bfc2b2a0b0b4626125d4f84362339b5a8ae7eea40f4120ca8da10b, retrieved 2026-10-15) at JDEPOC 2440400.5 TDB, Sun-centred ICRF; tools/sample_sb441.py@bcc33205c384ead83c545451c221296f5313927e + the header Sun; KBO ring: 36 fixed masses at 44 au in ECLIPJ2000 (Park et al. 2021 section 2.2; phase and fixed points FerroAstro's, OI-24)
+    IC hash: 9a6657c4e9f2193741cf81c938bc6b4dd125d67208161575a9f34ffe7066ba2e
+    estimator Park2017 (NUM-011): heliocentric perihelion passages (r.v = 0 rising, Lagrange-interpolated samples), perihelion direction referred to a fixed reference plane; longitude projected: angle of the passage position projected on the reference plane; plane Mercury mean-orbit frame (Park et al. 2017): plane normal to pole RA 280.9876 deg, Dec 61.4481 deg (ICRF); y = z x X_ICRF, x = y x z; fit B + varpi_dot*t + Q*t^2 + sum_i (S_i sin nu_i t + C_i cos nu_i t), 14 frequencies [0nM + 2nV (SW92 T2A), 0nM + 1nV (SW92 T2A), 1nM - 2nV (SW92 T2A), 2nM - 3nV (SW92 T2A), 1nM - 3nV (SW92 T2A), 2nM - 4nV (SW92 T2A), 2nM - 5nV (SW92 T2A), 1nM - 2nE (SW92 T2A), 1nM - 4nE (SW92 T2A), 0nM + 3nJ (SW92 T2A), 0nM + 2nJ (SW92 T2A), 0nM + 1nJ (SW92 T2A), 1nM - 2nJ (SW92 T2A), 0nM + 2nS (SW92 T2A)]; t in Julian centuries from J2000.0 TDB; unweighted least squares (Householder QR); 20 jack-knife blocks; passages located in the sampled relative states (Lagrange interpolant); Lagrange order 8; passages in JD 2086295 .. 2816795 TDB; body Mercury relative to Sun; 8304 passages; 1034230 IAS15 steps; wall 20697.8 s
+    PHY-014 EIH-FULL: 575.309161 arcsec/cy (formal 8.3e-4, jack-knife 1.5e-3) vs 575.3093 +/- 0.005: -0.000139, margin 0.028; WP22 prediction 575.30916 (+0.000001); frame Park17 mean orbit, epoch JDEPOC 2440400.5 (TDB), span J2000 +/- 1000 Julian yr, fit quadratic + 14 Table-2 terms, gauge PPN isotropic/harmonic, J2 and solar spin DE440 (no overrides)
+    test nightly_phy014_eih_full_rate_with_de440_constants ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20697.76s
+
+
+        SLOW [>600.000s] (─────) ferroastro-forces::nbody_brouwer nightly_nbody_brouwer_energy_slope_with_solar_j2
+        SLOW [>1200.000s] (─────) ferroastro-forces::nbody_brouwer nightly_nbody_brouwer_energy_slope_with_solar_j2
+        SLOW [>1800.000s] (─────) ferroastro-forces::nbody_brouwer nightly_nbody_brouwer_energy_slope_with_solar_j2
+        SLOW [>2400.000s] (─────) ferroastro-forces::nbody_brouwer nightly_nbody_brouwer_energy_slope_with_solar_j2
+        SLOW [>3000.000s] (─────) ferroastro-forces::nbody_brouwer nightly_nbody_brouwer_energy_slope_with_solar_j2
+        SLOW [>3600.000s] (─────) ferroastro-forces::nbody_brouwer nightly_nbody_brouwer_energy_slope_with_solar_j2
+        SLOW [>4200.000s] (─────) ferroastro-forces::nbody_brouwer nightly_nbody_brouwer_energy_slope_with_solar_j2
+        SLOW [>4800.000s] (─────) ferroastro-forces::nbody_brouwer nightly_nbody_brouwer_energy_slope_with_solar_j2
+        PASS [4890.838s] (12/31) ferroastro-forces::nbody_brouwer nightly_nbody_brouwer_energy_slope_with_solar_j2
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    N-body model [Newtonian (no PN gauge)]: 9 bodies (9 Major, 0 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain
+      newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:
+      solar-j2-with-reaction [Newtonian (no PN gauge)] acts on [Major]: J2 = 0.00000021961391516529825 1; reference radius = 696000 km; pole x = 0.12235349347232782 1; pole y = -0.42307208364764326 1; pole z = 0.8977971010607901 1;
+    test nightly_nbody_brouwer_energy_slope_with_solar_j2 has been running for over 60 seconds
+    1b: 32 runs x 100000 yr, 1010886886 IAS15 steps in total (1.011e9), wall 4891 s; Mercury period 87.9695 d
+      t [yr]        rms dE/E    rms |dP|/S   rms dL/L    rms dE/E(DD eval)  rms dL.k/L   (mean dE/E)
+             2.41   1.054e-15   5.188e-17   2.342e-15   8.088e-17          8.012e-17   (-1.04e-15)
+             3.39   1.633e-16   5.562e-17   2.187e-15   6.150e-17          8.030e-17   (-9.47e-17)
+             4.78   5.233e-16   5.995e-17   1.574e-15   9.770e-17          7.499e-17   (-4.64e-16)
+             6.74   9.014e-16   8.050e-17   3.624e-15   8.180e-17          1.605e-16   (-8.79e-16)
+             9.50   3.834e-16   9.065e-17   4.106e-15   8.930e-17          5.407e-17   (-3.52e-16)
+            13.39   2.179e-16   1.204e-16   6.823e-15   7.363e-17          8.545e-17   (-9.47e-17)
+            18.86   9.125e-16   1.674e-16   9.069e-15   9.865e-17          9.908e-17   (-8.93e-16)
+            26.58   5.208e-16   2.539e-16   1.224e-14   8.215e-17          1.092e-16   (-4.82e-16)
+            37.46   8.237e-16   3.539e-16   1.702e-14   7.734e-17          9.285e-17   (-7.98e-16)
+            52.79   6.825e-16   4.186e-16   2.167e-14   8.722e-17          1.271e-16   (-6.04e-16)
+            74.39   8.150e-16   4.270e-16   3.218e-14   1.046e-16          6.436e-17   (-7.71e-16)
+           104.83   5.916e-16   4.692e-16   4.416e-14   8.272e-17          6.814e-17   (-5.32e-16)
+           147.73   1.132e-15   5.852e-16   6.180e-14   9.311e-17          5.980e-17   (-1.09e-15)
+           208.18   5.215e-16   8.489e-16   8.852e-14   1.053e-16          1.016e-16   (-3.88e-16)
+           293.36   5.844e-16   1.026e-15   1.252e-13   1.079e-16          1.053e-16   (-5.19e-16)
+           413.41   8.277e-16   1.319e-15   1.755e-13   1.042e-16          1.914e-16   (-7.71e-16)
+           582.58   5.518e-16   1.837e-15   2.494e-13   1.084e-16          1.512e-16   (-4.87e-16)
+           820.98   3.918e-16   2.390e-15   3.534e-13   1.165e-16          1.427e-16   (-2.98e-16)
+          1156.94   8.146e-16   3.363e-15   5.005e-13   1.466e-16          6.738e-17   (-7.48e-16)
+          1630.37   8.850e-16   4.708e-15   7.126e-13   1.766e-16          1.188e-16   (-7.48e-16)
+          2297.54   8.456e-16   6.345e-15   1.022e-12   1.947e-16          1.433e-16   (-7.80e-16)
+          3237.72   8.273e-16   9.096e-15   1.469e-12   2.178e-16          1.546e-16   (-6.76e-16)
+          4562.63   4.724e-16   1.274e-14   2.132e-12   2.917e-16          1.450e-16   (-2.03e-16)
+          6429.71   4.276e-16   1.738e-14   3.119e-12   3.348e-16          1.930e-16   (-8.57e-17)
+          9060.82   6.116e-16   2.412e-14   4.610e-12   3.809e-16          1.654e-16   (-3.83e-16)
+         12768.61   6.442e-16   3.296e-14   6.889e-12   4.765e-16          1.768e-16   (-3.52e-16)
+         17993.67   6.924e-16   4.396e-14   1.038e-11   5.112e-16          2.147e-16   (-3.16e-17)
+         25356.87   1.046e-15   6.143e-14   1.562e-11   6.244e-16          2.571e-16   (-7.35e-16)
+         35733.19   8.589e-16   8.913e-14   2.300e-11   6.605e-16          2.705e-16   (-4.51e-16)
+         50355.61   1.587e-15   1.302e-13   3.161e-11   8.144e-16          2.980e-16   (-1.32e-15)
+         70961.69   9.882e-16   1.871e-13   3.791e-11   9.630e-16          3.639e-16   (-3.02e-16)
+        100000.00   1.443e-15   2.383e-13   4.022e-11   1.040e-15          4.224e-16   (-8.03e-16)
+      slopes: energy 0.065 +/- 0.025 (asserted vs 0.5 +/- 0.1); momentum 0.810 +/- 0.015, angular momentum 1.004 +/- 0.011 (reported)
+      post-hoc diagnostics (reported, NOT asserted; added after the first run, IMPLEMENTATION-NOTES WP12): energy of the f64 state evaluated in double-double 0.251 +/- 0.019; L.k (conserved under a fixed-pole J2) 0.134 +/- 0.018
+      energy slope check: Err(ToleranceExceeded(Deviation { id: "NUM023-ENERGY-SLOPE", quantity: "Brouwer-law exponent of the ensemble RMS relative energy error versus time, IAS15 in f64", unit: "1", measured: 0.06509010714911591, expected: 0.5, diff: 0.4349098928508841, allowed: 0.1, tolerance: Tolerance { abs: Some(0.1), rel: None }, provisional: None }))
+      documented-failure bound check: Ok(0.015090107149115906)
+      KNOWN FAILURE (WP12 1b, NEEDS HUMAN REVIEW): the f64-evaluated total-energy error stays on its ~1e-15 evaluation floor for 1e5 yr, so its fitted slope (0.065) does not measure Brouwer growth; NUM-023 is NOT shown for the N-body model by this test
+    test nightly_nbody_brouwer_energy_slope_with_solar_j2 ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4890.81s
+
+
+        PASS [   0.007s] (13/31) ferroastro-viewer::viewer_physics nightly_e7_full_model_over_a_century
+  stdout ───
+
+    running 1 test
+    test nightly_e7_full_model_over_a_century ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+  stderr ───
+    SKIP nightly_e7_full_model_over_a_century: built without embed-header, so System mode has no header.440 initial conditions; run `cargo test -p ferroastro-viewer --features embed-header` with FA_DATA_DIR set (or after `tools/fetch_jpl.py de440-header`)
+
+        FAIL [   0.022s] (14/31) ferroastro-integrators::irk16_checks nightly_irk16_i2_pre_registered_f64_order
+  stdout ───
+
+    running 1 test
+    I2 (f64, superseded, known failure): err16 1.671e-13, err32 1.039e-13, order 0.685
+    test nightly_irk16_i2_pre_registered_f64_order ... FAILED
+
+    failures:
+
+    failures:
+        nightly_irk16_i2_pre_registered_f64_order
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'nightly_irk16_i2_pre_registered_f64_order' (3691207) panicked at crates/ferroastro-integrators/tests/irk16_checks.rs:402:10:
+    called `Result::unwrap()` on an `Err` value: ToleranceExceeded(Deviation { id: "IRK16-OBSERVED-ORDER", quantity: "log2(err_16 / err_32): observed convergence order of IRK16 at step points, position error after 10 orbits of a Mercury-like Kepler orbit with 16 and 32 steps per orbit", unit: "1", measured: 0.6851458495289251, expected: 16.25, diff: 15.564854150471074, allowed: 2.25, tolerance: Tolerance { abs: Some(2.25), rel: None }, provisional: None })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.027s] (15/31) ferroastro-oracle::nightly_oracle_differentials nightly_oracle_clite_swiftest_gr_contribution
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    test nightly_oracle_clite_swiftest_gr_contribution ... FAILED
+
+    failures:
+
+    failures:
+        nightly_oracle_clite_swiftest_gr_contribution
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'nightly_oracle_clite_swiftest_gr_contribution' (3691210) panicked at crates/ferroastro-oracle/tests/nightly_oracle_differentials.rs:119:5:
+    PRECONDITION FAILED (missing oracle series, not a physics result): swiftest/oracle-clite-sun-mercury-tp-newton-252yr, swiftest/oracle-clite-sun-mercury-tp-gr1pn-252yr under <workdir>/wt-fa-audit/crates/ferroastro-oracle/../../target/oracle-out (FA_ORACLE_OUT_DIR); run tools/oracles/nightly.sh, or point FA_ORACLE_OUT_DIR at a complete oracle output directory
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.027s] (16/31) ferroastro-oracle::nightly_oracle_differentials nightly_oracle_padd_venus_same_estimator_every_tool
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    estimator: Park2017 (NUM-011): heliocentric perihelion passages (r.v = 0 rising, Lagrange-interpolated samples), perihelion direction referred to a fixed reference plane; longitude projected: angle of the passage position projected on the reference plane; plane Mercury mean-orbit frame (Park et al. 2017): plane normal to pole RA 280.9876 deg, Dec 61.4481 deg (ICRF); y = z x X_ICRF, x = y x z; fit B + varpi_dot*t + Q*t^2 + sum_i (S_i sin nu_i t + C_i cos nu_i t), 14 frequencies [0nM + 2nV (SW92 T2A), 0nM + 1nV (SW92 T2A), 1nM - 2nV (SW92 T2A), 2nM - 3nV (SW92 T2A), 1nM - 3nV (SW92 T2A), 2nM - 4nV (SW92 T2A), 2nM - 5nV (SW92 T2A), 1nM - 2nE (SW92 T2A), 1nM - 4nE (SW92 T2A), 0nM + 3nJ (SW92 T2A), 0nM + 2nJ (SW92 T2A), 0nM + 1nJ (SW92 T2A), 1nM - 2nJ (SW92 T2A), 0nM + 2nS (SW92 T2A)]; t in Julian centuries from J2000.0 TDB; unweighted least squares (Householder QR); 20 jack-knife blocks; passages located in the sampled relative states (Lagrange interpolant); Lagrange order 8; passages in JD 2440430.5 .. 3170870.5 TDB; body Mercury relative to Sun
+    test nightly_oracle_padd_venus_same_estimator_every_tool ... FAILED
+
+    failures:
+
+    failures:
+        nightly_oracle_padd_venus_same_estimator_every_tool
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'nightly_oracle_padd_venus_same_estimator_every_tool' (3691209) panicked at crates/ferroastro-oracle/tests/nightly_oracle_differentials.rs:119:5:
+    PRECONDITION FAILED (missing oracle series, not a physics result): swiftest/oracle-padd-sun-mercury-2000yr, swiftest/oracle-padd-sun-mercury-venus-2000yr, mercury6/oracle-padd-sun-mercury-2000yr, mercury6/oracle-padd-sun-mercury-venus-2000yr, rebound/oracle-padd-sun-mercury-2000yr, rebound/oracle-padd-sun-mercury-venus-2000yr under <workdir>/wt-fa-audit/crates/ferroastro-oracle/../../target/oracle-out (FA_ORACLE_OUT_DIR); run tools/oracles/nightly.sh, or point FA_ORACLE_OUT_DIR at a complete oracle output directory
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.023s] (17/31) ferroastro-oracle::nightly_stage_c nightly_stage_c_gr_contribution_reboundx_vs_ferroastro
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    estimator (every tool): Park2017 (NUM-011): heliocentric perihelion passages (r.v = 0 rising, Lagrange-interpolated samples), perihelion direction referred to a fixed reference plane; longitude projected: angle of the passage position projected on the reference plane; plane Mercury mean-orbit frame (Park et al. 2017): plane normal to pole RA 280.9876 deg, Dec 61.4481 deg (ICRF); y = z x X_ICRF, x = y x z; fit B + varpi_dot*t + Q*t^2 + sum_i (S_i sin nu_i t + C_i cos nu_i t), 14 frequencies [0nM + 2nV (SW92 T2A), 0nM + 1nV (SW92 T2A), 1nM - 2nV (SW92 T2A), 2nM - 3nV (SW92 T2A), 1nM - 3nV (SW92 T2A), 2nM - 4nV (SW92 T2A), 2nM - 5nV (SW92 T2A), 1nM - 2nE (SW92 T2A), 1nM - 4nE (SW92 T2A), 0nM + 3nJ (SW92 T2A), 0nM + 2nJ (SW92 T2A), 0nM + 1nJ (SW92 T2A), 1nM - 2nJ (SW92 T2A), 0nM + 2nS (SW92 T2A)]; t in Julian centuries from J2000.0 TDB; unweighted least squares (Householder QR); 20 jack-knife blocks; passages located in the sampled relative states (Lagrange interpolant); Lagrange order 8; passages in JD 2086295 .. 2816795 TDB; body Mercury relative to Sun
+    test nightly_stage_c_gr_contribution_reboundx_vs_ferroastro ... FAILED
+
+    failures:
+
+    failures:
+        nightly_stage_c_gr_contribution_reboundx_vs_ferroastro
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'nightly_stage_c_gr_contribution_reboundx_vs_ferroastro' (3691213) panicked at crates/ferroastro-oracle/tests/nightly_stage_c.rs:224:5:
+    PRECONDITION FAILED (missing oracle series, not a physics result): rebound/oracle-c-sun-mercury-newton-back, rebound/oracle-c-sun-mercury-newton-fwd, rebound/oracle-c-sun-mercury-eih-back, rebound/oracle-c-sun-mercury-eih-fwd, rebound/oracle-c-sun-mercury-gr1pn-back, rebound/oracle-c-sun-mercury-gr1pn-fwd, rebound/oracle-c-planets-moon-newton-back, rebound/oracle-c-planets-moon-newton-fwd, rebound/oracle-c-planets-moon-eih-back, rebound/oracle-c-planets-moon-eih-fwd under <workdir>/wt-fa-audit/crates/ferroastro-oracle/../../target/oracle-out (FA_ORACLE_OUT_DIR); run tools/oracles/nightly.sh, or point FA_ORACLE_OUT_DIR at a complete oracle output directory
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.053s] (18/31) ferroastro-integrators::irk16_checks nightly_irk16_i2b_pre_registered_dd_order
+  stdout ───
+
+    running 1 test
+    I2b (DD, superseded, known failure): err12 1.623e-14, err16 5.459e-16, order 11.791
+    test nightly_irk16_i2b_pre_registered_dd_order ... FAILED
+
+    failures:
+
+    failures:
+        nightly_irk16_i2b_pre_registered_dd_order
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.05s
+
+  stderr ───
+
+    thread 'nightly_irk16_i2b_pre_registered_dd_order' (3691205) panicked at crates/ferroastro-integrators/tests/irk16_checks.rs:422:10:
+    called `Result::unwrap()` on an `Err` value: ToleranceExceeded(Deviation { id: "IRK16-OBSERVED-ORDER-DD", quantity: "observed convergence order of IRK16 in double-double at step points: minus the least-squares slope of ln(err) against ln(N) for N = 24, 32, 40, 48 steps per orbit, err the position error after 10 orbits of a Mercury-like Kepler orbit (e = 0.2056, GM = a = 1) (check I2c; the registered I2b design was the pair N = 12, 16)", unit: "1", measured: 11.79131228864861, expected: 16.25, diff: 4.45868771135139, allowed: 2.25, tolerance: Tolerance { abs: Some(2.25), rel: None }, provisional: None })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.356s] (19/31) ferroastro-integrators::irk16_checks nightly_irk16_compensation_gain_pre_registered
+  stdout ───
+
+    running 1 test
+    X2 (pre-registered): |r - r_DD| compensated 1.749e-12, plain 3.467e-12, ratio 1.9820
+    test nightly_irk16_compensation_gain_pre_registered ... FAILED
+
+    failures:
+
+    failures:
+        nightly_irk16_compensation_gain_pre_registered
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.35s
+
+  stderr ───
+
+    thread 'nightly_irk16_compensation_gain_pre_registered' (3691208) panicked at crates/ferroastro-integrators/tests/irk16_checks.rs:489:5:
+    IRK16-COMPENSATION-GAIN-MIN: ratio 1.9819911479795123 < 3
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        PASS [  11.327s] (20/31) ferroastro-ladder::num023_brouwer nightly_num023_forward_backward_reversibility
+  stdout ───
+
+    running 1 test
+    NUM-023 reversibility: 1000 orbits forward (76430 steps) and back: |dr| = 8.581e-5 km, |dr|/|r0| = 1.230e-12 (reported; no acceptance value in NUM-023)
+    test nightly_num023_forward_backward_reversibility ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 11.32s
+
+
+        PASS [  26.547s] (21/31) ferroastro-ladder::num023_brouwer nightly_num023_brouwer_slopes_ias15_f64
+  stdout ───
+
+    running 1 test
+    NUM-023 ensemble: 64 runs x 2000 orbits, 9783718 IAS15 steps in total, wall 26.5 s; IAS15 epsilon = 1e-9, safety = 0.25, pc_tolerance = 1e-16
+      t [orbits]   rms dE/E      rms dL/L      rms d(lambda) [rad]   (ensemble means: dE/E, dL/L, d(lambda))
+            10.0   4.266e-16   1.744e-16   2.477e-14   (-1.15e-17, +2.04e-17, +3.66e-15)
+            12.6   3.990e-16   1.877e-16   3.451e-14   (+3.69e-17, -2.04e-17, +8.55e-15)
+            15.9   4.473e-16   1.967e-16   4.620e-14   (+6.92e-17, -2.25e-17, +9.77e-15)
+            20.0   4.943e-16   2.216e-16   5.881e-14   (-4.61e-17, +8.17e-18, +1.03e-14)
+            25.1   6.258e-16   2.368e-16   7.597e-14   (+1.15e-17, -1.23e-17, +4.44e-16)
+            31.6   5.804e-16   2.609e-16   1.029e-13   (+4.61e-18, -2.65e-17, +2.22e-15)
+            39.8   6.206e-16   2.588e-16   1.385e-13   (+5.99e-17, -3.06e-17, +8.33e-15)
+            50.2   6.432e-16   3.087e-16   1.933e-13   (+5.53e-17, -6.13e-18, +4.77e-15)
+            63.1   6.817e-16   2.954e-16   2.461e-13   (+4.61e-17, -1.02e-17, +1.54e-14)
+            79.5   8.040e-16   3.168e-16   3.336e-13   (+2.77e-17, -1.63e-17, +3.29e-14)
+           100.1   8.773e-16   3.594e-16   4.518e-13   (+7.84e-17, -2.45e-17, +6.77e-14)
+           126.0   1.012e-15   3.989e-16   6.401e-13   (+6.23e-17, -2.45e-17, +8.42e-14)
+           158.7   1.094e-15   4.551e-16   8.872e-13   (-7.61e-17, +6.54e-17, +9.60e-14)
+           199.8   1.216e-15   5.112e-16   1.266e-12   (-2.08e-17, +1.02e-17, +2.16e-13)
+           251.6   1.405e-15   5.767e-16   1.845e-12   (-2.31e-18, +1.63e-17, +2.32e-13)
+           316.7   1.507e-15   6.784e-16   2.582e-12   (-6.92e-18, +3.27e-17, +2.39e-13)
+           398.8   1.641e-15   7.897e-16   3.660e-12   (-6.23e-17, +9.39e-17, -3.73e-14)
+           502.1   2.049e-15   1.017e-15   5.142e-12   (-6.69e-17, +1.06e-16, -8.04e-14)
+           632.1   2.304e-15   1.181e-15   7.529e-12   (-2.54e-16, +1.65e-16, -2.71e-13)
+           795.9   2.580e-15   1.349e-15   1.082e-11   (-1.18e-16, +1.08e-16, +8.88e-16)
+          1002.1   2.723e-15   1.359e-15   1.528e-11   (-3.41e-16, +1.65e-16, -4.50e-13)
+          1261.7   2.985e-15   1.557e-15   2.081e-11   (-4.40e-16, +2.29e-16, -9.38e-13)
+          1588.5   3.551e-15   1.853e-15   2.924e-11   (-6.62e-16, +3.35e-16, -3.00e-12)
+          2000.0   3.717e-15   1.930e-15   4.107e-11   (-7.63e-16, +3.72e-16, -5.60e-12)
+      slopes: energy 0.436 +/- 0.011, angular momentum 0.477 +/- 0.017 (reported), phase 1.411 +/- 0.014 (formal 1-sigma)
+      energy slope check: Ok(0.06417908725724858)
+      phase slope check: Ok(0.08911148112704348)
+    test nightly_num023_brouwer_slopes_ias15_f64 ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 26.54s
+
+
+        FAIL [  47.673s] (22/31) ferroastro-propagate::abm_runs nightly_abm_vs_ias15_forty_year_mercury_bound
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    B2: abm-sun-planets-moon-eih-40yr vs IAS15 (eps 1e-9), 40 yr, 41 samples + final state; ABM 233760 steps / 468661 evaluations in 25.3 s, IAS15 20683 steps / 472540 evaluations in 15.4 s
+      body   10: max |dr| (SSB) 4.935671e-8 km
+      body    1: max |dr| (SSB) 2.073811e-3 km
+      body    2: max |dr| (SSB) 2.110929e-4 km
+      body  399: max |dr| (SSB) 2.019700e-5 km
+      body  301: max |dr| (SSB) 3.789483e-4 km
+      body    4: max |dr| (SSB) 1.047387e-5 km
+      body    5: max |dr| (SSB) 3.306683e-5 km
+      body    6: max |dr| (SSB) 3.203094e-5 km
+      body    7: max |dr| (SSB) 1.196410e-5 km
+      body    8: max |dr| (SSB) 4.709899e-6 km
+      Moon - Earth: max |dr| 3.794738e-4 km
+      plain-sum ABM13 PECEC: Mercury vs IAS15 5.154164e-4 km, vs compensated ABM 1.753076e-3 km; Moon - Earth vs IAS15 3.613836e-4 km (reported)
+    B2: Mercury max |dr| 2.073811e-3 km (bound 0.001 km, PROVISIONAL)
+    test nightly_abm_vs_ias15_forty_year_mercury_bound ... FAILED
+
+    failures:
+
+    failures:
+        nightly_abm_vs_ias15_forty_year_mercury_bound
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 47.66s
+
+  stderr ───
+
+    thread 'nightly_abm_vs_ias15_forty_year_mercury_bound' (3691219) panicked at crates/ferroastro-propagate/tests/abm_runs.rs:277:24:
+    called `Result::unwrap()` on an `Err` value: ToleranceExceeded(Deviation { id: "ABM-VS-IAS15-MERCURY-40YR-DR", quantity: "max over yearly samples of Mercury's barycentric |r_ABM - r_IAS15|, EIH Sun + 8 planets + geocentric Moon from header.440 at JDEPOC, 40 Julian years, ABM13 PECEC h = 1/16 d compensated f64 vs IAS15 (epsilon 1e-9) f64", unit: "km", measured: 0.0020738112873847666, expected: 0.0, diff: 0.0020738112873847666, allowed: 0.001, tolerance: Tolerance { abs: Some(0.001), rel: None }, provisional: None })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        PASS [  78.111s] (23/31) ferroastro-propagate::nightly_wh_irk16 nightly_wh_vs_swiftest_whm_stage_a
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    S1: WH h = 1/128 d, corrector 0 (49.2 s): max heliocentric |dr| over 100 yr (km)
+      vs Swiftest WHM golden: 1 0.3935, 2 0.1183, 3 0.3116, 4 0.4627, 5 1.4486, 6 1.4642, 7 1.0336, 8 0.7109
+      vs FerroAstro IAS15: 1 0.0986, 2 0.0205, 3 0.0147, 4 0.0189, 5 0.0051, 6 0.0017, 7 0.0011, 8 0.0008
+    test nightly_wh_vs_swiftest_whm_stage_a has been running for over 60 seconds
+    S1: WH h = 1/128 d, corrector 11 (24.2 s): max heliocentric |dr| over 100 yr (km)
+      vs Swiftest WHM golden: 1 0.4783, 2 0.1084, 3 0.2847, 4 0.4455, 5 1.4491, 6 1.4641, 7 1.0335, 8 0.7109
+      vs FerroAstro IAS15: 1 0.0166, 2 0.0304, 3 0.0122, 4 0.0361, 5 0.0056, 6 0.0017, 7 0.0013, 8 0.0008
+    test nightly_wh_vs_swiftest_whm_stage_a ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 78.10s
+
+
+        PASS [  83.712s] (24/31) ferroastro-ladder::num023_brouwer nightly_num023_long_ensemble_brouwer_slopes_ias15_f64
+  stdout ───
+
+    running 1 test
+    test nightly_num023_long_ensemble_brouwer_slopes_ias15_f64 has been running for over 60 seconds
+    NUM-023 ensemble: 32 runs x 20000 orbits, 48915142 IAS15 steps in total, wall 83.7 s; IAS15 epsilon = 1e-9, safety = 0.25, pc_tolerance = 1e-16
+      t [orbits]   rms dE/E      rms dL/L      rms d(lambda) [rad]   (ensemble means: dE/E, dL/L, d(lambda))
+            10.0   4.458e-16   1.834e-16   2.814e-14   (-2.77e-17, +4.49e-17, +2.89e-15)
+            13.9   5.275e-16   1.933e-16   4.494e-14   (-4.61e-18, -3.27e-17, +6.44e-15)
+            19.4   5.703e-16   2.252e-16   6.454e-14   (+1.48e-16, -3.68e-17, +1.04e-14)
+            27.0   5.132e-16   2.067e-16   1.018e-13   (-1.38e-17, +8.17e-18, -4.44e-16)
+            37.5   5.497e-16   2.311e-16   1.443e-13   (-7.38e-17, -1.63e-17, +2.66e-15)
+            52.2   7.959e-16   3.697e-16   2.228e-13   (-8.76e-17, +4.90e-17, +9.33e-15)
+            72.6   9.502e-16   4.223e-16   3.602e-13   (-1.06e-16, +4.08e-17, +8.88e-16)
+           101.1   9.971e-16   4.775e-16   5.950e-13   (-1.80e-16, +8.58e-17, -2.00e-14)
+           140.7   1.054e-15   5.233e-16   9.352e-13   (-1.52e-16, +8.58e-17, -9.26e-14)
+           195.8   1.434e-15   6.453e-16   1.463e-12   (-3.14e-16, +7.35e-17, -1.37e-13)
+           272.4   1.475e-15   7.211e-16   2.337e-12   (-2.67e-16, +1.06e-16, -2.58e-13)
+           379.1   2.023e-15   8.725e-16   3.826e-12   (-1.57e-16, +1.47e-16, -6.34e-13)
+           527.6   2.194e-15   1.031e-15   6.287e-12   (-3.78e-16, +1.59e-16, -1.01e-12)
+           734.2   2.335e-15   1.147e-15   9.915e-12   (-5.72e-16, +2.53e-16, -1.44e-12)
+          1021.7   3.249e-15   1.410e-15   1.642e-11   (-7.84e-17, -1.63e-17, -2.09e-12)
+          1421.8   3.788e-15   1.638e-15   2.887e-11   (-1.25e-16, +1.72e-16, -1.69e-12)
+          1978.6   4.012e-15   1.872e-15   4.797e-11   (-9.78e-16, +4.94e-16, -4.53e-12)
+          2753.5   5.177e-15   2.378e-15   7.915e-11   (-1.95e-15, +9.39e-16, -1.65e-11)
+          3831.9   6.127e-15   2.888e-15   1.285e-10   (-1.73e-15, +9.56e-16, -3.61e-11)
+          5332.6   7.103e-15   3.271e-15   2.113e-10   (-1.16e-15, +6.70e-16, -5.12e-11)
+          7421.0   7.258e-15   3.412e-15   3.325e-10   (-3.27e-16, +4.21e-16, -6.80e-11)
+         10327.2   8.588e-15   4.116e-15   5.083e-10   (-5.03e-16, +4.90e-16, -7.99e-11)
+         14371.7   1.214e-14   5.589e-15   8.522e-10   (+1.42e-15, -8.99e-17, -6.70e-11)
+         20000.0   1.512e-14   7.135e-15   1.455e-9   (+2.96e-15, -8.99e-16, +2.47e-11)
+      slopes: energy 0.466 +/- 0.011, angular momentum 0.485 +/- 0.009 (reported), phase 1.442 +/- 0.009 (formal 1-sigma)
+      energy slope check: Ok(0.034157721850074374)
+      phase slope check: Ok(0.05775191315322159)
+    test nightly_num023_long_ensemble_brouwer_slopes_ias15_f64 ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 83.71s
+
+
+        PASS [  91.644s] (25/31) ferroastro-propagate::abm_runs nightly_abm_vs_ias15_forty_years_in_double_double
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    test nightly_abm_vs_ias15_forty_years_in_double_double has been running for over 60 seconds
+      ABM f64: 233760 steps, 41 samples; model:  ABM13 PECEC (DP8 start-up at h/8, compensated state update), h = 0.0625 d, f64
+      ABM DD: 233760 steps, 41 samples; model:  ABM13 PECEC (DP8 start-up at h/8, compensated state update), h = 0.0625 d, double-double
+      IAS15 f64: 20683 steps, 41 samples; model:  IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64
+      IAS15 DD: 20683 steps, 41 samples; model:  IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, double-double
+    B2d: Mercury max |dr| over 40 yr: ABM_DD vs IAS15_DD 1.277943e-12 km; ABM f64 vs ABM_DD 2.171551e-3 km; IAS15 f64 vs IAS15_DD 9.773965e-5 km; (B2, f64 vs f64: 2.073811e-3 km)
+    test nightly_abm_vs_ias15_forty_years_in_double_double ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 91.64s
+
+
+        PASS [  99.727s] (26/31) ferroastro-propagate::nightly_wh_irk16 nightly_irk16_forward_backward_1000_years_and_vs_ias15
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    test nightly_irk16_forward_backward_1000_years_and_vs_ias15 has been running for over 60 seconds
+    I4/I5: Sun + 8 planets (IC hash 145ecfd104ce14710b872b8f73da28889ee2f610b277a0201ab912e30e2f75b8), IRK16 h = 2 d, 182625 steps each way (48.1 s forward; 800739 iterations, 4.38/step, capped 0), IAS15 1000 yr (317636 steps, 23.0 s):
+      forward then back |r - r0| (km): [(10, 4.8174604930438944e-8), (1, 0.16519493810158586), (2, 0.011673949015984795), (3, 0.002293425030343978), (4, 0.00023348937548605295), (5, 7.650233517803879e-6), (6, 3.390609838217122e-5), (7, 7.211580879909912e-6), (8, 6.743495761743046e-7)]
+      IRK16 - IAS15 at 1000 yr |dr| (km): [(10, 9.126680954071138e-8), (1, 0.10601851953310262), (2, 0.0013566115965235447), (3, 0.004004836827253236), (4, 0.0006874040866129249), (5, 6.093804682673045e-5), (6, 4.950321172175299e-5), (7, 2.2899356737492735e-6), (8, 8.344650268554688e-7)]
+      Mercury: back 1.6519e-1 km (bound 3), vs IAS15 1.0602e-1 km (bound 1)
+    test nightly_irk16_forward_backward_1000_years_and_vs_ias15 ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 99.72s
+
+
+        SLOW [>300.000s] (─────) ferroastro-forces::nightly_num009_tier_cost nightly_num009_tiered_minor_bodies_cost
+        SLOW [>300.000s] (─────) ferroastro-propagate::nightly_wh_irk16 nightly_wh_energy_bounded_over_a_million_years
+        SLOW [>300.000s] (─────) ferroastro-propagate::nightly_abm_subbotin nightly_abm_subbotin_configuration_roundoff_vs_double_double
+        PASS [ 314.867s] (27/31) ferroastro-propagate::nightly_wh_irk16 nightly_wh_energy_bounded_over_a_million_years
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    test nightly_wh_energy_bounded_over_a_million_years has been running for over 60 seconds
+    W4: Sun + 8 planets (IC hash 145ecfd104ce14710b872b8f73da28889ee2f610b277a0201ab912e30e2f75b8), WH Jacobi h = 365.25/90 d, 1000000 yr (90000000 steps, 314.8 s wall, 3.498 us/step), energy every 100 yr (10001 samples):
+      uncorrected: max |dE/E| 1.173e-9 (bound 1e-8); slope -2.986e-18 +/- 7.5e-18 (formal) per yr; |b|T/(max-min) = 0.0017 (bound 0.1); max first tenth 9.403e-10, last tenth 9.264e-10
+      corrected (order 11): max |dE/E| 3.060e-12; slope 4.807e-19 +/- 1.3e-20 per yr; |b|T/(max-min) = 0.1083; max first tenth 1.786e-12, last tenth 2.084e-12
+      stats WhStats { steps: 90000000, force_evaluations: 90100010 }; series in target/wp29/w4-energy.csv
+    test nightly_wh_energy_bounded_over_a_million_years ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 314.86s
+
+
+        SLOW [>600.000s] (─────) ferroastro-forces::nightly_num009_tier_cost nightly_num009_tiered_minor_bodies_cost
+        SLOW [>600.000s] (─────) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_subbotin_table1_mixed_mode
+        SLOW [>600.000s] (─────) ferroastro-propagate::nightly_abm_subbotin nightly_abm_subbotin_configuration_roundoff_vs_double_double
+        SLOW [>900.000s] (─────) ferroastro-propagate::nightly_abm_subbotin nightly_abm_subbotin_configuration_roundoff_vs_double_double
+        SLOW [>900.000s] (─────) ferroastro-forces::nightly_num009_tier_cost nightly_num009_tiered_minor_bodies_cost
+        PASS [ 904.200s] (28/31) ferroastro-forces::nightly_num009_tier_cost nightly_num009_tiered_minor_bodies_cost
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    REF-003 states from sb441-n373s.bsp (https://ssd.jpl.nasa.gov/ftp/eph/small_bodies/asteroids_de441/sb441-n373s.bsp, sha256 2143113282bfc2b2a0b0b4626125d4f84362339b5a8ae7eea40f4120ca8da10b, retrieved 2026-10-15) at JDEPOC 2440400.5 TDB, Sun-centred ICRF; tools/sample_sb441.py@bcc33205c384ead83c545451c221296f5313927e
+    16 Majors: the 11 DE440 majors + asteroids [2000001, 2000004, 2000002, 2000010, 2000511] (largest header GMs); 338 Minor
+    A: 16 Major                             16 bodies: 5172 steps, median 3.497 s of [1.854, 3.090, 3.497, 4.371, 6.222] (676.2 us/step)
+    test nightly_num009_tiered_minor_bodies_cost has been running for over 60 seconds
+    B: 16 Major + 338 Minor (tiered)       354 bodies: 5172 steps, median 41.926 s of [20.305, 25.090, 41.926, 43.894, 58.058] (8106.4 us/step)
+    C: 354 Major (all-mutual)              354 bodies: 5174 steps, median 128.709 s of [114.256, 117.725, 128.709, 153.322, 181.853] (24876.1 us/step)
+    2a NUM-009 B/A = 11.99 (per step 11.99); 2b B/C = 0.326 (per step 0.326); bodies 16/354/354; labels A: 16 Major/B: 16 Major + 338 Minor (tiered)/C: 354 Major (all-mutual)
+    2a: B/A = 11.99 (reported only, NUM-009 revised 2026-11-11)
+    test nightly_num009_tiered_minor_bodies_cost ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 904.19s
+
+
+        SLOW [>1200.000s] (─────) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_subbotin_table1_mixed_mode
+        SLOW [>1200.000s] (─────) ferroastro-propagate::nightly_abm_subbotin nightly_abm_subbotin_configuration_roundoff_vs_double_double
+        SLOW [>1500.000s] (─────) ferroastro-propagate::nightly_abm_subbotin nightly_abm_subbotin_configuration_roundoff_vs_double_double
+        SLOW [>1800.000s] (─────) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_tiering_double_double
+        SLOW [>1800.000s] (─────) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_subbotin_table1_mixed_mode
+ TERMINATING [>1800.000s] (─────) ferroastro-propagate::nightly_abm_subbotin nightly_abm_subbotin_configuration_roundoff_vs_double_double
+     TIMEOUT [1800.008s] (29/31) ferroastro-propagate::nightly_abm_subbotin nightly_abm_subbotin_configuration_roundoff_vs_double_double
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    B3 (major bodies): WP24: Sun + 8 planets + Moon, EIH 1PN, header.440 ICs, 40 yr, ABM13 PECEC h = 1/16 d, f64
+    test nightly_abm_subbotin_configuration_roundoff_vs_double_double has been running for over 60 seconds
+      ran abm-sun-planets-moon-eih-40yr [abm dd] in 80.8 s: 233760 steps, 468661 evaluations, final t = 40.000000 yr
+      ran abm-sun-planets-moon-eih-40yr [abm f64] in 6.1 s: 233760 steps, 468661 evaluations, final t = 40.000000 yr
+      ran abm-sun-planets-moon-eih-40yr [abm f64, plain sums] in 4.3 s: 233760 steps, 468661 evaluations, final t = 40.000000 yr
+      ran abm-sun-planets-moon-eih-40yr [ias15 dd] in 50.0 s: 20683 steps, 596566 evaluations, final t = 40.000000 yr
+      ran abm-sun-planets-moon-eih-40yr [ias15 f64] in 4.7 s: 20683 steps, 472540 evaluations, final t = 40.000000 yr
+      max |dr| over 40 yr (km)                        Mercury           Mars     Moon-Earth
+      ABM f64 compensated - ABM DD                2.171550e-3    2.941316e-5    3.789125e-4
+      ABM f64 plain - ABM DD                      5.439269e-4    2.576074e-3    3.608223e-4
+      IAS15 f64 - IAS15 DD                        9.773860e-5    2.122157e-5    5.813391e-7
+      ABM DD - IAS15 DD (method)                 1.277943e-12   2.336417e-19   6.668525e-11
+      ABM f64 compensated - IAS15 f64 (B2)        2.073811e-3    1.047387e-5    3.794738e-4
+      ABM f64 plain - IAS15 f64                   5.154164e-4    2.596560e-3    3.613836e-4
+      IAS15 f64 - ABM DD                          9.773860e-5    2.122157e-5    5.812847e-7
+    B3 (+ 343 Minor bodies): WP24: Sun + 8 planets + Moon, EIH 1PN, header.440 ICs, 40 yr, ABM13 PECEC h = 1/16 d, f64 + 343 Minor bodies (REF-003)
+
+    (test timed out)
+
+        SLOW [>2400.000s] (─────) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_subbotin_table1_mixed_mode
+        SLOW [>3000.000s] (─────) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_subbotin_table1_mixed_mode
+        SLOW [>3600.000s] (─────) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_tiering_double_double
+        SLOW [>3600.000s] (─────) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_subbotin_table1_mixed_mode
+        SLOW [>4200.000s] (─────) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_subbotin_table1_mixed_mode
+        FAIL [4405.407s] (30/31) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_subbotin_table1_mixed_mode
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    REF-003 states: REF-003 states from sb441-n373s.bsp (https://ssd.jpl.nasa.gov/ftp/eph/small_bodies/asteroids_de441/sb441-n373s.bsp, sha256 2143113282bfc2b2a0b0b4626125d4f84362339b5a8ae7eea40f4120ca8da10b, retrieved 2026-10-15) at JDEPOC 2440400.5 TDB, Sun-centred ICRF; tools/sample_sb441.py@bcc33205c384ead83c545451c221296f5313927e
+    WP25 reference: WP25: 16 EIH Majors (EPM2021 set) + 338 Minor asteroids, header.440 + REF-003, relativistic SSB, ABM13 PECEC h = 1/16 d, 40 yr, mixed DD (354 bodies, IC hash 4e2523b61a2ceed3409df7441c90c38c89c9198141039acd22e56c7e6e7e7a87)
+    test nightly_wp25_subbotin_table1_mixed_mode has been running for over 60 seconds
+      ran f64 plain: 144.0 s, 233760 steps, 468661 evaluations
+      ran f64 compensated: 148.5 s, 233760 steps, 468661 evaluations
+      ran mixed: 256.3 s, 233760 steps, 468661 evaluations
+      ran double-double: 718.2 s, 233760 steps, 468661 evaluations
+      all-mutual segment 1 done at 965.1 s
+      all-mutual segment 2 done at 1984.7 s
+      all-mutual segment 3 done at 3061.9 s
+      all-mutual segment 4 done at 4387.0 s
+      mixed model:   eih-1pn (Park et al. 2021 Eq. 27) [PPN isotropic/harmonic] acts on [Major]: PPN beta = 1 1; PPN gamma = 1 1; c = 299792.458 km/s; RHS a_j fixed-point iterations (Newtonian a_j) = 0 1; time argument TDB (NUM-017) = 1 1; 1PN sums over the Major bodies only (eih_scope = majors, EPM2021) = 1 1; Minor bodies as 1PN sources (reaction on Majors) = 1 1;; ABM13 PECEC (DP8 start-up at h/8, compensated state update), h = 0.0625 d, mixed (NUM-007): double-double state, integrator sums and coefficients, f64 force terms with compensated accumulation into double-double
+      all-mutual model: N-body model [PPN isotropic/harmonic]: 354 bodies (354 Major, 0 Minor, 0 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain
+      all-mutual: 4 segment(s) of 10 yr in this call
+    Table 1 (max over 40 yr vs the full double-double run, m; Moon geocentric):
+                                  Mercury         Mars         Moon   wall (s)
+      f64 plain                  3.2461e0    8.8889e-1    4.3489e-1      144.0
+      f64 compensated            2.1064e0    5.8987e-2    3.8404e-1      148.5
+      mixed (NUM-007)           9.3124e-3    5.2171e-4    4.7062e-4      256.3
+      double-double                 truth        truth        truth      718.2
+      Subbotin et al. 2023 Table 1: f64 2.47 / 0.7 / 0.28 m (81 s); mixed 8.4 / 0.44 / 1.2 mm (246 s); double-double 32 min (two-way integration, EPM2021 model)
+    N3 barycentre drift max |b(t)| over 40 yr: DD 2.9173e-6 m, mixed 2.9251e-6 m, f64 plain 4.0531e-4 m (Subbotin: 3.14 um, 2.6 um, 0.5 mm)
+    N4 tiering (epm2021 vs all-mutual, both mixed), max over 40 yr:
+      Mercury  |tiered - all| = 1.3829e-2 m; mixed round-off 9.3124e-3 m; UNRESOLVED
+      Venus    |tiered - all| = 2.2045e-3 m; mixed round-off 1.8516e-3 m; resolvable
+      Earth    |tiered - all| = 1.8108e-3 m; mixed round-off 4.6238e-3 m; UNRESOLVED
+      Mars     |tiered - all| = 2.1654e-2 m; mixed round-off 5.2171e-4 m; resolvable
+      Jupiter  |tiered - all| = 6.1693e-4 m; mixed round-off 1.1071e-4 m; resolvable
+      Saturn   |tiered - all| = 1.1501e-4 m; mixed round-off 1.8412e-5 m; resolvable
+      Uranus   |tiered - all| = 5.2333e-5 m; mixed round-off 3.9762e-6 m; resolvable
+      Neptune  |tiered - all| = 1.3341e-5 m; mixed round-off 1.4539e-6 m; resolvable
+      Pluto    |tiered - all| = 1.3708e-5 m; mixed round-off 3.3005e-6 m; resolvable
+      Moon     |tiered - all| = 1.0009e-3 m; mixed round-off 4.7062e-4 m; UNRESOLVED
+      wall time of the all-mutual mixed run (this call): 4387.0 s
+      PASS EPH-MIXED-MERCURY-40YR-KM: 9.3124e-6 km (|deviation| 9.312e-6)
+      PASS EPH-F64-MERCURY-40YR-BAND-KM: 3.2461e-3 km (|deviation| 1.154e-3)
+      PASS EPH-MIXED-MOON-40YR-KM: 4.7062e-7 km (|deviation| 4.706e-7)
+      PASS EPH-SSB-DRIFT-40YR-KM: 2.9173e-9 km (|deviation| 2.917e-9)
+      PASS EPH-SSB-DRIFT-40YR-KM: 2.9251e-9 km (|deviation| 2.925e-9)
+      FAIL N4 Mercury: UNRESOLVED (sqrt(2) x round-off 9.312e-6 km > bound/3 = 3.333e-6 km)
+      FAIL N4 Earth: UNRESOLVED (sqrt(2) x round-off 4.624e-6 km > bound/3 = 3.333e-6 km)
+      FAIL N4 Mars: FA-E0105: EPH-TIERING-PLANETS-40YR-KM (max over 40 yr and over Mercury ... Neptune and Pluto (SSB) of |r_tiered - r_allmutual|, scenario ephemeris-mixed-epm16-40yr (16 Majors + 338 Minor) vs major_asteroids = all (354 Majors), both mixed mode): measured 0.000021654487509985363 km, expected 0 km, |diff| = 2.1654487509985363e-5 > allowed 1e-5 km (abs Some(1e-5), rel None)
+      FAIL N4 Moon: UNRESOLVED (sqrt(2) x round-off 4.706e-7 km > bound/3 = 3.333e-7 km)
+    test nightly_wp25_subbotin_table1_mixed_mode ... FAILED
+
+    failures:
+
+    failures:
+        nightly_wp25_subbotin_table1_mixed_mode
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 4405.39s
+
+  stderr ───
+
+    thread 'nightly_wp25_subbotin_table1_mixed_mode' (3691212) panicked at crates/ferroastro-propagate/tests/nightly_ephemeris_mode.rs:387:5:
+    4 check(s) failed
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        SLOW [>5400.000s] (─────) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_tiering_double_double
+        SLOW [>7200.000s] (─────) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_tiering_double_double
+        SLOW [>9000.000s] (─────) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_tiering_double_double
+        SLOW [>10800.000s] (─────) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_tiering_double_double
+        SLOW [>12600.000s] (─────) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_tiering_double_double
+        SLOW [>14400.000s] (─────) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_tiering_double_double
+        SLOW [>16200.000s] (─────) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_tiering_double_double
+        SLOW [>18000.000s] (─────) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_tiering_double_double
+        SLOW [>19800.000s] (─────) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_tiering_double_double
+        SLOW [>21600.000s] (─────) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_tiering_double_double
+        SLOW [>23400.000s] (─────) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_tiering_double_double
+        SLOW [>25200.000s] (─────) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_tiering_double_double
+        SLOW [>27000.000s] (─────) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_tiering_double_double
+        SLOW [>28800.000s] (─────) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_tiering_double_double
+        SLOW [>30600.000s] (─────) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_tiering_double_double
+        SLOW [>32400.000s] (─────) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_tiering_double_double
+        SLOW [>34200.000s] (─────) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_tiering_double_double
+ TERMINATING [>36000.000s] (─────) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_tiering_double_double
+     TIMEOUT [36000.034s] (31/31) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_tiering_double_double
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    REF-003 states: REF-003 states from sb441-n373s.bsp (https://ssd.jpl.nasa.gov/ftp/eph/small_bodies/asteroids_de441/sb441-n373s.bsp, sha256 2143113282bfc2b2a0b0b4626125d4f84362339b5a8ae7eea40f4120ca8da10b, retrieved 2026-10-15) at JDEPOC 2440400.5 TDB, Sun-centred ICRF; tools/sample_sb441.py@bcc33205c384ead83c545451c221296f5313927e
+    test nightly_wp25_tiering_double_double has been running for over 60 seconds
+      all-mutual segment 1 done at 262.3 s
+      all-mutual segment 2 done at 445.6 s
+      all-mutual segment 3 done at 634.0 s
+      all-mutual segment 4 done at 849.8 s
+      all-mutual segment 1 done at 10238.6 s
+      all-mutual segment 2 done at 18339.6 s
+      all-mutual segment 3 done at 29774.9 s
+
+    (test timed out)
+
+────────────
+     Summary [61588.653s] 31 tests run: 18 passed (7 slow), 10 failed, 3 timed out, 496 skipped
+        FAIL [   0.011s] ( 1/31) ferroastro-bench::nightly_speed_table nightly_two_consecutive_speed_tables_are_stable_and_complete
+        FAIL [   0.035s] ( 2/31) ferroastro-eih::mu_star_rate nightly_mu_star_rate_pre_registered_bound
+     TIMEOUT [1800.020s] ( 9/31) ferroastro-eih::nightly_num009_eih_tier_cost nightly_num009_tiered_minor_bodies_cost_with_eih_for_all_bodies
+        FAIL [   0.022s] (14/31) ferroastro-integrators::irk16_checks nightly_irk16_i2_pre_registered_f64_order
+        FAIL [   0.027s] (15/31) ferroastro-oracle::nightly_oracle_differentials nightly_oracle_clite_swiftest_gr_contribution
+        FAIL [   0.027s] (16/31) ferroastro-oracle::nightly_oracle_differentials nightly_oracle_padd_venus_same_estimator_every_tool
+        FAIL [   0.023s] (17/31) ferroastro-oracle::nightly_stage_c nightly_stage_c_gr_contribution_reboundx_vs_ferroastro
+        FAIL [   0.053s] (18/31) ferroastro-integrators::irk16_checks nightly_irk16_i2b_pre_registered_dd_order
+        FAIL [   0.356s] (19/31) ferroastro-integrators::irk16_checks nightly_irk16_compensation_gain_pre_registered
+        FAIL [  47.673s] (22/31) ferroastro-propagate::abm_runs nightly_abm_vs_ias15_forty_year_mercury_bound
+     TIMEOUT [1800.008s] (29/31) ferroastro-propagate::nightly_abm_subbotin nightly_abm_subbotin_configuration_roundoff_vs_double_double
+        FAIL [4405.407s] (30/31) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_subbotin_table1_mixed_mode
+     TIMEOUT [36000.034s] (31/31) ferroastro-propagate::nightly_ephemeris_mode nightly_wp25_tiering_double_double
+error: test run failed

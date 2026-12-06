@@ -26,3 +26,9 @@ SPDX-License-Identifier = "Apache-2.0"
 path = ["docs/validation/speed-tables/**"]
 SPDX-FileCopyrightText = "2026 Proper-Time Physics Institute"
 SPDX-License-Identifier = "Apache-2.0"
+
+# Recorded test-run logs and environment records (local runs; see the README.md beside each set).
+[[annotations]]
+path = ["docs/validation/evidence/**/*.log", "docs/validation/evidence/**/ENV.txt"]
+SPDX-FileCopyrightText = "2026 Proper-Time Physics Institute"
+SPDX-License-Identifier = "Apache-2.0"

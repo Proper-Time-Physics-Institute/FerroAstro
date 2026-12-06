@@ -1,0 +1,974 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling serde v1.0.229
+   Compiling ferroastro-real v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-real)
+   Compiling thiserror v2.0.21
+   Compiling equivalent v1.0.3
+   Compiling hashbrown v0.17.1
+   Compiling toml_write v0.1.2
+   Compiling winnow v0.7.15
+   Compiling cfg-if v1.0.5
+   Compiling version_check v0.9.5
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.154
+   Compiling itoa v1.0.18
+   Compiling memchr v2.8.3
+   Compiling typenum v1.20.1
+   Compiling cpufeatures v0.2.17
+   Compiling ferroastro-constants v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-constants)
+   Compiling either v1.19.0
+   Compiling autocfg v1.5.1
+   Compiling libm v0.2.16
+   Compiling libc v0.2.190
+   Compiling zerocopy v0.8.63
+   Compiling ref-cast v1.0.27
+   Compiling regex-syntax v0.8.11
+   Compiling dyn-clone v1.0.20
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling getrandom v0.3.4
+   Compiling unarray v0.1.4
+   Compiling bitflags v2.13.2
+   Compiling ciborium-io v0.2.2
+   Compiling itertools v0.10.5
+   Compiling anstyle v1.0.14
+   Compiling clap_lex v1.1.1
+   Compiling generic-array v0.14.7
+   Compiling same-file v1.0.6
+   Compiling cast v0.3.0
+   Compiling once_cell v1.21.4
+   Compiling anes v0.1.6
+   Compiling oorandom v11.1.5
+   Compiling clap_builder v4.6.7
+   Compiling lexical-util v1.0.7
+   Compiling heck v0.5.0
+   Compiling num-traits v0.2.19
+   Compiling walkdir v2.5.0
+   Compiling winnow v1.0.4
+   Compiling target-triple v1.0.1
+   Compiling syn v1.0.109
+   Compiling indexmap v2.14.2
+   Compiling lazy_static v1.5.1
+   Compiling toml_writer v1.1.3+spec-1.1.0
+   Compiling glob v0.3.4
+   Compiling termcolor v1.4.1
+   Compiling toml_parser v1.1.5+spec-1.1.0
+   Compiling ferroastro-erfa v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-erfa)
+   Compiling syn v3.0.9
+   Compiling syn v2.0.119
+   Compiling is-terminal v0.4.17
+   Compiling rand_core v0.9.5
+   Compiling lexical-parse-integer v1.0.6
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling lexical-parse-float v1.0.6
+   Compiling digest v0.10.7
+   Compiling astro-float-num v0.3.7
+   Compiling sha2 v0.10.9
+   Compiling lexical-core v1.0.6
+   Compiling clap v4.6.7
+   Compiling rand v0.9.5
+   Compiling rand_xorshift v0.4.0
+   Compiling criterion-plot v0.5.0
+   Compiling serde_derive_internals v0.30.0
+   Compiling regex-automata v0.4.18
+   Compiling toml_datetime v1.1.2+spec-1.1.0
+   Compiling serde_spanned v1.1.2
+   Compiling rayon v1.12.0
+   Compiling toml v1.1.8+spec-1.1.0
+   Compiling serde_derive v1.0.229
+   Compiling thiserror-impl v2.0.21
+   Compiling ref-cast-impl v1.0.27
+   Compiling schemars_derive v1.2.2
+   Compiling ferroastro-core v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-core)
+   Compiling cobs v0.3.0
+   Compiling ferroastro-frames v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-frames)
+   Compiling ferroastro-ephem v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-ephem)
+   Compiling ferroastro-analytic v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-analytic)
+   Compiling ferroastro-precession v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-precession)
+   Compiling astro-float-macro v0.4.6
+   Compiling serde_spanned v0.6.9
+   Compiling toml_datetime v0.6.11
+   Compiling astro-float v0.9.6
+   Compiling toml_edit v0.22.27
+   Compiling zerocopy-derive v0.8.63
+   Compiling snafu-derive v0.9.2
+   Compiling ferroastro-integrators v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-integrators)
+   Compiling schemars v1.2.2
+   Compiling postcard v1.1.3
+   Compiling tinytemplate v1.2.1
+   Compiling trybuild v1.0.119
+   Compiling regex v1.13.1
+   Compiling ferroastro-abm v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-abm)
+   Compiling toml v0.8.23
+   Compiling snafu v0.9.2
+   Compiling hifitime v4.3.1
+   Compiling ferroastro-viewer v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-viewer)
+   Compiling ferroastro-time v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-time)
+   Compiling ferroastro-vectors v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-vectors)
+   Compiling ferroastro-testdata v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-testdata)
+   Compiling ferroastro-scenario v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-scenario)
+   Compiling ferroastro-system v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-system)
+   Compiling ferroastro-forces v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-forces)
+   Compiling ppv-lite86 v0.2.21
+   Compiling half v2.7.1
+   Compiling ciborium-ll v0.2.2
+   Compiling rand_chacha v0.9.0
+   Compiling ciborium v0.2.2
+   Compiling ferroastro-eih v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-eih)
+   Compiling ferroastro-symplectic v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-symplectic)
+   Compiling ferroastro-propagate v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-propagate)
+   Compiling proptest v1.11.0
+   Compiling criterion v0.5.1
+   Compiling ferroastro-ladder v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-ladder)
+   Compiling ferroastro-diffrun v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-diffrun)
+   Compiling ferroastro-oracle v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-oracle)
+   Compiling ferroastro-cli v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-cli)
+   Compiling ferroastro-bench v0.0.0 (<workdir>/wt-fa-audit/crates/ferroastro-bench)
+    Finished `test` profile [optimized + debuginfo] target(s) in 1m 11s
+────────────
+ Nextest run ID 3a4a3af8-2231-48dc-84d9-b2dd18b5fe43 with nextest profile: data
+    Starting 38 tests across 166 binaries (489 tests skipped, including 31 tests via profile.data.default-filter)
+        PASS [   0.038s] ( 1/38) ferroastro-viewer::data_viewer_embedded_header data_embedded_header_is_the_pinned_file_and_gives_identical_ics
+  stdout ───
+
+    running 1 test
+    test data_embedded_header_is_the_pinned_file_and_gives_identical_ics ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+  stderr ───
+    SKIP data_embedded_header_is_the_pinned_file_and_gives_identical_ics: built without embed-header (rerun with --features embed-header)
+
+        PASS [   0.048s] ( 2/38) ferroastro-constants::metadata_consistency data_de440_header_ref002_acceptance
+  stdout ───
+
+    running 1 test
+    de440-header provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    JDEPOC: header.440 = 2440400.5; oracle DE440-JDEPOC; |diff| = 0e0
+    CLIGHT: header.440 = 299792.458; oracle CONST-CLIGHT-SI; |diff| = 0e0
+    BETA: header.440 = 1.0; oracle DE440-BETA; |diff| = 0e0
+    GAMMA: header.440 = 1.0; oracle DE440-GAMMA; |diff| = 0e0
+    AU: header.440 = 149597870.7; oracle CONST-AU-IAU2012; |diff| = 0e0
+    ASUN: header.440 = 696000.0; oracle DE440-ASUN; |diff| = 0e0
+    EMRAT: header.440 = 81.30056822149722; oracle DE440-EMRAT; |diff| = 7.582684702356346e-9
+    GMS: 132712440041.27942 km^3/s^2; oracle DE440-GMS-KM3S2; |diff| = 0e0
+    constants: 645 (oracle DE440-CONSTANT-COUNT)
+    MA* entries: 409 (oracle DE440-MA-COUNT)
+    test data_de440_header_ref002_acceptance ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.04s
+
+
+        PASS [   0.070s] ( 3/38) ferroastro-time::data_leap_seconds data_leap_seconds_match_iers_and_iana
+  stdout ───
+
+    running 1 test
+    IERS Leap_Second.dat provenance: url=https://hpiers.obspm.fr/iers/bul/bulc/Leap_Second.dat retrieved=2026-11-22 sha256=6cb6f5d4b819f2e568e25db4b0b26d89dedf031fdffb18bc94d40f4e94e268d7 bytes=1352 last_modified="Mon, 06 Jul 2026 07:52:10 GMT" cache=hit
+      IERS header: Updated through IERS Bulletin 72 issued in July 2026
+      IERS header: File expires on 28 June 2027
+    IANA leap-seconds.list provenance: url=https://data.iana.org/time-zones/tzdb/leap-seconds.list retrieved=2026-11-22 sha256=db5a895f16853b03bfc865e8d68f9fc8710ef1740e3400c701cd46a5bbbc3433 bytes=5065 last_modified="Wed, 28 Oct 2026 07:16:39 GMT" cache=hit
+      IANA header: #Updated through IERS Bulletin C (https://hpiers.obspm.fr/iers/bul/bulc/bulletinc.dat)
+      IANA header: #$3992312697
+      IANA header: #File expires on 28 June 2027
+      IANA header: #@4023129600
+      IANA header: #ha9bad145 84c31c70 758402aa b37bfd54 5923836a
+    IERS: 28 entries, last MJD 57754 TAI-UTC 37 s; IANA: 28 entries, last MJD 57754 TAI-UTC 37 s
+    FerroAstro TAI-UTC vs IERS/IANA: 55 instants, max |diff| 0 s
+    test data_leap_seconds_match_iers_and_iana ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+        PASS [   0.104s] ( 4/38) ferroastro-testdata::data_de440_header data_de440_header_defined_constants
+  stdout ───
+
+    running 1 test
+    de440-header provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    GROUP 1040/1041: 645 constants declared, 645 distinct names
+    CLIGHT: header.440 = 299792.458 km/s; oracle CONST-CLIGHT-SI = 299792.458 km/s; |diff| = 0e0
+    AU: header.440 = 149597870.7 km; oracle CONST-AU-IAU2012 = 149597870.7 km; |diff| = 0e0
+    test data_de440_header_defined_constants ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+
+        PASS [   0.164s] ( 5/38) ferroastro-precession::data_sw92_table data_sw92_table1_mercury
+  stdout ───
+
+    running 1 test
+    SW92 Table 1 provenance: url=https://ssd.jpl.nasa.gov/planets/approx_pos.html retrieved=2026-11-22 sha256=9f7b30ca81cc548a879565bb3f70e6899a38ff5877cb1ff16bb04892f9c4d742 bytes=29585 last_modified="Fri, 20 Nov 2026 00:28:56 GMT" cache=hit
+    Table 1 Mercury row: ["0.38709927", "0.20563593", "7.00497902", "252.25032350", "77.45779628", "48.33076593"]
+    SW92-MERCURY-A: published 0.38709927 == vector 0.38709927 (exact)
+    SW92-MERCURY-E: published 0.20563593 == vector 0.20563593 (exact)
+    SW92-MERCURY-I: published 7.00497902 == vector 7.00497902 (exact)
+    SW92-MERCURY-L: published 252.25032350 == vector 252.2503235 (exact)
+    SW92-MERCURY-VARPI: published 77.45779628 == vector 77.45779628 (exact)
+    SW92-MERCURY-NODE: published 48.33076593 == vector 48.33076593 (exact)
+    SW92-MERCURY-VARPI-RATE: Table 1 Mercury rate column 4: published 0.16047689 == vector (exact)
+    SW92-T2A-MERCURY-VARPI-RATE: Table 2a Mercury rate column 4: published 0.15940013 == vector (exact)
+    SW92-T1-MERCURY-L-RATE: Table 1 Mercury rate column 3: published 149472.67411175 == vector (exact)
+    SW92-T1-VENUS-L-RATE: Table 1 Venus rate column 3: published 58517.81538729 == vector (exact)
+    SW92-T1-EMB-L-RATE: Table 1 EM Bary rate column 3: published 35999.37244981 == vector (exact)
+    SW92-T1-JUPITER-L-RATE: Table 1 Jupiter rate column 3: published 3034.74612775 == vector (exact)
+    SW92-T1-SATURN-L-RATE: Table 1 Saturn rate column 3: published 1222.49362201 == vector (exact)
+    SW92-T2A-MERCURY-L-RATE: Table 2a Mercury rate column 3: published 149472.67486623 == vector (exact)
+    SW92-T2A-VENUS-L-RATE: Table 2a Venus rate column 3: published 58517.81560260 == vector (exact)
+    SW92-T2A-EMB-L-RATE: Table 2a EM Bary rate column 3: published 35999.37306329 == vector (exact)
+    SW92-T2A-JUPITER-L-RATE: Table 2a Jupiter rate column 3: published 3034.90371757 == vector (exact)
+    SW92-T2A-SATURN-L-RATE: Table 2a Saturn rate column 3: published 1222.11494724 == vector (exact)
+    test data_sw92_table1_mercury ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+        PASS [   0.484s] ( 6/38) ferroastro-oracle::data_de440_linux_binary data_de440_linux_binary_constants_equal_header440
+  stdout ───
+
+    running 1 test
+    de440-linux-binary: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/Linux/de440/linux_p1550p2650.440 retrieved=2026-11-22 sha256=29915576d0a6555766b99485ac3056ee415e86df4fce282611c31afb329ad062 bytes=102272352 last_modified="Thu, 04 Mar 2021 19:26:30 GMT" cache=hit
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    title: JPL Planetary Ephemeris DE440/LE440
+    coverage JD 2287184.5 .. 2688976.5 TDB; 645 constants
+    400 constants bitwise equal to header.440 (AU 149597870.7, EMRAT 81.30056822149722, GMS 0.00029591220828411956, GM1 0.00000000004912500194889318)
+    test data_de440_linux_binary_constants_equal_header440 ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+
+
+        PASS [   0.687s] ( 7/38) ferroastro-ephem::data_de440_products data_horizons_de441_barycentric_states_vs_de440_gross_bound
+  stdout ───
+
+    running 1 test
+    de440-bsp: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de440.bsp retrieved=2026-11-22 sha256=a4ce9bf9b3282becc9f4b2ac3cebe03a2ae7599981aabd7265fd8482fff7c4b5 bytes=119799808 last_modified="Tue, 22 Dec 2020 00:56:26 GMT" cache=hit
+    Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27199%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%400%27&START_TIME=%27JD2305447.5%27&STOP_TIME=%27JD2670687.5%27&STEP_SIZE=%2718262%20d%27&REF_PLANE=%27FRAME%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=648ef2ce5335b42e569efa69fc700aa59ea8fe56fa5fb8f76191eabb699cc9e3 bytes=8913 cache=hit signature.version=1.2 target="Mercury (199)" target_source=DE441 center_source=DE441 reference_frame="ICRF" rows=21
+      199: 21 epochs, DE440 - DE441 max |dr| 1.490e-8 km (199 JD 2579377.5 comp 1), max |dv| 2.132e-14 km/s
+    Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27399%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%400%27&START_TIME=%27JD2305447.5%27&STOP_TIME=%27JD2670687.5%27&STEP_SIZE=%2718262%20d%27&REF_PLANE=%27FRAME%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=122f2b95cd896a30512a834cbfa1c43282eafd94167b78b01ba978e684eca232 bytes=8913 cache=hit signature.version=1.2 target="Earth (399)" target_source=DE441 center_source=DE441 reference_frame="ICRF" rows=21
+      399: 21 epochs, DE440 - DE441 max |dr| 5.143e-3 km (399 JD 2305447.5 comp 0), max |dv| 1.209e-8 km/s
+    Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27301%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%400%27&START_TIME=%27JD2305447.5%27&STOP_TIME=%27JD2670687.5%27&STEP_SIZE=%2718262%20d%27&REF_PLANE=%27FRAME%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=80dd7413dc4f16cc9054d4c3bb2865847ea20e22dad55e0158305869725ecff1 bytes=8913 cache=hit signature.version=1.2 target="Moon (301)" target_source=DE441 center_source=DE441 reference_frame="ICRF" rows=21
+      301: 21 epochs, DE440 - DE441 max |dr| 4.179e-1 km (301 JD 2305447.5 comp 0), max |dv| 9.826e-7 km/s
+    HORIZONS-DE441-VS-DE440-POS-GROSS      f64            max |diff| 4.179e-1 km (margin 0.042; at 301 JD 2305447.5 comp 0)
+    HORIZONS-DE441-VS-DE440-VEL-GROSS      f64            max |diff| 9.826e-7 km/s (margin 0.001; at 301 JD 2305447.5 comp 1)
+    test data_horizons_de441_barycentric_states_vs_de440_gross_bound ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.66s
+
+
+        PASS [   0.047s] ( 8/38) ferroastro-frames::data_horizons_frames data_frame_rotations_reproduce_horizons_ecliptic_and_body_equator
+  stdout ───
+
+    running 1 test
+    FRAME Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27199%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%4010%27&START_TIME=%27JD2415020.5%27&STOP_TIME=%27JD2488020.5%27&STEP_SIZE=%271000%20d%27&REF_PLANE=%27FRAME%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=b1777cfe46a87938abc2cec8258c330cbc11f698f0eeb161f41ffb92747bbad7 bytes=19343 cache=hit signature.version=1.2 target="Mercury (199)" target_source=DE441 center_source=DE441 reference_frame="ICRF" rows=74
+    ECLIPTIC Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27199%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%4010%27&START_TIME=%27JD2415020.5%27&STOP_TIME=%27JD2488020.5%27&STEP_SIZE=%271000%20d%27&REF_PLANE=%27ECLIPTIC%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=632405c5c71b4943d9d147466f0e57a89534e0befa764bd0fa5fb5e682d67fd6 bytes=19383 cache=hit signature.version=1.2 target="Mercury (199)" target_source=DE441 center_source=DE441 reference_frame="Ecliptic of J2000.0" rows=74
+    BODY EQUATOR Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27199%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%4010%27&START_TIME=%27JD2415020.5%27&STOP_TIME=%27JD2488020.5%27&STEP_SIZE=%271000%20d%27&REF_PLANE=%27BODY%20EQUATOR%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=68c97a828371bbde3aeee48cbff04c4ffcc981f857b8b2764589f239b3e9d468 bytes=19522 cache=hit signature.version=1.2 target="Mercury (199)" target_source=DE441 center_source=DE441 reference_frame="IAU_SUN body equator and node of date" rows=74
+    HORIZONS-ECLIPJ2000-ROTATION: 74 epochs JD 2415020.5..2488020.5; max |dr|/|r| = 2.423e-16, max |dv|/|v| = 3.281e-16 (worst at JD 2434020.5); rotation: ECLIPJ2000 (JPL Horizons / NAIF): R_x(84381.448 arcsec) applied to ICRF axes; no frame bias (differs from the IAU 2006 J2000 ecliptic of ERFA ecm06 by about 0.04 arcsec)
+    HORIZONS-IAU-SUN-ROTATION: 74 epochs JD 2415020.5..2488020.5; max |dr|/|r| = 4.718e-16, max |dv|/|v| = 4.060e-16 (worst at JD 2477020.5); rotation: IAU_SUN (z = IAU solar pole, x = node on the ICRF equator), pole RA 286.130000 deg, Dec 63.870000 deg (ICRF) from IAU WGCCRE 2015 (Archinal et al. 2018, CeMDA 130, 22); NAIF pck00011.tpc BODY10_POLE_RA/DEC
+    test data_frame_rotations_reproduce_horizons_ecliptic_and_body_equator ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.04s
+
+
+        PASS [   0.035s] ( 9/38) ferroastro-frames::data_horizons_frames data_naif_pck_solar_pole
+  stdout ───
+
+    running 1 test
+    pck00011.tpc provenance: url=https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc retrieved=2026-11-22 sha256=3dff7b1dbeceaa01f25467767d3fa25816051c85d162d1edf04acb310ee28bb1 bytes=131226 last_modified="Tue, 27 Dec 2022 16:28:50 GMT" cache=hit
+    pck00011.tpc: BODY10_POLE_RA = 286.13, BODY10_POLE_DEC = 63.87
+    test data_naif_pck_solar_pole ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.02s
+
+
+        PASS [   0.049s] (10/38) ferroastro-ladder::data_horizons_mercury data_horizons_gr_rate_from_osculating_elements_vs_park17
+  stdout ───
+
+    running 1 test
+    Horizons ELEMENTS: provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27199%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500@10%27&TLIST=%272451545.0%27&REF_PLANE=%27ECLIPTIC%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&TIME_TYPE=%27TDB%27 retrieved=2026-11-22 sha256=96c4b1c84f8e7bf9d339cbe2ce5ecffd572483d4024117bc2fd7e872d6667b8e bytes=5855 cache=hit signature.version=1.2 ephemeris=DE441
+    GR-SCHW analytic with osculating DE441 J2000 a = 57909068.29452708 km, e = 0.2056302933705567: 42.980669 arcsec/cy; Park17 Table 3 GE 42.9799 +/- 0.0009; diff +0.000769 (allowed 2.7e-3, 3 sigma)
+    mu convention: 6 pi GM/c^2 with GM = GMS; n with GMS + GM1 (Horizons' Keplerian GM). GMS in both: 42.980665 arcsec/cy (shift -3.57e-6); reported, not asserted
+    test data_horizons_gr_rate_from_osculating_elements_vs_park17 ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.04s
+
+
+        PASS [   1.831s] (11/38) ferroastro-ladder::num014_ecliptic_of_date data_num014_ecliptic_of_date_minus_inertial_is_p_a_from_header440
+  stdout ───
+
+    running 1 test
+    de440-header provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    NUM-014 header.440 ICs, JDEPOC: 831 passages, TT centuries from J2000 -0.3046..+1.6944 (epoch TDB JD 2440400.5)
+      frame: perihelion longitudes in the IAU 2006 J2000 ecliptic plane; inertial = from the fixed x-axis (ICRF-fixed), of date = from the projected IAU 2006 equinox of date; fit: linear least squares in TT Julian centuries
+      inertial 42.809284353 arcsec/cy, ecliptic of date 5073.142303005 arcsec/cy, difference 5030.333018652
+      p_A slope (p06e port) 5030.332575517; difference - p_A slope = +4.431e-4; exact-geometry slope 5030.333017810; difference - geometry = +8.424e-7
+    test data_num014_ecliptic_of_date_minus_inertial_is_p_a_from_header440 ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 1.77s
+
+
+        PASS [   2.538s] (12/38) ferroastro-diffrun::data_diffrun_ic_sources data_diffrun_header_and_spk_ics_are_distinct_sources_with_equal_contributions
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    de440-bsp: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de440.bsp retrieved=2026-11-22 sha256=a4ce9bf9b3282becc9f4b2ac3cebe03a2ae7599981aabd7265fd8482fff7c4b5 bytes=119799808 last_modified="Tue, 22 Dec 2020 00:56:26 GMT" cache=hit
+    mixed sources refused: FA-E1401: runs wp14-data-header/base/leg0 and wp14-data-spk/base+Venus/leg0 do not share identical initial conditions: initial condition of NAIF 10 differs; fix: build every configuration from one scenario template, IC source and precision
+    P-add Venus over JDEPOC +/- 20 yr (quadratic fit): header.440 278.451264219196, de440.bsp 278.451264192913, difference +2.628e-8 arcsec/cy; shared IC hashes 6d875b67c73d8a6973668f9f946e2046d13042c8111cd4faf8569f397bada552 / 040c0b7805c80b50a0fbdea097a0edb0e8e2a62ab6c625f4449c756c17870879; IC sources: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit; header.440 CENTER = 0: X/Y/Z (au) and XD/YD/ZD (au/day, day = 86400 s TDB) are SSB-centred states in the ICRF-aligned DE frame at JDEPOC (TDB); suffixes 1, 2, 4-9 are planetary-system barycentres, B the Earth-Moon barycentre, S the Sun, M the Moon relative to the Earth; AU = header AU (km); the XC block is not used | ephemeris sample at JD 2440400.5 TDB: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de440.bsp retrieved=2026-11-22 sha256=a4ce9bf9b3282becc9f4b2ac3cebe03a2ae7599981aabd7265fd8482fff7c4b5 bytes=119799808 last_modified="Tue, 22 Dec 2020 00:56:26 GMT" cache=hit
+    test data_diffrun_header_and_spk_ics_are_distinct_sources_with_equal_contributions ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.51s
+
+
+        PASS [   3.440s] (13/38) ferroastro-propagate::data_wp22_mercury_diagnostics data_wp22_mercury_regression_diagnostic
+  stdout ───
+
+    running 1 test
+    unidentified masses: 66 of total GM 11232.1861 km^3/s^2 = 8.464e-8 GMS
+    initial V_cm = [-8.246057029096111e-9, 3.4855973863526226e-8, -6.8573771674272935e-9] km/s, |V_cm| = 3.6469e-8 km/s, predicted drift over 10 yr = 11.5086 km
+    DIAG "": 10 bodies; Mercury helio max 16.34 m (max along 16.14 m; end along -6.96 rad 5.23 m); Mars helio max 11.251 km; Sun bary max 1.399 km; 5347 steps 2.7 s; along series 2.0y:-3.5m 4.0y:-8.5m 6.0y:-8.6m 8.0y:1.7m 10.0y:-7.0m
+    VENUS "": helio max 114.97 m, end along 114.18 m
+    test data_wp22_mercury_regression_diagnostic ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.42s
+
+
+        PASS [   3.449s] (14/38) ferroastro-propagate::data_wh_irk16_de440 data_wh_irk16_and_ias15_ten_years_vs_de440_bsp
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    de440-bsp: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de440.bsp retrieved=2026-11-22 sha256=a4ce9bf9b3282becc9f4b2ac3cebe03a2ae7599981aabd7265fd8482fff7c4b5 bytes=119799808 last_modified="Tue, 22 Dec 2020 00:56:26 GMT" cache=hit
+    IAS15: IC hash 145ecfd104ce14710b872b8f73da28889ee2f610b277a0201ab912e30e2f75b8, 3188 steps; model: N-body model [GR effective potential -3(GM)^2/(c^2 r^2) (Nobili & Roxburgh 1986; no PN gauge)]: 9 bodies (9 Major, 0 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain
+      newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:
+      gr-potential-sun [GR effective potential -3(GM)^2/(c^2 r^2) (Nobili & Roxburgh 1986; no PN gauge)] acts on [Major]: c = 299792.458 km/s;
+      solar-j2-with-reaction [Newtonian (no PN gauge)] acts on [Major]: J2 = 0.00000021961391516529825 1; reference radius = 696000 km; pole x = 0.12235349347232782 1; pole y = -0.42307208364764326 1; pole z = 0.8977971010607901 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64
+    WHFast: IC hash 145ecfd104ce14710b872b8f73da28889ee2f610b277a0201ab912e30e2f75b8, 3653 steps; model: N-body model [GR effective potential -3(GM)^2/(c^2 r^2) (Nobili & Roxburgh 1986; no PN gauge)]: 9 bodies (9 Major, 0 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain
+      newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:
+      gr-potential-sun [GR effective potential -3(GM)^2/(c^2 r^2) (Nobili & Roxburgh 1986; no PN gauge)] acts on [Major]: c = 299792.458 km/s;
+      solar-j2-with-reaction [Newtonian (no PN gauge)] acts on [Major]: J2 = 0.00000021961391516529825 1; reference radius = 696000 km; pole x = 0.12235349347232782 1; pole y = -0.42307208364764326 1; pole z = 0.8977971010607901 1;; Wisdom-Holman (WHFast-type) map in Jacobi coordinates, symplectic corrector of order 11, h = 1 d, f64
+    IRK16: IC hash 145ecfd104ce14710b872b8f73da28889ee2f610b277a0201ab912e30e2f75b8, 1827 steps; model: N-body model [GR effective potential -3(GM)^2/(c^2 r^2) (Nobili & Roxburgh 1986; no PN gauge)]: 9 bodies (9 Major, 0 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain
+      newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:
+      gr-potential-sun [GR effective potential -3(GM)^2/(c^2 r^2) (Nobili & Roxburgh 1986; no PN gauge)] acts on [Major]: c = 299792.458 km/s;
+      solar-j2-with-reaction [Newtonian (no PN gauge)] acts on [Major]: J2 = 0.00000021961391516529825 1; reference radius = 696000 km; pole x = 0.12235349347232782 1; pole y = -0.42307208364764326 1; pole z = 0.8977971010607901 1;; IRK16 Gauss-Legendre s = 8 (fixed-point iteration to round-off, at most 64 per step, compensated state update), h = 2 d, f64
+    IAS15 gr_eih: IC hash 145ecfd104ce14710b872b8f73da28889ee2f610b277a0201ab912e30e2f75b8, 3188 steps; model: N-body model [PPN isotropic/harmonic]: 9 bodies (9 Major, 0 Minor, 0 Ring), Moon variables: barycentric, accumulation: plain
+      newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:
+      eih-1pn (Park et al. 2021 Eq. 27) [PPN isotropic/harmonic] acts on [Major, Minor]: PPN beta = 1 1; PPN gamma = 1 1; c = 299792.458 km/s; RHS a_j fixed-point iterations (Newtonian a_j) = 0 1; time argument TDB (NUM-017) = 1 1; 1PN sums over the tiered interaction graph, all moving bodies (WP22 D1) = 1 1; Minor bodies as 1PN sources (reaction on Majors) = 1 1;
+      solar-j2-with-reaction [Newtonian (no PN gauge)] acts on [Major]: J2 = 0.00000021961391516529825 1; reference radius = 696000 km; pole x = 0.12235349347232782 1; pole y = -0.42307208364764326 1; pole z = 0.8977971010607901 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64
+      NAIF              IAS15           WHFast            IRK16     IAS15 gr_eih   (max barycentric |r - r_de440|, km)
+      10             1.340531         1.340531         1.340531         1.397700
+      1           8710.691206      8710.691213      8710.691203         1.447760
+      2           2651.799876      2651.800622      2651.799873         1.564053
+      3            611.081407       611.080595       611.081409      1003.077705
+      4           1017.910950      1017.911598      1017.910950        10.263863
+      5            132.217354       132.217316       132.217354        11.505655
+      6             36.887301        36.886611        36.887301         7.553032
+      7             14.092192        14.092179        14.092192        10.269559
+      8              7.001087         7.001073         7.001087         6.091444
+    D1: Mercury max residual vs de440.bsp: IAS15 8710.691206 km, WHFast 8710.691213 km (|diff| 7.720e-6, bound 0.1), IRK16 8710.691203 km (|diff| 2.491e-6, bound 0.001); IAS15 with gr_eih 1.447760 km
+    test data_wh_irk16_and_ias15_ten_years_vs_de440_bsp ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.43s
+
+
+        PASS [   4.585s] (15/38) ferroastro-propagate::data_abm_de440 data_abm_and_ias15_ten_years_from_header_ics_vs_de440_bsp
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    de440-bsp: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de440.bsp retrieved=2026-11-22 sha256=a4ce9bf9b3282becc9f4b2ac3cebe03a2ae7599981aabd7265fd8482fff7c4b5 bytes=119799808 last_modified="Tue, 22 Dec 2020 00:56:26 GMT" cache=hit
+    model (ABM): N-body model [PPN isotropic/harmonic]: 10 bodies (10 Major, 0 Minor, 0 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain
+      newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:
+      geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;
+      eih-1pn (Park et al. 2021 Eq. 27) [PPN isotropic/harmonic] acts on [Major, Minor]: PPN beta = 1 1; PPN gamma = 1 1; c = 299792.458 km/s; RHS a_j fixed-point iterations (Newtonian a_j) = 0 1; time argument TDB (NUM-017) = 1 1; 1PN sums over the tiered interaction graph, all moving bodies (WP22 D1) = 1 1; Minor bodies as 1PN sources (reaction on Majors) = 1 1;
+      solar-j2-with-reaction [Newtonian (no PN gauge)] acts on [Major]: J2 = 0.00000021961391516529825 1; reference radius = 696000 km; pole x = 0.12235349347232782 1; pole y = -0.42307208364764326 1; pole z = 0.8977971010607901 1;; ABM13 PECEC (DP8 start-up at h/8, compensated state update), h = 0.0625 d, f64
+    steps: IAS15 5172 (118327 evaluations), ABM 58440 (118021 evaluations); 365 samples every 10 d
+      NAIF        IAS15 bary km        ABM bary km     IAS15 helio km       ABM helio km
+      10               1.399173           1.399173           0.000000           0.000000
+      1                1.441920           1.441823           0.054876           0.054733
+      2                1.496314           1.496312           0.129227           0.129223
+      399              3.913607           3.913618           2.699278           2.699260
+      301            219.989830         219.989874         218.869729         218.869739
+      4               10.230132          10.230126          11.254504          11.254498
+      5               11.505647          11.505637          12.221632          12.221622
+      6                7.553037           7.553032           8.792767           8.792762
+      7               10.269559          10.269559           9.743659           9.743659
+      8                6.091444           6.091444           6.845241           6.845241
+    B5: Mercury max barycentric residual vs de440.bsp: IAS15 1.441920 km, ABM 1.441823 km; |difference| 9.730e-5 km
+    test data_abm_and_ias15_ten_years_from_header_ics_vs_de440_bsp ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.54s
+
+
+        PASS [   5.245s] (16/38) ferroastro-ephem::data_de440_products data_de440_ascii_coefficients_equal_the_spk
+  stdout ───
+
+    running 1 test
+    de440-bsp: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de440.bsp retrieved=2026-11-22 sha256=a4ce9bf9b3282becc9f4b2ac3cebe03a2ae7599981aabd7265fd8482fff7c4b5 bytes=119799808 last_modified="Tue, 22 Dec 2020 00:56:26 GMT" cache=hit
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    de440-ascp01550: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/ascp01550.440 retrieved=2026-11-22 sha256=ed95a8eb19f2c833dfb118691956623d7a576db6b77513e599d604d79edb6375 bytes=30629582 last_modified="Tue, 22 Dec 2020 00:51:09 GMT" cache=hit
+    de440-ascp01950: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/ascp01950.440 retrieved=2026-11-22 sha256=e24f6356225f7d912e35af2ebc5f9bcf6fb0425c53aa92b5d7243cb063477286 bytes=30629582 last_modified="Tue, 22 Dec 2020 00:51:10 GMT" cache=hit
+    de440-ascp02550: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/ascp02550.440 retrieved=2026-11-22 sha256=66e1230ad344caedf161585a9b3ec686c773839a3d628713ffad0b598e479c08 bytes=30656403 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    3427 ASCII blocks, 1727208 coefficients compared; first mismatch: ""
+    DE440-ASCII-COEFF-MISMATCHES           count          max |diff| 0.000e0 1 (margin exact; at )
+    DE440-ASCII-MOON-GEO-POS-MAX-DIFF      f64            max |diff| 1.746e-10 km (margin 0.017; at de440-ascp01550 jd 2287416.5+3.5 comp 0)
+    DE440-ASCII-MOON-GEO-VEL-MAX-DIFF      f64            max |diff| 8.882e-16 km/s (margin 0.001; at de440-ascp01950 jd 2456436.5+3.5 comp 0)
+    test data_de440_ascii_coefficients_equal_the_spk ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 5.23s
+
+
+        PASS [   5.261s] (17/38) ferroastro-eih::data_eih_de440 data_eih_ten_years_from_header_ics_vs_de440_bsp
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    de440-bsp: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de440.bsp retrieved=2026-11-22 sha256=a4ce9bf9b3282becc9f4b2ac3cebe03a2ae7599981aabd7265fd8482fff7c4b5 bytes=119799808 last_modified="Tue, 22 Dec 2020 00:56:26 GMT" cache=hit
+    N-body model [Newtonian (no PN gauge)]: 10 bodies (10 Major, 0 Minor, 0 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain
+      newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:
+      geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;
+      solar-j2-with-reaction [Newtonian (no PN gauge)] acts on [Major]: J2 = 0.00000021961391516529825 1; reference radius = 696000 km; pole x = 0.12235349347232782 1; pole y = -0.42307208364764326 1; pole z = 0.8977971010607901 1;
+    N-body model [PPN isotropic/harmonic]: 10 bodies (10 Major, 0 Minor, 0 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain
+      newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:
+      geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;
+      eih-1pn (Park et al. 2021 Eq. 27) [PPN isotropic/harmonic] acts on [Major, Minor]: PPN beta = 1 1; PPN gamma = 1 1; c = 299792.458 km/s; RHS a_j fixed-point iterations (Newtonian a_j) = 0 1; time argument TDB (NUM-017) = 1 1; 1PN sums over the tiered interaction graph, all moving bodies (WP22 D1) = 1 1; Minor bodies as 1PN sources (reaction on Majors) = 1 1;
+      solar-j2-with-reaction [Newtonian (no PN gauge)] acts on [Major]: J2 = 0.00000021961391516529825 1; reference radius = 696000 km; pole x = 0.12235349347232782 1; pole y = -0.42307208364764326 1; pole z = 0.8977971010607901 1;
+    C7: Sun + 8 planets + geocentric Moon, solar J2 (DE440 J2SUN/ASUN, IAU 2015 pole), header.440 ICs, IAS15 default; Newtonian 5345 steps, EIH 5346 steps; 365 samples every 10 d
+      body               Newton bary km      EIH bary km  Newton helio km     EIH helio km    factor
+      Sun                        1.3812           1.3992           0.0000           0.0000      0.99
+      Mercury                 3408.9251           1.4419        3409.9013           0.0549   2364.17
+      Venus                    877.2596           1.4963         878.2385           0.1292    586.28
+      Earth                    527.8232           3.9136         526.8675           2.6993    134.87
+      Moon                     696.1227         219.9898         695.0751         218.8697      3.16
+      Mars system              387.9181          10.2301         389.0317          11.2545     37.92
+      Jupiter system            32.3863          11.5056          31.9047          12.2216      2.81
+      Saturn system              6.7944           7.5530           5.5525           8.7928      0.90
+      Uranus system             11.4696          10.2696          10.9967           9.7437      1.12
+      Neptune system             6.3942           6.0914           7.1171           6.8452      1.05
+      Moon - Earth             177.1983         221.5530                -                -      0.80
+      final-sample barycentric Mercury residual: Newton 2059.6948 km, EIH 1.3556 km
+    C7: Mercury improvement factor 2364.175 (must be >= 10)
+    test data_eih_ten_years_from_header_ics_vs_de440_bsp ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.23s
+
+
+        PASS [   5.395s] (18/38) ferroastro-propagate::data_lt_de440 data_lense_thirring_ten_years_from_header_ics_vs_de440_bsp
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    de440-bsp: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de440.bsp retrieved=2026-11-22 sha256=a4ce9bf9b3282becc9f4b2ac3cebe03a2ae7599981aabd7265fd8482fff7c4b5 bytes=119799808 last_modified="Tue, 22 Dec 2020 00:56:26 GMT" cache=hit
+    model (LT on): N-body model [PPN isotropic/harmonic]: 10 bodies (10 Major, 0 Minor, 0 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain
+      newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:
+      geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;
+      eih-1pn (Park et al. 2021 Eq. 27) [PPN isotropic/harmonic] acts on [Major, Minor]: PPN beta = 1 1; PPN gamma = 1 1; c = 299792.458 km/s; RHS a_j fixed-point iterations (Newtonian a_j) = 0 1; time argument TDB (NUM-017) = 1 1; 1PN sums over the tiered interaction graph, all moving bodies (WP22 D1) = 1 1; Minor bodies as 1PN sources (reaction on Majors) = 1 1;
+      solar-j2-with-reaction [Newtonian (no PN gauge)] acts on [Major]: J2 = 0.00000021961391516529825 1; reference radius = 696000 km; pole x = 0.12235349347232782 1; pole y = -0.42307208364764326 1; pole z = 0.8977971010607901 1;
+      solar-lense-thirring-with-reaction [PPN isotropic/harmonic] acts on [Major, Minor]: G S = 12680765843106158 km^5/s^3; PPN gamma = 1 1; c^2 = 89875517873.68175 km^2/s^2; pole x = 0.12235349347232782 1; pole y = -0.42307208364764326 1; pole z = 0.8977971010607901 1; reaction on the Sun = 1 1; reaction from Minor bodies = 1 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64
+      NAIF        no LT bary km         LT bary km     no LT helio km        LT helio km
+      10                1.39917            1.39917            0.00000            0.00000
+      1                 1.44192            1.40077            0.05488            0.01634
+      2                 1.49631            1.48296            0.12923            0.11496
+      399               3.91361            3.90914            2.69928            2.70710
+      301             219.98983          219.98210          218.86973          218.87455
+      4                10.23013           10.22688           11.25450           11.25126
+      5                11.50565           11.50600           12.22163           12.22198
+      6                 7.55304            7.55311            8.79277            8.79284
+      7                10.26956           10.26956            9.74366            9.74365
+      8                 6.09144            6.09144            6.84524            6.84524
+    D1: Mercury max |r(LT) - r(no LT)| = 67.2257 m over 365 samples; Mercury heliocentric residual vs de440.bsp: 54.8759 m without LT, 16.3399 m with LT
+    test data_lense_thirring_ten_years_from_header_ics_vs_de440_bsp ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.38s
+
+
+        PASS [   6.219s] (19/38) ferroastro-propagate::data_simd_soa_de440 data_soa_and_pairwise_kernels_ten_years_vs_de440_bsp
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    de440-bsp: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de440.bsp retrieved=2026-11-22 sha256=a4ce9bf9b3282becc9f4b2ac3cebe03a2ae7599981aabd7265fd8482fff7c4b5 bytes=119799808 last_modified="Tue, 22 Dec 2020 00:56:26 GMT" cache=hit
+    lane backend of the soa run: scalar (feature simd off)
+    steps: pairwise 5172 (118327 evaluations), soa 5172 (118369 evaluations); 365 samples every 10 d
+      NAIF     pairwise bary km        soa bary km  pairwise helio km       soa helio km
+      10               1.399173           1.399173           0.000000           0.000000
+      1                1.441920           1.441924           0.054876           0.054880
+      2                1.496314           1.496317           0.129227           0.129230
+      399              3.913607           3.913608           2.699278           2.699276
+      301            219.989830         219.989833         218.869729         218.869729
+      4               10.230132          10.230131          11.254504          11.254505
+      5               11.505647          11.505646          12.221632          12.221632
+      6                7.553037           7.553037           8.792767           8.792766
+      7               10.269559          10.269559           9.743659           9.743659
+      8                6.091444           6.091444           6.845241           6.845241
+    D1: Mercury max barycentric residual vs de440.bsp: pairwise 1.441920 km, soa 1.441924 km; |difference| 4.317e-6 km; max |r_soa - r_pairwise| over all bodies and samples 7.366e-6 km
+    test data_soa_and_pairwise_kernels_ten_years_vs_de440_bsp ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.15s
+
+
+        PASS [   7.094s] (20/38) ferroastro-system::data_system_initial_conditions data_ref003_sampled_states_round_trip_through_ferroastro_ephem
+  stdout ───
+
+    running 1 test
+    sb441-n373s-bsp: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/small_bodies/asteroids_de441/sb441-n373s.bsp retrieved=2026-11-22 sha256=2143113282bfc2b2a0b0b4626125d4f84362339b5a8ae7eea40f4120ca8da10b bytes=982106112 last_modified="Thu, 02 Sep 2021 22:54:49 GMT" cache=hit
+    REF-003 states from sb441-n373s.bsp (https://ssd.jpl.nasa.gov/ftp/eph/small_bodies/asteroids_de441/sb441-n373s.bsp, sha256 2143113282bfc2b2a0b0b4626125d4f84362339b5a8ae7eea40f4120ca8da10b, retrieved 2026-10-15) at JDEPOC 2440400.5 TDB, Sun-centred ICRF; tools/sample_sb441.py@bcc33205c384ead83c545451c221296f5313927e
+    373 targets evaluated by ferroastro-ephem
+    SB441-JPLEPHEM-POS-MAX-DIFF                  max |diff| 0.000e0 km (margin 0.000; at NAIF 0)
+    SB441-JPLEPHEM-VEL-MAX-DIFF                  max |diff| 0.000e0 km/s (margin 0.000; at NAIF 0)
+    test data_ref003_sampled_states_round_trip_through_ferroastro_ephem ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 7.06s
+
+
+        PASS [   7.159s] (21/38) ferroastro-system::data_system_initial_conditions data_sb441_asteroids_at_jdepoc_barycentre_report
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    sb441-n373s-bsp: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/small_bodies/asteroids_de441/sb441-n373s.bsp retrieved=2026-11-22 sha256=2143113282bfc2b2a0b0b4626125d4f84362339b5a8ae7eea40f4120ca8da10b bytes=982106112 last_modified="Thu, 02 Sep 2021 22:54:49 GMT" cache=hit
+    numbered asteroids placed from sb441-n373s.bsp at JDEPOC: 343 (missing: [])
+    REPORT (no assertion until WP15), Newtonian mu_i: barycentre offset without asteroids 122.689122 km (11 bodies), with the 343 numbered asteroids 122.649622 km (354 bodies); velocity 2.158385e-8 / 2.006596e-8 km/s
+    REPORT (no assertion until WP15), relativistic mu_i* = mu_i [1 + v_i^2/(2c^2) - sum_j mu_j/(2c^2 r_ij)] (DE440): barycentre offset without asteroids 122.689086 km (11 bodies), with the 343 numbered asteroids 122.649586 km (354 bodies); velocity 2.158355e-8 / 2.006571e-8 km/s
+    not placed: 66 unidentified MA entries (MA8001..MA8236), sum GM/GMS = 8.463552e-8 (OI-24)
+    test data_sb441_asteroids_at_jdepoc_barycentre_report ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 7.11s
+
+
+        PASS [   7.531s] (22/38) ferroastro-ephem::data_de440_products data_sb441_asteroids_match_jplephem
+  stdout ───
+
+    running 1 test
+    golden jplephem-sb441.csv: 156 rows, sha256 8adc555390bf8f59bf1154fb3783f8234356b8b1a01a8ada9b315ddad8078b1f
+      generated_by: tools/goldens/jplephem_de440.py@78f6045ec57d17d7ccf235600488f3ae790aa1e1
+      engine: jplephem 2.24, numpy 2.5.4, Python 3.12.13 on x86_64
+    sb441-n373s-bsp: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/small_bodies/asteroids_de441/sb441-n373s.bsp retrieved=2026-11-22 sha256=2143113282bfc2b2a0b0b4626125d4f84362339b5a8ae7eea40f4120ca8da10b bytes=982106112 last_modified="Thu, 02 Sep 2021 22:54:49 GMT" cache=hit
+    sb441-n373s.bsp: 374 segments, internal name "SPKMERGE"
+    SB441-JPLEPHEM-POS-MAX-DIFF            f64            max |diff| 0.000e0 km (margin 0.000; at )
+    SB441-JPLEPHEM-VEL-MAX-DIFF            f64            max |diff| 0.000e0 km/s (margin 0.000; at )
+    test data_sb441_asteroids_match_jplephem ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 7.46s
+
+
+        PASS [   8.396s] (23/38) ferroastro-ladder::data_horizons_mercury data_horizons_n2b_from_de441_state
+  stdout ───
+
+    running 1 test
+    Horizons VECTORS: provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27199%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500@10%27&TLIST=%272451545.0%27&REF_PLANE=%27ECLIPTIC%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=bee3e99bca3f6d634fbebf451c68bd6e7f534c738e0a346c92a2df1855b9a033 bytes=5078 cache=hit signature.version=1.2 ephemeris=DE441
+    N-2B from the Horizons DE441 J2000 state:
+    varpi_dot = 5.858574841345079e-10 arcsec/cy (formal 1-sigma 8.247142844843052e-13), rms residual 1.3411354866414198e-9 arcsec, 317335 samples
+      estimator : LRL eccentricity-vector longitude of the Mercury-Sun relative orbit
+      frame     : initial osculating orbit plane, axes fixed in Horizons' 'Ecliptic of J2000.0' (REF_SYSTEM=ICRF)
+      epoch     : JD 2451545 TDB ; span 365250 d
+      fit model : varpi(t) = B + varpi_dot * t, ordinary least squares, all samples equal weight
+      dynamics  : newtonian-point-masses, Sun + Mercury, mu = GM_sun + GM_Mercury (DE440)
+      integrator: IAS15 (FerroAstro clean-room, Rein & Spiegel 2015), epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, f64 + compensated summation
+      constants : DE440 GMs; initial state from Horizons (DE441) bee3e99bca3f6d634fbebf451c68bd6e7f534c738e0a346c92a2df1855b9a033
+      NOTE: any non-zero rate is NUMERICAL ERROR (true N-2B rate is exactly 0).
+    test data_horizons_n2b_from_de441_state ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 8.38s
+
+
+        PASS [   0.021s] (24/38) ferroastro-ladder::data_horizons_mercury data_horizons_osculating_elements_match
+  stdout ───
+
+    running 1 test
+    Horizons VECTORS: provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27199%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500@10%27&TLIST=%272451545.0%27&REF_PLANE=%27ECLIPTIC%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=bee3e99bca3f6d634fbebf451c68bd6e7f534c738e0a346c92a2df1855b9a033 bytes=5078 cache=hit signature.version=1.2 ephemeris=DE441
+    Horizons ELEMENTS: provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27199%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27ELEMENTS%27&CENTER=%27500@10%27&TLIST=%272451545.0%27&REF_PLANE=%27ECLIPTIC%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&TIME_TYPE=%27TDB%27 retrieved=2026-11-22 sha256=96c4b1c84f8e7bf9d339cbe2ce5ecffd572483d4024117bc2fd7e872d6667b8e bytes=5855 cache=hit signature.version=1.2 ephemeris=DE441
+    Keplerian GM used by Horizons: 132712462073.14793 km^3/s^2
+    EC: FerroAstro 2.0563029337055691e-1, Horizons 2.0563029337055669e-1, relative diff 1.08e-15
+    A (km): FerroAstro 5.7909068294527076e7, Horizons 5.7909068294527084e7, relative diff 1.29e-16
+    IN: FerroAstro 7.0050143032754 deg, Horizons 7.0050143032754 deg, diff 0.00e0 deg
+    OM: FerroAstro 48.3305385519792 deg, Horizons 48.3305385519792 deg, diff 7.11e-15 deg
+    W: FerroAstro 29.1242816573784 deg, Horizons 29.1242816573784 deg, diff -2.13e-14 deg
+    MA: FerroAstro 174.7958829169579 deg, Horizons 174.7958829169579 deg, diff -2.84e-14 deg
+    test data_horizons_osculating_elements_match ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.02s
+
+
+        PASS [   1.497s] (25/38) ferroastro-ladder::data_single_body data_gr_rung_from_horizons_de441_state
+  stdout ───
+
+    running 1 test
+    Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27199%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500@10%27&TLIST=%272451545.0%27&REF_PLANE=%27ECLIPTIC%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=6b229a46c89ed2cbb619901b34cd1a5d72a576fa75696b8ef539b03f15a8cc44 bytes=5078 cache=hit signature.version=1.2 ephemeris=DE441 reference frame: Ecliptic of J2000.0
+    GR-SCHW numerical: 1PN Schwarzschild, beta = gamma = 1: varpi_dot = 42.9806442 arcsec/cy
+      frame     : initial osculating orbit plane (axes fixed in ECLIPJ2000 = Horizons 'Ecliptic of J2000.0'); zero at the initial periapsis
+      epoch     : JD 2451545 TDB; fit span 87969.133 d
+      fit model : OLS: longitude_k = L0 + (advance per orbit) * k and t_k = T0 + (anomalistic period) * k over consecutive passages k = 0..N; rate = advance / period
+      estimator : perihelion passages (r.v = 0, r.v rising; Newton-refined); longitude of r at each passage in the initial osculating orbit plane, zero at the initial periapsis
+      gauge     : PPN isotropic/harmonic
+      dynamics  : test particle about a fixed central body, Newtonian -mu r/r^3 with mu = 132712440041.27942 km^3/s^2; + 1PN Schwarzschild PPN (Journal #4 R3), beta = 1, gamma = 1; gauge: PPN isotropic/harmonic; IAS15 (FerroAstro clean-room) epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, f64 + compensated summation
+      constants : DE440 (header.440 sha256 0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359); initial state: Horizons DE441 sha256 6b229a46c89ed2cbb619901b34cd1a5d72a576fa75696b8ef539b03f15a8cc44; analytic rate = analytic per-orbit advance (test particle, mu = GM_sun) x n, n = sqrt((GM_sun + GM_Mercury)/a^3) (PHY-004 convention, review F5)
+      numerical 42.980644183 arcsec/cy; analytic 42.980654377 arcsec/cy; LRL cross-check 42.980661999; 1000 orbits, anomalistic period 87.969132942 d (Keplerian 87.969119795 d); 76467 steps, 0 rejected, 0 unconverged; max |r.v|/(|r||v|) at passages 1.0e-13; wall 1.45 s
+    NUM-015 [GR-SCHW]: numerical 5.018661149594e-7 rad/orbit, analytic 5.018661173199e-7; relative -4.704e-9 (allowed 1e-6: ok), absolute -2.361e-15 rad (floor 1.17e-15: exceeded)
+    osculating J2000 (mu = GM_sun) a = 57909074.636 km, e = 0.2056301618: analytic 42.980654 arcsec/cy; numerical 42.980644
+    PHY005-GR-NUM-MINUS-ANALYTIC: measured -1.0193276879e-5 arcsec/cy; expected 0 arcsec/cy; |diff| 1.019e-5; allowed 1.000e-3
+    numerical - Park17 Table 3 GE (42.9799) = +0.000744 arcsec/cy (3-sigma diagnostic)
+    PARK17-GE-RATE: measured 4.2980644183e1 arcsec/cy; expected 42.9799 arcsec/cy; |diff| 7.442e-4; allowed 2.700e-3
+    test data_gr_rung_from_horizons_de441_state ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 1.49s
+
+
+        PASS [  10.345s] (26/38) ferroastro-ladder::data_single_body data_gr_schw_f64_and_double_double_from_header440_initial_conditions
+  stdout ───
+
+    running 1 test
+    de440-header provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    header.440 JDEPOC 2440400.5 (CENTER 0): Mercury - Sun r0 = [53445366.36776587, -13695542.645034725, -12862579.26705016] km, v0 = [5.831279478230453, 43.09482297952438, 22.412100734884206] km/s (centre/axes/units inferred: OI-23)
+    osculating heliocentric orbit at JDEPOC (mu = GM_sun): a = 57909238.087 km (0.38709935 au), e = 0.2056166109
+    GR-SCHW numerical: 1PN Schwarzschild, beta = gamma = 1: varpi_dot = 42.9800852 arcsec/cy
+      frame     : initial osculating orbit plane (axes fixed in ICRF as inferred for header.440, OI-23); zero at the initial periapsis
+      epoch     : JD 2440400.5 TDB; fit span 87969.513 d
+      fit model : OLS: longitude_k = L0 + (advance per orbit) * k and t_k = T0 + (anomalistic period) * k over consecutive passages k = 0..N; rate = advance / period
+      estimator : perihelion passages (r.v = 0, r.v rising; Newton-refined); longitude of r at each passage in the initial osculating orbit plane, zero at the initial periapsis
+      gauge     : PPN isotropic/harmonic
+      dynamics  : test particle about a fixed central body, Newtonian -mu r/r^3 with mu = 132712440041.27942 km^3/s^2; + 1PN Schwarzschild PPN (Journal #4 R3), beta = 1, gamma = 1; gauge: PPN isotropic/harmonic; IAS15 (FerroAstro clean-room) epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, f64 + compensated summation
+      constants : DE440 (header.440 sha256 0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359); initial state: header.440 GROUP 1041 X1..ZD1 minus XS..ZDS at JDEPOC; analytic rate = analytic per-orbit advance (test particle, mu = GM_sun) x n, n = sqrt((GM_sun + GM_Mercury)/a^3) (PHY-004 convention, review F5)
+      numerical 42.980085160 arcsec/cy; analytic 42.980101000 arcsec/cy; LRL cross-check 42.980121547; 1000 orbits, anomalistic period 87.969513489 d (Keplerian 87.969492239 d); 76505 steps, 0 rejected, 0 unconverged; max |r.v|/(|r||v|) at passages 1.0e-13; wall 1.86 s
+    GR-SCHW numerical: 1PN Schwarzschild, beta = gamma = 1: varpi_dot = 42.9800852 arcsec/cy
+      frame     : initial osculating orbit plane (axes fixed in ICRF as inferred for header.440, OI-23); zero at the initial periapsis
+      epoch     : JD 2440400.5 TDB; fit span 87969.513 d
+      fit model : OLS: longitude_k = L0 + (advance per orbit) * k and t_k = T0 + (anomalistic period) * k over consecutive passages k = 0..N; rate = advance / period
+      estimator : perihelion passages (r.v = 0, r.v rising; Newton-refined); longitude of r at each passage in the initial osculating orbit plane, zero at the initial periapsis
+      gauge     : PPN isotropic/harmonic
+      dynamics  : test particle about a fixed central body, Newtonian -mu r/r^3 with mu = 132712440041.27942 km^3/s^2; + 1PN Schwarzschild PPN (Journal #4 R3), beta = 1, gamma = 1; gauge: PPN isotropic/harmonic; IAS15 (FerroAstro clean-room) epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, double-double + compensated summation
+      constants : DE440 (header.440 sha256 0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359); initial state: header.440 GROUP 1041 X1..ZD1 minus XS..ZDS at JDEPOC; analytic rate = analytic per-orbit advance (test particle, mu = GM_sun) x n, n = sqrt((GM_sun + GM_Mercury)/a^3) (PHY-004 convention, review F5)
+      numerical 42.980085160 arcsec/cy; analytic 42.980101000 arcsec/cy; LRL cross-check 42.980121565; 1000 orbits, anomalistic period 87.969513489 d (Keplerian 87.969492239 d); 76505 steps, 0 rejected, 0 unconverged; max |r.v|/(|r||v|) at passages 5.7e-30; wall 8.41 s
+    D5 GR-SCHW from header.440 ICs: f64 42.980085159803, double-double 42.980085160105 arcsec/cy; f64 - DD = -3.024e-10; analytic (same osculating orbit) 42.980101000
+    PHY005-GR-NUM-RATE: measured 4.2980085160e1 arcsec/cy; expected 42.98 arcsec/cy; |diff| 8.516e-5; allowed 1.000e-3
+    PHY005-GR-NUM-RATE: measured 4.2980085160e1 arcsec/cy; expected 42.98 arcsec/cy; |diff| 8.516e-5; allowed 1.000e-3
+    PHY005-F64-DD-AGREEMENT: measured -3.0239277748e-10 arcsec/cy; expected 0 arcsec/cy; |diff| 3.024e-10; allowed 1.000e-6
+    NUM-015 [GR-SCHW]: numerical 5.018617584860e-7 rad/orbit, analytic 5.018617805511e-7; relative -4.397e-8 (allowed 1e-6: ok), absolute -2.207e-14 rad (floor 1.17e-15: exceeded)
+    NUM-015 [GR-SCHW]: numerical 5.018617584896e-7 rad/orbit, analytic 5.018617805511e-7; relative -4.396e-8 (allowed 1e-6: ok), absolute -2.206e-14 rad (floor 1.17e-15: exceeded)
+    test data_gr_schw_f64_and_double_double_from_header440_initial_conditions ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 10.34s
+
+
+        PASS [  21.681s] (27/38) ferroastro-ladder::data_scenario_gr_schw data_gr_schw_scenario_equals_direct_api_bitwise_from_header440
+  stdout ───
+
+    running 1 test
+    de440-header provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    WP13-5 f64: scenario 1001 passages, 76505 steps (1.94 s); rate 42.980085159803 ″/cy; direct API (D5) 42.980085159803 ″/cy, 76505 steps; rate bits equal: true; same ICs: true; IC hash 05aa1ea2982911f8f4f34299a94b8ccc79256e157ee067f9c799a05f4eb8f9fa; model: test particle about a fixed central body, Newtonian -mu r/r^3 with mu = 132712440041.27942 km^3/s^2; + 1PN Schwarzschild PPN (Journal #4 R3), beta = 1, gamma = 1; gauge: PPN isotropic/harmonic [PPN isotropic/harmonic]; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, f64
+    WP13-5 f64: passages differing from the direct API: 0
+    PHY005-GR-NUM-RATE: measured 4.2980085160e1 arcsec/cy; expected 42.98 arcsec/cy; |diff| 8.516e-5; allowed 1.000e-3
+    WP13-5 dd: scenario 1001 passages, 76505 steps (7.56 s); rate 42.980085160105 ″/cy; direct API (D5) 42.980085160105 ″/cy, 76505 steps; rate bits equal: true; same ICs: true; IC hash 05aa1ea2982911f8f4f34299a94b8ccc79256e157ee067f9c799a05f4eb8f9fa; model: test particle about a fixed central body, Newtonian -mu r/r^3 with mu = 132712440041.27942 km^3/s^2; + 1PN Schwarzschild PPN (Journal #4 R3), beta = 1, gamma = 1; gauge: PPN isotropic/harmonic [PPN isotropic/harmonic]; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, double-double
+    PHY005-GR-NUM-RATE: measured 4.2980085160e1 arcsec/cy; expected 42.98 arcsec/cy; |diff| 8.516e-5; allowed 1.000e-3
+    test data_gr_schw_scenario_equals_direct_api_bitwise_from_header440 ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.62s
+
+
+        PASS [  14.811s] (28/38) ferroastro-ladder::data_single_body data_isolation_and_estimator_spread_from_horizons_de441_state
+  stdout ───
+
+    running 1 test
+    Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27199%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500@10%27&TLIST=%272451545.0%27&REF_PLANE=%27BODY%20EQUATOR%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=90623b287340f3c250f1a8aefe5f0687ec7a76d933582da3c936924e52af8eb8 bytes=5217 cache=hit signature.version=1.2 ephemeris=DE441 reference frame: IAU_SUN body equator and node of date
+    basis: Newtonian test particle from the DE441 state, IC hash 1e014210d39b5326, rate -1.554e-10 arcsec/cy (numerical error)
+    NUM-013(a) GR-REAL: differential 42.980644185, analytic 42.980654377 arcsec/cy (inclination 0.000001 deg)
+    NUM013-ISOLATION-DIFF: measured -1.0191665226e-5 arcsec/cy; expected 0 arcsec/cy; |diff| 1.019e-5; allowed 1.000e-4
+    NUM-013(a) J2-REAL: differential 0.028452371, analytic 0.028452373 arcsec/cy (inclination 3.381087 deg)
+    NUM013-ISOLATION-DIFF: measured -2.2857196830e-9 arcsec/cy; expected 0 arcsec/cy; |diff| 2.286e-9; allowed 1.000e-4
+    NUM-013(a) LT-REAL: differential -0.002014842, analytic -0.002014844 arcsec/cy (inclination 3.381087 deg)
+    NUM013-ISOLATION-DIFF: measured 1.7791619454e-9 arcsec/cy; expected 0 arcsec/cy; |diff| 1.779e-9; allowed 1.000e-4
+    NUM-012 GR-REAL: passages 42.980644185, LRL 42.980661805, Park2017 linear 42.980644182 (jk 4.2e-9), quadratic 42.980644192; spread 1.76e-5 arcsec/cy
+    NUM012-ESTIMATOR-SPREAD: measured 1.7622921455e-5 arcsec/cy; expected 0 arcsec/cy; |diff| 1.762e-5; allowed 1.000e-4
+    NUM-012 J2-REAL: passages 0.028452371, LRL 0.028452357, Park2017 linear 0.028452384 (jk 7.1e-9), quadratic 0.028452347; spread 3.79e-8 arcsec/cy
+    NUM012-ESTIMATOR-SPREAD: measured 3.7908235991e-8 arcsec/cy; expected 0 arcsec/cy; |diff| 3.791e-8; allowed 1.000e-4
+    NUM-012 LT-REAL: passages -0.002014842, LRL -0.002014843, Park2017 linear -0.002014844 (jk 7.1e-9), quadratic -0.002014805; spread 3.90e-8 arcsec/cy
+    NUM012-ESTIMATOR-SPREAD: measured 3.8967371954e-8 arcsec/cy; expected 0 arcsec/cy; |diff| 3.897e-8; allowed 1.000e-4
+    test data_isolation_and_estimator_spread_from_horizons_de441_state ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 14.80s
+
+
+        PASS [   3.519s] (29/38) ferroastro-ladder::data_single_body data_j2_and_lt_rungs_in_real_solar_equator_geometry
+  stdout ───
+
+    running 1 test
+    Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27199%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500@10%27&TLIST=%272451545.0%27&REF_PLANE=%27BODY%20EQUATOR%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=90623b287340f3c250f1a8aefe5f0687ec7a76d933582da3c936924e52af8eb8 bytes=5217 cache=hit signature.version=1.2 ephemeris=DE441 reference frame: IAU_SUN body equator and node of date
+    J2 (Park17 J2), real IAU solar pole: varpi_dot = 0.0284524 arcsec/cy
+      frame     : initial osculating orbit plane; axes fixed in IAU_SUN (Horizons 'IAU_SUN body equator and node of date'); zero at the initial periapsis
+      epoch     : JD 2451545 TDB; fit span 87969.120 d
+      fit model : OLS: longitude_k = L0 + (advance per orbit) * k and t_k = T0 + (anomalistic period) * k over consecutive passages k = 0..N; rate = advance / period
+      estimator : perihelion passages (r.v = 0, r.v rising; Newton-refined); longitude of r at each passage in the initial osculating orbit plane, zero at the initial periapsis
+      gauge     : Newtonian (no PN gauge)
+      dynamics  : test particle about a fixed central body, Newtonian -mu r/r^3 with mu = 132712440041.27942 km^3/s^2; + central-body J2 (Journal #4 R1), J2 = 2.25e-7, R = 696000 km, pole [0, 0, 1]; gauge: Newtonian (no PN gauge); IAS15 (FerroAstro clean-room) epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, f64 + compensated summation
+      constants : DE440 (header.440 sha256 0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359); initial state and solar pole: Horizons DE441 sha256 90623b287340f3c250f1a8aefe5f0687ec7a76d933582da3c936924e52af8eb8; analytic rate = analytic per-orbit advance (test particle, mu = GM_sun) x n, n = sqrt((GM_sun + GM_Mercury)/a^3) (PHY-004 convention, review F5); J2 = 2.25e-7 (Park17 Table 1)
+      numerical 0.028452371 arcsec/cy; analytic 0.028452373 arcsec/cy; LRL cross-check 0.028452357; 1000 orbits, anomalistic period 87.969119793 d (Keplerian 87.969119795 d); 76346 steps, 0 rejected, 0 unconverged; max |r.v|/(|r||v|) at passages 1.0e-13; wall 1.79 s
+    inclination of Mercury's J2000 osculating orbit to the IAU solar equator: 3.381087 deg
+    NUM-015 [J2-REAL]: numerical 3.322257963855e-10 rad/orbit, analytic 3.322257973222e-10; relative -2.820e-9 (allowed 1e-6: ok), absolute -9.368e-19 rad (floor 1.17e-15: ok)
+    PARK17-J2-RATE: measured 2.8452370965e-2 arcsec/cy; expected 0.0286 arcsec/cy; |diff| 1.476e-4; allowed 1.100e-3
+    LT (DE440 spin), real IAU solar pole: varpi_dot = -0.0020148 arcsec/cy
+      frame     : initial osculating orbit plane; axes fixed in IAU_SUN (Horizons 'IAU_SUN body equator and node of date'); zero at the initial periapsis
+      epoch     : JD 2451545 TDB; fit span 87969.120 d
+      fit model : OLS: longitude_k = L0 + (advance per orbit) * k and t_k = T0 + (anomalistic period) * k over consecutive passages k = 0..N; rate = advance / period
+      estimator : perihelion passages (r.v = 0, r.v rising; Newton-refined); longitude of r at each passage in the initial osculating orbit plane, zero at the initial periapsis
+      gauge     : PPN isotropic/harmonic
+      dynamics  : test particle about a fixed central body, Newtonian -mu r/r^3 with mu = 132712440041.27942 km^3/s^2; + Lense-Thirring (Journal #4 R3b), G S = 1.2680765843106158e16 km^5/s^3, gamma = 1, spin axis [0, 0, 1]; gauge: PPN isotropic/harmonic; IAS15 (FerroAstro clean-room) epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, f64 + compensated summation
+      constants : DE440 (header.440 sha256 0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359); initial state and solar pole: Horizons DE441 sha256 90623b287340f3c250f1a8aefe5f0687ec7a76d933582da3c936924e52af8eb8; analytic rate = analytic per-orbit advance (test particle, mu = GM_sun) x n, n = sqrt((GM_sun + GM_Mercury)/a^3) (PHY-004 convention, review F5)
+      numerical -0.002014842 arcsec/cy; analytic -0.002014844 arcsec/cy; LRL cross-check -0.002014843; 1000 orbits, anomalistic period 87.969119795 d (Keplerian 87.969119795 d); 76346 steps, 0 rejected, 0 unconverged; max |r.v|/(|r||v|) at passages 1.0e-13; wall 1.66 s
+    NUM-015 [LT-REAL]: numerical -2.352642724410e-11 rad/orbit, analytic -2.352644425074e-11; relative -7.229e-7 (allowed 1e-6: ok), absolute 1.701e-17 rad (floor 1.17e-15: ok)
+    PARK17-LT-RATE: measured -2.0148424436e-3 arcsec/cy; expected -0.002 arcsec/cy; |diff| 1.484e-5; allowed 2.000e-4
+    test data_j2_and_lt_rungs_in_real_solar_equator_geometry ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 3.48s
+
+
+        PASS [   0.023s] (30/38) ferroastro-ladder::data_single_body data_solar_spin_from_fresh_header_440
+  stdout ───
+
+    running 1 test
+    de440-header provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    G S from header.440: 1.2680765843106158e16 km^5/s^3 (tokens GMS 0.295912208284119561D-03, MOISUN 0.688399999999999984D-01, ASUN 0.696000000000000000D+06, OMGSUN 0.247564432906997117D+00); De440: 1.2680765843106158e16; rel. diff 0.00e0
+    test data_solar_spin_from_fresh_header_440 ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.02s
+
+
+        PASS [   4.340s] (31/38) ferroastro-precession::data_park2017_horizons data_park17_rate_from_horizons_de441_mean_orbit
+  stdout ───
+
+    running 1 test
+    Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27199%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%4010%27&START_TIME=%27JD2086295.0%27&STOP_TIME=%27JD2232395.0%27&STEP_SIZE=%272%20d%27&REF_PLANE=%27FRAME%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=8e1dbf55abfd54191df85980a032bbc437c4606739a7ba462a1b977e47bc049f bytes=14322832 cache=hit signature.version=1.2 target="Mercury (199)" target_source=DE441 center_source=DE441 reference_frame="ICRF" rows=73051
+    Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27199%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%4010%27&START_TIME=%27JD2232395.0%27&STOP_TIME=%27JD2378495.0%27&STEP_SIZE=%272%20d%27&REF_PLANE=%27FRAME%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=faf01c1f8d283e751e5306858f6cd26f938ab5a4803f2a1729ce4df0266ed9a9 bytes=14322832 cache=hit signature.version=1.2 target="Mercury (199)" target_source=DE441 center_source=DE441 reference_frame="ICRF" rows=73051
+    Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27199%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%4010%27&START_TIME=%27JD2378495.0%27&STOP_TIME=%27JD2524595.0%27&STEP_SIZE=%272%20d%27&REF_PLANE=%27FRAME%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=5c7ea7d90a9d2c694c15938cd8c01bfde570044a648a2556eb84c54861a0878c bytes=14322832 cache=hit signature.version=1.2 target="Mercury (199)" target_source=DE441 center_source=DE441 reference_frame="ICRF" rows=73051
+    Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27199%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%4010%27&START_TIME=%27JD2524595.0%27&STOP_TIME=%27JD2670695.0%27&STEP_SIZE=%272%20d%27&REF_PLANE=%27FRAME%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=ca753ed377e12c1ac59af8164d9bef4a541f3bbd4ac6a35b4b91b4a9514a9a8d bytes=14322832 cache=hit signature.version=1.2 target="Mercury (199)" target_source=DE441 center_source=DE441 reference_frame="ICRF" rows=73051
+    Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27199%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%4010%27&START_TIME=%27JD2670695.0%27&STOP_TIME=%27JD2816795.0%27&STEP_SIZE=%272%20d%27&REF_PLANE=%27FRAME%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=810b96f0b1599378739f842ff4ed3ba0c56e6ab5133cfed91f44725990cdcd4d bytes=14322832 cache=hit signature.version=1.2 target="Mercury (199)" target_source=DE441 center_source=DE441 reference_frame="ICRF" rows=73051
+    Horizons table: 365251 rows, JD 2086295 .. 2816795 TDB, step 2 d, REF_PLANE FRAME, signature.version ["1.2"], ephemeris source ["DE441"]
+    (b) Park2017, mean-orbit frame, quadratic + 14 Table 2 frequencies: varpi_dot = 575.309163 arcsec/cy, formal sigma 0.000832, jack-knife sigma 0.001531 (20 blocks), Q = -0.04476052 arcsec/cy^2, B = 278074.1988 arcsec, rms residual 0.4371 arcsec, 8304 passages, span JD 2086341.5 .. 2816751.0, max passage-direction error 1.088e-4 arcsec, frame ICRF
+        0nM + 2nV (SW92 T2A)       nu =    2042.6571 rad/cy  S =   +4.444  C =   +2.403  amplitude 5.053 arcsec
+        0nM + 1nV (SW92 T2A)       nu =    1021.3286 rad/cy  S =   +0.223  C =   -0.795  amplitude 0.825 arcsec
+        1nM - 2nV (SW92 T2A)       nu =     566.1332 rad/cy  S =   -8.345  C =   +5.632  amplitude 10.067 arcsec
+        2nM - 3nV (SW92 T2A)       nu =    2153.5950 rad/cy  S =   -5.552  C =   -3.688  amplitude 6.665 arcsec
+        1nM - 3nV (SW92 T2A)       nu =    -455.1953 rad/cy  S =   -2.754  C =   -2.178  amplitude 3.511 arcsec
+        2nM - 4nV (SW92 T2A)       nu =    1132.2664 rad/cy  S =   +0.235  C =   -0.772  amplitude 0.807 arcsec
+        2nM - 5nV (SW92 T2A)       nu =     110.9379 rad/cy  S =   +3.262  C =   +0.045  amplitude 3.262 arcsec
+        1nM - 2nE (SW92 T2A)       nu =    1352.1751 rad/cy  S =   +0.685  C =   -0.867  amplitude 1.105 arcsec
+        1nM - 4nE (SW92 T2A)       nu =      95.5600 rad/cy  S =   -0.214  C =   -0.546  amplitude 0.587 arcsec
+        0nM + 3nJ (SW92 T2A)       nu =     158.9072 rad/cy  S =   +0.493  C =   -0.752  amplitude 0.899 arcsec
+        0nM + 2nJ (SW92 T2A)       nu =     105.9381 rad/cy  S =   -0.102  C =   +6.697  amplitude 6.698 arcsec
+        0nM + 1nJ (SW92 T2A)       nu =      52.9691 rad/cy  S =   -0.545  C =   +1.462  amplitude 1.560 arcsec
+        1nM - 2nJ (SW92 T2A)       nu =    2502.8522 rad/cy  S =   +1.900  C =  +14.675  amplitude 14.798 arcsec
+        0nM + 2nS (SW92 T2A)       nu =      42.6599 rad/cy  S =   +0.522  C =   -0.738  amplitude 0.904 arcsec
+    Mercury total varpi_dot, DE441, Park17 mean-orbit frame: varpi_dot = 575.3091633 arcsec/cy
+      frame     : Mercury mean-orbit frame (Park et al. 2017): plane normal to pole RA 280.9876 deg, Dec 61.4481 deg (ICRF); y = z x X_ICRF, x = y x z (centre SUN)
+      epoch     : JD 2451545 TDB; fit span 730409.509 d
+      fit model : B + varpi_dot*t + Q*t^2 + sum_i (S_i sin nu_i t + C_i cos nu_i t), 14 frequencies [0nM + 2nV (SW92 T2A), 0nM + 1nV (SW92 T2A), 1nM - 2nV (SW92 T2A), 2nM - 3nV (SW92 T2A), 1nM - 3nV (SW92 T2A), 2nM - 4nV (SW92 T2A), 2nM - 5nV (SW92 T2A), 1nM - 2nE (SW92 T2A), 1nM - 4nE (SW92 T2A), 0nM + 3nJ (SW92 T2A), 0nM + 2nJ (SW92 T2A), 0nM + 1nJ (SW92 T2A), 1nM - 2nJ (SW92 T2A), 0nM + 2nS (SW92 T2A)]; t in Julian centuries from J2000.0 TDB; unweighted least squares (Householder QR)
+      estimator : Park2017 (NUM-011): heliocentric perihelion passages (r.v = 0 rising, Lagrange-interpolated samples), perihelion direction referred to a fixed reference plane; longitude projected: angle of the passage position projected on the reference plane
+      gauge     : DE441 as integrated by JPL (PPN, isotropic/harmonic gauge, beta = gamma = 1)
+      dynamics  : JPL DE441 ephemeris (Park et al. 2021), Mercury heliocentric state vectors sampled by the Horizons API; no FerroAstro force model involved
+      constants : JPL DE441 via Horizons API v1.2 (answers retrieved 2026-11-22; per-chunk SHA-256 printed above)
+    (b) DE441 575.30916 - Park17 575.3100 = -0.00084 arcsec/cy = -0.39 combined sigma (sigma_Park 0.0015, sigma_jk 0.00153); NUM-011 band +/- 0.01; 3-sigma band +/- 0.00643
+    (b) Q = -0.04476052 vs Park17 Q = -0.04478132 arcsec/cy^2 (reported only)
+    (b) expected model offsets (reported only): J2 2.196139e-7 vs 2.250e-7 -> -0.00068 arcsec/cy
+    (b) sensitivity linear only: 575.30972 arcsec/cy (+0.00056), jack-knife sigma 0.07444, formal 0.01486, Q 0.000000
+    (b) sensitivity quadratic only: 575.30973 arcsec/cy (+0.00056), jack-knife sigma 0.00260, formal 0.01465, Q -0.044148
+    (b) sensitivity SW92 Table 1 mean motions: 575.30918 arcsec/cy (+0.00001), jack-knife sigma 0.00149, formal 0.00084, Q -0.044750
+    (b) sensitivity 10 jack-knife blocks: 575.30916 arcsec/cy (+0.00000), jack-knife sigma 0.00251, formal 0.00083, Q -0.044761
+    (b) sensitivity 40 jack-knife blocks: 575.30916 arcsec/cy (+0.00000), jack-knife sigma 0.00109, formal 0.00083, Q -0.044761
+    (b) FFT-derived frequencies: 11
+        fft1 (period 5.9313 yr) nu = 105.9327 rad/cy
+        fft2 (period 1.1098 yr) nu = 566.1359 rad/cy
+        fft3 (period 5.6632 yr) nu = 110.9475 rad/cy
+        fft4 (period 1.3803 yr) nu = 455.1895 rad/cy
+        fft5 (period 11.8626 yr) nu = 52.9664 rad/cy
+        fft6 (period 0.5000 yr) nu = 1256.6095 rad/cy
+        fft7 (period 14.7309 yr) nu = 42.6530 rad/cy
+        fft8 (period 3.9542 yr) nu = 158.8979 rad/cy
+        fft9 (period 0.6152 yr) nu = 1021.3257 rad/cy
+        fft10 (period 0.5549 yr) nu = 1132.2728 rad/cy
+        fft11 (period 6.5746 yr) nu = 95.5673 rad/cy
+    (b) sensitivity FFT-derived frequencies: 575.30917 arcsec/cy (+0.00001), jack-knife sigma 0.00152, formal 0.00079, Q -0.044766
+    (b) sensitivity 4-day sampling: 575.30916 arcsec/cy (+0.00000), max passage-direction error 2.690e-3 arcsec
+    test data_park17_rate_from_horizons_de441_mean_orbit ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 4.33s
+
+
+        PASS [   0.282s] (32/38) ferroastro-precession::data_park2017_horizons data_sw92_rate_from_horizons_de441_ecliptic
+  stdout ───
+
+    running 1 test
+    Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27199%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%4010%27&START_TIME=%27JD2378496.5%27&STOP_TIME=%27JD2424152.5%27&STEP_SIZE=%271%20d%27&REF_PLANE=%27ECLIPTIC%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=4dd3cde67b4b19a093fa703464d7567c7aa6712a240ceb01e265664082282a0e bytes=8953648 cache=hit signature.version=1.2 target="Mercury (199)" target_source=DE441 center_source=DE441 reference_frame="Ecliptic of J2000.0" rows=45657
+    Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27199%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%4010%27&START_TIME=%27JD2424152.5%27&STOP_TIME=%27JD2469807.5%27&STEP_SIZE=%271%20d%27&REF_PLANE=%27ECLIPTIC%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=cfef583d3830b6da3e80c774541e6360d83ba3b40edd788ecd486501b569a6cf bytes=8953452 cache=hit signature.version=1.2 target="Mercury (199)" target_source=DE441 center_source=DE441 reference_frame="Ecliptic of J2000.0" rows=45656
+    Horizons table: 91312 rows, JD 2378496.5 .. 2469807.5 TDB, step 1 d, REF_PLANE ECLIPTIC, signature.version ["1.2"], ephemeris source ["DE441"]
+    (a) dog-leg, J2000 ecliptic, linear, 1800-2050: varpi_dot = 571.968047 arcsec/cy, formal sigma 0.331994, jack-knife sigma 0.146635 (10 blocks), Q = 0.00000000 arcsec/cy^2, B = 278841.9316 arcsec, rms residual 7.7118 arcsec, 1038 passages, span JD 2378575.7 .. 2469799.9, max passage-direction error 2.376e-6 arcsec, frame ECLIPJ2000
+    Mercury varpi_dot, DE441, J2000 ecliptic (SW92 comparison): varpi_dot = 571.9680468 arcsec/cy
+      frame     : ECLIPJ2000 xy-plane, longitudes from the ECLIPJ2000 x-axis (centre SUN)
+      epoch     : JD 2451545 TDB; fit span 91224.216 d
+      fit model : B + varpi_dot*t + sum_i (S_i sin nu_i t + C_i cos nu_i t), 0 frequencies []; t in Julian centuries from J2000.0 TDB; unweighted least squares (Householder QR)
+      estimator : Park2017 (NUM-011): heliocentric perihelion passages (r.v = 0 rising, Lagrange-interpolated samples), perihelion direction referred to a fixed reference plane; longitude dog-leg: Omega + omega of the osculating orbit at the passage (node on the reference plane)
+      gauge     : DE441 as integrated by JPL (PPN, isotropic/harmonic gauge, beta = gamma = 1)
+      dynamics  : JPL DE441 ephemeris (Park et al. 2021), Mercury heliocentric state vectors sampled by the Horizons API; no FerroAstro force model involved
+      constants : JPL DE441 via Horizons API v1.2 (answers retrieved 2026-11-22; per-chunk SHA-256 printed above)
+    (a) DE441 dog-leg rate 571.9680 - SW92 Table 1 577.716804 = -5.7488 arcsec/cy (tolerance +/- 20); - SW92 Table 2a 573.840468 = -1.8724; varpi(J2000) 278841.932 - SW92 278848.067 = -6.135 arcsec
+    (a) diagnostic: projected angle, linear: varpi_dot = 568.979670 arcsec/cy, formal sigma 0.330980, jack-knife sigma 0.148082 (10 blocks), Q = 0.00000000 arcsec/cy^2, B = 278186.1476 arcsec, rms residual 7.6883 arcsec, 1038 passages, span JD 2378575.7 .. 2469799.9, max passage-direction error 2.376e-6 arcsec, frame ECLIPJ2000
+    (a) diagnostic: dog-leg, quadratic + 14 Park17 frequencies: varpi_dot = 571.874833 arcsec/cy, formal sigma 0.045149, jack-knife sigma 0.033838 (10 blocks), Q = -0.06796816 arcsec/cy^2, B = 278841.9235 arcsec, rms residual 0.4086 arcsec, 1038 passages, span JD 2378575.7 .. 2469799.9, max passage-direction error 2.376e-6 arcsec, frame ECLIPJ2000
+    test data_sw92_rate_from_horizons_de441_ecliptic ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.28s
+
+
+        PASS [   0.032s] (33/38) ferroastro-system::data_system_initial_conditions data_horizons_de441_initial_conditions_vs_header_gross_bound
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    Sun: Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%2710%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%400%27&START_TIME=%27JD2440400.5%27&STOP_TIME=%27JD2440401.5%27&STEP_SIZE=%271%20d%27&REF_PLANE=%27FRAME%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=ac05ac4f91c3500ff43e80527d5b77e6a80983d1ba1a28c3c2514ac57f3c7c6a bytes=5185 cache=hit signature.version=1.2 target="Sun (10)" target_source=DE441 center_source=DE441 reference_frame="ICRF" rows=2
+    Mercury: Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%271%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%400%27&START_TIME=%27JD2440400.5%27&STOP_TIME=%27JD2440401.5%27&STEP_SIZE=%271%20d%27&REF_PLANE=%27FRAME%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=431d1eeeab13dabb564456f45dfab24d696243471f6f58e3e73966a13deb12ea bytes=5185 cache=hit signature.version=1.2 target="Mercury Barycenter (199)" target_source=DE441 center_source=DE441 reference_frame="ICRF" rows=2
+    Venus: Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%272%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%400%27&START_TIME=%27JD2440400.5%27&STOP_TIME=%27JD2440401.5%27&STEP_SIZE=%271%20d%27&REF_PLANE=%27FRAME%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=7171b2a933134d8eac72adeb49e5cd32ce33b29a991e36d18f33463d1ddd5287 bytes=5185 cache=hit signature.version=1.2 target="Venus Barycenter (299)" target_source=DE441 center_source=DE441 reference_frame="ICRF" rows=2
+    Earth: Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27399%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%400%27&START_TIME=%27JD2440400.5%27&STOP_TIME=%27JD2440401.5%27&STEP_SIZE=%271%20d%27&REF_PLANE=%27FRAME%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=1c56e7ad1d46f065b26c4513634bba9149b50f2633ab307cc0a9b7f9aa897625 bytes=5185 cache=hit signature.version=1.2 target="Earth (399)" target_source=DE441 center_source=DE441 reference_frame="ICRF" rows=2
+    Moon: Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27301%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%400%27&START_TIME=%27JD2440400.5%27&STOP_TIME=%27JD2440401.5%27&STEP_SIZE=%271%20d%27&REF_PLANE=%27FRAME%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=96d6f408018d92c3bd8d7777c1e230f6ad40b1c6a184f867f84af9811f9b9267 bytes=5185 cache=hit signature.version=1.2 target="Moon (301)" target_source=DE441 center_source=DE441 reference_frame="ICRF" rows=2
+    Mars system: Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%274%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%400%27&START_TIME=%27JD2440400.5%27&STOP_TIME=%27JD2440401.5%27&STEP_SIZE=%271%20d%27&REF_PLANE=%27FRAME%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=9dcc12198cb75a69c21dd072a785840d4f0eb1d0e619629b5df8390d17ef7dad bytes=5185 cache=hit signature.version=1.2 target="Mars Barycenter (4)" target_source=DE441 center_source=DE441 reference_frame="ICRF" rows=2
+    Jupiter system: Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%275%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%400%27&START_TIME=%27JD2440400.5%27&STOP_TIME=%27JD2440401.5%27&STEP_SIZE=%271%20d%27&REF_PLANE=%27FRAME%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=18be75a46edf044e042a60e3a0c8378e6068739ca3d77fdd5aa2d2a3291a9e9d bytes=5185 cache=hit signature.version=1.2 target="Jupiter Barycenter (5)" target_source=DE441 center_source=DE441 reference_frame="ICRF" rows=2
+    Saturn system: Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%276%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%400%27&START_TIME=%27JD2440400.5%27&STOP_TIME=%27JD2440401.5%27&STEP_SIZE=%271%20d%27&REF_PLANE=%27FRAME%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=4fd63fbd5dbefa127a2965c10d91f6546d410c5f7febb9f2d40634bc0e80d57d bytes=5185 cache=hit signature.version=1.2 target="Saturn Barycenter (6)" target_source=DE441 center_source=DE441 reference_frame="ICRF" rows=2
+    Uranus system: Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%277%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%400%27&START_TIME=%27JD2440400.5%27&STOP_TIME=%27JD2440401.5%27&STEP_SIZE=%271%20d%27&REF_PLANE=%27FRAME%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=83accf5a8b4348f50ad0940c6cc1e5c5c3a4dcf116b634658aa19d02206459a2 bytes=5185 cache=hit signature.version=1.2 target="Uranus Barycenter (7)" target_source=DE441 center_source=DE441 reference_frame="ICRF" rows=2
+    Neptune system: Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%278%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%400%27&START_TIME=%27JD2440400.5%27&STOP_TIME=%27JD2440401.5%27&STEP_SIZE=%271%20d%27&REF_PLANE=%27FRAME%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=14f5ec5edab72d6769d626200feea633e400616fe9f705200c27d9e068a76fb1 bytes=5185 cache=hit signature.version=1.2 target="Neptune Barycenter (8)" target_source=DE441 center_source=DE441 reference_frame="ICRF" rows=2
+    Pluto system: Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%279%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%400%27&START_TIME=%27JD2440400.5%27&STOP_TIME=%27JD2440401.5%27&STEP_SIZE=%271%20d%27&REF_PLANE=%27FRAME%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=a9835750de00b144c0df7ab32a4603bdb305c6e467b629f59d2e7a0acbf3309f bytes=5185 cache=hit signature.version=1.2 target="Pluto Barycenter (9)" target_source=DE441 center_source=DE441 reference_frame="ICRF" rows=2
+    check 7: header.440 (DE440) minus Horizons (DE441) at JDEPOC, barycentric ICRF
+      Sun              NAIF  10: |dr| 1.164e-10 km, |dv| 8.674e-19 km/s
+      Mercury          NAIF   1: |dr| 3.725e-9 km, |dv| 3.553e-15 km/s
+      Venus            NAIF   2: |dr| 3.725e-9 km, |dv| 3.553e-15 km/s
+      Earth            NAIF 399: |dr| 2.980e-8 km, |dv| 4.441e-16 km/s
+      Moon             NAIF 301: |dr| 5.960e-8 km, |dv| 3.553e-15 km/s
+      Mars system      NAIF   4: |dr| 3.725e-9 km, |dv| 1.066e-14 km/s
+      Jupiter system   NAIF   5: |dr| 2.980e-8 km, |dv| 3.553e-15 km/s
+      Saturn system    NAIF   6: |dr| 1.192e-7 km, |dv| 1.776e-15 km/s
+      Uranus system    NAIF   7: |dr| 4.768e-7 km, |dv| 1.110e-16 km/s
+      Neptune system   NAIF   8: |dr| 9.537e-7 km, |dv| 8.882e-16 km/s
+      Pluto system     NAIF   9: |dr| 2.384e-7 km, |dv| 2.220e-16 km/s
+    SYSTEM-HORIZONS-DE441-VS-HEADER-POS-GROSS    max |diff| 9.537e-7 km (margin 0.000; at Neptune system)
+    SYSTEM-HORIZONS-DE441-VS-HEADER-VEL-GROSS    max |diff| 1.066e-14 km/s (margin 0.000; at Mars system)
+    test data_horizons_de441_initial_conditions_vs_header_gross_bound ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.03s
+
+
+        PASS [   0.031s] (34/38) ferroastro-system::data_system_initial_conditions data_identified_kbo_ids_name_the_expected_objects_in_horizons
+  stdout ───
+
+    running 1 test
+    Eris: Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27136199%3B%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%4010%27&START_TIME=%27JD2440400.5%27&STOP_TIME=%27JD2440401.5%27&STEP_SIZE=%271%20d%27&REF_PLANE=%27FRAME%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=86ac9a00b2b7b9cbef39abb4b728af470b11121d97922783138d950318ed2400 bytes=6258 cache=hit signature.version=1.2 target="136199 Eris (2003 UB313)" target_source=JPL#103 center_source=DE441 reference_frame="ICRF" rows=2
+      Eris (MA8001): |Horizons - sb441| = 104606.3 km at JD 2440400.5
+    Orcus: Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%2790482%3B%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%4010%27&START_TIME=%27JD2440400.5%27&STOP_TIME=%27JD2440401.5%27&STEP_SIZE=%271%20d%27&REF_PLANE=%27FRAME%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=6fe8b7233bab94dffe937c4ebbe0c3d56c229cba8fddc6a72579cbe7cb9bfabf bytes=6257 cache=hit signature.version=1.2 target="90482 Orcus (2004 DW)" target_source=JPL#61 center_source=DE441 reference_frame="ICRF" rows=2
+      Orcus (MA8007): |Horizons - sb441| = 73045.2 km at JD 2440400.5
+    2002 UX25: Horizons provenance: url=https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%2755637%3B%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%4010%27&START_TIME=%27JD2440400.5%27&STOP_TIME=%27JD2440401.5%27&STEP_SIZE=%271%20d%27&REF_PLANE=%27FRAME%27&REF_SYSTEM=%27ICRF%27&OUT_UNITS=%27KM-S%27&CSV_FORMAT=%27YES%27&VEC_TABLE=%272%27&VEC_LABELS=%27NO%27 retrieved=2026-11-22 sha256=6375de884749de162291368ea83113cdbe37768c3b4ef2f1b8cf8d1474f44041 bytes=6257 cache=hit signature.version=1.2 target="55637 Uni (2002 UX25)" target_source=JPL#58 center_source=DE441 reference_frame="ICRF" rows=2
+      2002 UX25 (MA8009): |Horizons - sb441| = 129516.5 km at JD 2440400.5
+    REF003-KBO-HORIZONS-POS-GROSS                max |diff| 1.295e5 km (margin 0.130; at 2002 UX25)
+    test data_identified_kbo_ids_name_the_expected_objects_in_horizons ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.02s
+
+
+        PASS [  50.327s] (35/38) ferroastro-bench::data_num024_de440 data_num024_de440_column_matches_the_direct_residual
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    de440-bsp: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de440.bsp retrieved=2026-11-22 sha256=a4ce9bf9b3282becc9f4b2ac3cebe03a2ae7599981aabd7265fd8482fff7c4b5 bytes=119799808 last_modified="Tue, 22 Dec 2020 00:56:26 GMT" cache=hit
+    REF-003 states: REF-003 states from sb441-n373s.bsp (https://ssd.jpl.nasa.gov/ftp/eph/small_bodies/asteroids_de441/sb441-n373s.bsp, sha256 2143113282bfc2b2a0b0b4626125d4f84362339b5a8ae7eea40f4120ca8da10b, retrieved 2026-10-15) at JDEPOC 2440400.5 TDB, Sun-centred ICRF; tools/sample_sb441.py@bcc33205c384ead83c545451c221296f5313927e
+    run: 29220 steps, IC hash 4e2523b61a2ceed3409df7441c90c38c89c9198141039acd22e56c7e6e7e7a87, 183 samples
+    D1: Mercury heliocentric residual vs de440.bsp over 5 yr: library max 0.786160092 km (at t = 1826.25 d; 0.786160 km at the end), direct max 0.786160092 km, |diff| 1.110e-16 km. WP25 D1 printed 0.784621 km (mixed; reported, not asserted)
+    test data_num024_de440_column_matches_the_direct_residual ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 50.28s
+
+
+        PASS [  66.020s] (36/38) ferroastro-propagate::data_ephemeris_mode_de440 data_ephemeris_mode_majors_scope_reproduces_the_wp25_f64_residual
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    de440-bsp: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de440.bsp retrieved=2026-11-22 sha256=a4ce9bf9b3282becc9f4b2ac3cebe03a2ae7599981aabd7265fd8482fff7c4b5 bytes=119799808 last_modified="Tue, 22 Dec 2020 00:56:26 GMT" cache=hit
+    test data_ephemeris_mode_majors_scope_reproduces_the_wp25_f64_residual has been running for over 60 seconds
+      1      majors     0.784623 km, all     0.784609 km
+      2      majors     0.163461 km, all     0.163495 km
+      399    majors     1.303014 km, all     1.303029 km
+      301    majors    99.322822 km, all    99.322811 km
+      4      majors     0.033211 km, all     0.033210 km
+      5      majors     0.202002 km, all     0.202002 km
+      6      majors     0.314950 km, all     0.314950 km
+      7      majors     0.747448 km, all     0.747448 km
+      8      majors     1.825494 km, all     1.825494 km
+      9      majors     1.830706 km, all     1.830705 km
+    SF3: Mercury max heliocentric residual, f64 plain, 5 yr: majors 0.784623 km, all 0.784609 km
+    test data_ephemeris_mode_majors_scope_reproduces_the_wp25_f64_residual ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 66.01s
+
+
+        SLOW [>120.000s] (─────) ferroastro-propagate::data_ephemeris_mode_de440 data_ephemeris_mode_mixed_and_dd_vs_de440_bsp
+        SLOW [>120.000s] (─────) ferroastro-propagate::data_wp22_all_bodies_de440 data_eih_all_bodies_with_small_bodies_ten_years_vs_de440_bsp
+        PASS [ 120.163s] (37/38) ferroastro-propagate::data_ephemeris_mode_de440 data_ephemeris_mode_mixed_and_dd_vs_de440_bsp
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    de440-bsp: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de440.bsp retrieved=2026-11-22 sha256=a4ce9bf9b3282becc9f4b2ac3cebe03a2ae7599981aabd7265fd8482fff7c4b5 bytes=119799808 last_modified="Tue, 22 Dec 2020 00:56:26 GMT" cache=hit
+    REF-003 states: REF-003 states from sb441-n373s.bsp (https://ssd.jpl.nasa.gov/ftp/eph/small_bodies/asteroids_de441/sb441-n373s.bsp, sha256 2143113282bfc2b2a0b0b4626125d4f84362339b5a8ae7eea40f4120ca8da10b, retrieved 2026-10-15) at JDEPOC 2440400.5 TDB, Sun-centred ICRF; tools/sample_sb441.py@bcc33205c384ead83c545451c221296f5313927e
+    test data_ephemeris_mode_mixed_and_dd_vs_de440_bsp has been running for over 60 seconds
+    IC source: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit; header.440 CENTER = 0: X/Y/Z (au) and XD/YD/ZD (au/day, day = 86400 s TDB) are SSB-centred states in the ICRF-aligned DE frame at JDEPOC (TDB); suffixes 1, 2, 4-9 are planetary-system barycentres, B the Earth-Moon barycentre, S the Sun, M the Moon relative to the Earth; AU = header AU (km); the XC block is not used; 343 small bodies (5 Major: forces.major_asteroids = epm2021, 338 Minor) placed from REF-003 states from sb441-n373s.bsp (https://ssd.jpl.nasa.gov/ftp/eph/small_bodies/asteroids_de441/sb441-n373s.bsp, sha256 2143113282bfc2b2a0b0b4626125d4f84362339b5a8ae7eea40f4120ca8da10b, retrieved 2026-10-15) at JDEPOC 2440400.5 TDB, Sun-centred ICRF; tools/sample_sb441.py@bcc33205c384ead83c545451c221296f5313927e + the header Sun; re-barycentred to the relativistic SSB with dmu*/dt (Park et al. 2021 Eqs. 1-2, DE430 Eq. 3, Subbotin et al. 2023 Eq. 5) in double-double, residual 3.457e-27 km, 9.516e-35 km/s
+    D1: max heliocentric residual vs de440.bsp over 5 yr, 182 samples (km):
+      NAIF      double-double            mixed        f64 plain
+      1              0.784622         0.784621         0.784623
+      2              0.163439         0.163439         0.163461
+      399            1.302923         1.302923         1.303014
+      301           99.322903        99.322903        99.322822
+      4              0.033261         0.033261         0.033211
+      5              0.202063         0.202063         0.202002
+      6              0.314957         0.314957         0.314950
+      7              0.747435         0.747435         0.747448
+      8              1.825489         1.825489         1.825494
+      9              1.830721         1.830721         1.830706
+    D1: Mercury |max res mixed - max res DD| = 1.663e-7 km (f64 plain: 1.492e-6 km)
+    test data_ephemeris_mode_mixed_and_dd_vs_de440_bsp ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 120.13s
+
+
+        PASS [ 230.807s] (38/38) ferroastro-propagate::data_wp22_all_bodies_de440 data_eih_all_bodies_with_small_bodies_ten_years_vs_de440_bsp
+  stdout ───
+
+    running 1 test
+    de440-header: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/header.440 retrieved=2026-11-22 sha256=0f4636b663e6f00af9efa2b605ef23635489f56b23dd1a5e3821d3acc6ac3359 bytes=22802 last_modified="Tue, 22 Dec 2020 00:51:11 GMT" cache=hit
+    de440-bsp: provenance: url=https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de440.bsp retrieved=2026-11-22 sha256=a4ce9bf9b3282becc9f4b2ac3cebe03a2ae7599981aabd7265fd8482fff7c4b5 bytes=119799808 last_modified="Tue, 22 Dec 2020 00:56:26 GMT" cache=hit
+    REF-003 states from sb441-n373s.bsp (https://ssd.jpl.nasa.gov/ftp/eph/small_bodies/asteroids_de441/sb441-n373s.bsp, sha256 2143113282bfc2b2a0b0b4626125d4f84362339b5a8ae7eea40f4120ca8da10b, retrieved 2026-10-15) at JDEPOC 2440400.5 TDB, Sun-centred ICRF; tools/sample_sb441.py@bcc33205c384ead83c545451c221296f5313927e
+    test data_eih_all_bodies_with_small_bodies_ten_years_vs_de440_bsp has been running for over 60 seconds
+    model (small bodies): N-body model [PPN isotropic/harmonic]: 392 bodies (10 Major, 346 Minor, 36 Ring), Moon variables: geocentric (EMB + Moon - Earth), accumulation: plain
+      newtonian-mutual [Newtonian (no PN gauge)] acts on [Major]:
+      minor-from-majors [Newtonian (no PN gauge)] acts on [Minor, Major]: reaction on Majors = 1 1;
+      ring-fixed-masses [Newtonian (no PN gauge)] acts on [Major, Minor]:
+      geocentric-moon-taylor [Newtonian (no PN gauge)] acts on [Major]: Taylor terms = 12 1; closed form above |q| = 0.05 1;
+      eih-1pn (Park et al. 2021 Eq. 27) [PPN isotropic/harmonic] acts on [Major, Minor]: PPN beta = 1 1; PPN gamma = 1 1; c = 299792.458 km/s; RHS a_j fixed-point iterations (Newtonian a_j) = 0 1; time argument TDB (NUM-017) = 1 1; 1PN sums over the tiered interaction graph, all moving bodies (WP22 D1) = 1 1; Minor bodies as 1PN sources (reaction on Majors) = 1 1;
+      solar-j2-with-reaction [Newtonian (no PN gauge)] acts on [Major]: J2 = 0.00000021961391516529825 1; reference radius = 696000 km; pole x = 0.12235349347232782 1; pole y = -0.42307208364764326 1; pole z = 0.8977971010607901 1;
+      solar-lense-thirring-with-reaction [PPN isotropic/harmonic] acts on [Major, Minor]: G S = 12680765843106158 km^5/s^3; PPN gamma = 1 1; c^2 = 89875517873.68175 km^2/s^2; pole x = 0.12235349347232782 1; pole y = -0.42307208364764326 1; pole z = 0.8977971010607901 1; reaction on the Sun = 1 1; reaction from Minor bodies = 1 1;; IAS15 epsilon = 1e-9, safety = 0.25, PC tolerance = 1e-16, dense output, f64
+    runs: planets 5172 steps 3.1 s; with small bodies 5172 steps 226.6 s
+      NAIF      planets bary km     +small bary km   planets helio km    +small helio km
+      10                1.39917            2.44048            0.00000            0.00000
+      1                 1.40077            2.49434            0.01634            0.08687
+      2                 1.48296            2.47977            0.11496            0.04987
+      399               3.90914            4.82516            2.70710            2.74471
+      301             219.98210          220.14867          218.87455          218.89204
+      4                10.22688            2.44629           11.25126            0.02019
+      5                11.50600            2.74274           12.22198            0.47480
+      6                 7.55311            2.10729            8.79284            0.98211
+      7                10.26956            8.94721            9.74365            6.71996
+      8                 6.09144            2.54751            6.84524            2.05736
+    E10: Sun barycentric residual 1.3992 km -> 2.4405 km (factor 0.573; pre-registered >= 2: FAILS as recorded); Mercury heliocentric 16.3399 m -> 86.8688 m
+    E10b: Mars heliocentric residual 11.2513 km -> 0.0202 km (factor 557.3)
+    test data_eih_all_bodies_with_small_bodies_ten_years_vs_de440_bsp ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 230.75s
+
+
+────────────
+     Summary [ 230.824s] 38 tests run: 38 passed (2 slow), 489 skipped
