@@ -73,3 +73,6 @@ reason = "native UMFPACK/MUMPS/MKL/OpenBLAS (DEP-016)"
 [sources]
 unknown-registry = "deny"
 unknown-git = "deny"
+# The one allowed git source: ferro-fidelity, which holds the Real scalar backends
+# (ferro-fidelity-real) since ADR-0017; the workspace pins it to a full commit SHA.
+allow-git = ["https://github.com/Proper-Time-Physics-Institute/ferro-fidelity"]

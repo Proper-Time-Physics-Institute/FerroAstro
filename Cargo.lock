@@ -286,6 +286,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 
 [[package]]
+name = "ferro-fidelity-real"
+version = "0.0.0"
+source = "git+https://github.com/Proper-Time-Physics-Institute/ferro-fidelity?rev=c4e7fd431acd4e4c0fe72d123b4b0fb95d0cc91f#c4e7fd431acd4e4c0fe72d123b4b0fb95d0cc91f"
+dependencies = [
+ "libm",
+]
+
+[[package]]
 name = "ferroastro-abm"
 version = "0.0.0"
 dependencies = [
@@ -568,10 +576,7 @@ dependencies = [
 name = "ferroastro-real"
 version = "0.0.0"
 dependencies = [
- "astro-float",
- "libm",
- "proptest",
- "toml 0.8.23",
+ "ferro-fidelity-real",
 ]
 
 [[package]]

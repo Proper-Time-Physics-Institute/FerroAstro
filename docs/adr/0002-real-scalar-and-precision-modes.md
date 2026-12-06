@@ -6,6 +6,8 @@ date: 2026-10-14
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # `Real` scalar trait and precision modes
 
+Amended by: [ADR-0017](0017-real-scalar-moves-to-ferro-fidelity.md) (the trait and its backends now live in ferro-fidelity's `ferro-fidelity-real`, pinned by commit SHA; `ferroastro-real` is a re-export shim until M3 exits).
+
 ## Context and Problem Statement
 Multi-millennia runs and DE440 reproduction need more precision than f64 (Journal #4: f64 Mercury round-off is 2.47 m over 40 yr), but showcase speed needs f64. Rust has no stable 80-bit type, and `f128` is nightly-only.
 
