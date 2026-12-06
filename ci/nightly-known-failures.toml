@@ -13,6 +13,11 @@
 # value_regex (one capture group: the measured value in the test's output, in `unit`) and
 # rel_change (the relative difference above which the value counts as changed; it reflects the
 # digits the test prints).
+#
+# Removed 2026-12-06 (maintainer decision): nightly_wp25_subbotin_table1_mixed_mode /
+# EPH-MIXED-MERCURY-40YR-KM (last 2.0381630955744124e-5 km at 6cae36b), whose check passed at
+# 9.3124e-6 km in the local run at e86984d, rustc 1.99.0, 2026-11-22/23, not CI; its WP25
+# NEEDS HUMAN REVIEW 1 was reviewed on 2026-11-12.
 schema_version = 1
 
 [[failure]]
@@ -37,42 +42,42 @@ rel_change = 1e-9
 
 [[failure]]
 test = "nightly_wp25_subbotin_table1_mixed_mode"
-vector = "EPH-MIXED-MERCURY-40YR-KM"
-review = "IMPLEMENTATION-NOTES WP25, NEEDS HUMAN REVIEW 1 (NUM-007 N1, options a/b/c)"
-last_value = 2.0381630955744124e-5
-unit = "km"
-measured_on = "2026-10-20, WP26 progress review at 6cae36b"
-value_regex = 'FAIL EPH-MIXED-MERCURY-40YR-KM: FA-E0105: EPH-MIXED-MERCURY-40YR-KM .*?measured ([0-9.eE+-]+) km'
-rel_change = 1e-9
-
-[[failure]]
-test = "nightly_wp25_subbotin_table1_mixed_mode"
 vector = "EPH-TIERING-PLANETS-40YR-KM"
 review = "IMPLEMENTATION-NOTES WP25, NEEDS HUMAN REVIEW 4 (N4 Mars tiering 2.2 cm; NUM-009 wording)"
-last_value = 2.1798887998775823e-5
+last_value = 2.1654487509985363e-5
 unit = "km"
-measured_on = "2026-10-20, WP26 progress review at 6cae36b (mixed mode)"
+measured_on = "local run at e86984d, rustc 1.99.0, 2026-11-22/23, not CI (mixed mode); 2.1798887998775823e-5 km on 2026-10-20, WP26 progress review at 6cae36b"
 value_regex = 'FAIL N4 Mars: FA-E0105: EPH-TIERING-PLANETS-40YR-KM .*?measured ([0-9.eE+-]+) km'
 rel_change = 1e-9
 
 [[failure]]
 test = "nightly_wp25_subbotin_table1_mixed_mode"
 vector = "N4 Mercury UNRESOLVED"
-review = "IMPLEMENTATION-NOTES WP25, N4 resolvability condition (Mercury round-off 2.04 cm > bound/3)"
-last_value = 2.038e-5
+review = "IMPLEMENTATION-NOTES WP25, N4 resolvability condition (Mercury round-off 2.04 cm > bound/3 at 6cae36b; 9.31 mm at e86984d)"
+last_value = 9.312e-6
 unit = "km"
-measured_on = "2026-10-20, WP26 progress review at 6cae36b"
+measured_on = "local run at e86984d, rustc 1.99.0, 2026-11-22/23, not CI; 2.038e-5 km on 2026-10-20, WP26 progress review at 6cae36b"
 value_regex = 'FAIL N4 Mercury: UNRESOLVED \(sqrt\(2\) x round-off ([0-9.eE+-]+) km'
 rel_change = 1e-3
 
 [[failure]]
 test = "nightly_wp25_subbotin_table1_mixed_mode"
 vector = "N4 Moon UNRESOLVED"
-review = "IMPLEMENTATION-NOTES WP25, N4 resolvability condition (Moon round-off 0.74 mm > bound/3)"
-last_value = 7.430e-7
+review = "IMPLEMENTATION-NOTES WP25, N4 resolvability condition (Moon round-off 0.74 mm > bound/3 at 6cae36b; 0.47 mm at e86984d)"
+last_value = 4.706e-7
 unit = "km"
-measured_on = "2026-10-20, WP26 progress review at 6cae36b"
+measured_on = "local run at e86984d, rustc 1.99.0, 2026-11-22/23, not CI; 7.430e-7 km on 2026-10-20, WP26 progress review at 6cae36b"
 value_regex = 'FAIL N4 Moon: UNRESOLVED \(sqrt\(2\) x round-off ([0-9.eE+-]+) km'
+rel_change = 1e-3
+
+[[failure]]
+test = "nightly_wp25_subbotin_table1_mixed_mode"
+vector = "N4 Earth UNRESOLVED"
+review = "IMPLEMENTATION-NOTES WP25, N4 resolvability condition (Earth round-off 4.62 mm > bound/3; new at e86984d; Earth passed N4 in WP25 run 2 at 6cae36b)"
+last_value = 4.624e-6
+unit = "km"
+measured_on = "local run at e86984d, rustc 1.99.0, 2026-11-22/23, not CI"
+value_regex = 'FAIL N4 Earth: UNRESOLVED \(sqrt\(2\) x round-off ([0-9.eE+-]+) km'
 rel_change = 1e-3
 
 [[failure]]
