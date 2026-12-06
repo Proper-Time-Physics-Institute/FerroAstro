@@ -129,7 +129,7 @@ value = 0.0
 unit = "s"
 kind = "analytic"
 source = "Double-double day-fraction ulp is ~1e-27 s; the TDB->TT fixed point after 3 iterations leaves (3.3e-10)^3 * 1.7e-3 s ~ 6e-32 s."
-citation = "Joldes, Muller & Popescu 2017, ACM TOMS 44(2) 15res (double-word bounds, as in tests/vectors/real-backends.toml)"
+citation = "Joldes, Muller & Popescu 2017, ACM TOMS 44(2) 15res (double-word bounds, as in ferro-fidelity's tests/vectors/real-backends.toml, https://github.com/Proper-Time-Physics-Institute/ferro-fidelity/blob/c4e7fd431acd4e4c0fe72d123b4b0fb95d0cc91f/tests/vectors/real-backends.toml)"
 retrieved = "2026-10-15"
 tolerance = { abs = 1e-20 }
 tolerance_rationale = "Pre-registered: seven orders of magnitude above the estimate, ten below the f64 bound, so it demonstrates the DD path without being fragile."

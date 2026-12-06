@@ -47,7 +47,7 @@ value = 0.0
 unit = "1"
 kind = "analytic"
 source = "First-order rounding size of the Clenshaw recurrence in binary64, n u sum |c_k| for |s| <= 1 (|T_k| <= 1), and n u sum k^2 |c_k| for the derivative (|T'_k| <= k^2)."
-citation = "FerroAstro engineering bound (WP10), not a published theorem; no literature was re-opened for it. Double-double accuracy: JMP 2017 (vectors in real-backends.toml)."
+citation = "FerroAstro engineering bound (WP10), not a published theorem; no literature was re-opened for it. Double-double accuracy: JMP 2017 (vectors in ferro-fidelity's tests/vectors/real-backends.toml, https://github.com/Proper-Time-Physics-Institute/ferro-fidelity/blob/c4e7fd431acd4e4c0fe72d123b4b0fb95d0cc91f/tests/vectors/real-backends.toml)."
 retrieved = "2026-10-15"
 tolerance = { abs = 2.0 }
 tolerance_rationale = "rho <= 2 is read as 'f64 agrees with double-double to binary64 round-off': twice the first-order a-priori size n u sum |c_k|. The time argument is exact for these epochs (0h + fraction split), so it adds nothing."
