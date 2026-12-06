@@ -154,7 +154,7 @@ name = "GMSDOT"
 unit = "unverified"
 quantity = "rate of change of GM of the Sun"
 citation = ["DE440hdr"]
-unit_basis = "not stated in the header or in the parts of Park21 read so far; presumably au^3/d^2 per year"
+unit_basis = "INFERRED, not stated by JPL (OI-04 as amended 2026-11-23): a dimensionless relative rate per Julian year, GM(t) = GMS*[1 + GMSDOT*(t - J2000.0)/365.25 d], t in TDB, reference epoch J2000.0 TDB; inferred from a fit against de440.bsp, with indirect support from JPL IOM 335N-20-01 (\"(dMS/dt)/MS, from J2000\", lunar-ranging software). No public JPL document states the formula, the unit or the reference epoch (not the header, not Park21)"
 open_item = "OI-04"
 
 [[constant]]
