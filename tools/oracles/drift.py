@@ -39,7 +39,13 @@ from pathlib import Path
 from oracles import common, compare_goldens
 
 ROOT = Path(__file__).resolve().parents[2]
-ERFA_GOLDENS = ("erfa-time-pyerfa.csv", "erfa-dat-pyerfa.csv", "erfa-frames-pyerfa.csv")
+ERFA_GOLDENS = (
+    "erfa-time-pyerfa.csv",
+    "erfa-dat-pyerfa.csv",
+    "erfa-frames-pyerfa.csv",
+    "erfa-earth-pyerfa.csv",
+    "erfa-ut1-pyerfa.csv",
+)
 ISSUE_LABELS = ("golden-drift", "blocking")
 #: Keys of JSON goldens that record when or how a run happened, not what it found.
 #: ``last_modified`` is the HTTP header of a fresh download: the JPL runner records it only when

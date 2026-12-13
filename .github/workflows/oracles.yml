@@ -104,7 +104,8 @@ jobs:
           status=0
           if [ -d ../candidate/erfa/erfa-goldens ]; then
             uv run python -m oracles.compare_goldens ../candidate/erfa/erfa-goldens ../tests/goldens \
-              erfa-time-pyerfa.csv erfa-dat-pyerfa.csv erfa-frames-pyerfa.csv || status=1
+              erfa-time-pyerfa.csv erfa-dat-pyerfa.csv erfa-frames-pyerfa.csv \
+              erfa-earth-pyerfa.csv erfa-ut1-pyerfa.csv || status=1
           fi
           d=rebound/stage-a-sun-8planets-newton-100yr
           if [ -d "../candidate/$d" ]; then
