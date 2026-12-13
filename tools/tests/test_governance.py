@@ -79,7 +79,13 @@ def test_pr_number_from_events() -> None:
 
 # Verifies: ORG-011
 def test_codeowners_match_the_maintainer_list() -> None:
-    maintainers = gov.load_maintainers(ROOT / ".github" / "governance" / "maintainers.txt")
+    # GitHub CODEOWNERS cannot name a GitHub App, so App logins (``…[bot]``) in the maintainer
+    # list are exempt from the match; every human maintainer must still own every pattern.
+    listed = gov.load_maintainers(ROOT / ".github" / "governance" / "maintainers.txt")
+    # Exactly one App may be listed (founder decision 2026-12-13, ADR-0015 amendment); any other
+    # "[bot]" entry fails here instead of passing silently.
+    assert {m for m in listed if m.endswith("[bot]")} <= {"ptpi-reviewer[bot]"}
+    maintainers = frozenset(m for m in listed if not m.endswith("[bot]"))
     assert maintainers
     owners: set[str] = set()
     for raw in (ROOT / ".github" / "CODEOWNERS").read_text(encoding="utf-8").splitlines():
