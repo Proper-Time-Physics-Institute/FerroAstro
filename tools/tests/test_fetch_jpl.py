@@ -36,7 +36,10 @@ def test_manifest_pins_every_jpl_product() -> None:
     for name in fetch_jpl.DEFAULT_PRODUCTS:
         assert name in products
     for p in products.values():
-        assert p.url.startswith("https://ssd.jpl.nasa.gov/")
+        # JPL SSD, and NAIF generic kernels (ADR-0019 Q8, owner decision 2026-12-13).
+        assert p.url.startswith(
+            ("https://ssd.jpl.nasa.gov/", "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/")
+        )
         assert len(p.sha256) == 64
 
 
