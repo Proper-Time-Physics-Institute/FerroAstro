@@ -1,7 +1,7 @@
 ---
 status: proposed
 date: 2026-12-13
-decision-makers: founder (placement and milestone, 2026-12-13, questionnaire on #84); maintainer (the rest, open)
+decision-makers: founder (D-A to D-E, 2026-12-13, questionnaires on #84); maintainer (the rest, open)
 ---
 <!-- SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
@@ -22,6 +22,11 @@ The first version of this ADR (PR #84 at `dd186f0`) put the whole layer in a new
 * **D-A Placement (was Q1).** The generic ODE solvers belong in **ferro-fidelity, as an L2 crate**. ferro-fidelity ADR-0001's exclusion "Taylor jets and integrators" covers only astrodynamics-specific integrators and Taylor jets, not generic ODE solvers. ferro-fidelity amends ADR-0001 and designs the crate in its ADR-0012 (PR #53).
 * **D-B Milestone (was Q6).** NUM-026…NUM-029 go on **M5's key list** (ROADMAP.md, Key-list changes).
 
+Founder, 2026-12-13, third questionnaire:
+* **D-C Jacobians of the relativistic and tidal terms (was Q4).** The Jacobians of the 1PN EIH, Lense–Thirring and tidal terms come from a **forward-mode dual-number evaluation of the `Real`-generic force code, in production**. The point-mass and J₂ terms keep hand-written closed forms.
+* **D-D Criticality (was Q9).** NUM-026…NUM-029 are raised to **high**.
+* **D-E Order in ferro-fidelity (was Q8).** ferro-fidelity's ODE step 10 moves ahead of its steps 8 (FFT) and 9 (RNG). That is ferro-fidelity's ROADMAP change, made there in a separate PR.
+
 ## Decision Drivers
 * One home per piece of mathematics: generic solvers in ferro-fidelity, astrodynamics in FerroAstro (ferro-fidelity ADR-0001 as amended).
 * FerroAstro's reproducibility is for a FerroAstro commit together with its pinned ferro-fidelity commit (ADR-0017 item 4).
@@ -41,7 +46,7 @@ The first version of this ADR (PR #84 at `dd186f0`) put the whole layer in a new
 * the variational (forward-sensitivity) augmentation from a caller-supplied Jacobian, integrated in the same steps and stages and excluded from the error norm by default;
 * checkpoints and determinism (ferro-fidelity NUM-030…NUM-033).
 
-Error control conventions are owned there; this ADR does not restate them. ferro-fidelity ROADMAP places the work at step 10, after FFT (8) and RNG (9). **FerroAstro M5 depends on that step.** Whether to pull it earlier is with the founder.
+Error control conventions are owned there; this ADR does not restate them. ferro-fidelity ROADMAP places the work at step 10, which by D-E comes before its steps 8 (FFT) and 9 (RNG). **FerroAstro M5 depends on that step.**
 
 ### What FerroAstro keeps
 1. **Adapter and consumers (NUM-026).** `ferroastro-integrators` gets an adapter that presents a `SecondOrderSystem` (ẍ = f(t, x, ẋ)) and its Jacobian to `ferro-fidelity-ode` as a first-order system. The adapter fixes the state layout (positions then velocities per body), units and time argument. FerroAstro depends on `ferro-fidelity-ode` at the same full-SHA pin as `ferro-fidelity-real` (ADR-0017 item 2); `deny.toml` already allows that git source.
@@ -57,13 +62,20 @@ Error control conventions are owned there; this ADR does not restate them. ferro
 3. **Orbit events (NUM-027).** Perihelion (r·v = 0) and other orbit events go through ferro-fidelity's switching-function API. FerroAstro's own event conventions (NUM-010) apply unchanged.
 4. **Force-model Jacobians (NUM-028).** A Jacobian extension of `SecondOrderSystem` (∂a/∂x, ∂a/∂ẋ, ∂a/∂p) lives next to that trait in `ferroastro-integrators`, and `ferroastro-forces` implements it.
    * The first terms are the Newtonian point-mass N-body term, whose pairwise blocks are GM(3 r rᵀ/r⁵ − I/r³) with their reactions, and the solar J₂ term. The first parameters are GM and J₂.
-   * ∂a/∂ẋ is non-zero for the velocity-dependent 1PN terms. The EIH, Lense–Thirring, geocentric-Moon tidal and comparison-model Jacobians follow (Q4).
+   * ∂a/∂ẋ is non-zero for the velocity-dependent 1PN terms. By D-C, the 1PN EIH, Lense–Thirring and tidal (geocentric-Moon) Jacobians are produced by evaluating their force code on the dual-number type of item 5. The comparison-model terms (ADR-0016) are not covered by D-C; they use the same dual path unless the maintainer decides otherwise (recommendation).
+   * The dual-number Jacobians are checked like the hand-written ones, against central differences (item 5). The cost of a dual evaluation grows with the number of derivative directions. It is **to be measured** on the M5 models before any performance claim, and the directions may be limited to the bodies and parameters whose sensitivities are requested.
    * A system without a Jacobian is refused when an STM is requested (typed error, `FA-E` code).
-5. **Jacobian checker (NUM-028).** Every supplied Jacobian is compared with two references:
-   * a forward-mode dual-number evaluation of the same `Real`-generic force code, which is exact to round-off and needs no step choice;
-   * central finite differences.
+5. **Dual-number type and Jacobian checker (NUM-028).**
+   * Each hand-written Jacobian (point mass, J₂) is compared with two references: a forward-mode dual-number evaluation of the same `Real`-generic force code, which is exact to round-off and needs no step choice, and central finite differences.
+   * Each dual-number Jacobian (1PN EIH, Lense–Thirring, tidal; D-C) is compared with central differences.
+   * The dual-number type `Dual<R, N>` implements ferro-fidelity's `Real`. **Since D-C it is production code**, no longer test support. Its value part must be bit-identical to `R`'s arithmetic, so evaluating a force on it leaves the nominal acceleration unchanged; that is tested. Its derivative rules for each elementary function need stated accuracy.
+   * A force path that calls `to_f64`, or otherwise leaves `Real`, drops the derivative part silently. Under D-C that is a production defect, not just a test artefact. The checker runs in CI on every force term that uses the dual path.
+   * **Where the type lives is open (Q10).** The options are a FerroAstro crate or a ferro-fidelity L0 type under a new ferro-fidelity ADR. The recommendation is a **FerroAstro crate `ferroastro-dual` at L1**, depending only on `ferroastro-real`, below `ferroastro-forces`:
+     * FerroAstro is its only consumer;
+     * M5 then does not wait for a ferro-fidelity ADR and step;
+     * it can move to ferro-fidelity later by the ADR-0017 pattern if another consumer needs it.
 
-   The dual-number type (`Dual<R, N>` implementing ferro-fidelity's `Real`) is **FerroAstro test support** with no public API. ferro-fidelity's ADR-0012 does not need it (recommendation, was Q2). A force path that calls `to_f64` drops the derivative part, and the checker's disagreement with the differences exposes that.
+     The case for ferro-fidelity L0 is that the trait and its implementations would sit together, under ferro-fidelity's error-bound and oracle discipline for the derivative rules.
 6. **STM assembly and use for orbits (NUM-028).**
    * FerroAstro assembles the 6N × 6N STM and the parameter sensitivities for N-body states and maps them to its typed states (ADR-0001).
    * **Event-time correction.** ferro-fidelity leaves it to the caller, so FerroAstro applies it at a located orbit event that defines a surface (the event time depends on the initial state).
@@ -93,7 +105,7 @@ Error control conventions are owned there; this ADR does not restate them. ferro
    * Results are reproducible for the FerroAstro commit and the pinned ferro-fidelity commit.
 
 ### Recommendations (not owner decisions)
-* **Q2:** the dual-number type stays FerroAstro test support (above).
+* **Q10 (placement of the dual-number type):** a FerroAstro crate `ferroastro-dual` at L1 (item 5). This replaces the earlier recommendation that it be test support only, which D-C overtook.
 * **Q3:** sensitivities are excluded from the error norm by default (ferro-fidelity ADR-0012), so the nominal trajectory is unchanged. Their accuracy is then uncontrolled; it is measured and reported, and a run that needs it controlled selects the inclusive option.
 * **Q5:** event location uses `ferro-fidelity-roots` (inside ferro-fidelity-ode).
 * **Q7:** Gragg–Bulirsch–Stoer is the second method family, as an independent cross-check for DOP853 (ferro-fidelity ADR-0012's deferred table).
@@ -105,9 +117,9 @@ NUM-025 (Taylor integrator with an AD expression graph, stretch) is unchanged in
 ### Consequences
 * Good: one generic ODE implementation for the institute; FerroAstro keeps only the physics and the orbit evidence.
 * Good: the nominal trajectory is unchanged by asking for the STM; the STM is consistent with that trajectory.
-* Bad: M5 now depends on ferro-fidelity step 10, which is scheduled after steps 8 and 9 there; fixes reach FerroAstro only through SHA bumps.
+* Bad: M5 now depends on ferro-fidelity step 10 (moved ahead of its steps 8 and 9 by D-E); fixes reach FerroAstro only through SHA bumps.
 * Bad: with the default error norm the STM's accuracy is not controlled, only measured.
-* Bad: hand-derived 1PN Jacobians are error-prone; the checker reduces but does not remove that cost. The dual-number type implements the whole `Real` surface, even as test support.
+* Bad: the dual-number type is production code that implements the whole `Real` surface, with derivative rules that need stated accuracy. Its cost per Jacobian grows with the derivative directions and is not yet measured. A force path that leaves `Real` silently loses derivatives; the CI checker guards against this.
 * Neutral: no existing requirement's statement, acceptance or status changes, and no existing integrator's arithmetic changes.
 
 ### Confirmation
@@ -117,9 +129,8 @@ NUM-025 (Taylor integrator with an AD expression graph, stretch) is unchanged in
 * Review: clean-room attestation (DEP-008) on implementation PRs.
 
 ## Open questions for the owner
-* **Q4.** Should the 1PN EIH, Lense–Thirring and tidal Jacobians be hand-derived, or come from the dual-number path in production?
-* **Q8.** Should ferro-fidelity step 10 move ahead of steps 8 (FFT) and 9 (RNG), since M5 depends on it? This was put to the founder by the coordinator.
-* **Q9.** NUM-026…NUM-029 are `medium`. Should they become `high` now that M5 depends on them? D-B settled the milestone, not the criticality.
+Q4, Q8 and Q9 were answered by D-C, D-E and D-D (2026-12-13). Still open:
+* **Q10.** Where does the production dual-number type live: a FerroAstro crate (recommended: `ferroastro-dual`, L1), or a ferro-fidelity L0 type under a new ferro-fidelity ADR?
 
 ## More Information
 Literature (bibliographic details are recalled, not checked, and are confirmed when the vectors are registered):

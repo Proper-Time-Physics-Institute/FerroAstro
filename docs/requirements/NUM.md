@@ -1433,7 +1433,7 @@ notes: >-
 id: NUM-026
 title: "SecondOrderSystem models integrate through ferro-fidelity-ode via an adapter; ABM's DP8 start-up uses ferro-fidelity's DOP853 table bit-identically"
 status: draft
-criticality: medium
+criticality: high
 verification: test
 statement: >-
   FerroAstro SHALL integrate any SecondOrderSystem through the
@@ -1472,7 +1472,8 @@ related: [NUM-002, NUM-006, NUM-027, NUM-028, NUM-029]
 notes: >-
   New 2026-12-13; re-scoped the same day after the founder placed the
   generic solvers in ferro-fidelity (D-A). On M5's key list by decision
-  D-B (2026-12-13). Criticality medium pending ADR-0020 Q9. The methods,
+  D-B (2026-12-13). Criticality high by founder decision D-D (2026-12-13).
+  The methods,
   error control (including the per-method step-size exponents) and the
   generic evidence are ferro-fidelity's (NUM-030); this requirement holds
   only FerroAstro's adapter, orbit evidence and the table move. Depends on
@@ -1485,7 +1486,7 @@ notes: >-
 id: NUM-027
 title: "Perihelion and other orbit events located through ferro-fidelity-ode's switching-function API under NUM-010's conventions"
 status: draft
-criticality: medium
+criticality: high
 verification: test
 statement: >-
   Orbit events of runs on the ferro-fidelity ODE layer (r·v = 0 perihelion
@@ -1517,16 +1518,20 @@ notes: >-
 id: NUM-028
 title: "Jacobians of force models (point mass and J2 first) with a dual-number and finite-difference checker; STM and parameter sensitivities of N-body states"
 status: draft
-criticality: medium
+criticality: high
 verification: test
 statement: >-
   FerroAstro SHALL provide a Jacobian extension of SecondOrderSystem
   (da/dx, da/dv, da/dp) and implement it first for the Newtonian point-mass
-  N-body term and the solar J2 term, with GM and J2 as parameters; a system
+  N-body term and the solar J2 term (hand-written closed forms), with GM
+  and J2 as parameters, and SHALL obtain the Jacobians of the 1PN EIH,
+  Lense–Thirring and tidal terms by forward-mode dual-number evaluation of
+  their Real-generic force code in production (ADR-0020 D-C); a system
   without a Jacobian SHALL be refused with a typed FA-E error when an STM
-  is requested. It SHALL provide a Jacobian checker (test support)
-  comparing any Jacobian with a forward-mode dual-number evaluation of the
-  same Real-generic force code and with central differences. Through the
+  is requested. The dual-number type's value part SHALL be bit-identical to
+  the backend's arithmetic. A Jacobian checker SHALL compare every
+  hand-written Jacobian with the dual-number evaluation and with central
+  differences, and every dual-number Jacobian with central differences. Through the
   ferro-fidelity augmentation (ferro-fidelity NUM-032) it SHALL return the
   6N x 6N state-transition matrix and the parameter sensitivities of
   N-body states as typed quantities, for the accepted step sequence
@@ -1552,7 +1557,10 @@ acceptance: >-
   weighted-form and determinant checks do not apply (velocity-dependent
   forces); 1PN STMs are checked by composition, (c) and central
   differences of whole integrations with the step sequence frozen. (c) Checker: the point-mass and J2 Jacobians
-  agree with the dual-number evaluation and with central differences. (d)
+  agree with the dual-number evaluation and with central differences, and
+  the dual-number 1PN EIH, Lense–Thirring and tidal Jacobians agree with
+  central differences; evaluating each force term on the dual type leaves
+  its value bit-identical to the plain backend. (d)
   Oracle: the STM of a Kepler and a pre-registered small N-body problem
   agrees with Orekit 13.1.9 / Hipparchus 4.0.3 (documented matrices API).
   (e) Event correction: the corrected STM at a perihelion event agrees
@@ -1575,9 +1583,11 @@ notes: >-
   STM capability for orbits independently of the integrator, first
   delivered through ferro-fidelity's RK pairs; NUM-025's variational
   clause will be checked against NUM-028's vectors. The dual-number type is
-  FerroAstro test support (recommendation, ADR-0020 Q2) and is first-order
-  AD, not NUM-025's Taylor jets. Open: Q4 (1PN, Lense–Thirring and tidal
-  Jacobians). The Goodyear page range is to be confirmed.
+  production code since founder decision D-C (2026-12-13); its placement is
+  open (ADR-0020 Q10; recommended: a FerroAstro crate at L1). It is
+  first-order AD, not NUM-025's Taylor jets. Criticality high by D-D. The
+  cost of dual evaluation is TO BE MEASURED. Former open question Q4 is
+  answered by D-C. The Goodyear page range is to be confirmed.
 ```
 
 ### NUM-029 — Determinism of FerroAstro's use of the ODE layer
@@ -1586,7 +1596,7 @@ notes: >-
 id: NUM-029
 title: "STM requests leave the nominal trajectory bit-identical; checkpoints carry the ODE layer's state; reproducible for the FerroAstro commit and the pinned ferro-fidelity commit"
 status: draft
-criticality: medium
+criticality: high
 verification: test
 statement: >-
   For a FerroAstro commit with its pinned ferro-fidelity commit, a
