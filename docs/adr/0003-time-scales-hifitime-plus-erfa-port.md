@@ -11,4 +11,5 @@ Use `hifitime` 4.x (MPL-2.0, unmodified dependency, which supports TAI/TT/TDB/TC
 
 ### Confirmation
 Cross-validation against `hifitime` and `pyerfa` 2.0.1.5 goldens (DEP-009/010, REF-009). `cargo-deny` MPL exception list (DEP-002).
+The port's parity contract and porting notes (routine mapping, differential coverage, divergences) are in [crates/ferroastro-erfa/PARITY-CONTRACT.md](../../crates/ferroastro-erfa/PARITY-CONTRACT.md) and [crates/ferroastro-erfa/PORTING.md](../../crates/ferroastro-erfa/PORTING.md).
 

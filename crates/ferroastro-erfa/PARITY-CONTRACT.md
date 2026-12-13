@@ -1,0 +1,137 @@
+<!-- SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+# Parity contract: `ferroastro-erfa` against ERFA 2.0.1
+
+This is the standing agreement that the differential tests enforce for the ERFA port. The
+reviewer notes (which routine maps to which, the tests, the divergences, the gaps) are in
+[PORTING.md](PORTING.md). The format follows the porting skills of
+[rewrite-rs/skills](https://github.com/rewrite-rs/skills) (BSD-3-Clause): `port-to-rust`,
+whose `PARITY-CONTRACT.md` gives the four questions and the triage rule, and `port-from-c`.
+
+**Why it is a separate file and not a section of PORTING.md:** the skill treats the contract
+as a file in its own right. It changes only by deliberate decision and only in the same commit
+as the harness. PORTING.md is a reviewer note that changes whenever coverage changes. Keeping
+the two apart means a coverage update cannot quietly edit the contract.
+
+## Source and end state
+
+- **Source implementation:** ERFA 2.0.1 (BSD-3-Clause), git tag `v2.0.1`, as pinned in the
+  crate docs (`src/lib.rs`) and in `NOTICE`. We port from ERFA and never from SOFA
+  ([ADR-0003](../../docs/adr/0003-time-scales-hifitime-plus-erfa-port.md), DEP-009, LIC-004).
+  No SOFA file is read, copied or used as an oracle input.
+- **Runnable source used for comparison:** pyerfa 2.0.1.5, which wraps the original ERFA 2.0.1
+  C library (REF-009). The goldens are made by running the C code, so the comparison runs both
+  implementations. It is not a comparison against documentation alone.
+- **End state: A (replacement).** `ferroastro-erfa` is a standalone `no_std` Rust crate. No
+  binding layer existed at any stage and nothing outside Rust imports it. The ERFA C code was
+  never part of this repository, so there is nothing to delete at cut-over. pyerfa stays only
+  as the test oracle, inside the isolated `ci/oracles/erfa` image.
+
+## The four questions
+
+- **Unit of parity:** one call to a public routine, made with binary64 inputs. Each ERFA output
+  (return value, output argument or matrix element) is compared with what the Rust routine
+  returns for the same output, instantiated at `R = f64`. ERFA has a status integer that can be
+  non-zero, and for those routines the status is part of the unit (see "Status").
+- **Acceptable differences** (a closed list):
+  1. *Names and shapes.* The `era` prefix is dropped and names are lower case. Output pointers
+     become return values or structs (`P06e`, `Pfw06`, `Calendar`). `eraIr` becomes a
+     constructor (`ir::<R>()` takes no argument). The in-place `eraRx` and `eraRz` take the
+     matrix by value and return the result. Statuses that are always 0 are not returned.
+  2. *Status integer becomes an error value.* A non-zero ERFA status becomes an `ErfaError`
+     variant that has a stable `FA-E080x` code. `ErfaError::erfa_status()` returns the ERFA
+     integer, so a caller can still branch on the same classes.
+  3. *Double-double backend.* With `R = DoubleDouble`, results may differ from the binary64
+     golden by the rounding of the golden itself. The defined decimal constants are exact to
+     106 bits there: 32.184 s, `L_B`, `L_G`, `TDB_0` and π/648000. The vector tolerances below
+     bound this. It is a precision gain and not a parity obligation: the binary64 instance is
+     the one that has to match ERFA.
+  4. *Platform transcendental functions.* `sin`, `cos`, `atan2` and `sqrt` come from the platform
+     or `libm`, as in the C build. A difference of the last ulp, caused only by the maths library
+     and held within the tolerance vectors, is acceptable. In the run measured on 2026-12-13,
+     every binary64 compared instant or value showed zero difference, except TT↔TDB (see
+     PORTING.md). That zero is a measurement: the tests enforce the tolerance, not zero.
+- **Unacceptable differences:**
+  - any numeric result outside its pre-registered tolerance vector, in either backend;
+  - a different error *class* (ERFA status value) for the same input, or a result returned where
+    ERFA reports an error, or the reverse;
+  - narrower input acceptance: a two-part date split that ERFA accepts but the port rejects;
+  - a calendar date (`year`, `month`, `day`) that differs from ERFA by any amount.
+- **Measurement:**
+  - *Run-both corpus:* `tests/goldens/erfa-time-pyerfa.csv` (223 epochs) and
+    `tests/goldens/erfa-frames-pyerfa.csv` (113 epochs), 1550–2650. Both files are written by
+    pyerfa 2.0.1.5 and pinned by SHA-256 in their vectors. The PR-fast tests compare the port
+    with them in `f64` and in double-double on every CI run. The comparison is reported with
+    a denominator: rows, comparisons and maximum difference per quantity (PORTING.md,
+    "Differential evidence").
+  - *Characterization:* ERFA's own reference values from `src/t_erfa_c.c`, which are
+    `tests/vectors/erfa-t_erfa_c*.toml`, at least one call per ported routine (DEP-009).
+  - *Oracle reproducibility:* the manual `oracles` workflow (`.github/workflows/oracles.yml`)
+    rebuilds the pyerfa image and regenerates the goldens. The `check` job then requires
+    the data rows to be byte-identical to the committed files (`tools/oracles/compare_goldens.py`).
+  - *Done* means zero results outside tolerance across both golden files, in both backends.
+    It also means every `t_erfa_c.c` value is reproduced within ERFA's own `vvd` tolerance.
+
+## Tolerances (pre-registered vectors)
+
+| Quantity | Vector | Bound |
+|---|---|---|
+| TT↔TAI, TT↔TDB, TDB↔TCB, TT↔TCG (s) | `PYERFA-TT-TAI-MAX-DIFF`, `PYERFA-TT-TDB-MAX-DIFF`, `PYERFA-TDB-TCB-MAX-DIFF`, `PYERFA-TT-TCG-MAX-DIFF` (`tests/vectors/time-scales.toml`) | 1e-9 s |
+| `dtdb`, geocentric and topocentric | `PYERFA-DTDB-MAX-DIFF` | 1e-14 s |
+| `jd2cal` fraction of day | `PYERFA-JD2CAL-FD-MAX-DIFF` (the date itself must be equal) | 1e-15 d |
+| `obl06`, `p06e`, `eqec06`/`eceq06` angles | `PYERFA-OBL06-MAX-DIFF`, `PYERFA-P06E-MAX-DIFF`, `PYERFA-EQEC-ECEQ-MAX-DIFF` (`tests/vectors/frames.toml`) | 1e-12 rad |
+| `pmat06`, `ecm06`, ECLIPJ2000 matrix elements | `PYERFA-PMAT06-MAX-DIFF`, `PYERFA-ECM06-MAX-DIFF`, `PYERFA-ECLIPJ2000-MAX-DIFF` | 1e-12 |
+| `t_erfa_c.c` values | `ERFA-T-*` | ERFA's own `vvd` tolerance for each value |
+
+These are the bounds as the vectors record them. Several are not yet final. The four
+time-scale bounds and all six frames bounds (1e-9 s and 1e-12) are marked **PROVISIONAL** in
+their `tolerance_rationale`. `PYERFA-TT-TAI-MAX-DIFF` is also marked "needs human approval".
+They come from the work-package briefs and were not derived from measurement. The `dtdb`,
+`jd2cal` and split-order bounds are pre-registered round-off bounds.
+
+Changing any of these values is a golden change (AGENTS.md rule 1, `golden-change` label).
+
+## Port invariants (self-consistency, not parity)
+
+These checks compare the port with itself, not with ERFA. They are not evidence of parity.
+
+| Invariant | Vector | Bound |
+|---|---|---|
+| Swapping the parts of a two-part date (and `(JD, 0)` against `(0, JD)`) gives the same instant, in double-double, for the 8 time routines and `dtdb` (`tests/dep009_split_order.rs`) | `ERFA-SPLIT-ORDER-DD-MAX` | 1e-15 s |
+
+## Status
+
+The routines that have a non-zero ERFA status are the only ones where an error class is part of
+parity:
+
+| ERFA | Status | Port |
+|---|---|---|
+| `eraCal2jd` | −1 bad year | `ErfaError::BadYear` (`FA-E0800`) |
+| `eraCal2jd` | −2 bad month | `ErfaError::BadMonth` (`FA-E0801`) |
+| `eraCal2jd` | −3 bad day (date still computed) | `ErfaError::BadDay` (`FA-E0802`), which carries the MJD ERFA computes |
+| `eraJd2cal` | −1 unacceptable date | `ErfaError::DateOutOfRange` (`FA-E0803`) |
+
+These error paths are characterized by unit tests that follow ERFA's documented behaviour. They
+are **not** compared with pyerfa (see PORTING.md, "Follow-ups"). Until that comparison exists,
+the error paths "match the documented behaviour", which is a weaker claim than parity.
+
+## Triage when the two disagree
+
+1. **ERFA is the contract and the port is wrong:** fix the port.
+2. **ERFA has a bug and the contract changes:** the owner of this contract decides, not the
+   agent running the port. The decision is dated and recorded here, and the harness and
+   vectors are updated in the same PR. A port commit never fixes an ERFA bug as well (see the
+   follow-ups in PORTING.md).
+3. **The difference is out of scope:** add it to "Acceptable differences" above as a named,
+   dated normalization.
+
+An agent never chooses outcome 2 or 3 silently.
+
+## Change log
+
+- 2026-12-13: first written down, recording the contract the existing tests already enforce.
+  No test, vector or golden was changed.
+- 2026-12-13: wording corrected after the referee review. The split-order check moves to "Port
+  invariants", the provisional status of the bounds is stated, the zero `f64` differences are
+  described as measured rather than enforced, and `eraIr` is described as a constructor. The
+  contract terms are unchanged.
