@@ -1195,7 +1195,8 @@ notes: >-
   degree and order 6. Earth tesserals, solar J3/J4 and figure interactions
   with other bodies are out of scope (ADR-0019 D1). The J2 time dependence
   uses J2EDOT and J2ET2, whose convention (epoch, unit, form) is INFERRED
-  (ADR-0019 Q4) and never an oracle. The lunar-field orientation needs the
+  (OI-84) and never an oracle. M5 key requirement (owner decision
+  2026-12-13, ADR-0019 Q1). The figure–figure force question is OI-86. The lunar-field orientation needs the
   mantle Euler angles: from PHY-030 when on, or from the DE440 libration
   item in the kernel-driven diagnostic only (ADR-0019 D1 stage 1), which is
   never reported as the reproduction.
@@ -1230,7 +1231,7 @@ acceptance: >-
   dense output) within a pre-registered fraction of the lag effect
   (ADR-0019 D3). (4) The Earth–Moon barycentre's acceleration is unchanged by
   the term to round-off. (5) Option off: byte-identical digests.
-  (6) Conditional on ADR-0019 Q5: run with the DE430 header constants, the
+  (6) Run with the DE430 header constants (product de430-header), the
   measured tidal acceleration in lunar mean longitude and the recession rate
   are reported against Folkner et al. 2014 p. 15 (−25.82 ± 0.03 ″/cy²,
   38.08 ± 0.04 mm/yr), with a tolerance pre-registered from Folkner's stated
@@ -1245,9 +1246,11 @@ notes: >-
   The DE440 header names map to symbols by INFERENCE (ADR-0019 D4): TAUE0…2 →
   τ′0…2 (orbital, days), TAUER1/2 → τ1/2 (rotational, days), K2E0…2 →
   k20…22,E, from the identity of DE430 header values with Folkner 2014
-  Table 10, except TAUE1 (ADR-0019 Q2). Earth's rotation rate in Eq. 35 is
-  not given numerically by the sources (Q3); the rotational-lag part is not
-  asserted until that is resolved. Park 2021 gives no DE440 value for the
+  Table 10, except TAUE1 (OI-82). Earth's rotation rate in Eq. 35 is
+  not given numerically by the sources (OI-83); the rotational-lag part is not
+  asserted until that is resolved. M5 key requirement (owner decision
+  2026-12-13, ADR-0019 Q1). Clause (6) uses the pinned DE430 header (owner
+  decision 2026-12-13, ADR-0019 Q5). Park 2021 gives no DE440 value for the
   tidal acceleration; Folkner's DE430 values apply only to a run with DE430
   constants, and they are a model property, not an observation.
 ```
@@ -1305,10 +1308,11 @@ notes: >-
   angle form is singular at sin θ = 0; θm and θc stay far from it, and a
   guard with an FA-E code refuses the state below a threshold set with the
   code. Open (ADR-0019): the value or definition of the lunar mean motion n
-  in Eq. 54 (Q3); whether the header's C21M, S21M, S22M and C22M enter, or
-  only the tensor-derived degree-2 values (Q4); PSIDOT (Q4); the empirical
-  LLR libration terms (Q6, out of scope unless shown in DE440). DE440
-  includes core–mantle damping (KVC); DE441 omits it and is out of scope.
+  in Eq. 54 (OI-83); whether the header's C21M, S21M, S22M and C22M enter, or
+  only the tensor-derived degree-2 values (OI-84); PSIDOT (OI-84); the
+  empirical LLR libration terms (OI-85, out of scope unless shown in DE440).
+  DE440 includes core–mantle damping (KVC); DE441 omits it and is out of
+  scope. M5 key requirement (owner decision 2026-12-13, ADR-0019 Q1).
 ```
 
 ### PHY-031 — Provenance of the Earth and lunar model constants
@@ -1340,8 +1344,10 @@ acceptance: >-
   committed (scan, as for REF-002). (3) Entries whose basis is the DE430
   value identity with Folkner 2014 Tables 7, 10 and 11 carry inferred = true
   and cite the open question until the maintainer accepts the mapping.
-  (4) Constructing a term that needs an unresolved value (ADR-0019 Q3) fails
-  with its FA-E code.
+  (4) Constructing a term that needs an unresolved value (OI-83) fails
+  with its FA-E code. (5) A data-tier test reads the pinned DE430 header
+  (product de430-header) and checks the recorded name-to-symbol mapping
+  against Folkner 2014's printed values, reporting TAUE1 under OI-82.
 source: >-
   ADR-0019 D4; REF-002; #22 (no committed header values); Folkner et al.
   2014 Tables 7, 10, 11 (pp. 49–51); Park et al. 2021 §§2.5, 3.5;
@@ -1350,14 +1356,15 @@ parent: PHY-002
 related: [REF-002, PHY-002, PHY-018, PHY-023, PHY-028, PHY-029, PHY-030]
 notes: >-
   Evidence for the inferred mapping (ADR-0019 D4): the DE430 header
-  (header.430_229, sha256 6dbc92bf…5d4f4ac8, a research copy, not a pinned
-  product) equals Folkner 2014's printed values for the lunar angles and
+  (header.430_229, sha256 6dbc92bf…5d4f4ac8, pinned as product
+  de430-header by owner decision 2026-12-13, ADR-0019 Q5) equals Folkner 2014's printed values for the lunar angles and
   rates, the Earth Love numbers and lags, the frame offsets and rates, and
   the lunar parameters β_L, γ_L, k2,M, τM, α_c, f_c and k_v/C_T. The
   exception is TAUE1, which differs from Table 10's τ′1 by a factor of 10
-  (Q2). J2ET2 is absent from DE430; Williams & Boggs 2020 §1 calls it "a t2
-  term to the Earth's J2", without epoch or unit (Q4). Like GMSDOT (OI-04),
-  inferred conventions are never test oracles (PHY-018).
+  (OI-82). J2ET2 is absent from DE430; Williams & Boggs 2020 §1 calls it "a
+  t2 term to the Earth's J2", without epoch or unit (OI-84). Like GMSDOT
+  (OI-04), inferred conventions are never test oracles (PHY-018). M5 key
+  requirement (owner decision 2026-12-13, ADR-0019 Q1).
 ```
 
 ### PHY-032 — Published DE440 lunar and Earth reproduction residuals with component ablation (M5)
@@ -1380,15 +1387,26 @@ statement: >-
   output SHALL enter the dynamics of the reported run.
 acceptance: >-
   (1) The libration reader reproduces testpo.440's libration points within
-  testeph's threshold (|Δ| < 1e-13), and, conditional on ADR-0019 Q8, the
-  NAIF lunar binary PCK as read by jplephem 2.24. (2) Short-span runs
+  testeph's threshold (|Δ| < 1e-13), and agrees with the NAIF lunar binary
+  PCK moon_pa_de440_200625.bpc (product naif-moon-pa-de440-bpc) as read by
+  jplephem 2.24, within a pre-registered bound. (2) Short-span runs
   (10 and 100 Julian years from JDEPOC) assert regression bounds that are
   pre-registered in tests/vectors/ before the full-span run. (3) The
   full-span report with the ablation table is published as CI-007's
-  release asset. Its numbers are reported, not asserted, because M5's exit
-  criterion and CI-007 set no residual threshold. (4) A run configuration
-  that reads DE440 output into the dynamics is refused or labelled
-  "kernel-driven diagnostic" in every output.
+  release asset. Its residual values are reported, not asserted, because
+  M5's exit criterion and CI-007 set no residual threshold. (4) A run
+  configuration that reads DE440 output into the dynamics is refused or
+  labelled "kernel-driven diagnostic" in every output. (5) The ablation
+  table's structure is asserted. It has exactly one row per in-scope
+  component of ADR-0019 D1 (rows 1–8), each naming its component, and a
+  missing, extra or duplicate row fails. (6) Each ablation run differs from
+  the baseline in the geocentric-Moon or libration residuals by more than
+  a round-off bound pre-registered in tests/vectors/ before the runs; a
+  row at or below that bound fails, so a no-op switch is caught. (7)
+  Switching a component off and back on reproduces the baseline bit for
+  bit. If bitwise identity is shown not to be achievable for a component,
+  the test asserts a tolerance pre-registered and justified in the vector.
+  Numbers in (5)–(7) are to be measured; none is set here.
 source: >-
   ADR-0019 (success measure and residual budget); ROADMAP M5 exit criterion
   ("Residuals vs de440.bsp over 1550–2650 published"); MISSION rung 9;
@@ -1403,6 +1421,7 @@ notes: >-
   estimate is several km at the Moon for a 0.5 % tide difference at 2650,
   and the Earth inherits about 1/82 of a geocentric-Moon error. The planets'
   own open residuals (#42: Mars, Saturn; OI-24) are reported separately.
-  Whether this requirement is on M5's key list is ADR-0019 Q1. The wall-time
+  M5 key requirement: owner decision 2026-12-13 (ADR-0019 Q1). The NAIF
+  lunar PCK is pinned by owner decision 2026-12-13 (ADR-0019 Q8). The wall-time
   comparison (NUM-024) states which force model was timed.
 ```
