@@ -52,10 +52,11 @@ ferro-fidelity (its #47), `ptpi-reviewer[bot]` is listed in `.github/governance/
 approval of the current head counts for the ratchet's `approval` findings. This supersedes item 6's
 "not listed in maintainers.txt" for that one App; item 6 otherwise stands (no admin, not a bypass
 actor), and ptpi-builder is not listed. Working rules, not permission boundaries: ptpi-reviewer
-approves only from a session that did not author the PR, citing a separate review verdict at the
-same head SHA, and it never applies or removes `hold` or `golden-change`, although
+approves only from a session that did not author the PR, citing a separate-context referee
+verdict at the same head SHA, and it never applies or removes `hold` or `golden-change`, although
 `tools/governance.py` would count such label events. The residual risk becomes that any session
-holding the reviewer key can approve; every approval names its verdict and SHA, which makes it
+holding the reviewer key can approve (the key is readable by two local accounts on the maintainer's
+machine); every approval names its verdict and SHA, which makes it
 auditable after the fact.
 
 ### Bootstrapping and open PRs
@@ -74,7 +75,7 @@ These cannot be made in-repo. Until they are applied, ORG-009 and ORG-011 are no
 3. Org-level ruleset "Require workflows to pass", targeting this repository's `main`, with `hold.yml`, `ratchet.yml`, `signatures.yml` and `ci.yml` pinned to `refs/heads/main`. This is what makes a PR's edit to these files ineffective. Whether this is available on the org's plan is UNVERIFIED. If it is not, `.github/` on the meta surface is the only protection.
 4. Settings → Actions → General: set the default `GITHUB_TOKEN` permission to **read**, and turn off "Allow GitHub Actions to create and approve pull requests".
 5. Merge queue: either **off** (the default here, which meets acceptance 5, but a hold set while a merge is in flight is not seen), or **on** with build concurrency 1, minimum and maximum group size **1**, and wait time **0**. Group size 1 is required by `tools/governance.py`. Every required workflow already has a `merge_group` trigger.
-6. Agent identities: agents use their own accounts or a GitHub App with write (not admin, not maintain) access. They are not listed in `.github/governance/maintainers.txt`, and they are not bypass actors on any ruleset. Ruleset bypass is limited to repository admins "for pull requests only", or nobody.
+6. Agent identities: agents use their own accounts or a GitHub App with write (not admin, not maintain) access. They are not listed in `.github/governance/maintainers.txt` (exception: `ptpi-reviewer[bot]`, by the founder's decision of 2026-12-13, see the amendment under "Agent identities"), and they are not bypass actors on any ruleset. Ruleset bypass is limited to repository admins "for pull requests only", or nobody.
 7. Labels `hold` and `golden-change` exist (the latter does). Register each agent's signing key and delegation record in `.github/signing/` by a maintainer-reviewed PR, then switch `delegations.toml` to `mode = "enforce"`.
 8. After 1–7: run the canary PRs (Confirmation), then add the pinned gates to `PINNED_GATES` in `tools/trace.py` (ADR-0010 condition 3).
 
