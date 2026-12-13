@@ -1452,8 +1452,13 @@ acceptance: >-
   DormandPrince853Integrator (existing Orekit oracle image, documented API)
   within a pre-registered band; step counts are reported, not asserted.
   (c) After the table move, every vector citing NUM-002 passes unchanged and
-  a test shows ABM outputs and checkpoints bit-identical to those of the
-  pre-move commit. Factors and bands are TO BE MEASURED and pre-registered
+  the move PR reproduces the vector ABM-DP8-MOVE-DIGEST (a SHA-256 digest
+  of ABM outputs and checkpoints, orders 8–14, f64 and double-double, PECE
+  and PECEC, on pre-registered scenarios), registered on main before the
+  move PR; and a test compares the two DOP853 tables pair by pair
+  (ABM-DP8-TABLE-MISMATCHES, value 0). Whether the two tables, of
+  different provenance, are identical is a condition this checks, not an
+  assumption. Factors and bands are TO BE MEASURED and pre-registered
   (ADR-0004); none is stated here.
 source: >-
   ADR-0020 (owner decision D-A of 2026-12-13: generic solvers in
@@ -1522,15 +1527,28 @@ statement: >-
   ferro-fidelity augmentation (ferro-fidelity NUM-032) it SHALL return the
   6N x 6N state-transition matrix and the parameter sensitivities of
   N-body states as typed quantities, for the accepted step sequence
-  treated as fixed, and SHALL apply the event-time correction
-  f·dt_e/dy0 when an STM is requested at a located event that defines a
-  surface.
+  treated as fixed. When an STM is requested at a located event that
+  defines a surface, it SHALL apply the event-time correction
+  dy(t_e)/dy0 = Phi + f(t_e, y(t_e)) dt_e/dy0, with
+  dt_e/dy0 = −(dg/dy · Phi)/(dg/dt), f the first-order state derivative
+  (v, a) at t_e, and dg/dt the total derivative g_t + g_y · f. It SHALL do
+  so for terminal events (on the returned matrix) and non-terminal events
+  (on the reported event matrix only, the integration continuing with the
+  uncorrected Phi), and SHALL refuse a grazing crossing (dg/dt below its
+  registered floor) with a typed error.
 acceptance: >-
   (a) Kepler: the STM agrees with Goodyear's (1965) closed-form two-body
   partials and with the dual-number derivative of ferroastro-analytic's
   propagator, at pre-registered eccentricities and spans. (b) Newtonian
-  N-body: |Phi^T J Phi − J|, |det Phi − 1| and the composition error on
-  pre-registered problems. (c) Checker: the point-mass and J2 Jacobians
+  dynamics only, on pre-registered N-body problems in which every body has
+  non-zero GM: |Phi^T J_m Phi − J_m| with the mass-weighted form of the
+  (x, v) layout, J_m = [[0, M], [−M, 0]], M = diag(m_i I_3), m_i
+  proportional to GM_i (the standard J holds only for equal masses), and
+  |det Phi − 1| (a does not depend on v); the composition error
+  ||Phi(t2,t0) − Phi(t2,t1) Phi(t1,t0)|| on every problem. At 1PN the
+  weighted-form and determinant checks do not apply (velocity-dependent
+  forces); 1PN STMs are checked by composition, (c) and central
+  differences of whole integrations with the step sequence frozen. (c) Checker: the point-mass and J2 Jacobians
   agree with the dual-number evaluation and with central differences. (d)
   Oracle: the STM of a Kepler and a pre-registered small N-body problem
   agrees with Orekit 13.1.9 / Hipparchus 4.0.3 (documented matrices API).
@@ -1541,8 +1559,9 @@ acceptance: >-
   measured and reported.
 source: >-
   ADR-0020; ferro-fidelity ADR-0012 and NUM-032 (PR #53); Goodyear 1965,
-  AJ 70, 189; Hairer, Nørsett & Wanner 1993, Solving ODEs I, §I.14 (section
-  to be confirmed); Rein & Tamayo 2016, MNRAS 459, 2275 (paper only,
+  AJ 70, 189–192, and Shepperd 1985, Celest. Mech. 35, 129–144 (both
+  unverified recalls, to be confirmed); Hairer, Nørsett & Wanner 1993,
+  Solving ODEs I, §I.14 (section to be confirmed); Rein & Tamayo 2016, MNRAS 459, 2275 (paper only,
   DEP-008); docs/strategy/COVERAGE-MAP.md §5 and §7.
 parent: null
 related: [NUM-025, NUM-026, NUM-029, NUM-006]
@@ -1577,7 +1596,9 @@ statement: >-
 acceptance: >-
   Tests assert, for DOPRI5 and DOP853 through the adapter in f64 and
   double-double: (a) two runs of the same scenario bit-identical; (b) the
-  nominal step endpoints bit-identical with and without each of the STM,
+  nominal step endpoints bit-identical, through FerroAstro's adapter with
+  a SecondOrderSystem and the typed-state mapping (the generic layer's own
+  invariance is ferro-fidelity NUM-033's), with and without each of the STM,
   dense output, output times and a non-terminal event; (c) a run
   checkpointed and resumed in a fresh process bit-identical to the
   uninterrupted run (as CI-010). The f64 controller and the FMA sites are

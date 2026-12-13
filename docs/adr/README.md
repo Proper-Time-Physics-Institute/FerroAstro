@@ -26,4 +26,4 @@ Every ADR names its **Confirmation**, meaning the CI check or test that enforces
 | [0015](0015-evidence-gated-merges.md) | Evidence-gated merges with a human-owned meta surface | proposed |
 | [0016](0016-comparison-models.md) | Comparison models outside the GR ladder (conformal gravity) | accepted |
 | [0017](0017-real-scalar-moves-to-ferro-fidelity.md) | `Real` scalar moves to ferro-fidelity (amends 0002) | proposed |
-| [0020](0020-general-ode-layer-and-state-transition-matrix.md) | FerroAstro use of the ferro-fidelity ODE layer and the state-transition matrix | proposed |
+| [0020](0020-ferroastro-use-of-ferro-fidelity-ode-layer-and-stm.md) | FerroAstro use of the ferro-fidelity ODE layer and the state-transition matrix | proposed |

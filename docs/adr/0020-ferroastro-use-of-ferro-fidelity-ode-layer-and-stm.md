@@ -45,7 +45,11 @@ Error control conventions are owned there; this ADR does not restate them. ferro
 
 ### What FerroAstro keeps
 1. **Adapter and consumers (NUM-026).** `ferroastro-integrators` gets an adapter that presents a `SecondOrderSystem` (ẍ = f(t, x, ẋ)) and its Jacobian to `ferro-fidelity-ode` as a first-order system. The adapter fixes the state layout (positions then velocities per body), units and time argument. FerroAstro depends on `ferro-fidelity-ode` at the same full-SHA pin as `ferro-fidelity-real` (ADR-0017 item 2); `deny.toml` already allows that git source.
-2. **DOP853 tableau move (NUM-026).** ABM's start-up stops using its private `dp8_table.rs` and uses ferro-fidelity's DOP853 table. Condition: every ABM vector passes unchanged and ABM's outputs and checkpoints are **bit-identical** to the commit before the move. Both tables are the same 30-digit decimals stored as double-word pairs, and the fixed-step 8th-order path does the same arithmetic. If bit-identity fails, the move does not land. It is a separate PR after ferro-fidelity step 10.3.
+2. **DOP853 tableau move (NUM-026).** ABM's start-up stops using its private `dp8_table.rs` and uses ferro-fidelity's DOP853 table. Conditions, all checked by tests:
+   * **Reference digest, registered before the move.** Before the move PR, a PR on `main` registers the vector `ABM-DP8-MOVE-DIGEST`. It holds a SHA-256 digest of ABM's outputs and checkpoints for orders 8–14, f64 and double-double, PECE and PECEC, on pre-registered scenarios. The move PR must reproduce that digest exactly, and every vector citing NUM-002 must pass unchanged.
+   * **The tables agree pair by pair.** The two tables have different provenance: FerroAstro's comes from `tools/abm_dp8.py` (HNW I and Hairer's `dop853.f` coefficient table, via SciPy), ferro-fidelity's from SciPy's table checked by its own generator. Whether their `(hi, lo)` pairs, and the arithmetic of the fixed-step 8th-order path, are identical is a **condition to verify, not a fact assumed here**. A test compares the pairs bit for bit (vector `ABM-DP8-TABLE-MISMATCHES`, value 0).
+
+   If either check fails, the move does not land. It is a separate PR after ferro-fidelity step 10.3.
 3. **Orbit events (NUM-027).** Perihelion (r·v = 0) and other orbit events go through ferro-fidelity's switching-function API. FerroAstro's own event conventions (NUM-010) apply unchanged.
 4. **Force-model Jacobians (NUM-028).** A Jacobian extension of `SecondOrderSystem` (∂a/∂x, ∂a/∂ẋ, ∂a/∂p) lives next to that trait in `ferroastro-integrators`, and `ferroastro-forces` implements it.
    * The first terms are the Newtonian point-mass N-body term, whose pairwise blocks are GM(3 r rᵀ/r⁵ − I/r³) with their reactions, and the solar J₂ term. The first parameters are GM and J₂.
@@ -58,12 +62,24 @@ Error control conventions are owned there; this ADR does not restate them. ferro
    The dual-number type (`Dual<R, N>` implementing ferro-fidelity's `Real`) is **FerroAstro test support** with no public API. ferro-fidelity's ADR-0012 does not need it (recommendation, was Q2). A force path that calls `to_f64` drops the derivative part, and the checker's disagreement with the differences exposes that.
 6. **STM assembly and use for orbits (NUM-028).**
    * FerroAstro assembles the 6N × 6N STM and the parameter sensitivities for N-body states and maps them to its typed states (ADR-0001).
-   * At a located orbit event it applies the event-time correction f·∂t_e/∂y₀, with ∂t_e/∂y₀ = −(∂g/∂y · Φ)/(dg/dt), when the event is a measurement surface. ferro-fidelity leaves that correction to the caller.
+   * **Event-time correction.** ferro-fidelity leaves it to the caller, so FerroAstro applies it at a located orbit event that defines a surface (the event time depends on the initial state).
+     * Let y = (x, v) be the first-order state, f(t, y) = (v, a(t, x, v)) its derivative, and g(t, y) the switching function.
+     * The total derivative is dg/dt = ∂g/∂t + ∂g/∂y · f(t_e, y(t_e)).
+     * Then ∂t_e/∂y₀ = −(∂g/∂y · Φ(t_e, t₀)) / (dg/dt), and the event state's derivative is dy(t_e)/dy₀ = Φ(t_e, t₀) + f(t_e, y(t_e)) ∂t_e/∂y₀. Parameters follow the same pattern with S in place of Φ.
+     * A grazing crossing (dg/dt = 0 to within its registered floor) is refused with a typed error rather than divided by.
+     * Both event kinds are covered. For a **non-terminal** event, the corrected matrix is reported with the event only; the integration continues with the uncorrected Φ. For a **terminal** event, the run ends at t_e and returns the corrected matrix when it is requested.
+     * The STM at a fixed output time needs no correction.
    * The STM is the derivative of the numerical solution **for the accepted step sequence treated as fixed**. The dependence of adaptive step sizes on y₀ is not differentiated.
 7. **Orbit oracles (NUM-026…NUM-028).**
    * Kepler orbits from `ferroastro-analytic`'s universal-variable propagator.
    * The STM from Goodyear's 1965 closed-form two-body partials, and from the dual-number derivative of that propagator, which shares no code with the ODE layer.
-   * Hamiltonian structure checks for the Newtonian problems: Φᵀ𝕁Φ = 𝕁, det Φ = 1, and composition.
+   * **Structure checks, Newtonian dynamics only.**
+     * In the (x, v) layout of item 1, the conserved 2-form is Σᵢ mᵢ dxᵢ ∧ dvᵢ, not the standard one. The check is Φᵀ 𝕁_m Φ = 𝕁_m with 𝕁_m = [[0, M], [−M, 0]] and M = diag(mᵢ I₃), the masses taken proportional to GMᵢ.
+     * The standard 𝕁 holds only for equal masses: a correct STM with masses 1:3 fails it by order one (measured in the review of #84; with 𝕁_m the defect is at round-off).
+     * The check runs on pre-registered problems in which every body has non-zero GM. With test particles the coupling is one-way and the weighted form is not conserved.
+     * det Φ = 1 holds whenever a does not depend on v (trace of ∂f/∂y = tr ∂a/∂v = 0). That covers the point-mass and J₂ terms.
+     * Composition Φ(t₂, t₀) = Φ(t₂, t₁) Φ(t₁, t₀) holds for any dynamics.
+     * **At 1PN** the velocity-dependent accelerations break both the weighted-form check and det Φ = 1, so neither is applied. 1PN STMs are checked by composition, by the Jacobian checker (item 5) and by central differences of whole integrations with the step sequence frozen.
    * Hipparchus 4.0.3 and Orekit 13.1.9 through the existing oracle image (`ci/oracles/orekit`, which already ships `hipparchus-ode`). This covers `DormandPrince54Integrator` and `DormandPrince853Integrator` on orbit problems, and the STM through Orekit's documented matrices API. They are driven from files through the documented API only (ADR-0009). Hipparchus is Apache-2.0, but neither repository uses its source as an implementation reference, so the oracle stays independent. Agreement is not bitwise; the bands are measured and pre-registered.
 
    Generic problems (linear systems, Hairer's test problems, order checks) are ferro-fidelity's evidence, not repeated here.
@@ -102,9 +118,9 @@ NUM-025 (Taylor integrator with an AD expression graph, stretch) is unchanged in
 * **Q9.** NUM-026…NUM-029 are `medium`. Should they become `high` now that M5 depends on them? D-B settled the milestone, not the criticality.
 
 ## More Information
-Literature (bibliographic details recalled; sections other than HNW I §II.10 are to be confirmed when the vectors are registered):
-* Goodyear 1965, AJ 70, 189–192 (two-body partial derivatives); Shepperd 1985, Celest. Mech. 35, 129–144.
+Literature (bibliographic details are recalled, not checked, and are confirmed when the vectors are registered):
+* Goodyear 1965, AJ 70, 189–192 (two-body partial derivatives); Shepperd 1985, Celest. Mech. 35, 129–144 (universal-variable STM). Both are unverified recalls, as in NUM-028.
 * Rein & Tamayo 2016, MNRAS 459, 2275–2285 (variational equations for N-body integrators; paper only, DEP-008).
-* Hairer, Nørsett & Wanner, *Solving ODEs I*, 2nd ed., Springer 1993, §I.14 (derivatives with respect to initial values). The methods and their error control are cited in ferro-fidelity ADR-0012.
+* Hairer, Nørsett & Wanner, *Solving ODEs I*, 2nd ed., Springer 1993, §I.14 (derivatives with respect to initial values; section to be confirmed). The methods and their error control are cited in ferro-fidelity ADR-0012.
 
 History: the first version of this ADR (PR #84 at `dd186f0`) placed the layer in a FerroAstro crate. The founder's D-A moved it to ferro-fidelity. The review of that version (w6:p1, 2026-12-13) found the DOP853 controller exponent wrong: it should be err^(−1/8), not −1/6. That correction now lives in ferro-fidelity ADR-0012.
