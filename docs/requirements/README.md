@@ -109,20 +109,22 @@ def test_horizons_cross_check() -> None: ...
 
 | Prefix | Count | File |
 |---|---:|---|
-| ORG | 10 | [ORG.md](ORG.md) |
+| ORG | 11 | [ORG.md](ORG.md) |
 | STD | 12 | [STD.md](STD.md) |
-| PHY | 22 | [PHY.md](PHY.md) |
+| PHY | 32 | [PHY.md](PHY.md) |
 | NUM | 25 | [NUM.md](NUM.md) |
-| TST | 5 | [TST.md](TST.md) |
+| TST | 6 | [TST.md](TST.md) |
 | API | 4 | [API.md](API.md) |
 | AGT | 4 | [AGT.md](AGT.md) |
 | DEP | 17 | [DEP.md](DEP.md) |
 | REF | 11 | [REF.md](REF.md) |
 | CI | 10 | [CI.md](CI.md) |
 | LIC | 5 | [LIC.md](LIC.md) |
-| **Total** | **125** | |
+| **Total** | **137** | |
 
-Criticality split: 76 high, 33 medium, 16 low (API-004, the orbit viewer, proposed 2026-11-14 as a draft; PHY-020, the conformal-gravity comparison model, added 2026-11-14 as a high-criticality draft with ADR-0016; PHY-021, the Proper Time (Gill) comparison model, added 2026-11-15 as a high-criticality draft under ADR-0016 decision D6; PHY-022, the three-clock diagnostic, added 2026-11-15 as a medium-criticality draft).
+Recounted 2026-12-13 from the YAML blocks of the prefix files (ADR-0019, PR #85): 137 requirements; the table above had stayed at 125 since ORG-011, TST-006, PHY-023 and PHY-024…PHY-027 were added.
+
+Criticality split (recounted 2026-12-13): 88 high, 33 medium, 16 low. Earlier history of the split (API-004, the orbit viewer, proposed 2026-11-14 as a draft; PHY-020, the conformal-gravity comparison model, added 2026-11-14 as a high-criticality draft with ADR-0016; PHY-021, the Proper Time (Gill) comparison model, added 2026-11-15 as a high-criticality draft under ADR-0016 decision D6; PHY-022, the three-clock diagnostic, added 2026-11-15 as a medium-criticality draft).
 
 Counts re-checked on 2026-10-20 after the build-evidence sync: unchanged (no requirement added, retired or re-rated; every status is still `draft`). Open items: 78 in total (OI-01…OI-78), 2 closed (OI-05, OI-23), 76 open; OI-73…OI-78 are new.
 
@@ -133,6 +135,8 @@ ADR-0016 decision D6 (2026-11-15, maintainer approval of the PPN (1/2, −1) run
 Three-clock diagnostic (2026-11-15, maintainer approval relayed for relativistic-dynamics#88): PHY-022 added (draft), an opt-in diagnostic accumulating metric s, flat SR τ_SR and Gill τ_K along integrated orbits; its acceptance values are derived from the refereed rd#88 notes, not observations. No new open item.
 
 Earth orientation (2026-12-13, ADR-0018, proposed): PHY-024…PHY-027 added (draft, high criticality): IAU 2006/2000A nutation and CIP/CIO, ERA and sidereal time with a typed UT1, polar motion and the typed GCRS ↔ ITRS chain, all ported from ERFA 2.0.1, and IERS EOP C04 ingestion from a pinned, never-committed file. They form the key list of the new milestone M7 Earth orientation, after the ladder (owner decision of 2026-12-13). Their bounds are pre-registered in a later vector PR, not here. Open items OI-82…OI-85 are new; open items now total 85 (OI-01…OI-85).
+
+Lunar and tidal physics (2026-12-13, ADR-0019, proposed; PR #85): PHY-028…PHY-032 added (draft, high criticality): DE440 Earth zonals, lunar field, Earth pole and SRP; Earth tides on the Moon with time lags; integrated lunar libration with torques and lunar tidal distortion; provenance of the Earth and lunar constants; the M5 lunar residual report with an asserted ablation table. They are M5 key requirements (owner decision of 2026-12-13). OI-86…OI-90 are new.
 
 ## Journal #6 revisions applied
 

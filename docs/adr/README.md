@@ -27,3 +27,4 @@ Every ADR names its **Confirmation**, meaning the CI check or test that enforces
 | [0016](0016-comparison-models.md) | Comparison models outside the GR ladder (conformal gravity) | accepted |
 | [0017](0017-real-scalar-moves-to-ferro-fidelity.md) | `Real` scalar moves to ferro-fidelity (amends 0002) | proposed |
 | [0018](0018-earth-orientation-in-ferroastro-erfa.md) | Earth orientation in `ferroastro-erfa` | proposed |
+| [0019](0019-lunar-and-tidal-physics-for-de440-reproduction.md) | Lunar and tidal physics for DE440-class reproduction (M5) | proposed |

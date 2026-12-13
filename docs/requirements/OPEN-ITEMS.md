@@ -160,3 +160,18 @@ Moved here from ADR-0018's open questions by the owner's decisions of 2026-12-13
 - [ ] **OI-83** EOP products: is the IERS EOP C04 series enough, or is the IERS Rapid Service/Prediction Centre `finals2000A` file (with predictions) also wanted as a second parser? **Qualifies:** PHY-027.
 - [ ] **OI-84** Interpolation oracle for real EOP files: Orekit 13.1.9 in the existing image (REF-006), if its EOP interpolation uses the scheme chosen in the vector PR, or astropy (a new oracle, needing a REF change). **Blocks:** PHY-027 acceptance (e).
 - [ ] **OI-85** Is the explicit, named axes relabel `Icrf` → `Gcrs` (ADR-0018 section 5; it ignores the relativistic BCRS → GCRS transformation) acceptable, or should the typed GCRS wait for a proper BCRS → GCRS transformation? **Qualifies:** PHY-026.
+
+## ADR-0019 — Lunar and tidal physics for DE440 reproduction (2026-12-13)
+
+Raised by ADR-0019 (questions Q2, Q3, Q4, Q6 and Q7), recorded as open items by owner decision of 2026-12-13 (founder questionnaire). Each closes when a primary source has been opened and the answer recorded in ADR-0019, the requirement notes or a vector with `verified_by`. Until then no value or convention named here is a test oracle (PHY-018).
+
+- [ ] **OI-86** DE430 orbital diurnal lag: Folkner et al. 2014 (IPN PR 42-196) Table 10 prints τ′₁ = −0.0044 d, but the DE430 header's TAUE1 (`header.430_229`, product `de430-header`) is ten times larger in magnitude. One of them is a misprint. Every other Earth and lunar name checked matches the table. To close: settle which value DE430 used, from a primary source or from a DE430-constants run against de430's lunar orbit, and confirm or correct the TAUE0…2/TAUER1…2 → τ′ⱼ/τⱼ mapping. **Qualifies:** PHY-029, PHY-031.
+- [ ] **OI-87** Values the DE440 equations need but no public source states: Earth's rotation rate θ̇ in Park et al. 2021 Eq. 35 (rotational tidal lag), and the lunar mean motion n in Eq. 54 (is it a constant, and which value, or is it computed from the state?). Neither is in `header.440`, Park 2021 or Folkner 2014. **Blocks:** the rotational-lag part of PHY-029 and the spin-distortion term of PHY-030. **Qualifies:** PHY-031.
+- [ ] **OI-88** Conventions `header.440` carries without a stated definition:
+  - (a) J2ET2, "a t² term to the Earth's J2" (Williams & Boggs 2020, JPL IOM 335N-20-01 §1): its form, unit and reference epoch, together with those of J2EDOT;
+  - (b) PSIDOT: its meaning;
+  - (c) whether the header's C21M, S21M, S22M and C22M enter the DE440 dynamics, or only the degree-2 coefficients computed from the lunar inertia tensor (Park 2021 Eqs. 30–34; Folkner 2014 p. 48 says the latter for DE430).
+
+  Like GMSDOT (OI-04), any convention adopted by inference is labelled "inferred" and is never an oracle. **Qualifies:** PHY-028, PHY-030, PHY-031.
+- [ ] **OI-89** Williams & Boggs 2020 §4 list empirical libration solution parameters for the LLR fit: cosine and sine coefficients at 206 d, 1 yr, 1095 d and 2190 d (sometimes 1 month), plus 1306 d and 1643 d. Are they part of DE440's integrated librations (the libration item of the DE440 files), or only of the LLR observation model? If they are in the integration, they come into ADR-0019's scope. **Qualifies:** PHY-030, PHY-032.
+- [ ] **OI-90** Does DE440 apply a translational force from the interaction of the lunar figure with Earth's figure, beyond the torque of Park 2021 Eq. 57? Park 2021 and Folkner 2014 give only the torque. ADR-0019 adds no such force unless a primary source shows one. **Qualifies:** PHY-028, PHY-032.

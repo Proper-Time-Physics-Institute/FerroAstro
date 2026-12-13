@@ -45,6 +45,7 @@ granularity. They do not list every class or routine.
      Legendre functions), no body tides, no figure–figure or lunar libration. The DE440-class part
      (Earth and lunar zonal harmonics, Earth and lunar tides, lunar libration and figure torques) lies
      inside M5; general spherical-harmonic fields do not.
+     *Update 2026-12-13:* ADR-0019 (proposed) scopes this M5 part, with requirements PHY-028…PHY-032.
   5. The Orekit propagation framework: no unified propagator interface, no event-detector catalogue
      beyond perihelion passages, no orbit types besides Keplerian/Cartesian (equinoctial, circular),
      and no covariance propagation.
