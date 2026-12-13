@@ -1458,7 +1458,10 @@ acceptance: >-
   move PR; and a test compares the two DOP853 tables pair by pair
   (ABM-DP8-TABLE-MISMATCHES, value 0). Whether the two tables, of
   different provenance, are identical is a condition this checks, not an
-  assumption. Factors and bands are TO BE MEASURED and pre-registered
+  assumption. Both vectors have f64 rows (required) and double-double rows;
+  ferro-fidelity refines the double-double low words beyond the 30-digit
+  decimals (ADR-0012 there), so a double-double difference is handled as a
+  golden-change with maintainer approval (ADR-0020 item 2). Factors and bands are TO BE MEASURED and pre-registered
   (ADR-0004); none is stated here.
 source: >-
   ADR-0020 (owner decision D-A of 2026-12-13: generic solvers in

@@ -49,7 +49,11 @@ Error control conventions are owned there; this ADR does not restate them. ferro
    * **Reference digest, registered before the move.** Before the move PR, a PR on `main` registers the vector `ABM-DP8-MOVE-DIGEST`. It holds a SHA-256 digest of ABM's outputs and checkpoints for orders 8–14, f64 and double-double, PECE and PECEC, on pre-registered scenarios. The move PR must reproduce that digest exactly, and every vector citing NUM-002 must pass unchanged.
    * **The tables agree pair by pair.** The two tables have different provenance: FerroAstro's comes from `tools/abm_dp8.py` (HNW I and Hairer's `dop853.f` coefficient table, via SciPy), ferro-fidelity's from SciPy's table checked by its own generator. Whether their `(hi, lo)` pairs, and the arithmetic of the fixed-step 8th-order path, are identical is a **condition to verify, not a fact assumed here**. A test compares the pairs bit for bit (vector `ABM-DP8-TABLE-MISMATCHES`, value 0).
 
-   If either check fails, the move does not land. It is a separate PR after ferro-fidelity step 10.3.
+   * **Precision split.** ferro-fidelity ADR-0012 refines the DOP853 coefficients for double-double beyond the 30-digit decimals, which hold only to about 10⁻³⁰. FerroAstro's pairs come from those decimals. The two tables are therefore expected to share the high words, but their low words may differ.
+     * `ABM-DP8-TABLE-MISMATCHES` and `ABM-DP8-MOVE-DIGEST` are split into f64 rows (high words; the move requires zero mismatches and the same digest) and double-double rows.
+     * If the double-double rows differ, the move still lands, but only as a `golden-change` with maintainer approval. The double-double ABM evidence (NUM-002, NUM-007) is then re-established against the refined table.
+
+   If an f64 check fails, the move does not land. It is a separate PR after ferro-fidelity step 10.3.
 3. **Orbit events (NUM-027).** Perihelion (r·v = 0) and other orbit events go through ferro-fidelity's switching-function API. FerroAstro's own event conventions (NUM-010) apply unchanged.
 4. **Force-model Jacobians (NUM-028).** A Jacobian extension of `SecondOrderSystem` (∂a/∂x, ∂a/∂ẋ, ∂a/∂p) lives next to that trait in `ferroastro-integrators`, and `ferroastro-forces` implements it.
    * The first terms are the Newtonian point-mass N-body term, whose pairwise blocks are GM(3 r rᵀ/r⁵ − I/r³) with their reactions, and the solar J₂ term. The first parameters are GM and J₂.
