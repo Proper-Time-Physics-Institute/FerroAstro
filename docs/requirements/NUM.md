@@ -1416,8 +1416,202 @@ source: >-
   docs/strategy/journal/04-numerical-methods.md §1.2 and NUM-025; Biscani &
   Izzo 2021, MNRAS 504, 2614; Pérez-Hernández & Benet 2022.
 parent: null
-related: [NUM-001]
+related: [NUM-001, NUM-028]
 notes: >-
   The jet cost factor is UNVERIFIED. The Apophis acceptance has no numeric
   tolerance in the journal yet.
+  ADR-0020 (2026-12-13, proposed): the variational/STM capability is now
+  stated integrator-agnostically by NUM-028 and first delivered through
+  ferro-fidelity's Runge–Kutta pairs (NUM-026); this requirement's statement, acceptance and
+  status are unchanged, and its variational clause will be checked against
+  NUM-028's vectors when it is built.
+```
+
+### NUM-026 — Use of the ferro-fidelity ODE layer for second-order models
+
+```yaml
+id: NUM-026
+title: "SecondOrderSystem models integrate through ferro-fidelity-ode via an adapter; ABM's DP8 start-up uses ferro-fidelity's DOP853 table bit-identically"
+status: draft
+criticality: medium
+verification: test
+statement: >-
+  FerroAstro SHALL integrate any SecondOrderSystem through the
+  ferro-fidelity ODE layer (ferro-fidelity NUM-030 to NUM-033), taken at
+  the full-SHA pin of ADR-0017, by an adapter in ferroastro-integrators
+  that fixes the state layout, units and time argument. The DP8 start-up of
+  NUM-002 SHALL use ferro-fidelity's DOP853 table instead of the private
+  copy in ferroastro-abm, with every ABM output and checkpoint
+  bit-identical to the commit before the move.
+acceptance: >-
+  (a) On Kepler orbits at pre-registered eccentricities and spans, the
+  adapter's DOPRI5 and DOP853 runs agree with ferroastro-analytic's
+  propagator within a pre-registered factor of the requested tolerance, in
+  f64 and double-double. (b) On pre-registered orbit problems the end states
+  agree with Hipparchus 4.0.3 DormandPrince54Integrator and
+  DormandPrince853Integrator (existing Orekit oracle image, documented API)
+  within a pre-registered band; step counts are reported, not asserted.
+  (c) After the table move, every vector citing NUM-002 passes unchanged and
+  the move PR reproduces the vector ABM-DP8-MOVE-DIGEST (a SHA-256 digest
+  of ABM outputs and checkpoints, orders 8–14, f64 and double-double, PECE
+  and PECEC, on pre-registered scenarios), registered on main before the
+  move PR; and a test compares the two DOP853 tables pair by pair
+  (ABM-DP8-TABLE-MISMATCHES, value 0). Whether the two tables, of
+  different provenance, are identical is a condition this checks, not an
+  assumption. Both vectors have f64 rows (required) and double-double rows;
+  ferro-fidelity refines the double-double low words beyond the 30-digit
+  decimals (ADR-0012 there), so a double-double difference is handled as a
+  golden-change with maintainer approval (ADR-0020 item 2). Factors and bands are TO BE MEASURED and pre-registered
+  (ADR-0004); none is stated here.
+source: >-
+  ADR-0020 (owner decision D-A of 2026-12-13: generic solvers in
+  ferro-fidelity); ferro-fidelity ADR-0012 and NUM-030 (ferro-fidelity PR
+  #53); docs/strategy/COVERAGE-MAP.md gap 2.
+parent: null
+related: [NUM-002, NUM-006, NUM-027, NUM-028, NUM-029]
+notes: >-
+  New 2026-12-13; re-scoped the same day after the founder placed the
+  generic solvers in ferro-fidelity (D-A). On M5's key list by decision
+  D-B (2026-12-13). Criticality medium pending ADR-0020 Q9. The methods,
+  error control (including the per-method step-size exponents) and the
+  generic evidence are ferro-fidelity's (NUM-030); this requirement holds
+  only FerroAstro's adapter, orbit evidence and the table move. Depends on
+  ferro-fidelity ROADMAP step 10.
+```
+
+### NUM-027 — Orbit events through the ODE layer
+
+```yaml
+id: NUM-027
+title: "Perihelion and other orbit events located through ferro-fidelity-ode's switching-function API under NUM-010's conventions"
+status: draft
+criticality: medium
+verification: test
+statement: >-
+  Orbit events of runs on the ferro-fidelity ODE layer (r·v = 0 perihelion
+  first) SHALL be located through ferro-fidelity's switching-function API
+  (ferro-fidelity NUM-031) and SHALL meet NUM-010 as written for every
+  integrator.
+acceptance: >-
+  (a) NUM-010's acceptance, by reference (its location bound and its
+  reporting of the drift from analytic times), on a Kepler orbit run with
+  DOPRI5 and DOP853 through the adapter. (b) Event times on a pre-registered
+  orbit problem agree with Hipparchus 4.0.3 event detection within a
+  pre-registered band (TO BE MEASURED). The invariance of the nominal steps
+  under events is asserted under NUM-029, not here.
+source: >-
+  ADR-0020; NUM-010; ferro-fidelity ADR-0012 and NUM-031 (PR #53).
+parent: null
+related: [NUM-010, NUM-026, NUM-029]
+notes: >-
+  New 2026-12-13; re-scoped after D-A. On M5's key list (D-B). Two roots
+  inside one step are not detected by ferro-fidelity's events; for
+  perihelion the orbit's step count per revolution makes that impossible in
+  practice, and the run's h_max is set accordingly (to be shown by a
+  pre-registered behaviour check).
+```
+
+### NUM-028 — Force-model Jacobians and the state-transition matrix for orbits
+
+```yaml
+id: NUM-028
+title: "Jacobians of force models (point mass and J2 first) with a dual-number and finite-difference checker; STM and parameter sensitivities of N-body states"
+status: draft
+criticality: medium
+verification: test
+statement: >-
+  FerroAstro SHALL provide a Jacobian extension of SecondOrderSystem
+  (da/dx, da/dv, da/dp) and implement it first for the Newtonian point-mass
+  N-body term and the solar J2 term, with GM and J2 as parameters; a system
+  without a Jacobian SHALL be refused with a typed FA-E error when an STM
+  is requested. It SHALL provide a Jacobian checker (test support)
+  comparing any Jacobian with a forward-mode dual-number evaluation of the
+  same Real-generic force code and with central differences. Through the
+  ferro-fidelity augmentation (ferro-fidelity NUM-032) it SHALL return the
+  6N x 6N state-transition matrix and the parameter sensitivities of
+  N-body states as typed quantities, for the accepted step sequence
+  treated as fixed. When an STM is requested at a located event that
+  defines a surface, it SHALL apply the event-time correction
+  dy(t_e)/dy0 = Phi + f(t_e, y(t_e)) dt_e/dy0, with
+  dt_e/dy0 = −(dg/dy · Phi)/(dg/dt), f the first-order state derivative
+  (v, a) at t_e, and dg/dt the total derivative g_t + g_y · f. It SHALL do
+  so for terminal events (on the returned matrix) and non-terminal events
+  (on the reported event matrix only, the integration continuing with the
+  uncorrected Phi), and SHALL refuse a grazing crossing (dg/dt below its
+  registered floor) with a typed error.
+acceptance: >-
+  (a) Kepler: the STM agrees with Goodyear's (1965) closed-form two-body
+  partials and with the dual-number derivative of ferroastro-analytic's
+  propagator, at pre-registered eccentricities and spans. (b) Newtonian
+  dynamics only, on pre-registered N-body problems in which every body has
+  non-zero GM: |Phi^T J_m Phi − J_m| with the mass-weighted form of the
+  (x, v) layout, J_m = [[0, M], [−M, 0]], M = diag(m_i I_3), m_i
+  proportional to GM_i (the standard J holds only for equal masses), and
+  |det Phi − 1| (a does not depend on v); the composition error
+  ||Phi(t2,t0) − Phi(t2,t1) Phi(t1,t0)|| on every problem. At 1PN the
+  weighted-form and determinant checks do not apply (velocity-dependent
+  forces); 1PN STMs are checked by composition, (c) and central
+  differences of whole integrations with the step sequence frozen. (c) Checker: the point-mass and J2 Jacobians
+  agree with the dual-number evaluation and with central differences. (d)
+  Oracle: the STM of a Kepler and a pre-registered small N-body problem
+  agrees with Orekit 13.1.9 / Hipparchus 4.0.3 (documented matrices API).
+  (e) Event correction: the corrected STM at a perihelion event agrees
+  with central differences of the located event state. Each within its
+  pre-registered band, f64 and double-double; all bands TO BE MEASURED
+  (ADR-0004). The STM's own accuracy under the default error norm is
+  measured and reported.
+source: >-
+  ADR-0020; ferro-fidelity ADR-0012 and NUM-032 (PR #53); Goodyear 1965,
+  AJ 70, 189–192, and Shepperd 1985, Celest. Mech. 35, 129–144 (both
+  unverified recalls, to be confirmed); Hairer, Nørsett & Wanner 1993,
+  Solving ODEs I, §I.14 (section to be confirmed); Rein & Tamayo 2016, MNRAS 459, 2275 (paper only,
+  DEP-008); docs/strategy/COVERAGE-MAP.md §5 and §7.
+parent: null
+related: [NUM-025, NUM-026, NUM-029, NUM-006]
+notes: >-
+  New 2026-12-13; re-scoped after D-A. On M5's key list (D-B). RELATION TO
+  NUM-025: NUM-025 (stretch, low; Taylor integrator with an AD expression
+  graph supporting variational equations) is unchanged; NUM-028 states the
+  STM capability for orbits independently of the integrator, first
+  delivered through ferro-fidelity's RK pairs; NUM-025's variational
+  clause will be checked against NUM-028's vectors. The dual-number type is
+  FerroAstro test support (recommendation, ADR-0020 Q2) and is first-order
+  AD, not NUM-025's Taylor jets. Open: Q4 (1PN, Lense–Thirring and tidal
+  Jacobians). The Goodyear page range is to be confirmed.
+```
+
+### NUM-029 — Determinism of FerroAstro's use of the ODE layer
+
+```yaml
+id: NUM-029
+title: "STM requests leave the nominal trajectory bit-identical; checkpoints carry the ODE layer's state; reproducible for the FerroAstro commit and the pinned ferro-fidelity commit"
+status: draft
+criticality: medium
+verification: test
+statement: >-
+  For a FerroAstro commit with its pinned ferro-fidelity commit, a
+  platform and a backend, runs through the ferro-fidelity ODE layer SHALL
+  be bitwise deterministic; requesting the STM, dense output, output times
+  or non-terminal orbit events through FerroAstro's path SHALL leave the
+  nominal trajectory bit-identical (under ferro-fidelity's default error
+  norm); and FerroAstro checkpoints (CI-010) SHALL carry the ODE layer's
+  checkpoint so that a resumed run continues bit for bit.
+acceptance: >-
+  Tests assert, for DOPRI5 and DOP853 through the adapter in f64 and
+  double-double: (a) two runs of the same scenario bit-identical; (b) the
+  nominal step endpoints bit-identical, through FerroAstro's adapter with
+  a SecondOrderSystem and the typed-state mapping (the generic layer's own
+  invariance is ferro-fidelity NUM-033's), with and without each of the STM,
+  dense output, output times and a non-terminal event; (c) a run
+  checkpointed and resumed in a fresh process bit-identical to the
+  uninterrupted run (as CI-010). The f64 controller and the FMA sites are
+  ferro-fidelity's and tested there (ferro-fidelity NUM-033).
+source: >-
+  ADR-0020; TST-005; NUM-021; CI-010; ADR-0013; ADR-0017 item 4;
+  ferro-fidelity NUM-033 (PR #53).
+parent: null
+related: [TST-005, NUM-021, CI-010, NUM-026, NUM-027, NUM-028]
+notes: >-
+  New 2026-12-13; re-scoped after D-A. On M5's key list (D-B). Every
+  clause is now asserted by a test; nothing is left to inspection.
 ```
