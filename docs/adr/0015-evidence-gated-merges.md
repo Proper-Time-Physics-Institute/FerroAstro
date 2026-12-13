@@ -46,6 +46,18 @@ The pieces (requirements ORG-008, ORG-009, ORG-011, TST-004, TST-006):
 ### Agent identities
 Every "maintainer" test above tells people apart by GitHub login. **If an agent runs under a maintainer's account, it can approve, label and clear holds as that maintainer, and none of this binds it.** Agents therefore need their own GitHub accounts (or a GitHub App) with write but not admin access, and their own signing keys. Until then this is a known residual risk. The setting cannot be made in-repo, so it is listed under maintainer actions.
 
+*Amended 2026-12-13 (founder decision).* The organisation's GitHub Apps now carry the agent roles:
+**ptpi-builder** opens agents' PRs, and **ptpi-reviewer** posts review verdicts and approvals. As in
+ferro-fidelity (its #47), `ptpi-reviewer[bot]` is listed in `.github/governance/maintainers.txt`, so its
+approval of the current head counts for the ratchet's `approval` findings. This supersedes item 6's
+"not listed in maintainers.txt" for that one App; item 6 otherwise stands (no admin, not a bypass
+actor), and ptpi-builder is not listed. Working rules, not permission boundaries: ptpi-reviewer
+approves only from a session that did not author the PR, citing a separate review verdict at the
+same head SHA, and it never applies or removes `hold` or `golden-change`, although
+`tools/governance.py` would count such label events. The residual risk becomes that any session
+holding the reviewer key can approve; every approval names its verdict and SHA, which makes it
+auditable after the fact.
+
 ### Bootstrapping and open PRs
 When this PR is opened, `main` has no checkers yet, so the new workflows fall back to the head copy and print a notice. The fallback runs only while the base lacks the script: once this PR merges, no later PR can trigger it. This PR is itself on the meta surface.
 
