@@ -109,18 +109,18 @@ def test_horizons_cross_check() -> None: ...
 
 | Prefix | Count | File |
 |---|---:|---|
-| ORG | 10 | [ORG.md](ORG.md) |
+| ORG | 11 | [ORG.md](ORG.md) |
 | STD | 12 | [STD.md](STD.md) |
-| PHY | 22 | [PHY.md](PHY.md) |
-| NUM | 25 | [NUM.md](NUM.md) |
-| TST | 5 | [TST.md](TST.md) |
+| PHY | 23 | [PHY.md](PHY.md) |
+| NUM | 29 | [NUM.md](NUM.md) |
+| TST | 6 | [TST.md](TST.md) |
 | API | 4 | [API.md](API.md) |
 | AGT | 4 | [AGT.md](AGT.md) |
 | DEP | 17 | [DEP.md](DEP.md) |
 | REF | 11 | [REF.md](REF.md) |
 | CI | 10 | [CI.md](CI.md) |
 | LIC | 5 | [LIC.md](LIC.md) |
-| **Total** | **125** | |
+| **Total** | **132** | |
 
 Criticality split: 76 high, 33 medium, 16 low (API-004, the orbit viewer, proposed 2026-11-14 as a draft; PHY-020, the conformal-gravity comparison model, added 2026-11-14 as a high-criticality draft with ADR-0016; PHY-021, the Proper Time (Gill) comparison model, added 2026-11-15 as a high-criticality draft under ADR-0016 decision D6; PHY-022, the three-clock diagnostic, added 2026-11-15 as a medium-criticality draft).
 
@@ -131,6 +131,8 @@ ADR-0016 (2026-11-14, #59): PHY-020 added (draft), API-004 and CI-002 notes reco
 ADR-0016 decision D6 (2026-11-15, maintainer approval of the PPN (1/2, −1) run and the Proper Time dashboard row): PHY-021 added (draft), the Proper Time (Gill) comparison model, with the `forces.proper_time_kernel` switch (CI-002 notes) and viewer toggle bit 13 (API-004 notes). No new open item: its oracle is a closed form and it has no fit values.
 
 Three-clock diagnostic (2026-11-15, maintainer approval relayed for relativistic-dynamics#88): PHY-022 added (draft), an opt-in diagnostic accumulating metric s, flat SR τ_SR and Gill τ_K along integrated orbits; its acceptance values are derived from the refereed rd#88 notes, not observations. No new open item.
+
+ADR-0020 (2026-12-13, proposed): NUM-026…NUM-029 added (draft, medium), the general ODE layer (DOPRI5 and DOP853 with step control, dense output and switching-function events, variational equations and the state-transition matrix, determinism of the layer). Every acceptance band is to be measured and pre-registered; no new open item (the owner's questions are listed in the ADR). NUM-025's notes point to NUM-028. Counts in the table above were recounted from the YAML blocks on this date (the ORG, PHY and TST rows and the total were stale): 132 requirements, 79 high, 37 medium, 16 low.
 
 ## Journal #6 revisions applied
 

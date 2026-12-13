@@ -1416,8 +1416,222 @@ source: >-
   docs/strategy/journal/04-numerical-methods.md §1.2 and NUM-025; Biscani &
   Izzo 2021, MNRAS 504, 2614; Pérez-Hernández & Benet 2022.
 parent: null
-related: [NUM-001]
+related: [NUM-001, NUM-028]
 notes: >-
   The jet cost factor is UNVERIFIED. The Apophis acceptance has no numeric
   tolerance in the journal yet.
+  ADR-0020 (2026-12-13, proposed): the variational/STM capability is now
+  stated integrator-agnostically by NUM-028 and first delivered on the
+  NUM-026 Runge–Kutta pairs; this requirement's statement, acceptance and
+  status are unchanged, and its variational clause will be checked against
+  NUM-028's vectors when it is built.
+```
+
+### NUM-026 — Embedded Runge–Kutta pairs with adaptive step control
+
+```yaml
+id: NUM-026
+title: "General first-order ODE layer: DOPRI5 5(4) and DOP853 8(5,3) with adaptive step control, generic over Real"
+status: draft
+criticality: medium
+verification: test
+statement: >-
+  FerroAstro SHALL provide a general first-order ODE layer y' = f(t, y),
+  generic over `Real`, with the embedded explicit Runge–Kutta pairs
+  Dormand–Prince 5(4) (DOPRI5) and DOP853 8(5,3). Step size SHALL be
+  controlled on the scaled RMS error norm with per-component or scalar
+  absolute and relative tolerances, with an automatic or user-given initial
+  step, forward or backward in time, and the last step SHALL land on the end
+  time exactly. An adapter SHALL integrate a `SecondOrderSystem` through the
+  layer. Exceeded limits (minimum step, consecutive rejections, step count)
+  and non-finite derivatives SHALL return stable FA-E codes, never panic.
+acceptance: >-
+  (a) Coefficients: the main and embedded weights of both pairs satisfy the
+  Butcher order conditions in at least 50-digit arithmetic (as
+  tools/abm_dp8.py does for the DP8 start-up), below a pre-registered
+  residual bound. (b) Order: in fixed-step mode the observed global order on
+  the unit harmonic oscillator and on a Kepler orbit is 5 (DOPRI5) and 8
+  (DOP853) within a pre-registered window. (c) Accuracy: on a pre-registered
+  set of problems (Kepler orbits at registered eccentricities and Hairer's
+  non-stiff test problems of HNW I §II.10, e.g. AREN, PLEI, EULR, BRUS) the
+  global error at the end time against an analytic or high-precision
+  reference stays within a pre-registered factor of the requested
+  tolerance, and the log–log slope of global error against tolerance over a
+  registered tolerance range lies in a pre-registered band (tolerance
+  proportionality). (d) Oracle: end states agree with Hipparchus 4.0.3
+  DormandPrince54Integrator and DormandPrince853Integrator (existing Orekit
+  oracle image) at the same tolerances within a pre-registered band;
+  accepted and rejected step counts are reported, not asserted. (e)
+  Backends: the f64 and double-double backends both pass (b) and (c); the
+  double-double error at tightened tolerance is reported against a
+  pre-registered bound. Every window, factor and band is TO BE MEASURED and
+  pre-registered in tests/vectors before the implementing tests (ADR-0004);
+  none is stated here.
+source: >-
+  ADR-0020 (D2, D3, D7, D8); docs/strategy/COVERAGE-MAP.md gap 2 and §5;
+  Dormand & Prince 1980, J. Comput. Appl. Math. 6, 19–26; Prince & Dormand
+  1981, J. Comput. Appl. Math. 7, 67–75; Hairer, Nørsett & Wanner 1993,
+  Solving ODEs I, 2nd ed., §II.4 and §II.10.
+parent: null
+related: [NUM-002, NUM-006, NUM-027, NUM-028, NUM-029, DEP-008]
+notes: >-
+  New 2026-12-13 with ADR-0020 (proposed). Criticality medium: the layer is
+  on no ladder rung and no milestone key list; ADR-0020 Q6 asks the
+  maintainer whether to re-rate it if an M5 exit or PHY rung comes to depend
+  on it. The DOP853 tableau already exists as the crate-private NUM-002
+  start-up (crates/ferroastro-abm/src/dp8.rs); ADR-0020 D1 moves it into the
+  new crate on condition that every ABM vector and checkpoint stays bitwise
+  identical. HNW I section numbers other than §II.10 and the list of test
+  problems are to be confirmed against the book at vector registration.
+  Deferred methods (Gragg–Bulirsch–Stoer, variable-order Adams, stiff BDF,
+  PI control) get their own requirements when scheduled (ADR-0020 D2).
+```
+
+### NUM-027 — Dense output and switching-function events for the ODE layer
+
+```yaml
+id: NUM-027
+title: "Dense output (DOPRI5 order 4, DOP853 order 7) and event location on user switching functions"
+status: draft
+criticality: medium
+verification: test
+statement: >-
+  Each NUM-026 method SHALL provide opt-in dense output by its published
+  continuous extension (DOPRI5: 4th order; DOP853: 7th order with its extra
+  stages), covering the variational state of NUM-028 when it is integrated.
+  The layer SHALL locate roots of user switching functions g(t, y) on the
+  dense output, with a direction filter (rising, falling, both), terminal and
+  non-terminal events and a time tolerance; a terminal event SHALL stop the
+  integration at the located time with the interpolated state. Output at
+  requested times SHALL be served by dense output, never by shortening
+  steps.
+acceptance: >-
+  (a) Interpolant order: the maximum interpolation error inside steps against
+  the analytic harmonic-oscillator solution shows the observed order of the
+  continuous extension (4 and 7) within a pre-registered window. (b) On a
+  Kepler orbit the perihelion events r·v = 0 are located to ≤ 10⁻⁶ s
+  location error (the NUM-010 bound, applied to the same quantity: the
+  located time against the integrated trajectory's own root); the drift from
+  the analytic perihelion times is reported. (c) Event times on a
+  pre-registered problem agree with Hipparchus 4.0.3 event detection within
+  a pre-registered band. (d) Runs with and without dense output, output
+  times and non-terminal events give bitwise-identical step endpoints
+  (asserted under NUM-029). Windows and bands other than the NUM-010 bound
+  are TO BE MEASURED and pre-registered (ADR-0004).
+source: >-
+  ADR-0020 (D3, D7); Hairer, Nørsett & Wanner 1993, Solving ODEs I, 2nd ed.,
+  §II.6 (dense output) and §II.10 (DOP853); NUM-010.
+parent: null
+related: [NUM-010, NUM-026, NUM-028, NUM-029]
+notes: >-
+  New 2026-12-13 with ADR-0020 (proposed). Refines NUM-010 (which applies to
+  "each integrator") for the ODE layer: r·v = 0 is one switching function
+  among general ones. The root finder is ferro-fidelity-roots at the pinned
+  ferro-fidelity commit, or the Illinois solver of Ias15::locate_event
+  (ADR-0020 Q5). The §II.6 section number is to be confirmed.
+```
+
+### NUM-028 — Variational equations and state-transition matrix
+
+```yaml
+id: NUM-028
+title: "Variational equations, state-transition matrix and parameter sensitivities, with force-model Jacobians and a Jacobian checker"
+status: draft
+criticality: medium
+verification: test
+statement: >-
+  On request the ODE layer SHALL integrate the variational equations
+  Φ' = (∂f/∂y) Φ, Φ(t₀) = I, and, for a declared parameter vector p, the
+  sensitivities S' = (∂f/∂y) S + ∂f/∂p, S(t₀) = 0 or given, alongside the
+  nominal solution in the same steps and stages, returning the
+  state-transition matrix Φ(t, t₀) and S(t). Jacobians SHALL be supplied by
+  the system through a Jacobian trait (first order: ∂f/∂y, ∂f/∂p; second
+  order: ∂a/∂x, ∂a/∂ẋ, ∂a/∂p); a system without one SHALL be refused with a
+  typed error. FerroAstro SHALL supply these Jacobians first for the
+  Newtonian point-mass N-body and solar J₂ terms (parameters GM and J₂), and
+  SHALL provide a Jacobian checker comparing any supplied Jacobian with a
+  forward-mode dual-number evaluation of the same force code and with
+  central finite differences.
+acceptance: >-
+  (a) Linear systems: for pre-registered matrices A whose exp(A t) has a
+  closed form, including the harmonic oscillator, Φ matches exp(A (t − t₀)),
+  and the harmonic-oscillator sensitivity to ω matches its closed form,
+  within pre-registered bands. (b) Kepler: Φ matches Goodyear's (1965)
+  closed-form two-body partials and the dual-number derivative of
+  ferroastro-analytic's universal-variable propagator, at pre-registered
+  eccentricities and spans, within pre-registered bands. (c) Structure: on
+  Hamiltonian test problems ‖Φᵀ𝕁Φ − 𝕁‖ and |det Φ − 1|, and the composition
+  error ‖Φ(t₂,t₀) − Φ(t₂,t₁)Φ(t₁,t₀)‖, stay within pre-registered bands. (d)
+  Jacobian checker: the Newtonian and J₂ Jacobians agree with the
+  dual-number evaluation and with central differences within pre-registered
+  bands. (e) Oracle: the STM of a Kepler and a pre-registered small N-body
+  problem agrees with Orekit 13.1.9 / Hipparchus 4.0.3 (documented matrices
+  API, existing oracle image) within a pre-registered band. (f) Internal
+  differentiation: Φ agrees with the forward-mode dual-number
+  differentiation of the whole numerical integration (same step sequence)
+  within a pre-registered round-off band. All bands are TO BE MEASURED and
+  pre-registered (ADR-0004); none is stated here.
+source: >-
+  ADR-0020 (D4, D5, D7); docs/strategy/COVERAGE-MAP.md §5 and §7 (STM as the
+  prerequisite of covariance, OD and fitting); Hairer, Nørsett & Wanner 1993,
+  Solving ODEs I, §I.14; Goodyear 1965, AJ 70, 189; Rein & Tamayo 2016,
+  MNRAS 459, 2275 (paper only, DEP-008).
+parent: null
+related: [NUM-025, NUM-026, NUM-027, NUM-029, NUM-006]
+notes: >-
+  New 2026-12-13 with ADR-0020 (proposed). RELATION TO NUM-025: NUM-025
+  (stretch, low) asks for a Taylor-series integrator with an AD expression
+  graph supporting variational equations; it is unchanged. NUM-028 states
+  the variational/STM capability itself, integrator-agnostic and first
+  delivered on the NUM-026 pairs; when NUM-025 is built, its variational
+  clause is checked against NUM-028's vectors. The dual-number type here is
+  first-order forward-mode AD for checking Jacobians, not NUM-025's Taylor
+  jets. Open (ADR-0020): Q2 where the dual-number type lives (FerroAstro test
+  support or a ferro-fidelity L0 crate); Q3 whether the variational
+  components enter the error norm (default proposed: no, so the nominal
+  trajectory is unchanged, NUM-029); Q4 how the 1PN EIH, Lense–Thirring and
+  tidal Jacobians are obtained. STM through IAS15, IRK16 or ABM and a mixed
+  double-double/f64 STM are deferred. HNW I §I.14 and the Goodyear page
+  range are to be confirmed at vector registration.
+```
+
+### NUM-029 — Determinism and invariances of the ODE layer
+
+```yaml
+id: NUM-029
+title: "ODE layer is bitwise deterministic; outputs, events and the STM never change the nominal steps; controller state is checkpointed"
+status: draft
+criticality: medium
+verification: test
+statement: >-
+  For a FerroAstro commit with its pinned ferro-fidelity commit, a platform
+  and a backend, the ODE layer SHALL be bitwise deterministic: (a) the same
+  inputs give a bitwise-identical step sequence, states, dense output and
+  STM; (b) the step-size controller SHALL be evaluated in f64 for every
+  backend, from the error norm alone; (c) requesting dense output, output
+  times, non-terminal events or, with the variational components excluded
+  from the error norm (the default), the STM SHALL NOT change the nominal
+  step sequence or states by a single bit; (d) a checkpoint after any
+  accepted step, including the controller state, SHALL resume to a
+  bitwise-identical continuation; (e) fused multiply-add SHALL appear only
+  where written explicitly.
+acceptance: >-
+  Tests assert, for every NUM-026 method in f64 and double-double: (a)
+  bitwise identity of two runs of the same problem; (c) bitwise identity of
+  the nominal step endpoints with and without each of dense output, output
+  times, a non-terminal event and the STM; (d) bitwise identity of an
+  uninterrupted run and a run checkpointed and resumed in a fresh process
+  (as CI-010). (b) and (e) are checked by inspection of the controller and
+  the arithmetic kernels at review.
+source: >-
+  ADR-0020 (D3, D4, D6); TST-005; NUM-021; CI-010; ADR-0013; ADR-0017 item 4.
+parent: null
+related: [TST-005, NUM-021, NUM-022, CI-010, NUM-026, NUM-027, NUM-028]
+notes: >-
+  New 2026-12-13 with ADR-0020 (proposed). Refines the general determinism
+  requirements (TST-005 same-platform determinism, NUM-021 fixed reduction
+  order and explicit FMA, CI-010 bitwise resume) for an adaptive solver,
+  whose step sequence could otherwise depend on output requests; it adds no
+  cross-platform claim beyond TST-005. Clause (c) for the STM depends on
+  ADR-0020 Q3.
 ```
