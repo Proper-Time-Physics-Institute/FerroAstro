@@ -7,7 +7,7 @@
 
 Evidence labels carried over from the journal: **[P]** read in the primary source, **[C]** computed from [P] constants, **[S]** secondary transcription, **UNVERIFIED** not yet confirmed. See [OPEN-ITEMS.md](OPEN-ITEMS.md) for everything that still has to be checked.
 
-Rungs in the Journal #1 table that have no dedicated requirement yet: N-SELF (0.0050, meaning UNVERIFIED), N-X cross terms (Σ = +0.0127), N-MOON (no primary value), J2-DE440 (0.02792, covered inside PHY-010) and GR-1PN-2B (finite-mass-ratio shift ≈ 7×10⁻⁶ ″/cy, covered by the μ note in PHY-001/PHY-004). N-AST (0.0012) has its own differential rung, PHY-019 (added 2026-10-14 after the red-team review, Journal #9). N-SELF, N-AST and N-X enter PHY-013 as part of the N-SUM total. PHY-020 (conformal gravity, added 2026-11-14) and PHY-021 (the Proper Time (Gill) kernel, added 2026-11-15) are not rungs: they are default-off comparison models outside the ladder (ADR-0016). PHY-022 (three-clock diagnostic, added 2026-11-15) is not a rung either: it is an opt-in clock diagnostic that changes no dynamics. PHY-024…PHY-027 (Earth orientation, added 2026-12-13 as drafts with ADR-0018) are not rungs either: they port the IAU 2006/2000A Earth-orientation family from ERFA and ingest EOP, serve no ladder milestone, and are unscheduled until the owner decides on mission scope.
+Rungs in the Journal #1 table that have no dedicated requirement yet: N-SELF (0.0050, meaning UNVERIFIED), N-X cross terms (Σ = +0.0127), N-MOON (no primary value), J2-DE440 (0.02792, covered inside PHY-010) and GR-1PN-2B (finite-mass-ratio shift ≈ 7×10⁻⁶ ″/cy, covered by the μ note in PHY-001/PHY-004). N-AST (0.0012) has its own differential rung, PHY-019 (added 2026-10-14 after the red-team review, Journal #9). N-SELF, N-AST and N-X enter PHY-013 as part of the N-SUM total. PHY-020 (conformal gravity, added 2026-11-14) and PHY-021 (the Proper Time (Gill) kernel, added 2026-11-15) are not rungs: they are default-off comparison models outside the ladder (ADR-0016). PHY-022 (three-clock diagnostic, added 2026-11-15) is not a rung either: it is an opt-in clock diagnostic that changes no dynamics. PHY-024…PHY-027 (Earth orientation, added 2026-12-13 as drafts with ADR-0018) are not rungs either: they port the IAU 2006/2000A Earth-orientation family from ERFA and ingest EOP, serve no ladder rung, and form their own milestone, M7, after the ladder (owner decision of 2026-12-13).
 
 ---
 
@@ -1185,15 +1185,15 @@ source: >-
 parent: null
 related: [PHY-025, PHY-026, DEP-009, REF-009, LIC-004]
 notes: >-
-  Not on any milestone's key list: no ladder requirement needs Earth
-  orientation, and scheduling it is an open mission question for the owner
-  (ADR-0018 open questions 1 and 2). The model's accuracy against the real
+  Key list of M7 Earth orientation (owner decision of 2026-12-13, ADR-0018
+  section 6); no ladder requirement needs Earth orientation, hence parent
+  null. The model's accuracy against the real
   Earth (IERS Conventions 2010 chapter 5) and the size of the omitted
   celestial pole offsets dX, dY are TO BE MEASURED or quoted with a
   citation; neither is a pass criterion. Double-double gives arithmetic
   consistency only: the coefficients stay binary64 literals in every
   backend (PORTING.md divergence 2). IAU 2000B, IAU 1980 and the IAU 2000
-  precession routines are out of scope (ADR-0018 section 1).
+  precession routines are out of scope (ADR-0018 section 1; OI-82).
 ```
 
 ### PHY-025 — Earth rotation angle, sidereal time and a typed UT1
@@ -1234,7 +1234,7 @@ source: >-
 parent: null
 related: [PHY-024, PHY-026, PHY-027, DEP-009, DEP-010, REF-009, API-001]
 notes: >-
-  Not on any milestone's key list (ADR-0018 section 6). eraDat, utcut1 and
+  Key list of M7 (ADR-0018 section 6). eraDat, utcut1 and
   ut1utc are not ported: UTC and leap seconds stay with hifitime
   (ADR-0003, DEP-010), and the pyerfa utcut1 column is an oracle only.
   Derived scale, not a bound: 1 ms of UT1 error is about 15 mas of Earth
@@ -1284,12 +1284,12 @@ source: >-
 parent: null
 related: [PHY-024, PHY-025, PHY-027, DEP-009, REF-009, API-001]
 notes: >-
-  Not on any milestone's key list (ADR-0018 section 6). Out of scope:
+  Key list of M7 (ADR-0018 section 6). Out of scope:
   sub-daily EOP corrections (ocean tides, libration), rotating-frame
   velocities (LOD, Earth angular velocity), the relativistic BCRS → GCRS
   coordinate transformation, and typed true-of-date or mean-of-date frames
   (their matrices exist as ERFA-level functions only). Whether the axes
-  relabel is acceptable is ADR-0018 open question 7.
+  relabel is acceptable is OI-85.
 ```
 
 ### PHY-027 — Earth orientation parameters: pinned ingestion and interpolation
@@ -1334,13 +1334,13 @@ source: >-
 parent: null
 related: [PHY-025, PHY-026, DEP-017, LIC-003, REF-001]
 notes: >-
-  Not on any milestone's key list (ADR-0018 section 6). EOP ingestion is
-  FerroAstro code, not an ERFA port: ERFA takes EOP as arguments. The C04
-  file is updated continuously; whether IERS publishes immutable dated
-  versions has NOT been checked (ADR-0018 open question 5). Until then the
-  pin names a dated snapshot in the CI data cache. The oracle (Orekit
-  13.1.9 or astropy) and the interpolation scheme (linear or 4-point
-  Lagrange) are chosen in the vector PR (open question 6). Proposed home: a
+  Key list of M7 (ADR-0018 section 6). EOP ingestion is FerroAstro code,
+  not an ERFA port: ERFA takes EOP as arguments. The C04 file is updated
+  continuously; the pin names a dated snapshot kept in the CI data cache
+  (owner decision of 2026-12-13). The IERS redistribution terms stay on the
+  legal track (DEP-017). Whether finals2000A is also wanted is OI-83. The
+  oracle (Orekit 13.1.9 or astropy; OI-84) and the interpolation scheme
+  (linear or 4-point Lagrange) are chosen in the vector PR. Proposed home: a
   new std crate, ferroastro-eop, layer fixed in tools/check_layers.py by
   its PR. hifitime's UT1 support is not used.
 ```

@@ -1,7 +1,7 @@
 ---
 status: proposed
 date: 2026-12-13
-decision-makers: maintainer (not yet decided; the open questions below are the owner's)
+decision-makers: owner decisions of 2026-12-13 (founder questionnaire) on mission placement and EOP pinning; the rest is proposed
 ---
 <!-- SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
@@ -19,7 +19,7 @@ This ADR decides five things. First, how much of that family to port and with wh
 - PHY-017 (the equinox-referred figure) is built from the IAU 2006 p_A, which is already ported.
 - The ladder's frames (ICRF, the Mercury mean-orbit frame, the J2000 ecliptic) need no Earth rotation.
 
-Whether M5's DE440 reproduction needs an Earth pole beyond precession (for the Earth-figure and tide terms) has **not been checked**. MISSION.md names SOFA/ERFA among the foundations FerroAstro rebuilds, and its non-goal is "Earth-satellite operations (SGP4, TLE handling, ground stations)". Earth orientation is not that, but most of its users are Earth-observer applications. **This work is therefore outside the current mission ladder, and scheduling it needs a mission decision by the owner** (open question 1). The ADR can be accepted as the design whatever schedule the owner chooses.
+Whether M5's DE440 reproduction needs an Earth pole beyond precession (for the Earth-figure and tide terms) has **not been checked**. MISSION.md names SOFA/ERFA among the foundations FerroAstro rebuilds, and its non-goal is "Earth-satellite operations (SGP4, TLE handling, ground stations)". Earth orientation is not that, but most of its users are Earth-observer applications. **This work is therefore outside the current mission ladder.** The owner decided on 2026-12-13 to schedule it as its own milestone, M7, after the ladder (section 6).
 
 ## Decision Drivers
 * **Licence and provenance.** Port from ERFA (BSD-3-Clause) only, never SOFA, and read no GPL source (ADR-0003, DEP-009, LIC-004).
@@ -66,7 +66,7 @@ All are ported from ERFA 2.0.1 at the tag already pinned in `src/lib.rs` and `NO
 - The nutation is **IAU 2000A with the IAU 2006 adjustments** (`nut06a`). `nut00a` is ported because `nut06a` calls it.
 
 **Out of scope** (each needs its own ADR or requirement if wanted later):
-- IAU 2000B nutation and the IAU 2000-precession routines (`nut00b`, `pn00*`, `pnm00*`, `c2t00*`, `xys00a`, `s00*`, `gmst00`, `gst00*`, `ee00*`); open question 3.
+- IAU 2000B nutation and the IAU 2000-precession routines (`nut00b`, `pn00*`, `pnm00*`, `c2t00*`, `xys00a`, `s00*`, `gmst00`, `gst00*`, `ee00*`); OI-82.
 - IAU 1976/1980 (`nut80`, `nutm80`, `obl80`, `gmst82`, `eqeq94`, `pmat76`).
 - ERFA's UTC ↔ UT1 routines that call `eraDat` (`utcut1`, `ut1utc`). UTC and leap seconds stay with hifitime (ADR-0003, DEP-010), and `eraDat` is not ported.
 - Sub-daily EOP corrections: ocean tides and libration in polar motion and UT1 (IERS Conventions 2010 §5.5.1 and §5.5.3).
@@ -86,9 +86,9 @@ This is a port in the sense of PARITY-CONTRACT.md. Its unit of parity, its close
 
 ### 3. EOP data
 ERFA has no EOP code: its routines take xp, yp, UT1 − UTC (through the UT1 date) and dX, dY as arguments. EOP ingestion is therefore **FerroAstro's own code, not a port**. It is verified by synthetic analytic tests and, in the data tier, against a pinned real file (PHY-027).
-- **Source.** The IERS EOP C04 series, as published by the IERS Earth Orientation Centre, is the first supported product: daily values of xp, yp, UT1 − UTC, LOD, dX and dY. The IERS Rapid Service/Prediction Centre's `finals2000A` file, which carries predictions, is a possible second parser, not in this scope (open question 4).
+- **Source.** The IERS EOP C04 series, as published by the IERS Earth Orientation Centre, is the first supported product: daily values of xp, yp, UT1 − UTC, LOD, dX and dY. The IERS Rapid Service/Prediction Centre's `finals2000A` file, which carries predictions, is a possible second parser, not in this scope (OI-83).
 - **Pinning.** The product is listed in `tests/data/MANIFEST.toml` with URL, file name, SHA-256, size, first retrieval date, publisher and `terms = "Redistribution terms not yet confirmed; download-only, not committed"`, exactly as the JPL products are. `tools/fetch_jpl.py` (or a sibling fetcher sharing its code) downloads it into `$FA_DATA_DIR` with a provenance sidecar. `ferroastro-testdata` locates and re-verifies it.
-  - **Known difficulty:** the C04 file is updated as new data arrive, so a pin on a live URL breaks when the file changes. Whether IERS publishes immutable, dated versions has **not been checked** (open question 5). Until it has, the pin names a dated snapshot held in the CI data cache, and the fetcher refuses any other content.
+  - **Known difficulty:** the C04 file is updated as new data arrive, so a pin on a live URL breaks when the file changes. **Owner decision of 2026-12-13:** the pinned artefact is a dated C04 snapshot kept in the CI data cache and pinned by SHA-256. The fetcher refuses any other content. The IERS redistribution terms stay on the legal track (DEP-017).
 - **Never committed, never bundled** (LIC-003, DEP-017). No IERS file goes into git, a crate, a wheel, a WASM bundle or an image while the IERS terms are unconfirmed.
 - **No network in tests.**
   - PR-tier tests use small synthetic tables written by FerroAstro in the C04 column layout, with values we choose (for example samples of a known polynomial). These may be committed: they contain no IERS data.
@@ -97,7 +97,7 @@ ERFA has no EOP code: its routines take xp, yp, UT1 − UTC (through the UT1 dat
   - UT1 is interpolated as **UT1 − TAI**, which is continuous, never as UT1 − UTC, which jumps by 1 s at a leap second. The leap seconds come from hifitime.
   - The interpolation scheme (linear, or the 4-point Lagrange form common in IERS practice) is fixed in the vector PR before code.
   - Its first check is analytic: on a synthetic table sampled from a polynomial of the degree the scheme reproduces exactly, interpolation returns the polynomial.
-  - An independent oracle for real-file interpolation is chosen in the vector PR: Orekit 13.1.9 in the existing image (REF-006), if its EOP interpolation uses the same scheme. Adding astropy would need a REF change (open question 6).
+  - An independent oracle for real-file interpolation is chosen in the vector PR: Orekit 13.1.9 in the existing image (REF-006), if its EOP interpolation uses the same scheme. Adding astropy would need a REF change (OI-84).
 - **Refusal, not extrapolation.** An epoch outside the table's span is an error with a stable `FA-Exxxx` code (AGENTS.md rule 5), assigned in the implementing PR. A caller who wants zero EOP must say so explicitly, through a named "no EOP" value.
 - **Licence of hifitime's UT1 support (option F).** It is not used. As far as is known it fetches a JPL EOP file at run time behind a non-default feature; this has **not been checked** against hifitime 4.3.1. Either way it would conflict with the no-network rule and with the IERS source chosen here.
 
@@ -112,21 +112,26 @@ ERFA has no EOP code: its routines take xp, yp, UT1 − UTC (through the UT1 dat
 ### 5. Types, frames and errors (ADR-0001)
 - **Time.** A new time-scale marker `Ut1` in `ferroastro-core`. UT1 is not a fixed function of TT, so `Epoch<Ut1>` is obtainable only through an explicit EOP value. There is no `Convert` implementation without EOP, so passing a UTC or TT epoch where UT1 is required fails to compile (PHY-025, API-001 `trybuild`). Nutation and precession take `Epoch<Tt>`. ERA takes `Epoch<Ut1>`. GMST and GST take both, as ERFA does.
 - **Frames.** New frame markers `Gcrs`, `Cirs`, `Tirs` and `Itrs`. `ferroastro-frames` provides the typed rotations GCRS ↔ CIRS ↔ TIRS ↔ ITRS and the composed GCRS ↔ ITRS rotation, each taking the epochs and an EOP record. The raw ERFA-shaped functions stay in `ferroastro-erfa` (L1, `no_std`), as today.
-- **ICRF and GCRS.** Going from FerroAstro's `Icrf` (barycentric axes) to `Gcrs` is an **explicit, named axes relabel**. Its documentation says that it ignores the relativistic BCRS → GCRS transformation, whose size for a given use is to be stated by that use. It is not an implicit `From` (open question 7).
+- **ICRF and GCRS.** Going from FerroAstro's `Icrf` (barycentric axes) to `Gcrs` is an **explicit, named axes relabel**. Its documentation says that it ignores the relativistic BCRS → GCRS transformation, whose size for a given use is to be stated by that use. It is not an implicit `From` (OI-85).
 - **Equinox-based frames.** True of date and mean of date get no frame markers in this scope. Their matrices are available as ERFA-level functions only.
 - **Errors.** EOP parsing, pin mismatches and out-of-range epochs get stable `FA-Exxxx` codes and `thiserror` enums (API-002). The code block is chosen in the implementing PR. The ports themselves add no error variants unless the port PR finds a non-zero ERFA status.
 - **Layers.** EOP ingestion needs `std` (file I/O). It goes in a new crate, proposed `ferroastro-eop`, whose layer is fixed in `tools/check_layers.py` by its PR. The proposal is L2, alongside `ferroastro-time`. `ARCHITECTURE.md` is updated there.
 
 ### 6. Milestone
-**None in the current ladder**: see "Mission fit" above. The requirements are written with `parent: null` and stay `draft`. ROADMAP.md is not edited by this ADR. The owner decides whether and where they are scheduled: the "Later" row, a new milestone, or an inside-M5 slice if the DE440 Earth-figure model turns out to need it.
+**Owner decision of 2026-12-13 (founder questionnaire):** Earth orientation is its own milestone, **M7 Earth orientation**, scheduled after the current ladder. ROADMAP.md lists it after the existing milestones.
+- Key list: PHY-024, PHY-025, PHY-026 and PHY-027.
+- Entry: the vector PR (Confirmation, step 1) is merged before any port code.
+- Exit: PHY-024…PHY-027 are `verified`.
+
+The requirements keep `parent: null` (no ladder parent) and stay `draft`. M7 is not part of M5, unless the DE440 Earth-figure and tide work turns out to need the nutated pole (open question below).
 
 ### Consequences
 * Good, because the largest unported ERFA family gets one design that reuses the parity contract, the oracle image, the attribution test and the data-pin machinery that already work.
 * Good, because UT1/UTC/TT and GCRS/ITRS mix-ups become compile errors, and EOP gaps become errors instead of silent extrapolation.
 * Good, because the goldens contain only synthetic EOP inputs, so no IERS data enter the repository.
 * Bad, because the series tables add several thousand generated lines to a `crit:high` crate, and the review burden is real even with a generator.
-* Bad, because the live-updating C04 file does not fit a SHA-256 pin cleanly; until open question 5 is answered, data-tier tests depend on the CI cache.
-* Bad, because the work serves no ladder rung. Unless the owner schedules it, it competes with ladder work for review time.
+* Bad, because the live-updating C04 file does not fit a SHA-256 pin cleanly, so data-tier tests depend on the dated snapshot in the CI cache (approved by the owner on 2026-12-13).
+* Bad, because the work serves no ladder rung. It is scheduled as M7, after the ladder, but its PRs still compete with ladder work for review time.
 * Neutral: the equinox-based ports add little code but a second route that must be kept consistent.
 
 ### Confirmation
@@ -158,7 +163,7 @@ Each PR's checks: `t_erfa_c.c` vectors in both backends; pyerfa golden compariso
 
 ### D. IERS C04, fetched and pinned (chosen)
 * Good, because it follows the JPL pattern exactly and commits no data of unclear licence.
-* Bad, because the file updates continuously, so pinning needs an immutable snapshot (open question 5).
+* Bad, because the file updates continuously, so pinning needs a dated snapshot in the CI cache (approved 2026-12-13).
 
 ### E. Commit an IERS snapshot
 * Bad, because the IERS redistribution terms are unconfirmed (DEP-017 notes; Journal #5 open question 5). This option is excluded until they are.
@@ -173,15 +178,19 @@ Each PR's checks: `t_erfa_c.c` vectors in both backends; pyerfa golden compariso
 ### H. Everything in `ferroastro-erfa`
 * Bad, because file parsing needs `std`, and code that is not a port would fall under a contract written for ports.
 
-## Open questions for the owner
-1. **Mission scope and schedule.** Should Earth orientation enter FerroAstro's mission? If so, in which milestone: "Later", a new milestone, or a separate track outside the ladder? ROADMAP.md is unchanged until the owner decides.
-2. **Non-goal boundary.** Is Earth orientation inside the mission, given the non-goal "Earth-satellite operations (SGP4, TLE handling, ground stations)"? This ADR reads it as not excluded, but the owner rules.
-3. **Other models.** Is IAU 2000B (or IAU 1980, for example to check the DE ASCII nutation angles) wanted at all? Each would need its own requirement; no ID is reserved here.
-4. **EOP products.** Is C04 enough, or is `finals2000A` (with predictions) also wanted?
-5. **Pinning a live file.** Does IERS publish immutable, dated C04 versions? If not, is a CI-cached dated snapshot acceptable as the pinned artefact? The IERS redistribution terms also stay on the legal track (ROADMAP "Legal").
-6. **Interpolation oracle.** Orekit 13.1.9 (existing image), or astropy (a new oracle, needing a REF change)?
-7. **GCRS and ICRF.** Is the explicit axes relabel `Icrf` → `Gcrs` (section 5) acceptable, or should GCRS wait for a proper BCRS → GCRS transformation?
-8. **M5 link.** Does DE440's Earth-figure and tide model need the Earth pole with nutation? This is to be checked against the DE440 paper. If it does, part of PHY-024 moves into M5.
+## Owner decisions and open questions
+Decided by the owner on 2026-12-13 (founder questionnaire):
+1. **Mission scope and schedule.** Earth orientation becomes its own milestone, M7, after the current ladder (section 6 and ROADMAP.md). By scheduling it, the owner also settled the non-goal boundary: Earth orientation is not "Earth-satellite operations".
+2. **Pinning a live file.** A dated IERS C04 snapshot, kept in the CI cache and pinned by SHA-256, is approved (section 3). The IERS redistribution terms stay on the legal track (DEP-017).
+
+Moved to [OPEN-ITEMS.md](../requirements/OPEN-ITEMS.md) on 2026-12-13:
+- OI-82: whether IAU 2000B or IAU 1980 is wanted.
+- OI-83: C04 only, or also `finals2000A`.
+- OI-84: the interpolation oracle.
+- OI-85: the `Icrf` → `Gcrs` axes relabel.
+
+Still open here:
+- **M5 link.** Does DE440's Earth-figure and tide model need the Earth pole with nutation? This is to be checked against the DE440 paper, together with ADR-0019 ([#85](https://github.com/Proper-Time-Physics-Institute/FerroAstro/pull/85)). If it does, part of PHY-024 moves into M5. Otherwise M7 stays separate from M5.
 
 ## More Information
 * ERFA 2.0.1, https://github.com/liberfa/erfa (BSD-3-Clause), tag `v2.0.1`: the source to port, already pinned in `crates/ferroastro-erfa/src/lib.rs`.
