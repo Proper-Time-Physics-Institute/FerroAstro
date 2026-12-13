@@ -71,7 +71,7 @@ The owner answered the open questions of this ADR on 2026-12-13 (founder questio
 - **Q1, yes.** PHY-028…PHY-032 are a precondition for M5's exit. They are on M5's key list in the ROADMAP ("Key-list changes").
 - **Q5, yes.** The DE430 ASCII header is pinned by SHA-256 as product `de430-header` (`header.430_229`) in `tests/data/MANIFEST.toml`. It is fetched on demand and never committed, like the other JPL files. It serves the DE430-constants tide check against Folkner 2014 (D5, PHY-029) and the header-name mapping check (D4, PHY-031).
 - **Q8, yes.** NAIF's lunar binary PCK is pinned the same way, as product `naif-moon-pa-de440-bpc`, and serves as a second libration oracle (D5, PHY-032). Its name and URL were confirmed from NAIF's public `generic_kernels/pck/` listing on 2026-12-13: `moon_pa_de440_200625.bpc` at https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/moon_pa_de440_200625.bpc. Retrieved 2026-12-13, it is 12 863 488 bytes, sha256 `60cd55aa401ea2ea97360636f567554bfe4e37bb829f901b4460a455dfaf783f`, server Last-Modified 2021-06-26. Its comment file says it holds "high-accuracy lunar orientation data from … DE440" for the DE440 principal-axes frame over 1549 DEC 31 to 2650 JAN 25, to be used with the frame kernel `moon_de440_200625.tf`.
-- **Q2, Q3, Q4, Q6 and Q7** are open items OI-82…OI-86 in [OPEN-ITEMS.md](../requirements/OPEN-ITEMS.md).
+- **Q2, Q3, Q4, Q6 and Q7** are open items OI-86…OI-90 in [OPEN-ITEMS.md](../requirements/OPEN-ITEMS.md).
 
 ### D1. Scope (option a)
 
@@ -93,11 +93,11 @@ The owner answered the open questions of this ADR on 2026-12-13 (founder questio
 **Out of scope for M5** (explicitly):
 - An SPK writer and Chebyshev fitting. M5 publishes residual reports (CI-007), not a kernel. If the maintainer wants the reproduction published as a kernel, that needs its own ADR and requirement (COVERAGE-MAP gap 6).
 - Any fit to observations or estimate of a parameter (MISSION non-goal). Every DE440 parameter is taken as given.
-- The lunar-laser-ranging observation model of Williams & Boggs 2020: station and retroreflector coordinates, displacement Love numbers h₂ and l₂, station tides, UT1 and polar motion, and the empirical libration terms that IOM lists as solution parameters, unless a primary source shows them in the DE440 integration (Q6, OI-85).
-- Integrating Earth's rotation, a full nutation series, and the TT − TDB time ephemeris of Park §2.3. DE440 integrates none of these as dynamics (§2.5; the TT − TDB item has no coefficients in the DE440 files).
+- The lunar-laser-ranging observation model of Williams & Boggs 2020: station and retroreflector coordinates, displacement Love numbers h₂ and l₂, station tides, UT1 and polar motion, and the empirical libration terms that IOM lists as solution parameters, unless a primary source shows them in the DE440 integration (Q6, OI-89).
+- Integrating Earth's rotation, a full nutation series, and the TT − TDB time ephemeris of Park §2.3. DE440 integrates none of these as dynamics (§2.5; the TT − TDB item has no coefficients in the DE440 files). This also answers ADR-0018's "M5 link" question: DE440's Earth pole uses the Vondrák long-term precession and the 18.6-yr nutation term only, so M5 does not need ADR-0018's IAU 2006/2000A chain (M7).
 - Earth tesseral harmonics and Earth zonals beyond J₅, the lunar field beyond degree 6, solar J₃ and J₄, and figure interactions with Uranus, Neptune, Pluto, asteroids or KBOs. Park 2021 §3.2 lists none of them.
 - Tides raised by the Sun on the Earth's barycentric motion (Park §3.3: "not considered"), tides on other bodies, and general spherical-harmonic fields of degree and order n (COVERAGE-MAP gap 4, outside M5).
-- A translational figure–figure force. Park 2021 gives the figure–figure interaction only as a torque (Eq. 57); a force term is added only if a primary source shows DE440 uses one (Q7, OI-86).
+- A translational figure–figure force. Park 2021 gives the figure–figure interaction only as a torque (Eq. 57); a force term is added only if a primary source shows DE440 uses one (Q7, OI-90).
 - DE441 (no core–mantle damping, longer span). It belongs to ROADMAP "Later".
 - `anise` (OI-72) is unaffected.
 
@@ -133,9 +133,9 @@ Both bounds are written into the vectors before the comparison is run (PHY-029, 
 
 - Every constant the header holds is read at run time from the SHA-256-pinned `header.440` GROUP 1041 through the existing parser (REF-002). This covers the lunar initial orientation and angular velocities (PHI, THT, PSI, OMEGAX/Y/Z, OMGCX/Y/Z, PHIC, THTC, PSIC), Earth (RE, J2E…J5E, J2EDOT, J2ET2, K2E0…K2E2, TAUE0…TAUE2, TAUER1, TAUER2, ROTEX, ROTEY, DROTEX, DROTEY) and the Moon (AM, K2M, TAUM, LBET, LGAM, IFAC, COBLAT, KVC, J2M and the C/S coefficients to degree 6).
 - `crates/ferroastro-constants/data/de440-metadata.toml` (names, units, symbols, citations, no values) gains an entry for each constant the model uses. Today it catalogues 23 constants, none of them lunar or Earth-figure.
-- Park 2021 does not tabulate these constants. Their symbols and units come from **Folkner et al. 2014 Tables 7, 10 and 11** (pp. 49–51), which list the same quantities for DE430 with units: Euler angles in rad and angular velocities in rad/day, time lags in days, ROTEX/ROTEY as rotations at J2000.0 in arcseconds and DROTEX/DROTEY in ″/yr, J2EDOT in yr⁻¹, AM in km, KVC as k_v/C_T in rad/day. The mapping from header name to symbol is **inferred**: the DE430 header values equal the values printed in those tables for every name checked, except TAUE1 (Q2, OI-82). The DE430 header is https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de430/header.430_229 (8439 bytes, server Last-Modified 2013-07-12), sha256 `6dbc92bfd08b49de8bd6c5c6b3397a66b3c5b89243b6d14c0a86d05d5d4f4ac8`, pinned as product `de430-header` in `tests/data/MANIFEST.toml` (retrieved 2026-12-13; it equals the copy used for the comparison). Each metadata entry records that basis and says "inferred" until the maintainer accepts the mapping.
+- Park 2021 does not tabulate these constants. Their symbols and units come from **Folkner et al. 2014 Tables 7, 10 and 11** (pp. 49–51), which list the same quantities for DE430 with units: Euler angles in rad and angular velocities in rad/day, time lags in days, ROTEX/ROTEY as rotations at J2000.0 in arcseconds and DROTEX/DROTEY in ″/yr, J2EDOT in yr⁻¹, AM in km, KVC as k_v/C_T in rad/day. The mapping from header name to symbol is **inferred**: the DE430 header values equal the values printed in those tables for every name checked, except TAUE1 (Q2, OI-86). The DE430 header is https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de430/header.430_229 (8439 bytes, server Last-Modified 2013-07-12), sha256 `6dbc92bfd08b49de8bd6c5c6b3397a66b3c5b89243b6d14c0a86d05d5d4f4ac8`, pinned as product `de430-header` in `tests/data/MANIFEST.toml` (retrieved 2026-12-13; it equals the copy used for the comparison). Each metadata entry records that basis and says "inferred" until the maintainer accepts the mapping.
 - Constants not in the header come from a cited paper with page and equation, in a vectors file with provenance: the SRP factors ε_E,srp and ε_M,srp (Park 2021 §3.5 text), the Ω, Δψ, Δε and mean-obliquity expressions (Eqs. 20–24), and the Vondrák et al. 2011 polynomials (from the paper, or from ERFA's long-term-precession routines under DEP-009).
-- Values the sources do not give are **not invented**; they are open items (OI-83, OI-84), and the term that needs them is not asserted until they are resolved.
+- Values the sources do not give are **not invented**; they are open items (OI-87, OI-88), and the term that needs them is not asserted until they are resolved.
 - Every inferred convention (J2ET2, the header-name mapping) is labelled "inferred" wherever it is named, as PHY-023 does for GMSDOT, and is never an oracle.
 
 Option (b) is rejected because it breaks REF-002 and #22.
@@ -178,7 +178,7 @@ No accuracy target is claimed. What the sources allow:
 - **Order of magnitude, derived here, not a target.** A fractional difference ε in the modelled tidal acceleration (−25.82 ″/cy² for DE430, Folkner 2014) shifts the Moon along-track by roughly ε·|ṅ|·T²·(½ or 1, depending on the convention of ṅ) at T centuries from the epoch. Folkner's 0.5 % conversion uncertainty at T = 6.8 cy gives about 3–6″, that is several km to about 10 km at the Moon, or tens to about 130 m in Earth's barycentric position via the δ/82 factor.
 - **The planets have their own open residuals:** Mars along-track +52 m with GM☉(t) on; Saturn 587 m at 30 yr; asteroid initial conditions (OI-24) (#42). This ADR does not address them, and the ablation must keep them separate from the lunar terms.
 - **Inferred conventions:** J2ET2, the header-name mapping, GMSDOT (OI-04).
-- **Model text gaps:** OI-83, OI-84 and OI-86 can each leave a residual that no measurement here can attribute. They are reported as such.
+- **Model text gaps:** OI-87, OI-88 and OI-90 can each leave a residual that no measurement here can attribute. They are reported as such.
 - **Cost:** the figure, tide and torque terms add work to every force evaluation, concentrated on the Moon and Earth. The cost is to be measured in NUM-024's harness, not assumed.
 
 ### Consequences
@@ -187,7 +187,7 @@ No accuracy target is claimed. What the sources allow:
 * Good, because no DE440 output enters the reproduction run. The kernel-driven stage is labelled a diagnostic.
 * Good, because the constants stay in the pinned header, with the symbol and unit basis recorded and the inferences labelled.
 * Bad, because the Moon's state grows by six second-order variables and the force model by terms that only the Moon and Earth use. Cost and code size grow, and the ABM step choice may need revisiting for the libration (period about one month, like the orbit).
-* Bad, because several model details are not in the public papers (OI-82…OI-86). Those components can only be checked against DE440's output, end to end.
+* Bad, because several model details are not in the public papers (OI-86…OI-90). Those components can only be checked against DE440's output, end to end.
 * Neutral: the Mercury ladder (PHY-001…PHY-019) is unaffected. Its scenarios never select these terms, and their digests stay byte-identical.
 
 ### Confirmation
@@ -245,12 +245,12 @@ PHY-028…PHY-032 tests, once the code lands:
 All eight were answered or moved to open items on 2026-12-13 (see "Owner decisions of 2026-12-13").
 
 - **Q1** Is the full Earth–Moon model a precondition for the M5 exit? **Yes** (owner, 2026-12-13): PHY-028…PHY-032 are on M5's key list.
-- **Q2** TAUE1: Folkner 2014 Table 10 prints the DE430 orbital diurnal lag τ′₁ as −0.0044 d, but the DE430 header's TAUE1 is ten times larger in magnitude. Which is the misprint? **OI-82.**
-- **Q3** Earth's rotation rate θ̇ in Eq. 35 and the lunar mean motion n in Eq. 54 are given by no source. **OI-83.**
-- **Q4** The J2ET2 convention, the meaning of PSIDOT, and whether the header's C21M, S21M, S22M and C22M enter the dynamics. **OI-84.**
+- **Q2** TAUE1: Folkner 2014 Table 10 prints the DE430 orbital diurnal lag τ′₁ as −0.0044 d, but the DE430 header's TAUE1 is ten times larger in magnitude. Which is the misprint? **OI-86.**
+- **Q3** Earth's rotation rate θ̇ in Eq. 35 and the lunar mean motion n in Eq. 54 are given by no source. **OI-87.**
+- **Q4** The J2ET2 convention, the meaning of PSIDOT, and whether the header's C21M, S21M, S22M and C22M enter the dynamics. **OI-88.**
 - **Q5** Pin `header.430` for the DE430 tide check? **Yes** (owner, 2026-12-13): product `de430-header`.
-- **Q6** Are the empirical LLR libration terms part of DE440's integrated librations? **OI-85.**
-- **Q7** Does DE440 apply a translational figure–figure force beyond the Eq. 57 torque? **OI-86.**
+- **Q6** Are the empirical LLR libration terms part of DE440's integrated librations? **OI-89.**
+- **Q7** Does DE440 apply a translational figure–figure force beyond the Eq. 57 torque? **OI-90.**
 - **Q8** Pin the NAIF lunar binary PCK as a second libration oracle? **Yes** (owner, 2026-12-13): `moon_pa_de440_200625.bpc`.
 
 ## More Information
