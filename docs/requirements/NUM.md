@@ -1583,8 +1583,9 @@ notes: >-
   STM capability for orbits independently of the integrator, first
   delivered through ferro-fidelity's RK pairs; NUM-025's variational
   clause will be checked against NUM-028's vectors. The dual-number type is
-  production code since founder decision D-C (2026-12-13); its placement is
-  open (ADR-0020 Q10; recommended: a FerroAstro crate at L1). It is
+  production code since founder decision D-C (2026-12-13); by D-F it lives
+  in ferro-fidelity at L0 (crate ferro-fidelity-dual, ferro-fidelity
+  ADR-0013, ROADMAP step 11). It is
   first-order AD, not NUM-025's Taylor jets. Criticality high by D-D. The
   cost of dual evaluation is TO BE MEASURED. Former open question Q4 is
   answered by D-C. The Goodyear page range is to be confirmed.
