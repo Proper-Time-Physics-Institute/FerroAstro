@@ -60,11 +60,11 @@ def test_every_folkner_mapping_row_names_a_phy031_header_name() -> None:
         assert name in m5.PHY031_NAMES, name
         assert set(row["tolerance"]) == {"abs"}
         assert isinstance(row["value"], str), "printed digits are kept as a decimal string"
-    # Only the disputed TAUE1 is non-gating (OI-86).
+    # Only the disputed TAUE1 (OI-86) and J4E (OI-91) are non-gating.
     blocked = {
         r["id"].removeprefix(m5.HDR430_PREFIX): r["blocked_by"] for r in rows if "blocked_by" in r
     }
-    assert blocked == {"TAUE1": "OI-86"}
+    assert blocked == {"TAUE1": "OI-86", "J4E": "OI-91"}
 
 
 # Verifies: PHY-032

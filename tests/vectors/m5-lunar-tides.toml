@@ -54,10 +54,10 @@
 #     de440.bsp, Earth and Earth-Moon barycentre max, libration-angle max (angle and displacement
 #     at R_M). Set by the maintainer from the first 10-yr measurement, before the 100-yr and the
 #     full-span runs (ADR-0019 "Pre-registration").
-# D-4 The sign of the solar-radiation-pressure acceleration (Park 2021 Eqs. 40-41 as printed give
+# D-4 (OI-92) The sign of the solar-radiation-pressure acceleration (Park 2021 Eqs. 40-41 as printed give
 #     -eps GM r_SE / r^3 with r_SE the Sun-to-Earth vector, i.e. toward the Sun, while the text says
 #     "directed away from the Sun"): PHY028-SRP-CLOSED-FORM-NORM-ERR below is sign-blind; the sign
-#     row is registered once the question is settled (reported in the PR that adds this file).
+#     row is registered once OI-92 is settled.
 # D-5 The Park 2021 Eqs. 20-24 pole expressions and the Vondrak et al. 2011 polynomials as constant
 #     rows (ADR-0019 D4): with the code PR, from the paper or the DEP-009 ERFA port.
 # Bitwise default-off identity (PHY-028 (5), PHY-029 (5), PHY-030 (7)) needs no vector: it asserts
@@ -123,7 +123,7 @@ retrieved = "2026-12-13"
 tolerance = { abs = 1.0e-14 }
 tolerance_rationale = "PROVISIONAL engineering bound. The closed form is a product of a few binary64 operations (relative rounding about 5 x 1.1e-16); 1e-14 leaves a factor of about 20. A missing eps, a wrong power of r or the Earth factor applied to the Moon fails by many orders. The sign is not checked by this row (D-4)."
 verified_by = "M5 vector pre-registration agent, 2026-12-13: bound derived above before any code exists."
-notes = "Open question, reported with this file: Eqs. 40-41 as printed (-eps GM r_SE / r^3, r_SE the inertial Sun-to-Earth vector) point toward the Sun, while the text says the force is 'directed away from the Sun'."
+notes = "Open question OI-92: Eqs. 40-41 as printed (-eps GM r_SE / r^3, r_SE the inertial Sun-to-Earth vector) point toward the Sun, while the text says the force is 'directed away from the Sun'."
 
 [[vector]]
 id = "PARK21-SRP-EPS-EARTH"
@@ -269,7 +269,7 @@ retrieved = "2026-12-13"
 tolerance = { abs = 0.1591 }
 tolerance_rationale = "Pre-registered from the published numbers only: the quoted 0.03 plus Folkner's conversion uncertainty 'as large as 0.5 percent' (0.005 x 25.82 = 0.1291), added linearly: 0.1591. The extraction method's own uncertainty is measured in the same run as |n_dot(+/-1 cy) - n_dot(+/-2 cy)| and is REPORTED next to the result, never added to this bound after the fact."
 verified_by = "M5 vector pre-registration agent, 2026-12-13: value and wording read from the rendered PDF page 15; bound fixed before any DE430 run."
-notes = "Non-gating until OI-87 closes: the DE430 run needs Earth's rotation rate for the rotational lags TAUER1/TAUER2. It also uses DE430's TAUE1, whose printed value is OI-86. Fitting n_dot rather than n_dot/2 is inferred: it is the usual meaning of 'tidal acceleration', and with Kepler's third law (n_dot/n = -(3/2) a_dot/a) it is the reading under which the two published numbers of p. 15 agree: with the round values a = 3.844e5 km and n = 13.369 rev/yr (1.7326e7 arcsec/yr, standard values used only for this consistency remark, not as oracles), a_dot/a = 38.08 mm/yr / 3.844e11 mm = 9.906e-11 /yr and n_dot = -(3/2) x 9.906e-11 /yr x 1.7326e7 arcsec/yr = -2.5745e-3 arcsec/yr^2 = -25.75 arcsec/cy^2, 0.3 % from -25.82; the n_dot/2 reading would be off by a factor 2."
+notes = "Non-gating until OI-87 closes: the DE430 run needs Earth's rotation rate for the rotational lags TAUER1/TAUER2. It also uses DE430's TAUE1, whose printed value is OI-86. Fitting n_dot rather than n_dot/2 is inferred (open item OI-93): it is the usual meaning of 'tidal acceleration', and with Kepler's third law (n_dot/n = -(3/2) a_dot/a) it is the reading under which the two published numbers of p. 15 agree: with the round values a = 3.844e5 km and n = 13.369 rev/yr (1.7326e7 arcsec/yr, standard values used only for this consistency remark, not as oracles), a_dot/a = 38.08 mm/yr / 3.844e11 mm = 9.906e-11 /yr and n_dot = -(3/2) x 9.906e-11 /yr x 1.7326e7 arcsec/yr = -2.5745e-3 arcsec/yr^2 = -25.75 arcsec/cy^2, 0.3 % from -25.82; the n_dot/2 reading would be off by a factor 2."
 blocked_by = "OI-87"
 
 [[vector]]
@@ -755,8 +755,10 @@ source = "Folkner et al. 2014, IPN PR 42-196, Table 10 (p. 50), row J_4E: -0.000
 citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 10, p. 50; ADR-0019 D4; PHY-031 acceptance (5)"
 retrieved = "2026-12-13"
 tolerance = { abs = 5e-10 }
-tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value. MEASURED on the first run (2026-12-13, PR #90, after this row was committed): header.430_229 holds -1.619898e-6 against the printed -0.000001616, a difference of 3.898e-9 (0.24 %, 7.8x this bound). The bound is NOT moved; the row is non-gating under OI-91 until the authoritative DE430 value is settled (AGENTS.md rule 8)."
 verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+notes = "OI-91: Folkner 2014 Table 10 and header.430_229 disagree for J4E by 0.24 %; which is authoritative is open. The check reports the comparison and does not gate."
+blocked_by = "OI-91"
 
 [[vector]]
 id = "FOLKNER14-HDR430-J2EDOT"
