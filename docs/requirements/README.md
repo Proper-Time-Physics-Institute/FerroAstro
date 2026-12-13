@@ -132,6 +132,8 @@ ADR-0016 decision D6 (2026-11-15, maintainer approval of the PPN (1/2, −1) run
 
 Three-clock diagnostic (2026-11-15, maintainer approval relayed for relativistic-dynamics#88): PHY-022 added (draft), an opt-in diagnostic accumulating metric s, flat SR τ_SR and Gill τ_K along integrated orbits; its acceptance values are derived from the refereed rd#88 notes, not observations. No new open item.
 
+Earth orientation (2026-12-13, ADR-0018, proposed): PHY-024…PHY-027 added (draft, high criticality): IAU 2006/2000A nutation and CIP/CIO, ERA and sidereal time with a typed UT1, polar motion and the typed GCRS ↔ ITRS chain, all ported from ERFA 2.0.1, and IERS EOP C04 ingestion from a pinned, never-committed file. They form the key list of the new milestone M7 Earth orientation, after the ladder (owner decision of 2026-12-13). Their bounds are pre-registered in a later vector PR, not here. Open items OI-82…OI-85 are new; open items now total 85 (OI-01…OI-85).
+
 ## Journal #6 revisions applied
 
 | ID | Change |
