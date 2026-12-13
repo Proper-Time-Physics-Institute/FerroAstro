@@ -111,7 +111,7 @@ def test_horizons_cross_check() -> None: ...
 |---|---:|---|
 | ORG | 11 | [ORG.md](ORG.md) |
 | STD | 12 | [STD.md](STD.md) |
-| PHY | 23 | [PHY.md](PHY.md) |
+| PHY | 27 | [PHY.md](PHY.md) |
 | NUM | 29 | [NUM.md](NUM.md) |
 | TST | 6 | [TST.md](TST.md) |
 | API | 4 | [API.md](API.md) |
@@ -120,9 +120,9 @@ def test_horizons_cross_check() -> None: ...
 | REF | 11 | [REF.md](REF.md) |
 | CI | 10 | [CI.md](CI.md) |
 | LIC | 5 | [LIC.md](LIC.md) |
-| **Total** | **132** | |
+| **Total** | **136** | |
 
-Criticality split: 79 high, 37 medium, 16 low (recounted 2026-12-13; API-004, the orbit viewer, proposed 2026-11-14 as a draft; PHY-020, the conformal-gravity comparison model, added 2026-11-14 as a high-criticality draft with ADR-0016; PHY-021, the Proper Time (Gill) comparison model, added 2026-11-15 as a high-criticality draft under ADR-0016 decision D6; PHY-022, the three-clock diagnostic, added 2026-11-15 as a medium-criticality draft).
+Criticality split: 83 high, 37 medium, 16 low (recounted from the YAML on 2026-12-13 after PHY-024…PHY-027 and NUM-026…NUM-029; API-004, the orbit viewer, proposed 2026-11-14 as a draft; PHY-020, the conformal-gravity comparison model, added 2026-11-14 as a high-criticality draft with ADR-0016; PHY-021, the Proper Time (Gill) comparison model, added 2026-11-15 as a high-criticality draft under ADR-0016 decision D6; PHY-022, the three-clock diagnostic, added 2026-11-15 as a medium-criticality draft).
 
 Counts re-checked on 2026-10-20 after the build-evidence sync: unchanged (no requirement added, retired or re-rated; every status is still `draft`). Open items: 78 in total (OI-01…OI-78), 2 closed (OI-05, OI-23), 76 open; OI-73…OI-78 are new.
 
@@ -132,7 +132,9 @@ ADR-0016 decision D6 (2026-11-15, maintainer approval of the PPN (1/2, −1) run
 
 Three-clock diagnostic (2026-11-15, maintainer approval relayed for relativistic-dynamics#88): PHY-022 added (draft), an opt-in diagnostic accumulating metric s, flat SR τ_SR and Gill τ_K along integrated orbits; its acceptance values are derived from the refereed rd#88 notes, not observations. No new open item.
 
-ADR-0020 (2026-12-13, proposed): NUM-026…NUM-029 added (draft, medium): FerroAstro's use of the ferro-fidelity ODE layer (adapter and DOP853 table move, orbit events, force-model Jacobians and the state-transition matrix, determinism). The generic solvers are ferro-fidelity's (its ADR-0012, NUM-030…NUM-033) by the founder's decision of 2026-12-13, which also put NUM-026…NUM-029 on M5's key list. Every acceptance band is to be measured and pre-registered; no new open item (the owner's questions are listed in the ADR). NUM-025's notes point to NUM-028. Counts in the table above were recounted from the YAML blocks on this date (the ORG, PHY and TST rows and the total were stale): 132 requirements, 79 high, 37 medium, 16 low.
+Earth orientation (2026-12-13, ADR-0018, proposed): PHY-024…PHY-027 added (draft, high criticality): IAU 2006/2000A nutation and CIP/CIO, ERA and sidereal time with a typed UT1, polar motion and the typed GCRS ↔ ITRS chain, all ported from ERFA 2.0.1, and IERS EOP C04 ingestion from a pinned, never-committed file. They form the key list of the new milestone M7 Earth orientation, after the ladder (owner decision of 2026-12-13). Their bounds are pre-registered in a later vector PR, not here. Open items OI-82…OI-85 are new; open items now total 85 (OI-01…OI-85).
+
+ADR-0020 (2026-12-13, proposed): NUM-026…NUM-029 added (draft, medium): FerroAstro's use of the ferro-fidelity ODE layer (adapter and DOP853 table move, orbit events, force-model Jacobians and the state-transition matrix, determinism). The generic solvers are ferro-fidelity's (its ADR-0012, NUM-030…NUM-033) by the founder's decision of 2026-12-13, which also put NUM-026…NUM-029 on M5's key list. Every acceptance band is to be measured and pre-registered; no new open item (the owner's questions are listed in the ADR). NUM-025's notes point to NUM-028. Counts in the table above were recounted from the YAML blocks on this date (the ORG, PHY and TST rows and the total were stale); after merging PHY-024…PHY-027 (ADR-0018): 136 requirements, 83 high, 37 medium, 16 low.
 
 ## Journal #6 revisions applied
 
