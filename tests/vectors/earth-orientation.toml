@@ -1,0 +1,124 @@
+# SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute
+# SPDX-License-Identifier: Apache-2.0
+# Earth-orientation bounds for M7 (ADR-0018 Confirmation step 1; PHY-024..PHY-027), pre-registered
+# before any port or EOP code. This file holds the self-consistency, round-trip and EOP bounds,
+# which are analytic round-off budgets. The pyerfa parity bounds (PYERFA-*-MAX-DIFF) cite the
+# golden tests/goldens/erfa-earth-pyerfa.csv; under TST-004 a computed-reference vector may not
+# name a generator commit of its own PR, so they follow in the PR that adds that golden, after
+# tools/goldens/erfa_earth.py has landed. Every bound here is PROVISIONAL until a maintainer
+# approves it (ADR-0018). To be checked by the port and EOP PRs (no test exists yet).
+# Schema: ADR-0004.
+schema_version = 1
+
+[[vector]]
+id = "ERFA-GST-ERA-EO-MAX"
+requirement = ["PHY-025"]
+quantity = "largest |gst06a - anpm(era00 - eo06a)|, the difference wrapped to (-pi, pi], at every row of tests/goldens/erfa-earth-pyerfa.csv (TT and UT1 dates as in the golden), FerroAstro f64 and double-double"
+value = 0.0
+unit = "rad"
+kind = "analytic"
+source = "Self-consistency, not parity (PHY-025 acceptance (c)). GST = ERA - EO by the definition of the equation of the origins; in ERFA 2.0.1 gst06a (through gst06) and eo06a both evaluate EO with eors from the same pnm06a matrix and s06 at bpn2xy's X, Y (call graph read from the ERFA 2.0.1 routine names only). The two sides therefore differ only by the normalisation (anp vs anpm, one addition of 2*pi) and the final wrap: estimate <= 2 ulp(2*pi) = 1.8e-15 rad in f64, far less in double-double."
+citation = "IEEE 754-2019 binary64 (u = 2^-53, ulp(2*pi) = 8.9e-16); ERFA 2.0.1 (liberfa/erfa v2.0.1, BSD-3-Clause) routine call graph of gst06a, gst06, eo06a; IERS Conventions (2010), IERS TN 36, chapter 5 (definition of the equation of the origins; documentation only)"
+retrieved = "2026-12-13"
+tolerance = { abs = 1e-14 }
+tolerance_rationale = "PROVISIONAL (ADR-0018: every M7 bound is provisional until a maintainer approves it). About 5x the round-off estimate (11 ulp of 2*pi), and eleven orders below the smallest error it must catch: a wrong sign or a missing EO moves GST by about |EO| ~ 1e-3 rad (t_erfa_c eo06a value), a wrong s by ~1e-8 rad."
+verified_by = "M7 vector-PR builder agent, 2026-12-13: derived and pre-registered before any port code (ADR-0018 Confirmation step 1); no measurement exists."
+
+[[vector]]
+id = "ERFA-C2T-CIO-EQX-MAX"
+requirement = ["PHY-026"]
+quantity = "largest element |c2tcio(c2i06a, era00, pom00) - c2teqx(pnm06a, gst06a, pom00)| at every row of tests/goldens/erfa-earth-pyerfa.csv (synthetic xp, yp, sp00 from the golden's inputs), FerroAstro f64 and double-double"
+value = 0.0
+unit = "1"
+kind = "analytic"
+source = "Self-consistency, not parity (PHY-026 acceptance (c)): the CIO-based and equinox-based routes of the same IAU 2006/2000A model give the same celestial-to-terrestrial matrix by construction (EO computed from the same NPB matrix and s). They differ in how the rotation is assembled (c2ixys from X, Y, s versus the NPB matrix with GST), so the expected difference is rotation-matrix round-off, of order 10 u ~ 1e-15 per element."
+citation = "ERFA 2.0.1 t_erfa_c.c tolerances dval = 1e-12 for every element of t_c2tcio and t_c2teqx (registered as ERFA-T-C2TCIO-* and ERFA-T-C2TEQX-* in tests/vectors/erfa-t_erfa_c-earth.toml); IEEE 754-2019 binary64"
+retrieved = "2026-12-13"
+tolerance = { abs = 1e-12 }
+tolerance_rationale = "PROVISIONAL. ERFA's own per-element acceptance tolerance for each route's matrix (dval 1e-12), about 1000x the round-off estimate. An inconsistency between the routes (s omitted, a nutation or precession model mismatched, ERA/GST swapped) changes elements by >= |s| ~ 1e-8 and fails. The measured maximum is reported; tightening it later is a golden-change."
+verified_by = "M7 vector-PR builder agent, 2026-12-13: derived and pre-registered before any port code (ADR-0018 Confirmation step 1); no measurement exists."
+
+[[vector]]
+id = "GCRS-ITRS-ROUNDTRIP-F64-MAX"
+requirement = ["PHY-026"]
+quantity = "largest Euclidean norm |v - (ITRS -> GCRS -> ITRS)(v)| for unit vectors v through the typed ferroastro-frames API, at every row of tests/goldens/erfa-earth-pyerfa.csv with its synthetic EOP, in f64"
+value = 0.0
+unit = "1"
+kind = "analytic"
+source = "Round-off budget: two 3x3 matrix-vector products (each component <= gamma_3 = 3u/(1-3u) ~ 3.3e-16, about 1.2e-15 in norm for both) plus the orthogonality defect |R^T R - I| of a matrix composed of about ten elementary rotations (<= ~20u ~ 2.2e-15); total ~ 4e-15."
+citation = "IEEE 754-2019 binary64 (u = 2^-53); N. J. Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., SIAM 2002, section 3.1 (inner-product error bound gamma_n)"
+retrieved = "2026-12-13"
+tolerance = { abs = 2e-14 }
+tolerance_rationale = "PROVISIONAL. About 5x the round-off estimate (90u), and eleven orders below what a wrong transpose or a frame mix-up gives (~1e-3 from precession-nutation alone)."
+verified_by = "M7 vector-PR builder agent, 2026-12-13: derived and pre-registered before any port code (ADR-0018 Confirmation step 1); no measurement exists."
+
+[[vector]]
+id = "GCRS-ITRS-ROUNDTRIP-DD-MAX"
+requirement = ["PHY-026", "DEP-007"]
+quantity = "largest Euclidean norm |v - (ITRS -> GCRS -> ITRS)(v)| for unit vectors v through the typed ferroastro-frames API, at every row of tests/goldens/erfa-earth-pyerfa.csv with its synthetic EOP, in double-double"
+value = 0.0
+unit = "1"
+kind = "analytic"
+source = "Same budget as GCRS-ITRS-ROUNDTRIP-F64-MAX with the double-word unit roundoff 2^-104 ~ 4.9e-32 in place of u: ~ 100 x 4.9e-32 ~ 5e-30, provided the double-double sin/cos/atan2 used to build the rotations are accurate to a few double-word ulps. The series coefficients stay binary64 literals (PORTING.md divergence 2); that changes the matrix, not its orthogonality."
+citation = "Joldes, Muller & Popescu 2017, ACM TOMS 44(2) 15res (double-word arithmetic bounds); ferro-fidelity tests/vectors/real-backends.toml (double-double backend accuracy, as cited by TIME-ROUNDTRIP-DD-MAX)"
+retrieved = "2026-12-13"
+tolerance = { abs = 1e-26 }
+tolerance_rationale = "PROVISIONAL. Over three orders above the estimate (margin for the double-double transcendental functions, whose accuracy on these arguments is not re-checked here), and twelve below the f64 bound, so it demonstrates the double-double path without being fragile. Same construction as TIME-ROUNDTRIP-DD-MAX."
+verified_by = "M7 vector-PR builder agent, 2026-12-13: derived and pre-registered before any port code (ADR-0018 Confirmation step 1); no measurement exists."
+
+[[vector]]
+id = "EOP-NODE-EXACT"
+requirement = ["PHY-027"]
+quantity = "number of tabulated fields (xp, yp, UT1-UTC, LOD, dX, dY) of a synthetic C04-layout fixture whose parsed value differs from the correctly rounded binary64 value of its decimal text"
+value = 0
+unit = "1"
+kind = "analytic"
+source = "PHY-027 acceptance (a). The fixture is written by FerroAstro with decimal values it chooses (no IERS data). Correct rounding of decimal text to binary64 is exact and deterministic (Rust's f64 parsing is documented as correctly rounded; to be re-checked in the EOP PR), so a parser that keeps the column's text and unit gets every field exactly; any rescaling (arcsec <-> mas <-> rad) belongs after parsing and is not part of this count."
+citation = "IEEE 754-2019 section 5.12 (conversion between decimal character sequences and binary formats, correctly rounded); the Rust core library documentation of f64::from_str"
+retrieved = "2026-12-13"
+tolerance = { abs = 0 }
+tolerance_rationale = "PROVISIONAL. Exact by construction: zero mismatches allowed."
+verified_by = "M7 vector-PR builder agent, 2026-12-13: pre-registered before any EOP code (ADR-0018 Confirmation step 1)."
+
+[[vector]]
+id = "EOP-INTERP-POLY-MAX"
+requirement = ["PHY-027"]
+quantity = "largest |interpolated - p(t)| / S over every interpolated field (UT1-TAI, xp, yp, dX, dY) and off-node epoch of a synthetic daily table sampled from a cubic polynomial p, S = max |p| over the table; scheme: 4-point Lagrange (cubic) on the two nodes either side of t, or the four end nodes in the first and last interval, epochs as two-part (day, fraction) dates, UT1 interpolated as UT1 - TAI"
+value = 0.0
+unit = "1"
+kind = "analytic"
+source = "PHY-027 acceptance (b); the scheme is fixed here, before code, as ADR-0018 section 3 requires. 4-point Lagrange interpolation reproduces any polynomial of degree <= 3 exactly, so the residual is round-off: Lebesgue constant 1.25 (inner interval) or 1.63 (outer interval) of four equispaced nodes (computed for this row) times ~10u of basis-function and summation round-off, ~ 2e-15 S, plus the slope times the date round-off of a two-part date (ulp(1 d) ~ 1.1e-16 d) for a fixture with |p'| x span / S <= 10."
+citation = "IEEE 754-2019 binary64; N. J. Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., SIAM 2002, chapter 3 (summation and inner-product bounds); Lagrange interpolation is exact on polynomials of degree < number of nodes (any numerical-analysis text)"
+retrieved = "2026-12-13"
+tolerance = { abs = 1e-13 }
+tolerance_rationale = "PROVISIONAL, and so is the scheme choice (maintainer approval required, ADR-0018). About 50x the round-off estimate; a wrong scheme (linear on cubic data) or a wrong node selection leaves O(h^2 p'') errors many orders larger for any non-degenerate cubic. With single-f64 MJD epochs the date round-off alone would be ~7e-13 S, which this bound rejects by design."
+verified_by = "M7 vector-PR builder agent, 2026-12-13: derived and pre-registered before any EOP code (ADR-0018 Confirmation step 1); the Lebesgue constants were computed numerically on 1001 points per interval; no measurement exists."
+
+[[vector]]
+id = "EOP-UT1-LEAP-CONTINUITY-MAX"
+requirement = ["PHY-027", "PHY-025"]
+quantity = "largest |UT1(left) - UT1(right)| at each leap second of a synthetic table, where left and right are the same TAI instant (end of 23:59:60 UTC) reached from the leap-second day and from 0 h of the next UTC day, leap seconds from hifitime"
+value = 0.0
+unit = "s"
+kind = "analytic"
+source = "PHY-027 acceptance (c). Interpolating UT1 - TAI (continuous) makes both sides the same TAI instant, so they differ only by date representation (about 1 ns each side if epochs are held at nanosecond resolution, as assumed for hifitime 4.3.1 and to be confirmed in the EOP PR; ~1e-11 s through a two-part f64 day fraction) and value round-off (~|UT1 - TAI| x u ~ 1e-14 s). Interpolating UT1 - UTC instead would jump by ~1 s."
+citation = "IEEE 754-2019 binary64; hifitime 4.3.1 (DEP-010); ADR-0018 section 3 (UT1 interpolated as UT1 - TAI)"
+retrieved = "2026-12-13"
+tolerance = { abs = 1e-8 }
+tolerance_rationale = "PROVISIONAL. 10 ns: covers one nanosecond of quantisation on each side with margin, and is eight orders below the 1 s jump this row exists to catch."
+verified_by = "M7 vector-PR builder agent, 2026-12-13: derived and pre-registered before any EOP code (ADR-0018 Confirmation step 1); no measurement exists."
+
+[[vector]]
+id = "EOP-ORACLE-INTERP-MAX"
+requirement = ["PHY-027"]
+quantity = "largest |FerroAstro UT1-UTC - oracle UT1-UTC| at off-node epochs over the pinned IERS EOP C04 snapshot from the data cache (data tier; never committed)"
+value = 0.0
+unit = "s"
+kind = "analytic"
+source = "PHY-027 acceptance (e). Valid only if the oracle chosen under OI-84 interpolates with the scheme of EOP-INTERP-POLY-MAX: then both evaluate the same cubic on the same nodes and differ by round-off (|UT1 - UTC| < 1 s, so ~1e-15 s) and date representation (~1e-11 s x |d(UT1-UTC)/dt| <= a few ms/d, negligible). If the oracle uses another scheme the difference is the scheme difference, which is TO BE MEASURED on the pinned snapshot and re-registered (golden-change) before the row gates; rows for xp, yp, dX, dY are added then."
+citation = "OI-84 (oracle: Orekit 13.1.9, REF-006, or astropy); IEEE 754-2019 binary64; ADR-0018 section 3"
+retrieved = "2026-12-13"
+tolerance = { abs = 1e-9 }
+tolerance_rationale = "PROVISIONAL and non-gating (blocked_by OI-84): 1 ns, far above the same-scheme round-off estimate and below anything physical (1 ms of UT1 ~ 15 mas). Re-derived when OI-84 closes."
+verified_by = "M7 vector-PR builder agent, 2026-12-13: pre-registered before any EOP code (ADR-0018 Confirmation step 1); the oracle is not yet chosen."
+blocked_by = "OI-84"
