@@ -35,9 +35,9 @@ the two apart means a coverage update cannot quietly edit the contract.
   non-zero, and for those routines the status is part of the unit (see "Status").
 - **Acceptable differences** (a closed list):
   1. *Names and shapes.* The `era` prefix is dropped and names are lower case. Output pointers
-     become return values or structs (`P06e`, `Pfw06`, `Calendar`). ERFA's in-place routines
-     (`eraIr`, `eraRx`, `eraRz`) take the matrix by value and return the result. Statuses
-     that are always 0 are not returned.
+     become return values or structs (`P06e`, `Pfw06`, `Calendar`). `eraIr` becomes a
+     constructor (`ir::<R>()` takes no argument). The in-place `eraRx` and `eraRz` take the
+     matrix by value and return the result. Statuses that are always 0 are not returned.
   2. *Status integer becomes an error value.* A non-zero ERFA status becomes an `ErfaError`
      variant that has a stable `FA-E080x` code. `ErfaError::erfa_status()` returns the ERFA
      integer, so a caller can still branch on the same classes.
@@ -48,14 +48,14 @@ the two apart means a coverage update cannot quietly edit the contract.
      the one that has to match ERFA.
   4. *Platform transcendental functions.* `sin`, `cos`, `atan2` and `sqrt` come from the platform
      or `libm`, as in the C build. A difference of the last ulp, caused only by the maths library
-     and held within the tolerance vectors, is acceptable. In the committed runs the binary64
-     difference is exactly zero (see "Measurement").
+     and held within the tolerance vectors, is acceptable. In the run measured on 2026-12-13,
+     every binary64 compared instant or value showed zero difference, except TT↔TDB (see
+     PORTING.md). That zero is a measurement: the tests enforce the tolerance, not zero.
 - **Unacceptable differences:**
   - any numeric result outside its pre-registered tolerance vector, in either backend;
   - a different error *class* (ERFA status value) for the same input, or a result returned where
     ERFA reports an error, or the reverse;
-  - narrower input acceptance: a two-part date split that ERFA accepts but the port rejects, or
-    a split that changes the instant beyond `ERFA-SPLIT-ORDER-DD-MAX`;
+  - narrower input acceptance: a two-part date split that ERFA accepts but the port rejects;
   - a calendar date (`year`, `month`, `day`) that differs from ERFA by any amount.
 - **Measurement:**
   - *Run-both corpus:* `tests/goldens/erfa-time-pyerfa.csv` (223 epochs) and
@@ -81,10 +81,23 @@ the two apart means a coverage update cannot quietly edit the contract.
 | `jd2cal` fraction of day | `PYERFA-JD2CAL-FD-MAX-DIFF` (the date itself must be equal) | 1e-15 d |
 | `obl06`, `p06e`, `eqec06`/`eceq06` angles | `PYERFA-OBL06-MAX-DIFF`, `PYERFA-P06E-MAX-DIFF`, `PYERFA-EQEC-ECEQ-MAX-DIFF` (`tests/vectors/frames.toml`) | 1e-12 rad |
 | `pmat06`, `ecm06`, ECLIPJ2000 matrix elements | `PYERFA-PMAT06-MAX-DIFF`, `PYERFA-ECM06-MAX-DIFF`, `PYERFA-ECLIPJ2000-MAX-DIFF` | 1e-12 |
-| Split-order invariance (double-double) | `ERFA-SPLIT-ORDER-DD-MAX` | 1e-15 s |
 | `t_erfa_c.c` values | `ERFA-T-*` | ERFA's own `vvd` tolerance for each value |
 
+These are the bounds as the vectors record them. Several are not yet final. The four
+time-scale bounds and all six frames bounds (1e-9 s and 1e-12) are marked **PROVISIONAL** in
+their `tolerance_rationale`. `PYERFA-TT-TAI-MAX-DIFF` is also marked "needs human approval".
+They come from the work-package briefs and were not derived from measurement. The `dtdb`,
+`jd2cal` and split-order bounds are pre-registered round-off bounds.
+
 Changing any of these values is a golden change (AGENTS.md rule 1, `golden-change` label).
+
+## Port invariants (self-consistency, not parity)
+
+These checks compare the port with itself, not with ERFA. They are not evidence of parity.
+
+| Invariant | Vector | Bound |
+|---|---|---|
+| Swapping the parts of a two-part date (and `(JD, 0)` against `(0, JD)`) gives the same instant, in double-double, for the 8 time routines and `dtdb` (`tests/dep009_split_order.rs`) | `ERFA-SPLIT-ORDER-DD-MAX` | 1e-15 s |
 
 ## Status
 
@@ -118,3 +131,7 @@ An agent never chooses outcome 2 or 3 silently.
 
 - 2026-12-13: first written down, recording the contract the existing tests already enforce.
   No test, vector or golden was changed.
+- 2026-12-13: wording corrected after the referee review. The split-order check moves to "Port
+  invariants", the provisional status of the bounds is stated, the zero `f64` differences are
+  described as measured rather than enforced, and `eraIr` is described as a constructor. The
+  contract terms are unchanged.
