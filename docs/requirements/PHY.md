@@ -7,7 +7,7 @@
 
 Evidence labels carried over from the journal: **[P]** read in the primary source, **[C]** computed from [P] constants, **[S]** secondary transcription, **UNVERIFIED** not yet confirmed. See [OPEN-ITEMS.md](OPEN-ITEMS.md) for everything that still has to be checked.
 
-Rungs in the Journal #1 table that have no dedicated requirement yet: N-SELF (0.0050, meaning UNVERIFIED), N-X cross terms (Σ = +0.0127), N-MOON (no primary value), J2-DE440 (0.02792, covered inside PHY-010) and GR-1PN-2B (finite-mass-ratio shift ≈ 7×10⁻⁶ ″/cy, covered by the μ note in PHY-001/PHY-004). N-AST (0.0012) has its own differential rung, PHY-019 (added 2026-10-14 after the red-team review, Journal #9). N-SELF, N-AST and N-X enter PHY-013 as part of the N-SUM total. PHY-020 (conformal gravity, added 2026-11-14) and PHY-021 (the Proper Time (Gill) kernel, added 2026-11-15) are not rungs: they are default-off comparison models outside the ladder (ADR-0016). PHY-022 (three-clock diagnostic, added 2026-11-15) is not a rung either: it is an opt-in clock diagnostic that changes no dynamics.
+Rungs in the Journal #1 table that have no dedicated requirement yet: N-SELF (0.0050, meaning UNVERIFIED), N-X cross terms (Σ = +0.0127), N-MOON (no primary value), J2-DE440 (0.02792, covered inside PHY-010) and GR-1PN-2B (finite-mass-ratio shift ≈ 7×10⁻⁶ ″/cy, covered by the μ note in PHY-001/PHY-004). N-AST (0.0012) has its own differential rung, PHY-019 (added 2026-10-14 after the red-team review, Journal #9). N-SELF, N-AST and N-X enter PHY-013 as part of the N-SUM total. PHY-020 (conformal gravity, added 2026-11-14) and PHY-021 (the Proper Time (Gill) kernel, added 2026-11-15) are not rungs: they are default-off comparison models outside the ladder (ADR-0016). PHY-022 (three-clock diagnostic, added 2026-11-15) is not a rung either: it is an opt-in clock diagnostic that changes no dynamics. PHY-028…PHY-032 (added 2026-12-13 with ADR-0019, proposed) are not rungs: they are the default-off Earth and lunar physics (fields, Earth tides, lunar libration) and the residual report needed for the M5 DE440 reproduction.
 
 ---
 
@@ -1142,4 +1142,267 @@ notes: >-
   crates/ferroastro-forces/tests/solar_gm_rate.rs and
   crates/ferroastro-propagate/tests/data_solar_gm_rate_de440.rs. The vectors
   keep their pre-registered requirement lists (PHY-002, CI-007).
+```
+
+### PHY-028 — DE440 Earth and lunar gravity fields, Earth pole and solar radiation pressure (translational, M5)
+
+```yaml
+id: PHY-028
+title: "DE440 extended-body translational terms for Earth and Moon: Earth zonals J2–J5, lunar field to degree and order 6, Earth pole model, SRP on Earth and Moon; off by default"
+status: draft
+criticality: high
+verification: test
+statement: >-
+  The N-body force model SHALL offer, off by default, the DE440 extended-body
+  translational terms of Park et al. 2021: (a) Earth's zonal harmonics J2…J5,
+  with the time dependence of J2 the DE440 header carries, interacting with
+  the point masses of the Moon, Sun, Mercury, Venus, Mars, Jupiter and Saturn
+  (§3.2, Eqs. 28–29); (b) the lunar gravity field to degree and order 6, in
+  the lunar mantle (principal-axis) frame, interacting with the point masses
+  of Earth, Sun, Mercury, Venus, Mars, Jupiter and Saturn, with the
+  degree-2 coefficients supplied by PHY-030 when it is on; (c) the indirect
+  (reaction) acceleration of every point mass in (a) and (b) (Eq. 29);
+  (d) Earth's pole from the Vondrák et al. 2011 long-term precession, the
+  18.6-yr nutation term and the frame offsets of §2.5 (Eqs. 20–26); (e) solar
+  radiation pressure on Earth and on the Moon (§3.5, Eqs. 40–41). Constants
+  SHALL come from PHY-031. With the option off, every result SHALL be bit for
+  bit the one obtained without it.
+acceptance: >-
+  Bounds pre-registered in tests/vectors/ before the code is run (ADR-0004);
+  numbers to be measured, none set here. (1) For every degree n = 2…5, the
+  zonal acceleration at sampled positions equals an independent closed-form
+  expression to a pre-registered relative bound. (2) The Earth-zonal and
+  lunar-field accelerations at sampled body-frame positions agree with
+  Orekit 13.1.9's spherical-harmonic attraction for the same coefficients
+  (REF-006) within a pre-registered bound. (3) The direct and indirect
+  figure accelerations conserve total linear momentum (Σ GM·a = 0) to a
+  pre-registered multiple of round-off. (4) Earth's pole matches the
+  Vondrák 2011 expressions (paper or the DEP-009 ERFA port) within a
+  pre-registered angle. (5) With the option off, the existing data-tier and
+  ladder digests are byte-identical. (6) The SRP acceleration equals the
+  closed form of Eqs. 40–41.
+source: >-
+  ADR-0019 D1 rows 1–4; Park et al. 2021, AJ 161, 105, §2.5 (Eqs. 20–26),
+  §3.2 (Eqs. 28–29), §3.5 (Eqs. 40–41); Folkner et al. 2014, IPN PR 42-196,
+  §III.B; COVERAGE-MAP gap 4.
+parent: ORG-002
+related: [PHY-029, PHY-030, PHY-031, PHY-032, PHY-014, NUM-008, REF-006, DEP-009]
+notes: >-
+  Scope set by ADR-0019 (proposed). DE430 (Folkner 2014 §III.B) used Earth
+  zonals through degree 4 and bodies through Jupiter; DE440 (Park 2021)
+  uses degree 5 and adds Saturn. The header lists lunar coefficients to
+  degree 9, but those above degree 6 are zero in DE440 and Park 2021 states
+  degree and order 6. Earth tesserals, solar J3/J4 and figure interactions
+  with other bodies are out of scope (ADR-0019 D1). The J2 time dependence
+  uses J2EDOT and J2ET2, whose convention (epoch, unit, form) is INFERRED
+  (ADR-0019 Q4) and never an oracle. The lunar-field orientation needs the
+  mantle Euler angles: from PHY-030 when on, or from the DE440 libration
+  item in the kernel-driven diagnostic only (ADR-0019 D1 stage 1), which is
+  never reported as the reproduction.
+```
+
+### PHY-029 — Earth tides acting on the Moon, with time delays (M5)
+
+```yaml
+id: PHY-029
+title: "Acceleration of the Moon from tides raised on Earth by the Sun and the Moon, DE440 time-delay model; off by default"
+status: draft
+criticality: high
+verification: test
+statement: >-
+  The N-body force model SHALL offer, off by default, the DE440 acceleration
+  of the Moon from tides raised on Earth by the Sun and by the Moon (Park et
+  al. 2021 §3.3, Eqs. 35–36), with the degree-2 Love numbers k20,E, k21,E,
+  k22,E, the orbital time lags τ′j (j = 0, 1, 2) and the rotational time
+  lags τj (j = 1, 2; τ0 = 0), applied to the geocentric Moon with the
+  (mE + mM)/mE factor so that it does not move the Earth–Moon barycentre.
+  The lagged geometry SHALL be computed as ADR-0019 D3 decides (Taylor
+  expansion about the current epoch, negative lags included). With the option
+  off, every result SHALL be bit for bit the one obtained without it.
+acceptance: >-
+  Bounds pre-registered before the measured run; numbers to be measured.
+  (1) With all lags zero, the tidal acceleration equals the gradient of the
+  static degree-2 tidal potential to a pre-registered bound. An isolated
+  Earth–Moon run with this term conserves energy and total angular momentum
+  to a pre-registered bound. (2) With DE440 lags, the secular transfer has
+  the sign of lunar recession (da/dt > 0). (3) The Taylor-expanded lagged
+  geometry agrees with a two-pass reference (exact lagged states from stored
+  dense output) within a pre-registered fraction of the lag effect
+  (ADR-0019 D3). (4) The Earth–Moon barycentre's acceleration is unchanged by
+  the term to round-off. (5) Option off: byte-identical digests.
+  (6) Conditional on ADR-0019 Q5: run with the DE430 header constants, the
+  measured tidal acceleration in lunar mean longitude and the recession rate
+  are reported against Folkner et al. 2014 p. 15 (−25.82 ± 0.03 ″/cy²,
+  38.08 ± 0.04 mm/yr), with a tolerance pre-registered from Folkner's stated
+  conversion uncertainty (up to 0.5 %) and the extraction method.
+source: >-
+  ADR-0019 D1 row 5 and D3; Park et al. 2021 §3.3 (Eqs. 35–36); Folkner et
+  al. 2014 §III.C and Table 10; Williams & Boggs 2020, JPL IOM 335N-20-01 §4
+  (five terrestrial tidal time delays).
+parent: ORG-002
+related: [PHY-028, PHY-030, PHY-031, PHY-032, NUM-008]
+notes: >-
+  The DE440 header names map to symbols by INFERENCE (ADR-0019 D4): TAUE0…2 →
+  τ′0…2 (orbital, days), TAUER1/2 → τ1/2 (rotational, days), K2E0…2 →
+  k20…22,E, from the identity of DE430 header values with Folkner 2014
+  Table 10, except TAUE1 (ADR-0019 Q2). Earth's rotation rate in Eq. 35 is
+  not given numerically by the sources (Q3); the rotational-lag part is not
+  asserted until that is resolved. Park 2021 gives no DE440 value for the
+  tidal acceleration; Folkner's DE430 values apply only to a run with DE430
+  constants, and they are a model property, not an observation.
+```
+
+### PHY-030 — Integrated lunar mantle and core orientation with figure torques and lunar tides (M5)
+
+```yaml
+id: PHY-030
+title: "Lunar libration: mantle and core Euler angles and angular velocities integrated with the orbits, DE440 torque and distortion model; off by default"
+status: draft
+criticality: high
+verification: test
+statement: >-
+  The propagator SHALL offer, off by default, the DE440 lunar rotation model
+  of Park et al. 2021 §2.4 and §4. Its parts: (a) the mantle Euler angles
+  (φm, θm, ψm) and the core Euler angles (φc, θc, ψc), integrated as
+  second-order variables in the same system as the orbits (ADR-0019 D2),
+  with the angular velocities from Eqs. 12–18; (b) the mantle and core
+  angular-velocity equations of §4.1, including geodetic precession;
+  (c) torques from the lunar figure on the point masses of Earth, Sun,
+  Mercury, Venus, Mars, Jupiter and Saturn (Eq. 56), from the lunar figure
+  on Earth's J2 (Eq. 57), and between core and mantle (Eq. 58); (d) the
+  undistorted inertia from β_L, γ_L and the undistorted J2,M, and the core
+  inertia from α_c and f_c (§4.2); (e) the mantle inertia distorted by Earth
+  and by spin, with Love number k2,M and lag τm (Eqs. 54–55); and (f) the
+  resulting time-varying lunar degree-2 coefficients (Eqs. 30–34), supplied
+  to PHY-028's lunar field. Initial angles and angular velocities SHALL come
+  from header.440 (PHY-031). With the option off, every result SHALL be bit
+  for bit the one obtained without it.
+acceptance: >-
+  Bounds pre-registered before the measured run; numbers to be measured.
+  (1) Euler-angle ↔ rotation-matrix ↔ angular-velocity round trips (Eqs.
+  8–18) hold to a pre-registered multiple of round-off. (2) A torque-free
+  axisymmetric rigid Moon (core and distortion off) precesses at the
+  closed-form free-precession rate. (3) An isolated Earth–Moon system with
+  all lags, core–mantle friction and geodetic precession off conserves
+  total angular momentum (orbital + mantle + core) and energy to
+  pre-registered bounds. (4) Orientation-only diagnostic: with the orbits
+  taken from de440.bsp, the integrated angles agree with the DE440
+  libration item within a pre-registered bound over a pre-registered span.
+  (5) The lagged geometry passes the two-pass check of ADR-0019 D3. (6) In
+  ephemeris mode, the mixed and all-double-double runs differ in the
+  libration angles by less than a pre-registered bound over a
+  pre-registered span (ADR-0019 D6). (7) Option off: byte-identical
+  digests.
+source: >-
+  ADR-0019 D1 rows 6–8, D2, D3; Park et al. 2021 §2.4 (Eqs. 8–18), §3.2
+  (Eqs. 30–34), §4 (Eqs. 42–58); Folkner et al. 2014 §IV and Tables 7 and
+  11.
+parent: ORG-002
+related: [PHY-028, PHY-029, PHY-031, PHY-032, NUM-002, NUM-007, CI-010]
+notes: >-
+  Lunar tides (the tides raised on the Moon by Earth) enter the dynamics
+  through clauses (e) and (f): DE440 has no separate lunar-tide force. The
+  angle form is singular at sin θ = 0; θm and θc stay far from it, and a
+  guard with an FA-E code refuses the state below a threshold set with the
+  code. Open (ADR-0019): the value or definition of the lunar mean motion n
+  in Eq. 54 (Q3); whether the header's C21M, S21M, S22M and C22M enter, or
+  only the tensor-derived degree-2 values (Q4); PSIDOT (Q4); the empirical
+  LLR libration terms (Q6, out of scope unless shown in DE440). DE440
+  includes core–mantle damping (KVC); DE441 omits it and is out of scope.
+```
+
+### PHY-031 — Provenance of the Earth and lunar model constants
+
+```yaml
+id: PHY-031
+title: "Every Earth and lunar model constant read from header.440 or a cited paper, with symbol, unit and provenance; inferred mappings labelled"
+status: draft
+criticality: high
+verification: test
+statement: >-
+  Every constant used by PHY-028, PHY-029 and PHY-030 that header.440
+  GROUP 1041 holds SHALL be read at run time from the SHA-256-pinned header
+  (REF-002). Its name, symbol, unit, citation and unit basis SHALL be
+  catalogued, without a value, in
+  crates/ferroastro-constants/data/de440-metadata.toml. A mapping from header
+  name to symbol or unit that no source states SHALL be marked inferred
+  there and in every doc comment and report that names it. Constants not in
+  the header SHALL come from a cited paper (page and equation) via a
+  tests/vectors/ entry with provenance. A value no source gives SHALL NOT be
+  supplied by hand: the term that needs it is refused with an FA-E code
+  until it is resolved.
+acceptance: >-
+  (1) The metadata-consistency test covers every header name the model reads
+  (at least PHI…PSIC, RE, J2E…J5E, J2EDOT, J2ET2, K2E0…K2E2, TAUE0…TAUE2,
+  TAUER1, TAUER2, ROTEX, ROTEY, DROTEX, DROTEY, AM, K2M, TAUM, LBET, LGAM,
+  IFAC, COBLAT, KVC, J2M and the lunar C/S coefficients to degree 6) and
+  fails when the model reads a name without metadata. (2) No header value is
+  committed (scan, as for REF-002). (3) Entries whose basis is the DE430
+  value identity with Folkner 2014 Tables 7, 10 and 11 carry inferred = true
+  and cite the open question until the maintainer accepts the mapping.
+  (4) Constructing a term that needs an unresolved value (ADR-0019 Q3) fails
+  with its FA-E code.
+source: >-
+  ADR-0019 D4; REF-002; #22 (no committed header values); Folkner et al.
+  2014 Tables 7, 10, 11 (pp. 49–51); Park et al. 2021 §§2.5, 3.5;
+  Williams & Boggs 2020, JPL IOM 335N-20-01.
+parent: PHY-002
+related: [REF-002, PHY-002, PHY-018, PHY-023, PHY-028, PHY-029, PHY-030]
+notes: >-
+  Evidence for the inferred mapping (ADR-0019 D4): the DE430 header
+  (header.430_229, sha256 6dbc92bf…5d4f4ac8, a research copy, not a pinned
+  product) equals Folkner 2014's printed values for the lunar angles and
+  rates, the Earth Love numbers and lags, the frame offsets and rates, and
+  the lunar parameters β_L, γ_L, k2,M, τM, α_c, f_c and k_v/C_T. The
+  exception is TAUE1, which differs from Table 10's τ′1 by a factor of 10
+  (Q2). J2ET2 is absent from DE430; Williams & Boggs 2020 §1 calls it "a t2
+  term to the Earth's J2", without epoch or unit (Q4). Like GMSDOT (OI-04),
+  inferred conventions are never test oracles (PHY-018).
+```
+
+### PHY-032 — Published DE440 lunar and Earth reproduction residuals with component ablation (M5)
+
+```yaml
+id: PHY-032
+title: "M5 report: geocentric Moon, Earth and libration residuals against DE440 over 1550–2650, with a per-component ablation, from header initial conditions"
+status: draft
+criticality: high
+verification: test
+statement: >-
+  The CI-007 reproduction report SHALL include, for a run from header.440
+  initial conditions with PHY-028, PHY-029 and PHY-030 on: the geocentric
+  Moon's position residuals against de440.bsp (radial, along-track, normal;
+  maximum and RMS); Earth's and the Earth–Moon barycentre's barycentric
+  residuals; and the lunar libration-angle residuals against the DE440
+  libration item (as angles and as displacement at the lunar reference
+  radius); over 1550–2650. It SHALL also include an ablation table in which
+  each in-scope component of ADR-0019 D1 is switched off in turn. No DE440
+  output SHALL enter the dynamics of the reported run.
+acceptance: >-
+  (1) The libration reader reproduces testpo.440's libration points within
+  testeph's threshold (|Δ| < 1e-13), and, conditional on ADR-0019 Q8, the
+  NAIF lunar binary PCK as read by jplephem 2.24. (2) Short-span runs
+  (10 and 100 Julian years from JDEPOC) assert regression bounds that are
+  pre-registered in tests/vectors/ before the full-span run. (3) The
+  full-span report with the ablation table is published as CI-007's
+  release asset. Its numbers are reported, not asserted, because M5's exit
+  criterion and CI-007 set no residual threshold. (4) A run configuration
+  that reads DE440 output into the dynamics is refused or labelled
+  "kernel-driven diagnostic" in every output.
+source: >-
+  ADR-0019 (success measure and residual budget); ROADMAP M5 exit criterion
+  ("Residuals vs de440.bsp over 1550–2650 published"); MISSION rung 9;
+  CI-007; REF-001; REF-004.
+parent: ORG-002
+related: [CI-007, CI-010, REF-001, REF-004, PHY-023, PHY-028, PHY-029, PHY-030, NUM-024]
+notes: >-
+  No accuracy target is claimed. ADR-0019 "Risks and the residual budget"
+  records what the sources allow: DE440 and DE441 Moon differ by ~10 m at
+  100 yr, growing quadratically (JPL planets README 2020-12-21), so small
+  model differences grow toward the span ends. A derived order-of-magnitude
+  estimate is several km at the Moon for a 0.5 % tide difference at 2650,
+  and the Earth inherits about 1/82 of a geocentric-Moon error. The planets'
+  own open residuals (#42: Mars, Saturn; OI-24) are reported separately.
+  Whether this requirement is on M5's key list is ADR-0019 Q1. The wall-time
+  comparison (NUM-024) states which force model was timed.
 ```
