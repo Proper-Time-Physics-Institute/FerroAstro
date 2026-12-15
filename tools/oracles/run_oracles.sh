@@ -58,7 +58,7 @@ build() {
   cp tools/oracles/*.py "$ctx/oracles/"
   if [[ "$tool" == erfa ]]; then
     mkdir -p "$ctx/goldens"
-    cp tools/goldens/erfa_time.py tools/goldens/erfa_frames.py "$ctx/goldens/"
+    cp tools/goldens/erfa_time.py tools/goldens/erfa_frames.py tools/goldens/erfa_earth.py "$ctx/goldens/"
   fi
   # Red-team L4: nothing built by FerroAstro may enter the context.
   if find "$ctx" \( -name '*.whl' -o -name '*.so' -o -name '*.rlib' -o -name 'Cargo.toml' \
