@@ -2,10 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 # Earth-orientation bounds for M7 (ADR-0018 Confirmation step 1; PHY-024..PHY-027), pre-registered
 # before any port or EOP code. This file holds the self-consistency, round-trip and EOP bounds,
-# which are analytic round-off budgets. The pyerfa parity bounds (PYERFA-*-MAX-DIFF) cite the
-# golden tests/goldens/erfa-earth-pyerfa.csv; under TST-004 a computed-reference vector may not
-# name a generator commit of its own PR, so they follow in the PR that adds that golden, after
-# tools/goldens/erfa_earth.py has landed. Every bound here is PROVISIONAL until a maintainer
+# which are analytic round-off budgets, and the pyerfa parity bounds (PYERFA-*-MAX-DIFF) against
+# tests/goldens/erfa-earth-pyerfa.csv and erfa-ut1-pyerfa.csv. The parity rows were added in the
+# PR after the one that landed tools/goldens/erfa_earth.py (TST-004). Every bound here is PROVISIONAL until a maintainer
 # approves it (ADR-0018). To be checked by the port and EOP PRs (no test exists yet).
 # Schema: ADR-0004.
 schema_version = 1
@@ -122,3 +121,258 @@ tolerance = { abs = 1e-9 }
 tolerance_rationale = "PROVISIONAL and non-gating (blocked_by OI-84): 1 ns, far above the same-scheme round-off estimate and below anything physical (1 ms of UT1 ~ 15 mas). Re-derived when OI-84 closes."
 verified_by = "M7 vector-PR builder agent, 2026-12-13: pre-registered before any EOP code (ADR-0018 Confirmation step 1); the oracle is not yet chosen."
 blocked_by = "OI-84"
+
+[[vector]]
+id = "PYERFA-NUT06A-MAX-DIFF"
+requirement = ["PHY-024", "REF-009", "DEP-009"]
+quantity = "largest |FerroAstro nut06a - pyerfa nut06a| over dpsi and deps over every row of the golden, f64 and double-double"
+value = 0.0
+unit = "rad"
+kind = "computed-reference"
+source = "tests/goldens/erfa-earth-pyerfa.csv, columns nut06a_dpsi, nut06a_deps; 103 rows: TT epochs 1800-2200 every 4 years plus J2000.0 and MJD 53736.0 (the t_erfa_c date), with synthetic UT1, xp, yp, dX, dY chosen by the generator (no IERS data)."
+citation = "pyerfa 2.0.1.5 (ERFA 2.0.1, SOFA 20231011; BSD-3-Clause), REF-009; IAU 2006/2000A models as documented in IERS Conventions (2010), IERS TN 36, chapter 5 (documentation only)"
+retrieved = "2026-12-13"
+generated_by = "tools/goldens/erfa_earth.py@b12735ff5e6f220d244ab6c20be059845091e8df"
+engine = { name = "pyerfa", version = "2.0.1.5 (ERFA 2.0.1, SOFA 20231011), numpy 2.5.4, CPython 3.12.3 x86_64; data rows byte-identical to the ci/oracles/erfa image (CPython 3.12.15)", settings = "two-part TT dates (0 h JD, fraction of day); UT1 = TT - synthetic (30..90 s); synthetic EOP per row (tools/goldens/erfa_earth.py synthetic_eop)" }
+tolerance = { abs = 1e-13 }
+tolerance_rationale = "PROVISIONAL (ADR-0018). ERFA's own acceptance tolerance for nut06a in t_erfa_c.c (dval 1e-13 for dpsi and deps; ERFA-T-NUT06A-*). Same algorithm and operation order at R = f64, so the expected residual is binary64 round-off, orders of magnitude below; in double-double the comparison is against f64 ERFA, so the residual is ERFA's own round-off. The test reports rows, comparisons and maxima per quantity and backend; tightening after measurement is a golden-change."
+verified_by = "M7 vector-PR builder agent, 2026-12-13: pre-registered with the golden, before any port code exists (ADR-0018 Confirmation step 1); no FerroAstro measurement exists."
+notes = "golden table sha256 22fc24fd9c84e759572b1d3ee3088cb0e216a742d5de2a92f883256f0228ba07"
+
+[[vector]]
+id = "PYERFA-XYS06A-MAX-DIFF"
+requirement = ["PHY-024", "REF-009", "DEP-009"]
+quantity = "largest |FerroAstro xys06a - pyerfa xys06a| over the CIP coordinates X and Y over every row of the golden, f64 and double-double"
+value = 0.0
+unit = "rad"
+kind = "computed-reference"
+source = "tests/goldens/erfa-earth-pyerfa.csv, columns xys06a_x, xys06a_y; 103 rows: TT epochs 1800-2200 every 4 years plus J2000.0 and MJD 53736.0 (the t_erfa_c date), with synthetic UT1, xp, yp, dX, dY chosen by the generator (no IERS data)."
+citation = "pyerfa 2.0.1.5 (ERFA 2.0.1, SOFA 20231011; BSD-3-Clause), REF-009; IAU 2006/2000A models as documented in IERS Conventions (2010), IERS TN 36, chapter 5 (documentation only)"
+retrieved = "2026-12-13"
+generated_by = "tools/goldens/erfa_earth.py@b12735ff5e6f220d244ab6c20be059845091e8df"
+engine = { name = "pyerfa", version = "2.0.1.5 (ERFA 2.0.1, SOFA 20231011), numpy 2.5.4, CPython 3.12.3 x86_64; data rows byte-identical to the ci/oracles/erfa image (CPython 3.12.15)", settings = "two-part TT dates (0 h JD, fraction of day); UT1 = TT - synthetic (30..90 s); synthetic EOP per row (tools/goldens/erfa_earth.py synthetic_eop)" }
+tolerance = { abs = 1e-14 }
+tolerance_rationale = "PROVISIONAL (ADR-0018). ERFA's own acceptance tolerance for xys06a in t_erfa_c.c, the larger of X (1e-14) and Y (1e-15) (ERFA-T-XYS06A-X/Y). The CIO locator s has its own row, PYERFA-XYS06A-S-MAX-DIFF, because its dval is four orders smaller. Same algorithm and operation order at R = f64, so the expected residual is binary64 round-off, orders of magnitude below; in double-double the comparison is against f64 ERFA, so the residual is ERFA's own round-off. The test reports rows, comparisons and maxima per quantity and backend; tightening after measurement is a golden-change."
+verified_by = "M7 vector-PR builder agent, 2026-12-13: pre-registered with the golden, before any port code exists (ADR-0018 Confirmation step 1); no FerroAstro measurement exists."
+notes = "golden table sha256 22fc24fd9c84e759572b1d3ee3088cb0e216a742d5de2a92f883256f0228ba07"
+
+[[vector]]
+id = "PYERFA-XYS06A-S-MAX-DIFF"
+requirement = ["PHY-024", "REF-009", "DEP-009"]
+quantity = "largest |FerroAstro xys06a s - pyerfa xys06a s| (CIO locator) over every row of the golden, f64 and double-double"
+value = 0.0
+unit = "rad"
+kind = "computed-reference"
+source = "tests/goldens/erfa-earth-pyerfa.csv, columns xys06a_s; 103 rows: TT epochs 1800-2200 every 4 years plus J2000.0 and MJD 53736.0 (the t_erfa_c date), with synthetic UT1, xp, yp, dX, dY chosen by the generator (no IERS data)."
+citation = "pyerfa 2.0.1.5 (ERFA 2.0.1, SOFA 20231011; BSD-3-Clause), REF-009; IAU 2006/2000A models as documented in IERS Conventions (2010), IERS TN 36, chapter 5 (documentation only)"
+retrieved = "2026-12-13"
+generated_by = "tools/goldens/erfa_earth.py@b12735ff5e6f220d244ab6c20be059845091e8df"
+engine = { name = "pyerfa", version = "2.0.1.5 (ERFA 2.0.1, SOFA 20231011), numpy 2.5.4, CPython 3.12.3 x86_64; data rows byte-identical to the ci/oracles/erfa image (CPython 3.12.15)", settings = "two-part TT dates (0 h JD, fraction of day); UT1 = TT - synthetic (30..90 s); synthetic EOP per row (tools/goldens/erfa_earth.py synthetic_eop)" }
+tolerance = { abs = 1e-18 }
+tolerance_rationale = "PROVISIONAL (ADR-0018). ERFA's own acceptance tolerance for s in t_xys06a (dval 1e-18; ERFA-T-XYS06A-S). Split from PYERFA-XYS06A-MAX-DIFF (a single row would allow s, ~1e-8 rad, an error of 1e-14). Same algorithm and operation order at R = f64, so the expected residual is binary64 round-off, orders of magnitude below; in double-double the comparison is against f64 ERFA, so the residual is ERFA's own round-off. The test reports rows, comparisons and maxima per quantity and backend; tightening after measurement is a golden-change."
+verified_by = "M7 vector-PR builder agent, 2026-12-13: pre-registered with the golden, before any port code exists (ADR-0018 Confirmation step 1); no FerroAstro measurement exists."
+notes = "golden table sha256 22fc24fd9c84e759572b1d3ee3088cb0e216a742d5de2a92f883256f0228ba07"
+
+[[vector]]
+id = "PYERFA-C2I06A-MAX-DIFF"
+requirement = ["PHY-024", "REF-009", "DEP-009"]
+quantity = "largest element |FerroAstro c2i06a - pyerfa c2i06a| (GCRS to CIRS matrix) over every row of the golden, f64 and double-double"
+value = 0.0
+unit = "1"
+kind = "computed-reference"
+source = "tests/goldens/erfa-earth-pyerfa.csv, columns c2i06a_11..33; 103 rows: TT epochs 1800-2200 every 4 years plus J2000.0 and MJD 53736.0 (the t_erfa_c date), with synthetic UT1, xp, yp, dX, dY chosen by the generator (no IERS data)."
+citation = "pyerfa 2.0.1.5 (ERFA 2.0.1, SOFA 20231011; BSD-3-Clause), REF-009; IAU 2006/2000A models as documented in IERS Conventions (2010), IERS TN 36, chapter 5 (documentation only)"
+retrieved = "2026-12-13"
+generated_by = "tools/goldens/erfa_earth.py@b12735ff5e6f220d244ab6c20be059845091e8df"
+engine = { name = "pyerfa", version = "2.0.1.5 (ERFA 2.0.1, SOFA 20231011), numpy 2.5.4, CPython 3.12.3 x86_64; data rows byte-identical to the ci/oracles/erfa image (CPython 3.12.15)", settings = "two-part TT dates (0 h JD, fraction of day); UT1 = TT - synthetic (30..90 s); synthetic EOP per row (tools/goldens/erfa_earth.py synthetic_eop)" }
+tolerance = { abs = 1e-12 }
+tolerance_rationale = "PROVISIONAL (ADR-0018). ERFA's own per-element acceptance tolerance for c2i06a in t_erfa_c.c (dval 1e-12; ERFA-T-C2I06A-*), the same per-element bound as the WP9 precession matrices (PYERFA-PMAT06-MAX-DIFF). Same algorithm and operation order at R = f64, so the expected residual is binary64 round-off, orders of magnitude below; in double-double the comparison is against f64 ERFA, so the residual is ERFA's own round-off. The test reports rows, comparisons and maxima per quantity and backend; tightening after measurement is a golden-change."
+verified_by = "M7 vector-PR builder agent, 2026-12-13: pre-registered with the golden, before any port code exists (ADR-0018 Confirmation step 1); no FerroAstro measurement exists."
+notes = "golden table sha256 22fc24fd9c84e759572b1d3ee3088cb0e216a742d5de2a92f883256f0228ba07"
+
+[[vector]]
+id = "PYERFA-PNM06A-MAX-DIFF"
+requirement = ["PHY-024", "REF-009", "DEP-009"]
+quantity = "largest element |FerroAstro pnm06a - pyerfa pnm06a| (bias-precession-nutation matrix) over every row of the golden, f64 and double-double"
+value = 0.0
+unit = "1"
+kind = "computed-reference"
+source = "tests/goldens/erfa-earth-pyerfa.csv, columns pnm06a_11..33; 103 rows: TT epochs 1800-2200 every 4 years plus J2000.0 and MJD 53736.0 (the t_erfa_c date), with synthetic UT1, xp, yp, dX, dY chosen by the generator (no IERS data)."
+citation = "pyerfa 2.0.1.5 (ERFA 2.0.1, SOFA 20231011; BSD-3-Clause), REF-009; IAU 2006/2000A models as documented in IERS Conventions (2010), IERS TN 36, chapter 5 (documentation only)"
+retrieved = "2026-12-13"
+generated_by = "tools/goldens/erfa_earth.py@b12735ff5e6f220d244ab6c20be059845091e8df"
+engine = { name = "pyerfa", version = "2.0.1.5 (ERFA 2.0.1, SOFA 20231011), numpy 2.5.4, CPython 3.12.3 x86_64; data rows byte-identical to the ci/oracles/erfa image (CPython 3.12.15)", settings = "two-part TT dates (0 h JD, fraction of day); UT1 = TT - synthetic (30..90 s); synthetic EOP per row (tools/goldens/erfa_earth.py synthetic_eop)" }
+tolerance = { abs = 1e-12 }
+tolerance_rationale = "PROVISIONAL (ADR-0018). ERFA's own acceptance tolerance for pnm06a in t_erfa_c.c, the largest dval among its elements (1e-12; others 1e-14; ERFA-T-PNM06A-*). Same algorithm and operation order at R = f64, so the expected residual is binary64 round-off, orders of magnitude below; in double-double the comparison is against f64 ERFA, so the residual is ERFA's own round-off. The test reports rows, comparisons and maxima per quantity and backend; tightening after measurement is a golden-change."
+verified_by = "M7 vector-PR builder agent, 2026-12-13: pre-registered with the golden, before any port code exists (ADR-0018 Confirmation step 1); no FerroAstro measurement exists."
+notes = "golden table sha256 22fc24fd9c84e759572b1d3ee3088cb0e216a742d5de2a92f883256f0228ba07"
+
+[[vector]]
+id = "PYERFA-EO06A-MAX-DIFF"
+requirement = ["PHY-024", "REF-009", "DEP-009"]
+quantity = "largest |FerroAstro eo06a - pyerfa eo06a| (equation of the origins) over every row of the golden, f64 and double-double"
+value = 0.0
+unit = "rad"
+kind = "computed-reference"
+source = "tests/goldens/erfa-earth-pyerfa.csv, columns eo06a; 103 rows: TT epochs 1800-2200 every 4 years plus J2000.0 and MJD 53736.0 (the t_erfa_c date), with synthetic UT1, xp, yp, dX, dY chosen by the generator (no IERS data)."
+citation = "pyerfa 2.0.1.5 (ERFA 2.0.1, SOFA 20231011; BSD-3-Clause), REF-009; IAU 2006/2000A models as documented in IERS Conventions (2010), IERS TN 36, chapter 5 (documentation only)"
+retrieved = "2026-12-13"
+generated_by = "tools/goldens/erfa_earth.py@b12735ff5e6f220d244ab6c20be059845091e8df"
+engine = { name = "pyerfa", version = "2.0.1.5 (ERFA 2.0.1, SOFA 20231011), numpy 2.5.4, CPython 3.12.3 x86_64; data rows byte-identical to the ci/oracles/erfa image (CPython 3.12.15)", settings = "two-part TT dates (0 h JD, fraction of day); UT1 = TT - synthetic (30..90 s); synthetic EOP per row (tools/goldens/erfa_earth.py synthetic_eop)" }
+tolerance = { abs = 1e-15 }
+tolerance_rationale = "PROVISIONAL (ADR-0018). ERFA's own acceptance tolerance for eo06a in t_erfa_c.c (dval 1e-15; ERFA-T-EO06A-VALUE). Same algorithm and operation order at R = f64, so the expected residual is binary64 round-off, orders of magnitude below; in double-double the comparison is against f64 ERFA, so the residual is ERFA's own round-off. The test reports rows, comparisons and maxima per quantity and backend; tightening after measurement is a golden-change."
+verified_by = "M7 vector-PR builder agent, 2026-12-13: pre-registered with the golden, before any port code exists (ADR-0018 Confirmation step 1); no FerroAstro measurement exists."
+notes = "golden table sha256 22fc24fd9c84e759572b1d3ee3088cb0e216a742d5de2a92f883256f0228ba07"
+
+[[vector]]
+id = "PYERFA-ERA00-MAX-DIFF"
+requirement = ["PHY-025", "REF-009", "DEP-009"]
+quantity = "largest |FerroAstro era00 - pyerfa era00| at the golden's UT1 dates over every row of the golden, f64 and double-double"
+value = 0.0
+unit = "rad"
+kind = "computed-reference"
+source = "tests/goldens/erfa-earth-pyerfa.csv, columns era00 (inputs ut1_1, ut1_2); 103 rows: TT epochs 1800-2200 every 4 years plus J2000.0 and MJD 53736.0 (the t_erfa_c date), with synthetic UT1, xp, yp, dX, dY chosen by the generator (no IERS data)."
+citation = "pyerfa 2.0.1.5 (ERFA 2.0.1, SOFA 20231011; BSD-3-Clause), REF-009; IAU 2006/2000A models as documented in IERS Conventions (2010), IERS TN 36, chapter 5 (documentation only)"
+retrieved = "2026-12-13"
+generated_by = "tools/goldens/erfa_earth.py@b12735ff5e6f220d244ab6c20be059845091e8df"
+engine = { name = "pyerfa", version = "2.0.1.5 (ERFA 2.0.1, SOFA 20231011), numpy 2.5.4, CPython 3.12.3 x86_64; data rows byte-identical to the ci/oracles/erfa image (CPython 3.12.15)", settings = "two-part TT dates (0 h JD, fraction of day); UT1 = TT - synthetic (30..90 s); synthetic EOP per row (tools/goldens/erfa_earth.py synthetic_eop)" }
+tolerance = { abs = 1e-12 }
+tolerance_rationale = "PROVISIONAL (ADR-0018). ERFA's own acceptance tolerance for era00 in t_erfa_c.c (dval 1e-12; ERFA-T-ERA00-VALUE). Angles are compared modulo 2 pi. Same algorithm and operation order at R = f64, so the expected residual is binary64 round-off, orders of magnitude below; in double-double the comparison is against f64 ERFA, so the residual is ERFA's own round-off. The test reports rows, comparisons and maxima per quantity and backend; tightening after measurement is a golden-change."
+verified_by = "M7 vector-PR builder agent, 2026-12-13: pre-registered with the golden, before any port code exists (ADR-0018 Confirmation step 1); no FerroAstro measurement exists."
+notes = "golden table sha256 22fc24fd9c84e759572b1d3ee3088cb0e216a742d5de2a92f883256f0228ba07"
+
+[[vector]]
+id = "PYERFA-GMST06-MAX-DIFF"
+requirement = ["PHY-025", "REF-009", "DEP-009"]
+quantity = "largest |FerroAstro gmst06 - pyerfa gmst06| at the golden's UT1 and TT dates over every row of the golden, f64 and double-double"
+value = 0.0
+unit = "rad"
+kind = "computed-reference"
+source = "tests/goldens/erfa-earth-pyerfa.csv, columns gmst06 (inputs ut1_1, ut1_2, tt1, tt2); 103 rows: TT epochs 1800-2200 every 4 years plus J2000.0 and MJD 53736.0 (the t_erfa_c date), with synthetic UT1, xp, yp, dX, dY chosen by the generator (no IERS data)."
+citation = "pyerfa 2.0.1.5 (ERFA 2.0.1, SOFA 20231011; BSD-3-Clause), REF-009; IAU 2006/2000A models as documented in IERS Conventions (2010), IERS TN 36, chapter 5 (documentation only)"
+retrieved = "2026-12-13"
+generated_by = "tools/goldens/erfa_earth.py@b12735ff5e6f220d244ab6c20be059845091e8df"
+engine = { name = "pyerfa", version = "2.0.1.5 (ERFA 2.0.1, SOFA 20231011), numpy 2.5.4, CPython 3.12.3 x86_64; data rows byte-identical to the ci/oracles/erfa image (CPython 3.12.15)", settings = "two-part TT dates (0 h JD, fraction of day); UT1 = TT - synthetic (30..90 s); synthetic EOP per row (tools/goldens/erfa_earth.py synthetic_eop)" }
+tolerance = { abs = 1e-12 }
+tolerance_rationale = "PROVISIONAL (ADR-0018). ERFA's own acceptance tolerance for gmst06 in t_erfa_c.c (dval 1e-12; ERFA-T-GMST06-VALUE). Angles are compared modulo 2 pi. Same algorithm and operation order at R = f64, so the expected residual is binary64 round-off, orders of magnitude below; in double-double the comparison is against f64 ERFA, so the residual is ERFA's own round-off. The test reports rows, comparisons and maxima per quantity and backend; tightening after measurement is a golden-change."
+verified_by = "M7 vector-PR builder agent, 2026-12-13: pre-registered with the golden, before any port code exists (ADR-0018 Confirmation step 1); no FerroAstro measurement exists."
+notes = "golden table sha256 22fc24fd9c84e759572b1d3ee3088cb0e216a742d5de2a92f883256f0228ba07"
+
+[[vector]]
+id = "PYERFA-GST06A-MAX-DIFF"
+requirement = ["PHY-025", "REF-009", "DEP-009"]
+quantity = "largest |FerroAstro gst06a - pyerfa gst06a| at the golden's UT1 and TT dates over every row of the golden, f64 and double-double"
+value = 0.0
+unit = "rad"
+kind = "computed-reference"
+source = "tests/goldens/erfa-earth-pyerfa.csv, columns gst06a (inputs ut1_1, ut1_2, tt1, tt2); 103 rows: TT epochs 1800-2200 every 4 years plus J2000.0 and MJD 53736.0 (the t_erfa_c date), with synthetic UT1, xp, yp, dX, dY chosen by the generator (no IERS data)."
+citation = "pyerfa 2.0.1.5 (ERFA 2.0.1, SOFA 20231011; BSD-3-Clause), REF-009; IAU 2006/2000A models as documented in IERS Conventions (2010), IERS TN 36, chapter 5 (documentation only)"
+retrieved = "2026-12-13"
+generated_by = "tools/goldens/erfa_earth.py@b12735ff5e6f220d244ab6c20be059845091e8df"
+engine = { name = "pyerfa", version = "2.0.1.5 (ERFA 2.0.1, SOFA 20231011), numpy 2.5.4, CPython 3.12.3 x86_64; data rows byte-identical to the ci/oracles/erfa image (CPython 3.12.15)", settings = "two-part TT dates (0 h JD, fraction of day); UT1 = TT - synthetic (30..90 s); synthetic EOP per row (tools/goldens/erfa_earth.py synthetic_eop)" }
+tolerance = { abs = 1e-12 }
+tolerance_rationale = "PROVISIONAL (ADR-0018). ERFA's own acceptance tolerance for gst06a in t_erfa_c.c (dval 1e-12; ERFA-T-GST06A-VALUE). Angles are compared modulo 2 pi. Same algorithm and operation order at R = f64, so the expected residual is binary64 round-off, orders of magnitude below; in double-double the comparison is against f64 ERFA, so the residual is ERFA's own round-off. The test reports rows, comparisons and maxima per quantity and backend; tightening after measurement is a golden-change."
+verified_by = "M7 vector-PR builder agent, 2026-12-13: pre-registered with the golden, before any port code exists (ADR-0018 Confirmation step 1); no FerroAstro measurement exists."
+notes = "golden table sha256 22fc24fd9c84e759572b1d3ee3088cb0e216a742d5de2a92f883256f0228ba07"
+
+[[vector]]
+id = "PYERFA-EE06A-MAX-DIFF"
+requirement = ["PHY-025", "REF-009", "DEP-009"]
+quantity = "largest |FerroAstro ee06a - pyerfa ee06a| (equation of the equinoxes) over every row of the golden, f64 and double-double"
+value = 0.0
+unit = "rad"
+kind = "computed-reference"
+source = "tests/goldens/erfa-earth-pyerfa.csv, columns ee06a; 103 rows: TT epochs 1800-2200 every 4 years plus J2000.0 and MJD 53736.0 (the t_erfa_c date), with synthetic UT1, xp, yp, dX, dY chosen by the generator (no IERS data)."
+citation = "pyerfa 2.0.1.5 (ERFA 2.0.1, SOFA 20231011; BSD-3-Clause), REF-009; IAU 2006/2000A models as documented in IERS Conventions (2010), IERS TN 36, chapter 5 (documentation only)"
+retrieved = "2026-12-13"
+generated_by = "tools/goldens/erfa_earth.py@b12735ff5e6f220d244ab6c20be059845091e8df"
+engine = { name = "pyerfa", version = "2.0.1.5 (ERFA 2.0.1, SOFA 20231011), numpy 2.5.4, CPython 3.12.3 x86_64; data rows byte-identical to the ci/oracles/erfa image (CPython 3.12.15)", settings = "two-part TT dates (0 h JD, fraction of day); UT1 = TT - synthetic (30..90 s); synthetic EOP per row (tools/goldens/erfa_earth.py synthetic_eop)" }
+tolerance = { abs = 1e-15 }
+tolerance_rationale = "PROVISIONAL (ADR-0018). ERFA's own acceptance tolerance for ee06a in t_erfa_c.c (dval 1e-15; ERFA-T-EE06A-VALUE). Same algorithm and operation order at R = f64, so the expected residual is binary64 round-off, orders of magnitude below; in double-double the comparison is against f64 ERFA, so the residual is ERFA's own round-off. The test reports rows, comparisons and maxima per quantity and backend; tightening after measurement is a golden-change."
+verified_by = "M7 vector-PR builder agent, 2026-12-13: pre-registered with the golden, before any port code exists (ADR-0018 Confirmation step 1); no FerroAstro measurement exists."
+notes = "golden table sha256 22fc24fd9c84e759572b1d3ee3088cb0e216a742d5de2a92f883256f0228ba07"
+
+[[vector]]
+id = "PYERFA-SP00-MAX-DIFF"
+requirement = ["PHY-026", "REF-009", "DEP-009"]
+quantity = "largest |FerroAstro sp00 - pyerfa sp00| (TIO locator s') over every row of the golden, f64 and double-double"
+value = 0.0
+unit = "rad"
+kind = "computed-reference"
+source = "tests/goldens/erfa-earth-pyerfa.csv, columns sp00; 103 rows: TT epochs 1800-2200 every 4 years plus J2000.0 and MJD 53736.0 (the t_erfa_c date), with synthetic UT1, xp, yp, dX, dY chosen by the generator (no IERS data)."
+citation = "pyerfa 2.0.1.5 (ERFA 2.0.1, SOFA 20231011; BSD-3-Clause), REF-009; IAU 2006/2000A models as documented in IERS Conventions (2010), IERS TN 36, chapter 5 (documentation only)"
+retrieved = "2026-12-13"
+generated_by = "tools/goldens/erfa_earth.py@b12735ff5e6f220d244ab6c20be059845091e8df"
+engine = { name = "pyerfa", version = "2.0.1.5 (ERFA 2.0.1, SOFA 20231011), numpy 2.5.4, CPython 3.12.3 x86_64; data rows byte-identical to the ci/oracles/erfa image (CPython 3.12.15)", settings = "two-part TT dates (0 h JD, fraction of day); UT1 = TT - synthetic (30..90 s); synthetic EOP per row (tools/goldens/erfa_earth.py synthetic_eop)" }
+tolerance = { abs = 1e-18 }
+tolerance_rationale = "PROVISIONAL (ADR-0018). NOT ERFA's dval: t_sp00 accepts 1e-12, which is larger than s' itself at most golden dates and so tests nothing. From the t_erfa_c value (s' = -6.2e-12 rad at MJD 52541, 0.027 Julian centuries after J2000) s' grows by about 2.3e-10 rad per century, so |s'| <= ~5e-10 rad over 1800-2200, where binary64 round-off is ~1e-25 rad. 1e-18 rad (the tightest ERFA dval of the CIO/TIO locator family, t_s06) leaves seven orders of margin over round-off and is ~1e-9 of the quantity. Same algorithm and operation order at R = f64, so the expected residual is binary64 round-off, orders of magnitude below; in double-double the comparison is against f64 ERFA, so the residual is ERFA's own round-off. The test reports rows, comparisons and maxima per quantity and backend; tightening after measurement is a golden-change."
+verified_by = "M7 vector-PR builder agent, 2026-12-13: pre-registered with the golden, before any port code exists (ADR-0018 Confirmation step 1); no FerroAstro measurement exists."
+notes = "golden table sha256 22fc24fd9c84e759572b1d3ee3088cb0e216a742d5de2a92f883256f0228ba07"
+
+[[vector]]
+id = "PYERFA-POM00-MAX-DIFF"
+requirement = ["PHY-026", "REF-009", "DEP-009"]
+quantity = "largest element |FerroAstro pom00 - pyerfa pom00| (polar-motion matrix, synthetic xp, yp and the golden's sp00) over every row of the golden, f64 and double-double"
+value = 0.0
+unit = "1"
+kind = "computed-reference"
+source = "tests/goldens/erfa-earth-pyerfa.csv, columns pom00_11..33 (inputs xp, yp, sp00); 103 rows: TT epochs 1800-2200 every 4 years plus J2000.0 and MJD 53736.0 (the t_erfa_c date), with synthetic UT1, xp, yp, dX, dY chosen by the generator (no IERS data)."
+citation = "pyerfa 2.0.1.5 (ERFA 2.0.1, SOFA 20231011; BSD-3-Clause), REF-009; IAU 2006/2000A models as documented in IERS Conventions (2010), IERS TN 36, chapter 5 (documentation only)"
+retrieved = "2026-12-13"
+generated_by = "tools/goldens/erfa_earth.py@b12735ff5e6f220d244ab6c20be059845091e8df"
+engine = { name = "pyerfa", version = "2.0.1.5 (ERFA 2.0.1, SOFA 20231011), numpy 2.5.4, CPython 3.12.3 x86_64; data rows byte-identical to the ci/oracles/erfa image (CPython 3.12.15)", settings = "two-part TT dates (0 h JD, fraction of day); UT1 = TT - synthetic (30..90 s); synthetic EOP per row (tools/goldens/erfa_earth.py synthetic_eop)" }
+tolerance = { abs = 1e-12 }
+tolerance_rationale = "PROVISIONAL (ADR-0018). ERFA's own acceptance tolerance for pom00 in t_erfa_c.c, the largest dval among its elements (1e-12; others 1e-16; ERFA-T-POM00-*). Same algorithm and operation order at R = f64, so the expected residual is binary64 round-off, orders of magnitude below; in double-double the comparison is against f64 ERFA, so the residual is ERFA's own round-off. The test reports rows, comparisons and maxima per quantity and backend; tightening after measurement is a golden-change."
+verified_by = "M7 vector-PR builder agent, 2026-12-13: pre-registered with the golden, before any port code exists (ADR-0018 Confirmation step 1); no FerroAstro measurement exists."
+notes = "golden table sha256 22fc24fd9c84e759572b1d3ee3088cb0e216a742d5de2a92f883256f0228ba07"
+
+[[vector]]
+id = "PYERFA-C2T06A-MAX-DIFF"
+requirement = ["PHY-026", "REF-009", "DEP-009"]
+quantity = "largest element |FerroAstro c2t06a - pyerfa c2t06a| (GCRS to ITRS matrix, synthetic UT1, xp, yp) over every row of the golden, f64 and double-double"
+value = 0.0
+unit = "1"
+kind = "computed-reference"
+source = "tests/goldens/erfa-earth-pyerfa.csv, columns c2t06a_11..33 (inputs tt1, tt2, ut1_1, ut1_2, xp, yp); 103 rows: TT epochs 1800-2200 every 4 years plus J2000.0 and MJD 53736.0 (the t_erfa_c date), with synthetic UT1, xp, yp, dX, dY chosen by the generator (no IERS data)."
+citation = "pyerfa 2.0.1.5 (ERFA 2.0.1, SOFA 20231011; BSD-3-Clause), REF-009; IAU 2006/2000A models as documented in IERS Conventions (2010), IERS TN 36, chapter 5 (documentation only)"
+retrieved = "2026-12-13"
+generated_by = "tools/goldens/erfa_earth.py@b12735ff5e6f220d244ab6c20be059845091e8df"
+engine = { name = "pyerfa", version = "2.0.1.5 (ERFA 2.0.1, SOFA 20231011), numpy 2.5.4, CPython 3.12.3 x86_64; data rows byte-identical to the ci/oracles/erfa image (CPython 3.12.15)", settings = "two-part TT dates (0 h JD, fraction of day); UT1 = TT - synthetic (30..90 s); synthetic EOP per row (tools/goldens/erfa_earth.py synthetic_eop)" }
+tolerance = { abs = 1e-12 }
+tolerance_rationale = "PROVISIONAL (ADR-0018). ERFA's own per-element acceptance tolerance for c2t06a in t_erfa_c.c (dval 1e-12; ERFA-T-C2T06A-*). Same algorithm and operation order at R = f64, so the expected residual is binary64 round-off, orders of magnitude below; in double-double the comparison is against f64 ERFA, so the residual is ERFA's own round-off. The test reports rows, comparisons and maxima per quantity and backend; tightening after measurement is a golden-change."
+verified_by = "M7 vector-PR builder agent, 2026-12-13: pre-registered with the golden, before any port code exists (ADR-0018 Confirmation step 1); no FerroAstro measurement exists."
+notes = "golden table sha256 22fc24fd9c84e759572b1d3ee3088cb0e216a742d5de2a92f883256f0228ba07"
+
+[[vector]]
+id = "PYERFA-C2IXYS-DXDY-MAX-DIFF"
+requirement = ["PHY-026", "REF-009", "DEP-009"]
+quantity = "largest element |FerroAstro c2ixys(X + dX, Y + dY, s) - pyerfa| with X, Y from xys06a, synthetic dX, dY, and s = s06(TT, X, Y) evaluated WITHOUT the offsets over every row of the golden, f64 and double-double"
+value = 0.0
+unit = "1"
+kind = "computed-reference"
+source = "tests/goldens/erfa-earth-pyerfa.csv, columns c2ixys_dxdy_11..33 (inputs xys06a_x, xys06a_y, dx, dy, tt1, tt2); 103 rows: TT epochs 1800-2200 every 4 years plus J2000.0 and MJD 53736.0 (the t_erfa_c date), with synthetic UT1, xp, yp, dX, dY chosen by the generator (no IERS data)."
+citation = "pyerfa 2.0.1.5 (ERFA 2.0.1, SOFA 20231011; BSD-3-Clause), REF-009; IAU 2006/2000A models as documented in IERS Conventions (2010), IERS TN 36, chapter 5 (documentation only)"
+retrieved = "2026-12-13"
+generated_by = "tools/goldens/erfa_earth.py@b12735ff5e6f220d244ab6c20be059845091e8df"
+engine = { name = "pyerfa", version = "2.0.1.5 (ERFA 2.0.1, SOFA 20231011), numpy 2.5.4, CPython 3.12.3 x86_64; data rows byte-identical to the ci/oracles/erfa image (CPython 3.12.15)", settings = "two-part TT dates (0 h JD, fraction of day); UT1 = TT - synthetic (30..90 s); synthetic EOP per row (tools/goldens/erfa_earth.py synthetic_eop)" }
+tolerance = { abs = 1e-12 }
+tolerance_rationale = "PROVISIONAL (ADR-0018). ERFA's own per-element acceptance tolerance for c2ixys in t_erfa_c.c (dval 1e-12; ERFA-T-C2IXYS-*). The comparison is defined with s = s06(TT, X, Y) WITHOUT the offsets, the generator's choice, which the port's comparison must follow: evaluating s at X + dX, Y + dY instead changes s, and the matrix elements, by up to 1.3e-11 rad over these rows (|X| reaches 0.02 rad at 1800; computed with pyerfa alone when this row was written, no FerroAstro result exists), which this bound would reject. Which convention the typed GCRS-ITRS API uses is left to the port PR. Same algorithm and operation order at R = f64, so the expected residual is binary64 round-off, orders of magnitude below; in double-double the comparison is against f64 ERFA, so the residual is ERFA's own round-off. The test reports rows, comparisons and maxima per quantity and backend; tightening after measurement is a golden-change."
+verified_by = "M7 vector-PR builder agent, 2026-12-13: pre-registered with the golden, before any port code exists (ADR-0018 Confirmation step 1); no FerroAstro measurement exists."
+notes = "golden table sha256 22fc24fd9c84e759572b1d3ee3088cb0e216a742d5de2a92f883256f0228ba07"
+
+[[vector]]
+id = "PYERFA-UT1-MAX-DIFF"
+requirement = ["PHY-025", "REF-009", "DEP-010"]
+quantity = "largest |FerroAstro UTC -> UT1 - pyerfa utcut1| (sum of the two output parts) over every row of the golden, given the row's synthetic UT1 - UTC; leap seconds from hifitime, f64 and double-double"
+value = 0.0
+unit = "d"
+kind = "computed-reference"
+source = "tests/goldens/erfa-ut1-pyerfa.csv, columns utc1, utc2, dut1 -> ut1_1, ut1_2; 238 UTC instants: 0 h and a fraction of every 15 January and 15 July 1972-2017, and for each of the 27 leap seconds 1972-07-01 to 2017-01-01 fd = 86399/86400 of the leap-second day (inside the leap second under ERFA's quasi-JD convention) and 0 h of the next day; synthetic UT1 - UTC, |dut1| < 0.9 s."
+citation = "pyerfa 2.0.1.5 utcut1 (ERFA 2.0.1, SOFA 20231011; BSD-3-Clause), REF-009; eraUtcut1 notes 1-2 (UTC as a quasi Julian Date) as quoted in the pyerfa docstring; hifitime 4.3.1 (DEP-010)"
+retrieved = "2026-12-13"
+generated_by = "tools/goldens/erfa_earth.py@b12735ff5e6f220d244ab6c20be059845091e8df"
+engine = { name = "pyerfa", version = "2.0.1.5 (ERFA 2.0.1, SOFA 20231011), numpy 2.5.4, CPython 3.12.3 x86_64; data rows byte-identical to the ci/oracles/erfa image (CPython 3.12.15)", settings = "two-part UTC quasi-JD (0 h JD, fraction of day); synthetic dut1 per row (tools/goldens/erfa_earth.py synthetic_eop)" }
+tolerance = { abs = 1e-12 }
+tolerance_rationale = "PROVISIONAL (ADR-0018). ERFA's own acceptance tolerance for the UT1 date part in t_utcut1 (dval 1e-12 d, about 86 ns). Not a port: UTC and leap seconds come from hifitime, so the residual is date representation (two-part f64 fraction ~1e-16 d; hifitime epoch resolution) far below the bound. A wrong leap-second count or ignoring ERFA's quasi-JD convention on a leap-second day gives >= 1 s / 86401 ~ 1.2e-5 d and fails. utcut1 is an oracle only (PHY-025 notes)."
+verified_by = "M7 vector-PR builder agent, 2026-12-13: pre-registered with the golden, before any port code exists (ADR-0018 Confirmation step 1); no FerroAstro measurement exists."
+notes = "golden table sha256 3e756146afc0542c2c06a358eef5b6b14f3d65e12920106cc5f0e3ff4cbf9f7c"
