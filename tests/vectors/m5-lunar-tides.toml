@@ -1,0 +1,1632 @@
+# SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute
+# SPDX-License-Identifier: Apache-2.0
+#
+# M5 lunar and tidal physics (ADR-0019; PHY-028 ... PHY-032): PRE-REGISTERED vectors. This file is
+# committed BEFORE any force-model code exists and before the reference script
+# tools/m5_lunar_reference.py, which evaluates the rows that pinned data can settle today, was run
+# (the script lands in a later commit of the same PR). No bound below was chosen after looking at a
+# result. If a bound fails it is NOT moved: the measured value is reported to the maintainer
+# (ADR-0019 "Success": "A failed bound is reported, not loosened").
+#
+# Conventions used below (all follow existing files):
+# * "PROVISIONAL" in tolerance_rationale marks an engineering bound fixed here from the stated
+#   derivation, as in scenario-runs.toml and abm.toml; the maintainer may tighten or confirm it.
+# * value = 0.0 with kind "analytic" is an internal consistency or closed-form check whose exact
+#   answer is zero; value = 0.0 with kind "measured" is a comparison with JPL/NAIF data whose exact
+#   answer is zero.
+# * "One-sided" rows (as abm.toml ABM-COMPENSATION-GAIN-*) state the direction in the rationale;
+#   their tolerance field is unused.
+# * blocked_by names the open item that keeps a row non-gating (OI-86: TAUE1; OI-87: Earth's
+#   rotation rate in Park 2021 Eq. 35 and the lunar mean motion in Eq. 54). Rows that depend on an
+#   inferred convention say "inferred" (ADR-0019 D4; AGENTS.md rule 8).
+# * FOLKNER14-HDR430-<NAME> rows: the suffix <NAME> is the header.430_229 GROUP 1040 name the row
+#   checks; the name-to-symbol mapping is INFERRED (ADR-0019 D4, PHY-031 acceptance 5). Values
+#   are Folkner et al. 2014's printed DE430 values, NOT header values (#22; no header.440 or
+#   header.430 value is committed). They are compared as decimal strings, not binary64.
+#
+# Data products (tests/data/MANIFEST.toml; fetched on demand by tools/fetch_jpl.py, never
+# committed): de440-header, de440-testpo, de440-ascp01550, de440-ascp01950, de440-ascp02550,
+# naif-moon-pa-de440-bpc, de430-header. Tests that need them skip with a message when a file is
+# absent and fail when FA_REQUIRE_DATA=1 (docs/standards/testing.md item 9).
+#
+# Sources read for this file (clean room, DEP-008: papers and JPL/NAIF public files only):
+# * Park, Folkner, Williams & Boggs 2021, AJ 161, 105 (PDF sha256
+#   96c3945deb12e0f0843c2bf0703d3542d950cf85ff903b1fe11a501634f68ee0), sections 3.3 and 3.5.
+# * Folkner, Williams, Boggs, Park & Kuchynka 2014, IPN Progress Report 42-196 (PDF sha256
+#   76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f), p. 15 and Tables 7, 10, 11
+#   (pp. 49-51), transcribed with pdftotext and checked against the rendered pages.
+# * JPL testeph.f (sha256 18f32f073c1a345850d9deebc8b53b06c83a386c066b566f65001b51adeb7120),
+#   lines 182-211 (DEL and its psi scaling).
+#
+# DEFERRED (registered here as procedures; no number exists yet, so no row is written and none is
+# invented). Each needs its own pre-registration PR before the run named:
+# D-1 PHY-028 (2), Orekit 13.1.9 spherical-harmonic agreement: a computed-reference row whose
+#     generated_by names the Orekit runner commit (TST-004), registered with that runner before its
+#     first run. Procedure: Earth zonals J2..J5 and the lunar field to degree and order 6 from the
+#     header coefficients, Holmes-Featherstone with a constant provider, 1000 body-frame points
+#     (r/R from 1.1 to 100, log-uniform; sin(latitude) and longitude uniform; fixed seed); report
+#     max |a_FerroAstro - a_Orekit| / |a_figure|.
+# D-2 PHY-030 (4), orientation-only diagnostic (orbits from de440.bsp, integrated mantle angles vs
+#     the DE440 libration item): bound and span set by the maintainer from the first short-span
+#     measurement (10 Julian yr from JDEPOC), before any longer run, as PHY-023 did (#70).
+# D-3 PHY-032 (2), short-span regression bounds (10 and 100 Julian yr from JDEPOC, full model from
+#     header.440 initial conditions): geocentric Moon radial/along-track/normal max and RMS vs
+#     de440.bsp, Earth and Earth-Moon barycentre max, libration-angle max (angle and displacement
+#     at R_M). Set by the maintainer from the first 10-yr measurement, before the 100-yr and the
+#     full-span runs (ADR-0019 "Pre-registration").
+# D-4 (OI-92) The sign of the solar-radiation-pressure acceleration (Park 2021 Eqs. 40-41 as printed give
+#     -eps GM r_SE / r^3 with r_SE the Sun-to-Earth vector, i.e. toward the Sun, while the text says
+#     "directed away from the Sun"): PHY028-SRP-CLOSED-FORM-NORM-ERR below is sign-blind; the sign
+#     row is registered once OI-92 is settled.
+# D-5 The Park 2021 Eqs. 20-24 pole expressions and the Vondrak et al. 2011 polynomials as constant
+#     rows (ADR-0019 D4): with the code PR, from the paper or the DEP-009 ERFA port.
+# Bitwise default-off identity (PHY-028 (5), PHY-029 (5), PHY-030 (7)) needs no vector: it asserts
+# exact equality of 64-bit words (as scenario-runs.toml says for TST-005).
+schema_version = 1
+
+# ---------------------------------------------------------------------------------------------
+# PHY-028: Earth zonals, lunar field, Earth pole, SRP (translational terms)
+# ---------------------------------------------------------------------------------------------
+
+[[vector]]
+id = "PHY028-ZONAL-CLOSED-FORM-NORM-ERR"
+requirement = ["PHY-028"]
+quantity = "max over degrees n = 2..5 and 1000 sampled body-frame positions of |a_impl,n - a_closed,n| / (GM R^n / r^(n+2)): the degree-n zonal acceleration of the implementation against an independent closed form (the gradient of the degree-n zonal potential with Legendre polynomial P_n, derived symbolically), f64, with synthetic unit-free GM = R = J_n = 1 (no header value); positions r/R log-uniform in [1.1, 100], sin(latitude) and longitude uniform, fixed seed"
+value = 0.0
+unit = "1"
+kind = "analytic"
+source = "Closed form of the zonal-harmonic attraction of a point mass by an axisymmetric body (Park et al. 2021 section 3.2, Eq. 28; Folkner et al. 2014 section III.B); both sides evaluate the same polynomial in sin(latitude) and R/r, so the exact difference is zero."
+citation = "Park, R. S., Folkner, W. M., Williams, J. G. & Boggs, D. H. 2021, AJ 161, 105, doi:10.3847/1538-3881/abd414, section 3.2, Eq. 28; ADR-0019 D5 (analytic checks); PHY-028 acceptance (1)"
+retrieved = "2026-12-13"
+tolerance = { abs = 1.0e-13 }
+tolerance_rationale = "PROVISIONAL engineering bound. A degree-5 Legendre polynomial and its derivative take about 20 binary64 operations, so each side carries a relative rounding of order 20 x 1.1e-16 = 2e-15 of the normalisation GM R^n / r^(n+2); 1e-13 leaves a factor of about 50. The normalisation (not |a_closed|) avoids division by the zeros of the latitude factor. A wrong coefficient (for example n instead of n + 1 in the radial part) gives an O(1) error, 13 orders above the bound."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: bound derived above before any code exists."
+
+[[vector]]
+id = "PHY028-FIGURE-MOMENTUM-BALANCE-REL"
+requirement = ["PHY-028"]
+quantity = "max over 100 sampled configurations of |sum_i GM_i a_i,fig| / sum_i |GM_i a_i,fig|, the sum running over every direct and indirect (reaction) figure acceleration of PHY-028 (a)-(c): Earth zonals J2..J5 with the Moon, Sun, Mercury, Venus, Mars, Jupiter and Saturn, and the lunar field to degree and order 6 with Earth, Sun, Mercury, Venus, Mars, Jupiter and Saturn; f64; configurations from de440.bsp states at 100 epochs spread uniformly over 1550-2650 with the header coefficients"
+value = 0.0
+unit = "1"
+kind = "analytic"
+source = "Newton's third law for the figure-point-mass interaction: Park et al. 2021 Eq. 29 gives the indirect (reaction) acceleration of each point mass so that it balances the direct one, so the mass-weighted sum is exactly zero."
+citation = "Park et al. 2021, AJ 161, 105, section 3.2, Eq. 29; ADR-0019 D5 (momentum balance); PHY-028 acceptance (3)"
+retrieved = "2026-12-13"
+tolerance = { abs = 1.0e-13 }
+tolerance_rationale = "PROVISIONAL engineering bound. 28 terms (14 pairs) summed in binary64 have a relative rounding of at most about 28 x 1.1e-16 = 3e-15 of the sum of magnitudes; 1e-13 leaves a factor of about 30. A missing or one-sided indirect term leaves a residual of order 1 relative to its pair."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: bound derived above before any code exists."
+
+[[vector]]
+id = "PHY028-POLE-VONDRAK-ANGLE"
+requirement = ["PHY-028"]
+quantity = "max over yearly epochs 1550-2650 TDB of the angle between Earth's pole from the implementation with the 18.6-yr nutation term and the frame offsets switched off (precession only) and the long-term precession pole of Vondrak et al. 2011 evaluated independently (ERFA eraLtpequ as ported under DEP-009, or the paper's series), f64"
+value = 0.0
+unit = "rad"
+kind = "analytic"
+source = "Park et al. 2021 section 2.5 (Eqs. 20-26) takes Earth's mean pole from the Vondrak et al. 2011 long-term precession; with the nutation term and the offsets off the two poles are the same expression, so the exact angle is zero."
+citation = "Park et al. 2021, AJ 161, 105, section 2.5; Vondrak, Capitaine & Wallace 2011, A&A 534, A22 (cited by Park 2021; not read for this file); ADR-0019 D1 row 2; PHY-028 acceptance (4)"
+retrieved = "2026-12-13"
+tolerance = { abs = 1.0e-12 }
+tolerance_rationale = "PROVISIONAL engineering bound. Both sides evaluate the same polynomial-plus-periodic series of a unit vector in binary64 over |T| <= 7 Julian centuries; rounding is of order 1e-15 rad. 1e-12 rad (0.2 microarcsec) leaves a factor of about 1000 and still fails for a time argument in the wrong unit (centuries for millennia) or a missing periodic term, which move the pole by more than 1e-6 rad."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: bound derived above before any code exists."
+
+[[vector]]
+id = "PHY028-SRP-CLOSED-FORM-NORM-ERR"
+requirement = ["PHY-028"]
+quantity = "max over 1000 sampled Sun-Earth and Sun-Moon vectors of | |a_impl| - eps GM_Sun / r^2 | / (eps GM_Sun / r^2) + |a_impl x r_hat| / (eps GM_Sun / r^2), the magnitude and the collinearity of the SRP acceleration of Park 2021 Eqs. 40-41 (eps = eps_E,srp or eps_M,srp), f64, synthetic GM_Sun = 1 and r in [0.3, 2] (unit-free); SIGN-BLIND (see the file header, D-4)"
+value = 0.0
+unit = "1"
+kind = "analytic"
+source = "Park et al. 2021 Eqs. 40-41: an inverse-square acceleration of magnitude eps GM_Sun / r^2 along the Sun-body line; the exact normalised error is zero."
+citation = "Park et al. 2021, AJ 161, 105, section 3.5, Eqs. 40-41; PHY-028 acceptance (6)"
+retrieved = "2026-12-13"
+tolerance = { abs = 1.0e-14 }
+tolerance_rationale = "PROVISIONAL engineering bound. The closed form is a product of a few binary64 operations (relative rounding about 5 x 1.1e-16); 1e-14 leaves a factor of about 20. A missing eps, a wrong power of r or the Earth factor applied to the Moon fails by many orders. The sign is not checked by this row (D-4)."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: bound derived above before any code exists."
+notes = "Open question OI-92: Eqs. 40-41 as printed (-eps GM r_SE / r^3, r_SE the inertial Sun-to-Earth vector) point toward the Sun, while the text says the force is 'directed away from the Sun'."
+
+[[vector]]
+id = "PARK21-SRP-EPS-EARTH"
+requirement = ["PHY-028", "PHY-031"]
+quantity = "eps_E,srp, the ratio of the solar-radiation-pressure acceleration of Earth to its solar gravitational acceleration, as used in DE440 (Park 2021 Eq. 40)"
+value = 2.0e-14
+unit = "1"
+kind = "defined"
+source = "Park et al. 2021 section 3.5 text: 'eps_E,srp = 2 x 10^-14 for Earth' (citing Vokrouhlicky 1997). Not a header.440 constant (ADR-0019 D4: constants not in the header come from a cited paper)."
+citation = "Park et al. 2021, AJ 161, 105, section 3.5 (text after Eq. 41)"
+retrieved = "2026-12-13"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "A model input taken as printed; the transcription is exact, so no deviation is allowed."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: read from the rendered PDF page (p. 7, section 3.5)."
+
+[[vector]]
+id = "PARK21-SRP-EPS-MOON"
+requirement = ["PHY-028", "PHY-031"]
+quantity = "eps_M,srp, the ratio of the solar-radiation-pressure acceleration of the Moon to its solar gravitational acceleration, as used in DE440 (Park 2021 Eq. 41)"
+value = 1.44e-13
+unit = "1"
+kind = "defined"
+source = "Park et al. 2021 section 3.5 text: 'eps_M,srp = 1.44 x 10^-13 for the Moon' (citing Vokrouhlicky 1997). Not a header.440 constant."
+citation = "Park et al. 2021, AJ 161, 105, section 3.5 (text after Eq. 41)"
+retrieved = "2026-12-13"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "A model input taken as printed; the transcription is exact, so no deviation is allowed."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: read from the rendered PDF page (p. 7, section 3.5)."
+
+# ---------------------------------------------------------------------------------------------
+# PHY-029: Earth tides on the Moon with time delays
+# ---------------------------------------------------------------------------------------------
+
+[[vector]]
+id = "PHY029-STATIC-TIDE-GRADIENT-NORM-ERR"
+requirement = ["PHY-029"]
+quantity = "max over 1000 sampled geocentric Moon positions (and tide-raising-body positions for the Sun term) of |a_impl - a_closed| / |a_closed| with every orbital and rotational lag set to zero: the Earth-tide acceleration of the Moon against the gradient with respect to r of the degree-2 potential V(r, r*) of the distorted Earth with Love numbers k20, k21, k22, at r* = position of the tide-raising body (Park 2021 Eqs. 35-36 at zero lag; gradient derived symbolically), f64, synthetic unit-free constants"
+value = 0.0
+unit = "1"
+kind = "analytic"
+source = "At zero lag, Park 2021 Eq. 36 is the gradient, with respect to the Moon's position r, of the degree-2 potential V(r, r*) of the Earth distorted by a body at r*, evaluated at r* = r; both sides are closed forms, so the exact difference is zero."
+citation = "Park et al. 2021, AJ 161, 105, section 3.3, Eqs. 35-36; Folkner et al. 2014, IPN PR 42-196, section III.C; PHY-029 acceptance (1)"
+retrieved = "2026-12-13"
+tolerance = { abs = 1.0e-13 }
+tolerance_rationale = "PROVISIONAL engineering bound, as PHY028-ZONAL-CLOSED-FORM-NORM-ERR: about 30 binary64 operations per side give a relative rounding of order 3e-15; 1e-13 leaves a factor of about 30. A wrong Love-number order, a missing (m_E + m_M)/m_E factor or a sign error fails by orders of magnitude."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: bound derived above before any code exists."
+
+[[vector]]
+id = "PHY029-ISOLATED-EM-ENERGY-REL"
+requirement = ["PHY-029"]
+quantity = "max over daily samples of |E(t)/E(0) - 1| for an isolated Earth-Moon system (two bodies, no Sun or planets, Earth zonals and SRP off, Earth pole fixed) with the Earth tide on and every lag zero, equal synthetic Love numbers k20 = k21 = k22, IAS15 default, f64, 10 Julian yr; E is the kinetic plus point-mass potential energy plus (1/2) V(r, r) of PHY029-STATIC-TIDE-GRADIENT-NORM-ERR (with equal Love numbers V(r, r*) is symmetric in r and r*, so the zero-lag force is the gradient of V(r, r)/2)"
+value = 0.0
+unit = "1"
+kind = "analytic"
+source = "With zero lags the tidal force derives from a potential, so the total energy of the isolated system is a constant of motion."
+citation = "ADR-0019 D5 (conservation checks); PHY-029 acceptance (1)"
+retrieved = "2026-12-13"
+tolerance = { abs = 1.0e-12 }
+tolerance_rationale = "PROVISIONAL engineering bound. IAS15 keeps the energy error near binary64 round-off (GMSUN-RATE-ADIABATIC-SMA-REL: about 1e-15 over 41 orbits); 10 yr is about 134 lunar orbits, so a random walk gives of order 1e-14; 1e-12 leaves a factor of about 100. A non-conservative error in the tide term at the size of the tidal acceleration (about 1e-7 of the point-mass acceleration) drifts by far more over 10 yr."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: bound derived above before any code exists."
+
+[[vector]]
+id = "PHY029-ISOLATED-EM-ANGMOM-REL"
+requirement = ["PHY-029"]
+quantity = "max over daily samples of |L(t) - L(0)| / |L(0)|, the total orbital angular momentum of the same isolated Earth-Moon run as PHY029-ISOLATED-EM-ENERGY-REL (zero lags, k20 = k21 = k22, so the static tide is isotropic and central)"
+value = 0.0
+unit = "1"
+kind = "analytic"
+source = "A central force conserves the orbital angular momentum of an isolated two-body system; with equal Love numbers and zero lags the degree-2 tide acts along the Earth-Moon line."
+citation = "ADR-0019 D5 (conservation checks); PHY-029 acceptance (1)"
+retrieved = "2026-12-13"
+tolerance = { abs = 1.0e-12 }
+tolerance_rationale = "PROVISIONAL engineering bound, same reasoning as PHY029-ISOLATED-EM-ENERGY-REL. A spurious transverse component (for example a lag that is not zeroed) changes L secularly, which is the effect the lagged runs must show."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: bound derived above before any code exists."
+
+[[vector]]
+id = "PHY029-RECESSION-SIGN"
+requirement = ["PHY-029"]
+quantity = "secular rate da/dt of the geocentric Moon's osculating semi-major axis, from a least-squares line through the daily difference a(lags as in header.440) - a(all lags zero) over 100 Julian yr from JDEPOC, full model otherwise identical; ONE-SIDED: the measured rate must be > 0"
+value = 0.0
+unit = "mm/yr"
+kind = "analytic"
+source = "The tidal bulge leads the Moon and accelerates it forward; 'the Moon moves away from the Earth' (Folkner et al. 2014 p. 15; Park et al. 2021 section 3.3). Only the sign is asserted."
+citation = "Folkner et al. 2014, IPN PR 42-196, p. 15; PHY-029 acceptance (2)"
+retrieved = "2026-12-13"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "One-sided threshold (measured > value); the tolerance field is unused. The size is checked only by the DE430 rows below."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: written before any code exists."
+notes = "The rotational-lag part needs Earth's rotation rate (OI-87); until it is resolved the run uses the orbital lags only and says so in its output."
+
+[[vector]]
+id = "PHY029-LAG-TAYLOR-VS-DENSE-RATIO"
+requirement = ["PHY-029"]
+quantity = "ADR-0019 D3 lag-level check: max over 1000 epochs sampled uniformly from a pass-1 trajectory (full model, 10 Julian yr from JDEPOC, dense output stored over the whole span) of |a_tide,Taylor(t) - a_tide,dense(t)| / max over the same epochs of |a_tide,DE440 lags(t) - a_tide,zero lags(t)|, where a_tide,Taylor uses the Taylor expansion of the lagged geometry about t (code under test) and a_tide,dense evaluates the lagged states r_T(t - tau'_j) from the stored dense output (NUM-010 interpolant; epochs within max|tau'_j| of the span ends excluded); orbital lags of both the Sun and Moon terms"
+value = 0.0
+unit = "1"
+kind = "analytic"
+source = "Both routes evaluate the same lagged geometry on the same trajectory, so the exact difference is zero; the ratio isolates the expansion error relative to the lag effect (ADR-0019 D3)."
+citation = "ADR-0019 D3 (two-pass reference, lag-level check); PHY-029 acceptance (3); Park et al. 2021 Eq. 35"
+retrieved = "2026-12-13"
+tolerance = { abs = 1.0e-3 }
+tolerance_rationale = "PROVISIONAL. The smallest published scale on the tidal effect is Folkner et al. 2014's conversion uncertainty of 'as large as 0.5 percent' (p. 15); an expansion error of at most 0.1 % of the lag effect keeps it 5x below that. The dense-output interpolation error is far smaller (IAS15 dense output at its own accuracy). If no expansion order meets the bound, ADR-0019 D3 falls back to option (b); the bound is not moved."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: written before any code exists; the order of the expansion is not chosen here (ADR-0019 D3)."
+
+[[vector]]
+id = "PHY029-LAG-TWOPASS-TRAJECTORY-RATIO"
+requirement = ["PHY-029"]
+quantity = "ADR-0019 D3 trajectory check: max over daily samples in 10 Julian yr from JDEPOC of |r_Moon,geo(pass 1) - r_Moon,geo(pass 2)| / max over the same samples of |r_Moon,geo(DE440 lags) - r_Moon,geo(zero lags)|, where pass 1 uses the Taylor-expanded lagged geometry and pass 2 reruns the same model with the lagged states taken from pass 1's dense output; orbital lags"
+value = 0.0
+unit = "1"
+kind = "analytic"
+source = "If the expansion were exact the two passes would integrate the same equations; the ratio measures the expansion's effect on the trajectory relative to the whole lag effect (ADR-0019 D3)."
+citation = "ADR-0019 D3 (two-pass reference, pass 2); PHY-029 acceptance (3)"
+retrieved = "2026-12-13"
+tolerance = { abs = 1.0e-3 }
+tolerance_rationale = "PROVISIONAL, same fraction and reason as PHY029-LAG-TAYLOR-VS-DENSE-RATIO (0.1 % of the lag effect, 5x below Folkner 2014's 0.5 % conversion uncertainty)."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: written before any code exists."
+
+[[vector]]
+id = "PHY029-EMB-ACCEL-INVARIANCE-REL"
+requirement = ["PHY-029"]
+quantity = "max over 1000 sampled states of |a_EMB(tide on) - a_EMB(tide off)| / |a_tide on the geocentric Moon|, f64"
+value = 0.0
+unit = "1"
+kind = "analytic"
+source = "Folkner et al. 2014 p. 15 and Park et al. 2021 section 3.3: tides raised on Earth by the Moon do not influence the motion of the Earth-Moon barycentre; the term is applied to the geocentric Moon with the (m_E + m_M)/m_E factor."
+citation = "Folkner et al. 2014, IPN PR 42-196, p. 15; Park et al. 2021, AJ 161, 105, section 3.3; PHY-029 statement and acceptance (4)"
+retrieved = "2026-12-13"
+tolerance = { abs = 1.0e-14 }
+tolerance_rationale = "PROVISIONAL engineering bound. If the state carries the barycentre and the geocentric Moon the difference is exactly zero; if it carries Earth and Moon separately, rebuilding the barycentre acceleration rounds at about 1e-16 relative to the tidal term; 1e-14 leaves a factor of 100. Applying the tide to the barycentric Moon alone moves the barycentre by about 1/82 of the term (M_E/M_M about 81.3, ADR-0019 context), 12 orders above the bound."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: bound derived above before any code exists."
+
+[[vector]]
+id = "FOLKNER14-DE430-TIDAL-NDOT"
+requirement = ["PHY-029"]
+quantity = "tidal acceleration of the Moon's orbital mean longitude in a run of the M5 model with the DE430 header constants and initial conditions (product de430-header), measured as n_dot in Delta_lambda(T) = c0 + c1 T + (1/2) n_dot T^2, fitted by least squares to the daily difference of the geocentric Moon's osculating mean longitude lambda = M + omega + Omega (ICRF, GM_E + GM_M) between the run with the header lags and the same run with every Earth-tide lag zero, over +/-1 and +/-2 Julian centuries about JDEPOC; the convention (n_dot, not n_dot/2) is INFERRED"
+value = "-25.82"
+unit = "arcsec/cy^2"
+kind = "measured"
+source = "Folkner et al. 2014 p. 15: 'The estimated tidal acceleration in orbital mean longitude is -25.82 +/- 0.03 arcsec/century^2 for DE430'. A DE430 model property, not an observation and not a DE440 value; Park 2021 gives no DE440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, p. 15; ADR-0019 D5 (owner decision on Q5, 2026-12-13); PHY-029 acceptance (6)"
+retrieved = "2026-12-13"
+tolerance = { abs = 0.1591 }
+tolerance_rationale = "Pre-registered from the published numbers only: the quoted 0.03 plus Folkner's conversion uncertainty 'as large as 0.5 percent' (0.005 x 25.82 = 0.1291), added linearly: 0.1591. The extraction method's own uncertainty is measured in the same run as |n_dot(+/-1 cy) - n_dot(+/-2 cy)| and is REPORTED next to the result, never added to this bound after the fact."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: value and wording read from the rendered PDF page 15; bound fixed before any DE430 run."
+notes = "Non-gating until OI-87 closes: the DE430 run needs Earth's rotation rate for the rotational lags TAUER1/TAUER2. It also uses DE430's TAUE1, whose printed value is OI-86. Fitting n_dot rather than n_dot/2 is inferred (open item OI-93): it is the usual meaning of 'tidal acceleration', and with Kepler's third law (n_dot/n = -(3/2) a_dot/a) it is the reading under which the two published numbers of p. 15 agree: with the round values a = 3.844e5 km and n = 13.369 rev/yr (1.7326e7 arcsec/yr, standard values used only for this consistency remark, not as oracles), a_dot/a = 38.08 mm/yr / 3.844e11 mm = 9.906e-11 /yr and n_dot = -(3/2) x 9.906e-11 /yr x 1.7326e7 arcsec/yr = -2.5745e-3 arcsec/yr^2 = -25.75 arcsec/cy^2, 0.3 % from -25.82; the n_dot/2 reading would be off by a factor 2."
+blocked_by = "OI-87"
+
+[[vector]]
+id = "FOLKNER14-DE430-RECESSION-RATE"
+requirement = ["PHY-029"]
+quantity = "semi-major-axis recession rate of the Moon in the same DE430-constants runs as FOLKNER14-DE430-TIDAL-NDOT: slope of a least-squares line through the daily difference of the geocentric Moon's semi-major axis (mean elements averaged over each anomalistic month) between the run with the header lags and the run with every Earth-tide lag zero, over +/-1 and +/-2 Julian centuries about JDEPOC"
+value = "38.08"
+unit = "mm/yr"
+kind = "measured"
+source = "Folkner et al. 2014 p. 15: 'The semimajor axis recession rates are 38.08 +/- 0.04 mm/yr and 38.05 +/- 0.04 mm/yr for DE430 and DE431, respectively.' A DE430 model property, not an observation and not a DE440 value."
+citation = "Folkner et al. 2014, IPN Progress Report 42-196, p. 15; ADR-0019 D5 (owner decision on Q5, 2026-12-13); PHY-029 acceptance (6)"
+retrieved = "2026-12-13"
+tolerance = { abs = 0.2304 }
+tolerance_rationale = "Pre-registered from the published numbers only: the quoted 0.04 plus the 0.5 % conversion uncertainty (0.005 x 38.08 = 0.1904), added linearly: 0.2304. The extraction method's own uncertainty (difference between the +/-1 cy and +/-2 cy fits) is REPORTED, never added after the fact."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: value and wording read from the rendered PDF page 15; bound fixed before any DE430 run."
+notes = "Non-gating until OI-87 closes (rotational lags); TAUE1 is OI-86."
+blocked_by = "OI-87"
+
+# ---------------------------------------------------------------------------------------------
+# PHY-030: integrated lunar mantle and core orientation
+# ---------------------------------------------------------------------------------------------
+
+[[vector]]
+id = "PHY030-EULER-ROUNDTRIP-ANGLE-ERR"
+requirement = ["PHY-030"]
+quantity = "max over 10000 sampled Euler-angle triples (phi uniform in [0, 2 pi), theta uniform in [0.1, pi - 0.1], psi uniform in [0, 2 pi)) of the largest angle error after angles -> rotation matrix -> angles (Park 2021 Eqs. 8-11 and their inverse), each difference reduced to (-pi, pi], f64"
+value = 0.0
+unit = "rad"
+kind = "analytic"
+source = "The 3-1-3 Euler rotation and its inverse are exact inverses away from sin(theta) = 0."
+citation = "Park et al. 2021, AJ 161, 105, section 2.4, Eqs. 8-18; ADR-0019 D2 and D5 (round trips); PHY-030 acceptance (1)"
+retrieved = "2026-12-13"
+tolerance = { abs = 1.0e-13 }
+tolerance_rationale = "PROVISIONAL engineering bound. The matrix entries carry about 4e-16 rounding; atan2 recovers the angles to a few ulp, amplified by at most 1/sin(theta) <= 10 at the sampled range edge: of order 1e-14. 1e-13 leaves a factor of about 10 and fails for a transposed matrix or a swapped angle (errors of order 1 rad)."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: bound derived above before any code exists."
+
+[[vector]]
+id = "PHY030-EULER-RATE-OMEGA-ROUNDTRIP-REL"
+requirement = ["PHY-030"]
+quantity = "max over the same 10000 angle triples, each with rates (phi_dot, theta_dot, psi_dot) uniform in [-1, 1] (synthetic units), of |rates after rates -> omega (inverse of Park 2021 Eqs. 12-14, ADR-0019 D2) -> rates| / |rates|, f64"
+value = 0.0
+unit = "1"
+kind = "analytic"
+source = "The map between Euler-angle rates and body-frame angular velocity (ADR-0019 D2 formulas from Park 2021 Eqs. 12-14) is linear and invertible away from sin(theta) = 0."
+citation = "Park et al. 2021, AJ 161, 105, section 2.4, Eqs. 12-14; ADR-0019 D2; PHY-030 acceptance (1)"
+retrieved = "2026-12-13"
+tolerance = { abs = 1.0e-13 }
+tolerance_rationale = "PROVISIONAL engineering bound: a 3x3 linear map and its inverse, condition number at most about 1/sin(theta) <= 10 on the sampled range, give errors of order 1e-15; 1e-13 leaves a factor of about 100. A sign or index error fails by order 1."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: bound derived above before any code exists."
+notes = "The core conversion (inverse of Eqs. 15-18) is covered by the same row once it is derived with the code (ADR-0019 D2); the test then samples the mantle angles as above and adds the core rates."
+
+[[vector]]
+id = "PHY030-FREE-PRECESSION-RATE-REL"
+requirement = ["PHY-030"]
+quantity = "|Omega_measured / Omega_closed - 1| for a torque-free axisymmetric rigid Moon (core, distortion, lags and all external bodies off; A = B, synthetic (C - A)/A = 1e-3 and omega_z = 1, omega_perp = 1e-3, unit-free), where Omega_measured is the slope of the unwrapped phase of (omega_x, omega_y) in the body frame over 100 free-precession periods (least squares, IAS15 default, f64) and Omega_closed = omega_z (C - A)/A"
+value = 0.0
+unit = "1"
+kind = "analytic"
+source = "Euler's equation for a rigid body with N = 0 and A = B: omega_z is constant and (omega_x, omega_y) rotates in the body frame at omega_z (C - A)/A."
+citation = "Park et al. 2021, AJ 161, 105, section 4.1, Eq. 42 (N = d(I omega)/dt + omega x I omega) with N = 0 and A = B; ADR-0019 D5 (free precession); PHY-030 acceptance (2)"
+retrieved = "2026-12-13"
+tolerance = { abs = 1.0e-10 }
+tolerance_rationale = "PROVISIONAL engineering bound. IAS15 phase errors are near round-off (relative 1e-14 per period); a least-squares slope over 100 periods is accurate to about 1e-13. 1e-10 leaves a factor of about 1000 and fails for a wrong inertia combination ((C - A)/C instead of (C - A)/A differs by 1e-3 relative here)."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: bound derived above before any code exists."
+
+[[vector]]
+id = "PHY030-ISOLATED-EM-ANGMOM-REL"
+requirement = ["PHY-030"]
+quantity = "max over daily samples of |L_tot(t) - L_tot(0)| / |L_tot(0)|, L_tot = orbital + mantle + core angular momentum, for an isolated Earth-Moon system with the lunar field, figure torques and core on, every lag, core-mantle friction (KVC) and geodetic precession off, Earth zonals and SRP off, IAS15 default, f64, 10 Julian yr"
+value = 0.0
+unit = "1"
+kind = "analytic"
+source = "Without dissipation (lags, friction) and without the external geodetic-precession term, the isolated system's total angular momentum is conserved."
+citation = "ADR-0019 D5 (conservation checks); PHY-030 acceptance (3)"
+retrieved = "2026-12-13"
+tolerance = { abs = 1.0e-12 }
+tolerance_rationale = "PROVISIONAL engineering bound, as PHY029-ISOLATED-EM-ENERGY-REL (round-off random walk of order 1e-14 over about 134 orbits; factor about 100)."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: bound derived above before any code exists."
+
+[[vector]]
+id = "PHY030-ISOLATED-EM-ENERGY-REL"
+requirement = ["PHY-030"]
+quantity = "max over daily samples of |E(t)/E(0) - 1|, E = orbital kinetic + mantle and core rotational kinetic + point-mass and figure potential energy, same run as PHY030-ISOLATED-EM-ANGMOM-REL"
+value = 0.0
+unit = "1"
+kind = "analytic"
+source = "Without dissipation the isolated system's total energy is conserved."
+citation = "ADR-0019 D5 (conservation checks); PHY-030 acceptance (3)"
+retrieved = "2026-12-13"
+tolerance = { abs = 1.0e-12 }
+tolerance_rationale = "PROVISIONAL engineering bound, as PHY029-ISOLATED-EM-ENERGY-REL."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: bound derived above before any code exists."
+
+[[vector]]
+id = "PHY030-TAUM-TAYLOR-VS-DENSE-RATIO"
+requirement = ["PHY-030"]
+quantity = "ADR-0019 D3 lag-level check for the lunar distortion: max over 1000 epochs of a pass-1 trajectory (full model, 10 Julian yr from JDEPOC, dense output stored) of |dI_m,Taylor(t) - dI_m,dense(t)| / max over the same epochs of |dI_m(tau_m as in header.440) - dI_m(tau_m = 0)|, dI_m the Earth-raised tidal distortion of the mantle inertia tensor (Frobenius norm), with the Earth position at t - tau_m from the Taylor expansion about t or from the stored dense output"
+value = 0.0
+unit = "1"
+kind = "analytic"
+source = "Both routes evaluate the same lagged geometry on the same trajectory (ADR-0019 D3); the exact difference is zero."
+citation = "ADR-0019 D3; Park et al. 2021 section 4.2, Eqs. 54-55; PHY-030 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 1.0e-3 }
+tolerance_rationale = "PROVISIONAL: the same 0.1 % fraction as PHY029-LAG-TAYLOR-VS-DENSE-RATIO, so that both lagged terms are held to one standard."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: written before any code exists."
+notes = "Covers the Earth-raised part. The spin-distortion part needs the lunar mean motion n of Eq. 54 (OI-87) and is added to the same check once OI-87 closes."
+
+[[vector]]
+id = "PHY030-TAUM-TWOPASS-LIBRATION-RATIO"
+requirement = ["PHY-030"]
+quantity = "ADR-0019 D3 trajectory check for the lunar distortion: max over daily samples in 10 Julian yr from JDEPOC of the largest mantle Euler-angle difference between pass 1 (Taylor-expanded lag) and pass 2 (lagged Earth positions from pass 1's dense output), divided by the largest mantle Euler-angle difference between tau_m as in header.440 and tau_m = 0"
+value = 0.0
+unit = "1"
+kind = "analytic"
+source = "As PHY029-LAG-TWOPASS-TRAJECTORY-RATIO, for the libration angles."
+citation = "ADR-0019 D3; PHY-030 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 1.0e-3 }
+tolerance_rationale = "PROVISIONAL: the same 0.1 % fraction as the PHY-029 two-pass rows."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: written before any code exists."
+
+[[vector]]
+id = "PHY030-MIXED-VS-DD-LIBRATION-ANGLE"
+requirement = ["PHY-030", "NUM-007"]
+quantity = "max over daily samples in 40 Julian yr from JDEPOC of the largest mantle Euler-angle difference (phi, theta, psi) between the ephemeris-mode mixed run (state and sums double-double, new forces and torques f64; NUM-007) and the same run with every force and torque in double-double (ADR-0019 D6)"
+value = 0.0
+unit = "rad"
+kind = "analytic"
+source = "The two runs integrate the same equations; their difference is the f64 round-off of the forces and torques (ADR-0019 D6), whose exact value is zero."
+citation = "ADR-0019 D6; NUM-007 (40-yr span of its Mercury check); PHY-030 acceptance (6)"
+retrieved = "2026-12-13"
+tolerance = { abs = 1.0e-10 }
+tolerance_rationale = "PROVISIONAL engineering bound. A systematic relative error of one f64 rounding (1.1e-16) in the lunar spin rate (2 pi / 27.32 d = 0.23 rad/day, the sidereal month) accumulates to 1.1e-16 x 0.23 x 14610 d = 3.7e-13 rad over 40 yr; random-walk parts are smaller. 1e-10 rad leaves a factor of about 270; it is 0.17 mm at R_M = 1738 km (Folkner 2014 Table 11, FOLKNER14-HDR430-AM)."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: bound derived above before any code exists."
+notes = "The Moon position difference of the same pair of runs is reported, not asserted (ADR-0019 D6)."
+
+# ---------------------------------------------------------------------------------------------
+# PHY-031: header names and the inferred DE430 name-to-symbol mapping
+# ---------------------------------------------------------------------------------------------
+
+[[vector]]
+id = "PHY031-HEADER440-MISSING-NAMES"
+requirement = ["PHY-031"]
+quantity = "number of the header names listed in PHY-031 acceptance (1) (PHI, THT, PSI, OMEGAX, OMEGAY, OMEGAZ, OMGCX, OMGCY, OMGCZ, PHIC, THTC, PSIC, RE, J2E..J5E, J2EDOT, J2ET2, K2E0..K2E2, TAUE0..TAUE2, TAUER1, TAUER2, ROTEX, ROTEY, DROTEX, DROTEY, AM, K2M, TAUM, LBET, LGAM, IFAC, COBLAT, KVC, J2M, and the lunar Jn/Cnm/Snm to degree 6) that are absent from GROUP 1040 of the pinned header.440"
+value = 0
+unit = "1"
+kind = "defined"
+source = "PHY-031 acceptance (1): the model reads these names at run time from header.440 GROUP 1041 (REF-002); a missing name cannot be read."
+citation = "docs/requirements/PHY.md PHY-031; ADR-0019 D4"
+retrieved = "2026-12-13"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "A name is present or not; no deviation is allowed."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: written before the check was run. Asserted by tools/tests/test_m5_lunar_reference.py."
+notes = "The lunar degree-2 names C21M, S21M, S22M and C22M are not in the list: whether they enter the dynamics is OI-88 (c)."
+
+# ---------------------------------------------------------------------------------------------
+# PHY-032: libration oracles and the ablation table
+# ---------------------------------------------------------------------------------------------
+
+[[vector]]
+id = "PHY032-LIBR-ASCII-TESTPO-MAX-DEL"
+requirement = ["PHY-032", "REF-001"]
+quantity = "largest DEL, as testeph.f defines it, over every testpo.440 point with target 15 (lunar librations; coordinates 1-3 the Euler angles phi, theta, psi in rad, 4-6 their rates in rad/day) whose epoch lies in a pinned DE440 ASCII block (ascp01550/01950/02550.440): DEL = |testpo value - reader value|, divided for coordinate 3 (psi) by 1 + 100 |t - JDEPOC| / 365.25 (testeph.f lines 198-200; JDEPOC from header.440 at run time); reader = the libration item of header.440 GROUP 1050 (3 components) evaluated from the ASCII Chebyshev blocks"
+value = 0.0
+unit = "rad or rad/day"
+kind = "measured"
+source = "testpo.440 (https://ssd.jpl.nasa.gov/ftp/eph/planets/ascii/de440/testpo.440, sha256 45084a7f406b8e41032e7d99dd8042d4df97a9f752a68c06d1a27af16693429f), printed from the original integration; the DE440 ASCII blocks and header.440 pinned in tests/data/MANIFEST.toml."
+citation = "JPL testeph.f (https://ssd.jpl.nasa.gov/ftp/eph/planets/fortran/testeph.f, sha256 18f32f073c1a345850d9deebc8b53b06c83a386c066b566f65001b51adeb7120), lines 182-211: 'The agreement is considered okay if DEl is less that 1e-13'; psi scaled 'by 100 radians per year from the reference epoch'; PHY-032 acceptance (1)"
+retrieved = "2026-12-13"
+tolerance = { abs = 1e-13 }
+tolerance_rationale = "JPL's own acceptance threshold and psi scaling for an ephemeris reader, copied from testeph.f (as TESTPO440-MAX-DEL does for the bodies; the vector check is <=, testeph's is <). The psi scaling is needed: psi accumulates to about 4e4 rad over the span, where one binary64 ulp is about 7e-12 rad."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: threshold and scaling read in testeph.f; written before the reference script was run. Asserted by tools/tests/test_m5_lunar_reference.py now (Python reference reader) and by the Rust libration reader when it lands."
+notes = "testpo.440 libration points outside the three pinned centuries are covered by PHY032-LIBR-PCK-TESTPO-MAX-DEL (the PCK spans 1550-2650)."
+
+[[vector]]
+id = "PHY032-LIBR-PCK-TESTPO-MAX-DEL"
+requirement = ["PHY-032", "REF-004"]
+quantity = "largest DEL (testeph.f definition, psi scaling as in PHY032-LIBR-ASCII-TESTPO-MAX-DEL) over every testpo.440 point with target 15, coordinates 1-6, between testpo.440 and the NAIF lunar binary PCK moon_pa_de440_200625.bpc (body 31008) read by jplephem 2.24's PCK reader at t = JD TDB (rates converted from rad/s to rad/day by 86400 s/day); the PCK angle differences are reduced modulo 2 pi to (-pi, pi] before DEL is formed"
+value = 0.0
+unit = "rad or rad/day"
+kind = "measured"
+source = "testpo.440 as above; NAIF moon_pa_de440_200625.bpc (product naif-moon-pa-de440-bpc, sha256 60cd55aa401ea2ea97360636f567554bfe4e37bb829f901b4460a455dfaf783f), whose comments state it holds 'high-accuracy lunar orientation data from ... DE440'."
+citation = "testeph.f lines 182-211; NAIF generic_kernels/pck/moon_pa_de440_200625.bpc (retrieved 2026-12-13, owner decision on ADR-0019 Q8); jplephem 2.24 (MIT, REF-004) jplephem.pck; PHY-032 acceptance (1)"
+retrieved = "2026-12-13"
+tolerance = { abs = 1e-13 }
+tolerance_rationale = "PROVISIONAL: testeph's threshold, as for the ASCII reader. Disclosed before the run: the PCK's segment structure (type 2, 8-day intervals, 10 Chebyshev coefficients per angle, first interval at JD 2287184.5) was inspected and matches the DE440 libration item of header.440 GROUP 1050 (4 sub-intervals of a 32-day record, 10 coefficients), so the expected difference is evaluation round-off; the agreement itself was not computed. ADR-0019 D5: 'Whether its angles equal the DE file's libration item is to be measured.' The modulo-2-pi reduction only removes a possible storage convention for psi, not a disagreement."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: written before the reference script was run."
+
+[[vector]]
+id = "PHY032-LIBR-PCK-ASCII-ANGLE-MAX-DEL"
+requirement = ["PHY-032"]
+quantity = "largest DEL (testeph.f definition; psi scaled by 1 + 100 |t - JDEPOC| / 365.25; PCK differences reduced modulo 2 pi) over the Euler angles phi, theta, psi between the NAIF PCK (jplephem 2.24) and the DE440 ASCII libration item, at every 2-day epoch t = record start + 2k days (k = 0..15) of every 32-day record of ascp01550/01950/02550.440"
+value = 0.0
+unit = "rad"
+kind = "measured"
+source = "The DE440 ASCII blocks and the NAIF PCK, both pinned in tests/data/MANIFEST.toml; the sampling hits every sub-interval boundary (k = 0, 4, 8, 12) and three interior points of each 8-day sub-interval."
+citation = "ADR-0019 D5 (libration oracles: 'Whether its angles equal the DE file's libration item is to be measured'); testeph.f lines 182-211; PHY-032 acceptance (1)"
+retrieved = "2026-12-13"
+tolerance = { abs = 1e-13 }
+tolerance_rationale = "PROVISIONAL, as PHY032-LIBR-PCK-TESTPO-MAX-DEL (testeph's threshold; structure inspected, agreement not computed before registration). If the PCK is a refit rather than a re-encoding of the DE coefficients, this fails and the measured agreement is reported, not used to move the bound."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: written before the reference script was run."
+
+[[vector]]
+id = "PHY032-LIBR-PCK-ASCII-RATE-MAX-DEL"
+requirement = ["PHY-032"]
+quantity = "largest |rate difference| over phi_dot, theta_dot, psi_dot between the NAIF PCK (jplephem 2.24 derivative, rad/s times 86400 s/day) and the derivative of the DE440 ASCII libration Chebyshev series (rad/day), same epochs as PHY032-LIBR-PCK-ASCII-ANGLE-MAX-DEL"
+value = 0.0
+unit = "rad/day"
+kind = "measured"
+source = "As PHY032-LIBR-PCK-ASCII-ANGLE-MAX-DEL."
+citation = "ADR-0019 D5; testeph.f lines 182-211 (rates are compared unscaled); PHY-032 acceptance (1)"
+retrieved = "2026-12-13"
+tolerance = { abs = 1e-13 }
+tolerance_rationale = "PROVISIONAL, testeph's threshold (applied there to rates as well, unscaled). The largest rate, psi_dot, is about 0.23 rad/day, whose ulp is about 3e-17."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: written before the reference script was run."
+
+[[vector]]
+id = "PHY032-ABLATION-ROW-COUNT"
+requirement = ["PHY-032"]
+quantity = "number of rows of the PHY-032 ablation table, one per in-scope component of ADR-0019 D1 (rows 1-8: Earth zonals; Earth pole; lunar field; SRP; Earth tides; lunar orientation; lunar torques; lunar tides and spin distortion), each naming its component; a missing, extra or duplicate row fails"
+value = 8
+unit = "1"
+kind = "defined"
+source = "ADR-0019 D1 'In scope for M5' table, rows 1-8 (rows 9 and 10 are the constants requirement and the report itself, not switchable components)."
+citation = "docs/adr/0019-lunar-and-tidal-physics-for-de440-reproduction.md D1; PHY-032 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "A count; exact."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: counted in ADR-0019 D1."
+notes = "If the maintainer splits or merges D1 components, this row changes with ADR-0019 (golden-change)."
+
+[[vector]]
+id = "PHY032-ABLATION-MIN-EFFECT-RATIO"
+requirement = ["PHY-032"]
+quantity = "for each ablation row k, R_k = max(max_t |r_Moon,geo(baseline) - r_Moon,geo(k off)| / F_r, max_t R_M |angles(baseline) - angles(k off)|_max / F_r), with F_r = max_t |r_Moon,geo(mixed) - r_Moon,geo(all double-double)| of the PHY030-MIXED-VS-DD-LIBRATION-ANGLE pair of runs over the same span (the round-off floor) and R_M from FOLKNER14-HDR430-AM; span 10 Julian yr from JDEPOC, full model from header.440; ONE-SIDED: every R_k must be >= the value"
+value = 10.0
+unit = "1"
+kind = "defined"
+source = "PHY-032 acceptance (6): each ablation run differs from the baseline by more than a pre-registered round-off bound, so a no-op switch is caught. The floor is measured in the same campaign (ADR-0019 D6 runs), so no number has to be guessed here."
+citation = "PHY-032 acceptance (6); ADR-0019 D6 and 'Success' (ablation)"
+retrieved = "2026-12-13"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "One-sided threshold (R_k >= 10); the tolerance field is unused. A factor of 10 above the f64-force round-off floor separates a real component from rounding noise; an ablation at or below it fails, and the failure is reported (it would mean the component is not measurable at this precision, or the switch is a no-op)."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: written before any code exists."
+
+[[vector]]
+id = "PHY032-ABLATION-OFF-ON-MAX-ULP"
+requirement = ["PHY-032"]
+quantity = "largest binary64 ulp distance, over every state component at every output epoch of the 10-yr baseline, between the baseline and the run with one component switched off and back on (each D1 component in turn)"
+value = 0
+unit = "ulp"
+kind = "defined"
+source = "PHY-032 acceptance (7): switching a component off and back on reproduces the baseline bit for bit."
+citation = "PHY-032 acceptance (7); CI-010 (bitwise checkpoints)"
+retrieved = "2026-12-13"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Bitwise identity. If identity is shown not to be achievable for a component, the tolerance is replaced by a justified one in a golden-change PR before the run, as PHY-032 (7) allows."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: written before any code exists."
+
+# ---------------------------------------------------------------------------------------------
+# PHY-031 (5): Folkner et al. 2014 printed DE430 values against header.430_229 (inferred mapping)
+# ---------------------------------------------------------------------------------------------
+
+[[vector]]
+id = "FOLKNER14-HDR430-PHI"
+requirement = ["PHY-031"]
+quantity = "DE430 phi_m, initial Euler angle at JD 2440400.5 TDB, as printed in Folkner et al. 2014 Table 7; checked against the value of the name PHI in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "0.00512830031411853500"
+unit = "rad"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 7 (p. 49), row phi_m: 0.00512830031411853500 rad. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 7, p. 49; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-21 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-THT"
+requirement = ["PHY-031"]
+quantity = "DE430 theta_m, initial Euler angle at JD 2440400.5 TDB, as printed in Folkner et al. 2014 Table 7; checked against the value of the name THT in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "0.38239278420173690000"
+unit = "rad"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 7 (p. 49), row theta_m: 0.38239278420173690000 rad. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 7, p. 49; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-21 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-PSI"
+requirement = ["PHY-031"]
+quantity = "DE430 psi_m, initial Euler angle at JD 2440400.5 TDB, as printed in Folkner et al. 2014 Table 7; checked against the value of the name PSI in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "1.29416700274878300000"
+unit = "rad"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 7 (p. 49), row psi_m: 1.29416700274878300000 rad. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 7, p. 49; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-21 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-OMEGAX"
+requirement = ["PHY-031"]
+quantity = "DE430 omega_m,x, initial angular velocity at JD 2440400.5 TDB, as printed in Folkner et al. 2014 Table 7; checked against the value of the name OMEGAX in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "0.00004573724185991433"
+unit = "rad/day"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 7 (p. 49), row omega_m,x: 0.00004573724185991433 rad/day. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 7, p. 49; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-21 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-OMEGAY"
+requirement = ["PHY-031"]
+quantity = "DE430 omega_m,y, initial angular velocity at JD 2440400.5 TDB, as printed in Folkner et al. 2014 Table 7; checked against the value of the name OMEGAY in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-0.00000218986174567295"
+unit = "rad/day"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 7 (p. 49), row omega_m,y: -0.00000218986174567295 rad/day. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 7, p. 49; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-21 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-OMEGAZ"
+requirement = ["PHY-031"]
+quantity = "DE430 omega_m,z, initial angular velocity at JD 2440400.5 TDB, as printed in Folkner et al. 2014 Table 7; checked against the value of the name OMEGAZ in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "0.22994486018992250000"
+unit = "rad/day"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 7 (p. 49), row omega_m,z: 0.22994486018992250000 rad/day. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 7, p. 49; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-21 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-PHIC"
+requirement = ["PHY-031"]
+quantity = "DE430 phi_c, initial Euler angle at JD 2440400.5 TDB, as printed in Folkner et al. 2014 Table 7; checked against the value of the name PHIC in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-0.00241990927040684100"
+unit = "rad"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 7 (p. 49), row phi_c: -0.00241990927040684100 rad. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 7, p. 49; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-21 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-THTC"
+requirement = ["PHY-031"]
+quantity = "DE430 theta_c, initial Euler angle at JD 2440400.5 TDB, as printed in Folkner et al. 2014 Table 7; checked against the value of the name THTC in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "0.41101946488652730000"
+unit = "rad"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 7 (p. 49), row theta_c: 0.41101946488652730000 rad. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 7, p. 49; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-21 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-PSIC"
+requirement = ["PHY-031"]
+quantity = "DE430 psi_c, initial Euler angle at JD 2440400.5 TDB, as printed in Folkner et al. 2014 Table 7; checked against the value of the name PSIC in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-0.46309468558363680000"
+unit = "rad"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 7 (p. 49), row psi_c: -0.46309468558363680000 rad. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 7, p. 49; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-21 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-OMGCX"
+requirement = ["PHY-031"]
+quantity = "DE430 omega_c,x, initial angular velocity at JD 2440400.5 TDB (core, expressed in the mantle frame), as printed in Folkner et al. 2014 Table 7; checked against the value of the name OMGCX in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-0.00661836772247824400"
+unit = "rad/day"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 7 (p. 49), row omega_c,x: -0.00661836772247824400 rad/day. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 7, p. 49; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-21 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-OMGCY"
+requirement = ["PHY-031"]
+quantity = "DE430 omega_c,y, initial angular velocity at JD 2440400.5 TDB (core, expressed in the mantle frame), as printed in Folkner et al. 2014 Table 7; checked against the value of the name OMGCY in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-0.00107295445159005100"
+unit = "rad/day"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 7 (p. 49), row omega_c,y: -0.00107295445159005100 rad/day. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 7, p. 49; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-21 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-OMGCZ"
+requirement = ["PHY-031"]
+quantity = "DE430 omega_c,z, initial angular velocity at JD 2440400.5 TDB (core, expressed in the mantle frame), as printed in Folkner et al. 2014 Table 7; checked against the value of the name OMGCZ in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "0.22964879652299730000"
+unit = "rad/day"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 7 (p. 49), row omega_c,z: 0.22964879652299730000 rad/day. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 7, p. 49; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-21 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-RE"
+requirement = ["PHY-031"]
+quantity = "DE430 R_E, radius, as printed in Folkner et al. 2014 Table 10; checked against the value of the name RE in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "6378.1363"
+unit = "km"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 10 (p. 50), row R_E: 6378.1363 km. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 10, p. 50; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-05 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-J2E"
+requirement = ["PHY-031"]
+quantity = "DE430 J_2E, zonal harmonic, as printed in Folkner et al. 2014 Table 10; checked against the value of the name J2E in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "0.00108262545"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 10 (p. 50), row J_2E: 0.00108262545 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 10, p. 50; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-12 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-J3E"
+requirement = ["PHY-031"]
+quantity = "DE430 J_3E, zonal harmonic, as printed in Folkner et al. 2014 Table 10; checked against the value of the name J3E in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-0.00000253241"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 10 (p. 50), row J_3E: -0.00000253241 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 10, p. 50; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-12 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-J4E"
+requirement = ["PHY-031"]
+quantity = "DE430 J_4E, zonal harmonic, as printed in Folkner et al. 2014 Table 10; checked against the value of the name J4E in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-0.000001616"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 10 (p. 50), row J_4E: -0.000001616 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 10, p. 50; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-10 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value. MEASURED on the first run (2026-12-13, PR #90, after this row was committed): header.430_229 holds -1.619898e-6 against the printed -0.000001616, a difference of 3.898e-9 (0.24 %, 7.8x this bound). The bound is NOT moved; the row is non-gating under OI-91 until the authoritative DE430 value is settled (AGENTS.md rule 8)."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+notes = "OI-91: Folkner 2014 Table 10 and header.430_229 disagree for J4E by 0.24 %; which is authoritative is open. The check reports the comparison and does not gate."
+blocked_by = "OI-91"
+
+[[vector]]
+id = "FOLKNER14-HDR430-J2EDOT"
+requirement = ["PHY-031"]
+quantity = "DE430 d(J_2E)/dt, rate of change of J_2E, as printed in Folkner et al. 2014 Table 10; checked against the value of the name J2EDOT in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-2.60E-11"
+unit = "1/yr"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 10 (p. 50), row d(J_2E)/dt: -2.60E-11 1/yr. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 10, p. 50; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-14 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-K2E0"
+requirement = ["PHY-031"]
+quantity = "DE430 k_20,E, potential Love number, long-period, as printed in Folkner et al. 2014 Table 10; checked against the value of the name K2E0 in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "0.335"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 10 (p. 50), row k_20,E: 0.335 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 10, p. 50; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 0.0005 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-K2E1"
+requirement = ["PHY-031"]
+quantity = "DE430 k_21,E, potential Love number, diurnal, as printed in Folkner et al. 2014 Table 10; checked against the value of the name K2E1 in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "0.32"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 10 (p. 50), row k_21,E: 0.32 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 10, p. 50; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 0.005 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-K2E2"
+requirement = ["PHY-031"]
+quantity = "DE430 k_22,E, potential Love number, semi-diurnal, as printed in Folkner et al. 2014 Table 10; checked against the value of the name K2E2 in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "0.32"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 10 (p. 50), row k_22,E: 0.32 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 10, p. 50; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 0.005 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-TAUE0"
+requirement = ["PHY-031"]
+quantity = "DE430 tau'_0, orbital time lag, long-period, as printed in Folkner et al. 2014 Table 10; checked against the value of the name TAUE0 in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "0.0640"
+unit = "day"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 10 (p. 50), row tau'_0: 0.0640 day. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 10, p. 50; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-05 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-TAUE1"
+requirement = ["PHY-031"]
+quantity = "DE430 tau'_1, orbital time lag, diurnal, as printed in Folkner et al. 2014 Table 10; checked against the value of the name TAUE1 in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-0.0044"
+unit = "day"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 10 (p. 50), row tau'_1: -0.0044 day. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 10, p. 50; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-05 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+notes = "OI-86: header.430_229's TAUE1 is reported (ADR-0019 Q2) to be ten times larger in magnitude than this printed value; one of the two is a misprint. Non-gating until OI-86 closes; the check reports the comparison."
+blocked_by = "OI-86"
+
+[[vector]]
+id = "FOLKNER14-HDR430-TAUE2"
+requirement = ["PHY-031"]
+quantity = "DE430 tau'_2, orbital time lag, semi-diurnal, as printed in Folkner et al. 2014 Table 10; checked against the value of the name TAUE2 in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-0.1000"
+unit = "day"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 10 (p. 50), row tau'_2: -0.1000 day. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 10, p. 50; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-05 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-TAUER1"
+requirement = ["PHY-031"]
+quantity = "DE430 tau_1, rotational time lag, diurnal, as printed in Folkner et al. 2014 Table 10; checked against the value of the name TAUER1 in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "7.3632190228041890E-03"
+unit = "day"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 10 (p. 50), row tau_1: 7.3632190228041890E-03 day. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 10, p. 50; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-20 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-TAUER2"
+requirement = ["PHY-031"]
+quantity = "DE430 tau_2, rotational time lag, semi-diurnal, as printed in Folkner et al. 2014 Table 10; checked against the value of the name TAUER2 in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "2.5352978633388720E-03"
+unit = "day"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 10 (p. 50), row tau_2: 2.5352978633388720E-03 day. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 10, p. 50; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-20 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-ROTEX"
+requirement = ["PHY-031"]
+quantity = "DE430 Phi_x0, X-axis rotation at J2000.0, as printed in Folkner et al. 2014 Table 10; checked against the value of the name ROTEX in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "5.6754203322893470E-03"
+unit = "arcsec"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 10 (p. 50), row Phi_x0: 5.6754203322893470E-03 arcsec. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 10, p. 50; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-20 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-ROTEY"
+requirement = ["PHY-031"]
+quantity = "DE430 Phi_y0, Y-axis rotation at J2000.0, as printed in Folkner et al. 2014 Table 10; checked against the value of the name ROTEY in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-1.7022656914989530E-02"
+unit = "arcsec"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 10 (p. 50), row Phi_y0: -1.7022656914989530E-02 arcsec. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 10, p. 50; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-19 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-DROTEX"
+requirement = ["PHY-031"]
+quantity = "DE430 dPhi_x/dt, negative obliquity rate correction, as printed in Folkner et al. 2014 Table 10; checked against the value of the name DROTEX in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "2.7689915574483550E-04"
+unit = "arcsec/yr"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 10 (p. 50), row dPhi_x/dt: 2.7689915574483550E-04 arcsec/yr. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 10, p. 50; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-21 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-DROTEY"
+requirement = ["PHY-031"]
+quantity = "DE430 dPhi_y/dt, precession rate correction times sine of obliquity, as printed in Folkner et al. 2014 Table 10; checked against the value of the name DROTEY in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-1.2118591216559240E-03"
+unit = "arcsec/yr"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 10 (p. 50), row dPhi_y/dt: -1.2118591216559240E-03 arcsec/yr. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 10, p. 50; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-20 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-AM"
+requirement = ["PHY-031"]
+quantity = "DE430 R_M, radius, as printed in Folkner et al. 2014 Table 11; checked against the value of the name AM in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "1738.0"
+unit = "km"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row R_M: 1738.0 km. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 0.05 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-LBET"
+requirement = ["PHY-031"]
+quantity = "DE430 beta_L, lunar moment parameter, as printed in Folkner et al. 2014 Table 11; checked against the value of the name LBET in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "6.3102131934887270E-04"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row beta_L: 6.3102131934887270E-04 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-21 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-LGAM"
+requirement = ["PHY-031"]
+quantity = "DE430 gamma_L, lunar moment parameter, as printed in Folkner et al. 2014 Table 11; checked against the value of the name LGAM in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "2.2773171480091860E-04"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row gamma_L: 2.2773171480091860E-04 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-21 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-K2M"
+requirement = ["PHY-031"]
+quantity = "DE430 k_2,M, potential Love number, as printed in Folkner et al. 2014 Table 11; checked against the value of the name K2M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "0.024059"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row k_2,M: 0.024059 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-07 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-TAUM"
+requirement = ["PHY-031"]
+quantity = "DE430 tau_M, time lag for the solid-body tide, as printed in Folkner et al. 2014 Table 11; checked against the value of the name TAUM in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "9.5830547273306690E-02"
+unit = "day"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row tau_M: 9.5830547273306690E-02 day. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-19 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-IFAC"
+requirement = ["PHY-031"]
+quantity = "DE430 alpha_c, ratio of polar moment of inertia of core to mean total polar moment of inertia, as printed in Folkner et al. 2014 Table 11; checked against the value of the name IFAC in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "0.0007"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row alpha_c: 0.0007 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-05 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-COBLAT"
+requirement = ["PHY-031"]
+quantity = "DE430 f_c, oblateness of core, as printed in Folkner et al. 2014 Table 11; checked against the value of the name COBLAT in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "2.4623904789198150E-04"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row f_c: 2.4623904789198150E-04 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-21 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-KVC"
+requirement = ["PHY-031"]
+quantity = "DE430 k_v/C_T, friction coefficient between core and mantle, as printed in Folkner et al. 2014 Table 11; checked against the value of the name KVC in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "1.6365616533709530E-08"
+unit = "rad/day"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row k_v/C_T: 1.6365616533709530E-08 rad/day. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-25 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-J2M"
+requirement = ["PHY-031"]
+quantity = "DE430 J_2,M (undistorted), undistorted 2nd zonal harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name J2M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "2.0321568464952570E-04"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row J_2,M (undistorted): 2.0321568464952570E-04 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-21 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+notes = "Folkner's symbol is the UNDISTORTED J2 of the Moon; whether header J2M is that quantity is part of the inferred mapping (OI-88 (c) concerns the related degree-2 names C21M, S21M, S22M, C22M)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-J3M"
+requirement = ["PHY-031"]
+quantity = "DE430 J_3,M, zonal harmonic, as printed in Folkner et al. 2014 Table 11; checked against the value of the name J3M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "8.4597026974594570E-06"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row J_3,M: 8.4597026974594570E-06 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-23 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-J4M"
+requirement = ["PHY-031"]
+quantity = "DE430 J_4,M, zonal harmonic, as printed in Folkner et al. 2014 Table 11; checked against the value of the name J4M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-9.7044138365700000E-06"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row J_4,M: -9.7044138365700000E-06 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-23 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-J5M"
+requirement = ["PHY-031"]
+quantity = "DE430 J_5,M, zonal harmonic, as printed in Folkner et al. 2014 Table 11; checked against the value of the name J5M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "7.4221608384052890E-07"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row J_5,M: 7.4221608384052890E-07 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-24 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-J6M"
+requirement = ["PHY-031"]
+quantity = "DE430 J_6,M, zonal harmonic, as printed in Folkner et al. 2014 Table 11; checked against the value of the name J6M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-1.3767531350969900E-05"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row J_6,M: -1.3767531350969900E-05 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-22 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-S31M"
+requirement = ["PHY-031"]
+quantity = "DE430 S_3,1,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name S31M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "5.8915551555318640E-06"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row S_3,1,M: 5.8915551555318640E-06 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-23 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-S32M"
+requirement = ["PHY-031"]
+quantity = "DE430 S_3,2,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name S32M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "1.6844743962783900E-06"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row S_3,2,M: 1.6844743962783900E-06 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-23 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-S33M"
+requirement = ["PHY-031"]
+quantity = "DE430 S_3,3,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name S33M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-2.4742714379805760E-07"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row S_3,3,M: -2.4742714379805760E-07 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-24 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-S41M"
+requirement = ["PHY-031"]
+quantity = "DE430 S_4,1,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name S41M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "1.5789202789245720E-06"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row S_4,1,M: 1.5789202789245720E-06 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-23 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-S42M"
+requirement = ["PHY-031"]
+quantity = "DE430 S_4,2,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name S42M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-1.5153915796731720E-06"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row S_4,2,M: -1.5153915796731720E-06 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-23 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-S43M"
+requirement = ["PHY-031"]
+quantity = "DE430 S_4,3,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name S43M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-8.0349266627431070E-07"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row S_4,3,M: -8.0349266627431070E-07 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-24 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-S44M"
+requirement = ["PHY-031"]
+quantity = "DE430 S_4,4,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name S44M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "8.2964257754075220E-08"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row S_4,4,M: 8.2964257754075220E-08 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-25 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-S51M"
+requirement = ["PHY-031"]
+quantity = "DE430 S_5,1,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name S51M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-3.5272289393243820E-06"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row S_5,1,M: -3.5272289393243820E-06 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-23 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-S52M"
+requirement = ["PHY-031"]
+quantity = "DE430 S_5,2,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name S52M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "1.7107886673430380E-07"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row S_5,2,M: 1.7107886673430380E-07 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-24 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-S53M"
+requirement = ["PHY-031"]
+quantity = "DE430 S_5,3,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name S53M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "2.8736257616334340E-07"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row S_5,3,M: 2.8736257616334340E-07 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-24 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-S54M"
+requirement = ["PHY-031"]
+quantity = "DE430 S_5,4,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name S54M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "5.2652110720146800E-10"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row S_5,4,M: 5.2652110720146800E-10 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-27 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-S55M"
+requirement = ["PHY-031"]
+quantity = "DE430 S_5,5,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name S55M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-6.7824035473995330E-09"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row S_5,5,M: -6.7824035473995330E-09 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-26 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-S61M"
+requirement = ["PHY-031"]
+quantity = "DE430 S_6,1,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name S61M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-2.0453507141252220E-06"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row S_6,1,M: -2.0453507141252220E-06 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-23 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-S62M"
+requirement = ["PHY-031"]
+quantity = "DE430 S_6,2,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name S62M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-2.6966834353574270E-07"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row S_6,2,M: -2.6966834353574270E-07 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-24 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-S63M"
+requirement = ["PHY-031"]
+quantity = "DE430 S_6,3,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name S63M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-7.1063745295915780E-08"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row S_6,3,M: -7.1063745295915780E-08 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-25 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-S64M"
+requirement = ["PHY-031"]
+quantity = "DE430 S_6,4,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name S64M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-1.5361616966632300E-08"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row S_6,4,M: -1.5361616966632300E-08 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-25 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-S65M"
+requirement = ["PHY-031"]
+quantity = "DE430 S_6,5,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name S65M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-8.3465073195142520E-09"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row S_6,5,M: -8.3465073195142520E-09 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-26 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-S66M"
+requirement = ["PHY-031"]
+quantity = "DE430 S_6,6,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name S66M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "1.6844213702632920E-09"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row S_6,6,M: 1.6844213702632920E-09 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-26 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-C31M"
+requirement = ["PHY-031"]
+quantity = "DE430 C_3,1,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name C31M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "2.8480741195592860E-05"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row C_3,1,M: 2.8480741195592860E-05 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-22 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-C32M"
+requirement = ["PHY-031"]
+quantity = "DE430 C_3,2,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name C32M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "4.8449420619770600E-06"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row C_3,2,M: 4.8449420619770600E-06 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-23 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-C33M"
+requirement = ["PHY-031"]
+quantity = "DE430 C_3,3,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name C33M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "1.6756178134114570E-06"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row C_3,3,M: 1.6756178134114570E-06 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-23 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-C41M"
+requirement = ["PHY-031"]
+quantity = "DE430 C_4,1,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name C41M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-5.7048697319733210E-06"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row C_4,1,M: -5.7048697319733210E-06 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-23 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-C42M"
+requirement = ["PHY-031"]
+quantity = "DE430 C_4,2,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name C42M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-1.5912271792977430E-06"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row C_4,2,M: -1.5912271792977430E-06 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-23 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-C43M"
+requirement = ["PHY-031"]
+quantity = "DE430 C_4,3,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name C43M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-8.0678881596778210E-08"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row C_4,3,M: -8.0678881596778210E-08 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-25 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-C44M"
+requirement = ["PHY-031"]
+quantity = "DE430 C_4,4,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name C44M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-1.2692158612216040E-07"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row C_4,4,M: -1.2692158612216040E-07 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-24 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-C51M"
+requirement = ["PHY-031"]
+quantity = "DE430 C_5,1,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name C51M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-8.6629769308983560E-07"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row C_5,1,M: -8.6629769308983560E-07 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-24 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-C52M"
+requirement = ["PHY-031"]
+quantity = "DE430 C_5,2,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name C52M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "7.1199537967353330E-07"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row C_5,2,M: 7.1199537967353330E-07 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-24 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-C53M"
+requirement = ["PHY-031"]
+quantity = "DE430 C_5,3,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name C53M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "1.5399750424904520E-08"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row C_5,3,M: 1.5399750424904520E-08 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-25 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-C54M"
+requirement = ["PHY-031"]
+quantity = "DE430 C_5,4,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name C54M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "2.1444704319218450E-08"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row C_5,4,M: 2.1444704319218450E-08 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-25 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-C55M"
+requirement = ["PHY-031"]
+quantity = "DE430 C_5,5,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name C55M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "7.6596153884006140E-09"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row C_5,5,M: 7.6596153884006140E-09 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-26 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-C61M"
+requirement = ["PHY-031"]
+quantity = "DE430 C_6,1,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name C61M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "1.2024363601545920E-06"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row C_6,1,M: 1.2024363601545920E-06 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-23 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-C62M"
+requirement = ["PHY-031"]
+quantity = "DE430 C_6,2,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name C62M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-5.4703897324156850E-07"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row C_6,2,M: -5.4703897324156850E-07 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-24 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-C63M"
+requirement = ["PHY-031"]
+quantity = "DE430 C_6,3,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name C63M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-6.8785612757292010E-08"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row C_6,3,M: -6.8785612757292010E-08 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-25 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-C64M"
+requirement = ["PHY-031"]
+quantity = "DE430 C_6,4,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name C64M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "1.2915580402925160E-09"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row C_6,4,M: 1.2915580402925160E-09 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-26 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-C65M"
+requirement = ["PHY-031"]
+quantity = "DE430 C_6,5,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name C65M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "1.1737698784460500E-09"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row C_6,5,M: 1.1737698784460500E-09 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-26 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
+
+[[vector]]
+id = "FOLKNER14-HDR430-C66M"
+requirement = ["PHY-031"]
+quantity = "DE430 C_6,6,M, tesseral harmonic coefficient, as printed in Folkner et al. 2014 Table 11; checked against the value of the name C66M in GROUP 1041 of header.430_229 (product de430-header), compared as decimals; name-to-symbol mapping INFERRED (ADR-0019 D4)"
+value = "-1.0913395178881540E-09"
+unit = "1"
+kind = "measured"
+source = "Folkner et al. 2014, IPN PR 42-196, Table 11 (p. 51), row C_6,6,M: -1.0913395178881540E-09 1. A DE430 value, not a DE440 value and not a header.440 value."
+citation = "Folkner, W. M., Williams, J. G., Boggs, D. H., Park, R. S. & Kuchynka, P. 2014, 'The Planetary and Lunar Ephemerides DE430 and DE431', IPN Progress Report 42-196, Table 11, p. 51; ADR-0019 D4; PHY-031 acceptance (5)"
+retrieved = "2026-12-13"
+tolerance = { abs = 5e-26 }
+tolerance_rationale = "Half a unit in the last printed digit: if the mapping holds, the printed value is the header value rounded to the printed digits. Compared as exact decimals (the printed string and the header's D-format token), not in binary64, because the bound can be smaller than one ulp of the value."
+verified_by = "M5 vector pre-registration agent, 2026-12-13: transcribed with pdftotext from the PDF (sha256 76df76941ccc2602df03daa5bd1a3a0d5a54ba20e313c78f42f572fac3ed196f) and checked against the rendered page; written before this PR's comparison with header.430_229 was run (the ADR-0019 author reported identity for the checked names except TAUE1, ADR-0019 D4)."
