@@ -237,14 +237,37 @@ jobs:
     name: python (ruff, mypy, pytest, trace)
     if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # 20, not 15: a cache miss downloads about 135 MB from JPL/NAIF (see the fetch step).
+    timeout-minutes: 20
+    env:
+      FA_DATA_DIR: ${{ github.workspace }}/.fa-data-py
+      # Founder decision 2026-12-18 (testing.md item 9): the pytest data tests fail here instead of
+      # skipping, so this job never passes by skipping a data test.
+      FA_REQUIRE_DATA: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+      # Founder decision 2026-12-18: the `goldens` group (pyerfa 2.0.1.5, BSD-3-Clause, prebuilt
+      # manylinux wheel in uv.lock, no system library) is synced too, so the pyerfa golden-generator
+      # tests (tools/tests/test_goldens_erfa_*.py) run on every PR instead of importorskip-ping,
+      # and the licence guard below covers it. `uv run` syncs inexactly, so later steps keep it.
       - name: uv sync --locked
-        run: cd tools && uv sync --locked
+        run: cd tools && uv sync --locked --group goldens
+      # Founder decision 2026-12-18: the products the pytest data tests read
+      # (tools/tests/test_m5_lunar_reference.py via m5_lunar_reference.LIBRATION_PRODUCTS and
+      # de430-header). Keyed on the manifest pins; on a miss fetch_jpl.py downloads and verifies
+      # each SHA-256 (about 135 MB). Nothing is committed (LIC-003).
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ github.workspace }}/.fa-data-py
+          key: fa-data-py-${{ hashFiles('tests/data/MANIFEST.toml') }}
+      - name: Fetch the pinned products the pytest data tests read (verifies SHA-256; cache hit = no download)
+        run: >-
+          cd tools && uv run python fetch_jpl.py
+          de440-header de440-testpo de430-header naif-moon-pa-de440-bpc
+          de440-ascp01550 de440-ascp01950 de440-ascp02550
       - name: ruff + mypy (AGENTS.md)
         run: (cd tools && uv run ruff check && uv run ruff format --check && uv run mypy .)
       # LIC-001 / STD-009: no GPL/LGPL/AGPL distribution in the locked tools/ environment. The
