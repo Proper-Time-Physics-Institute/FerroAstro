@@ -59,16 +59,16 @@ loaders, Hatanaka filter); `models/earth` → `forces` (`Geoid` uses the gravity
 With the nine crates of section 3, several of these edges become module cycles inside one crate, which
 Rust allows: `time` → `frames` and `frames` → `models` (ellipsoid, geomagnetic field) inside
 `ferroastro-refsys`, `orbits` → `propagation` inside `ferroastro-flight`, `models/earth` → `forces`
-inside `ferroastro-models`. The rest still cross crates and are inverted: the data loaders are
-registered by the crate that owns each format, the force-model trait lives in `ferroastro-flight`,
-and the `propagation` → `estimation`/`control` edges become traits implemented upward.
+inside `ferroastro-models`. The rest still cross crates. Section 3 lists every cross-crate edge that
+runs against the crate order, derived from the imports, with the move or inversion that removes it.
 
 **Moved down** to break them: the `gnss` identifier types, which import only `time`, `errors` and
 `utils` (`SatelliteSystem`, `SatInSystem`, `ObservationType`, `PredefinedObservationType`,
 `MeasurementType`, `GnssSignal`, `PredefinedGnssSignal`, `SignalCode`, `RadioWave`, `TimeSystem`,
-`PredefinedTimeSystem`, `ObservationTimeScale`), go to O2; the CCSDS frame identifiers that `frames` imports go to O3; `gnss.attitude` and
+`PredefinedTimeSystem`, `ObservationTimeScale`), go to O2; the CCSDS `OrbitRelativeFrame`, which
+`frames.LOFType` uses, goes to O3 (`frames` imports `ModifiedFrame` only for a Javadoc link); `gnss.attitude` and
 `gnss.antenna` (ANTEX), which estimation imports, go to O10; the collision-method identifiers CCSDS
-needs go with CCSDS in O11.
+needs go with CCSDS in O11. Section 3 adds the further moves the crate order needs.
 
 **Hipparchus reachable from Orekit:** about 60 000–70 000 code lines. None of it is ported (ADR-0021
 D-5): the generic numerics come from ferro-fidelity, written from papers (phase O1). Heaviest uses: `FastMath`
@@ -88,7 +88,12 @@ interfaces; 76 event detectors; 93 builders; 163 enums. The mapping rules are AD
 carries the Apache-2.0 grant. Two files carry terms beyond it (`Laas2015.java`, MIT;
 `OceanLoading.java`, the IERS Conventions Software License of HARDISP.F), and ten are based on
 Hipparchus code (six event classes, the two step normalizers, `InsidePointFinder`, one method each of
-`EllipsoidTessellator` and `NewcombOperators`). The details and the rule for each are in ADR-0021 §8.
+`EllipsoidTessellator` and `NewcombOperators`). That count covers file-level statements only. In
+addition, the `package-info.java` files of `propagation.events` and `propagation.sampling` say at
+package level that the low-level interfaces and classes of those packages are heavily based on
+Hipparchus classes (from `ode.events`, and for the `OrekitXxx` sampling types the classes with
+similar names in `ode`); the port treats that whole low-level layer like the ten files. The details and the rule for
+each are in ADR-0021 §8.
 
 ## 2. What FerroAstro and ferro-fidelity already cover
 
@@ -131,9 +136,50 @@ its modules land phase by phase.
 | `ferroastro-ssa` | O13 | Collision probability, CDM metrics, encounter frames |
 | `ferroastro-control` | O13 | Indirect optimal control, Lambert heuristics, relative control |
 
-Crate dependencies point one way: `refsys` ← `flight` ← `models` ← `orbittheory` ← `formats` ←
-`estimation` ← `gnss`, with `ssa` over `formats` and `orbittheory`, and `control` over
-`orbittheory`. `formats` takes its dependencies group by group (O11a needs only `flight`).
+The crate order is `refsys` ← `flight` ← `models` ← `orbittheory` ← `formats` ← `estimation` ←
+`gnss`, with `ssa` over `formats` and `orbittheory`, and `control` over `orbittheory`. `formats`
+takes its dependencies group by group (O11a needs only `flight`). Orekit's imports do not follow
+this order by themselves. Crate dependencies point one way only after the moves and inversions in
+the table below; each crate's first PR (ADR-0021 §4, phase 1) carries out those that touch it, and
+its PORTING.md records them. The crate contents above are before these moves.
+
+**Edges against the crate order** (derived from the imports at the 14.0 tag, 2026-12-18). Method:
+every non-`package-info` file of `src/main/java`, except `annotation` and `compiler`, is assigned to
+a crate as this section and section 1 place it (`utils`, which neither places, counts as `refsys`;
+in `propagation.analytical` only the Kepler, ephemeris and abstract classes count as `flight`; of
+`forces` only `ForceModel`; of `models.earth` the ellipsoid, `EarthShape` and geomagnetic classes
+count as `refsys` and the SSR VTEC model as `gnss`). Its references are the `org.orekit` imports whose
+simple name it uses in code outside comments, the classes of its own package that it names in code,
+and fully qualified `org.orekit` names. An edge from crate A to crate B is listed when B is neither A
+nor below A in the order. The result is **103 class-level edges from 52 files, in 11 crate pairs:
+69 are removed by moving a class, 34 by inverting the edge through a trait in the lower crate.**
+With the moves applied, the same script finds the 34 inverted edges and no others. Eight more
+imports run against the order but serve only Javadoc links (for example `GroundAtNightDetector` →
+`ITURP834AtmosphericRefraction`, `DataContext` → `KlobucharIonoCoefficientsLoader`,
+`OriginTransformProvider` → `ModifiedFrame`, `EventDetectorsProvider` → `DSSTForceModel`); they are
+not dependencies, and the Rust docs name those types in prose. The cycles absorbed as module cycles
+inside one crate (section 1) do not cross crates and are not listed.
+
+| From → to | Edges (files) | Orekit source → target | Resolution |
+|---|---|---|---|
+| `refsys` → `flight` | 29 (9) | `utils.StateFunction`, `StateJacobian`, `MultipleShooting`, `MultipleShooter`, `AbstractMultipleShooting`, `ExtendedStateScalarFunction`, `OccultationEngine`, `DerivativeStateUtils`, `Differentiation` → spacecraft states, orbits, attitudes, `NumericalPropagator`, `EpochDerivativesEquations` | **Moved up:** these nine classes go to `ferroastro-flight`, in O5 (`MultipleShooter` and `AbstractMultipleShooting`, which import the numerical propagator, in O6) |
+| `refsys` → `flight` | 5 (5) | the `geometry.fov` field-of-view classes → `propagation.events.VisibilityTrigger` | **Moved down:** `VisibilityTrigger`, an enum with no Orekit imports, goes to `ferroastro-refsys` (O4, with FoV) |
+| `refsys` → `orbittheory` | 2 (1) | `utils.Fieldifier` → `StateCovariance`, `FieldStateCovariance` | **Moved:** both covariance classes go down to `ferroastro-flight` (O5, next row) and `Fieldifier` goes up to `ferroastro-flight` (O5) |
+| `flight` → `orbittheory` | 1 (1) | `propagation.analytical.Ephemeris` → `StateCovariance` | **Moved down:** `StateCovariance` and `FieldStateCovariance`, which import only `errors`, `frames`, `orbits`, `time` and `utils`, go to `ferroastro-flight` (O5) |
+| `refsys` → `orbittheory` | 1 (1) | `time.GLONASSDate` → `propagation.analytical.gnss.data.GNSSConstants` | **Moved down:** `GNSSConstants`, with no Orekit imports, goes to `ferroastro-refsys` with the GNSS identifier types (O2) |
+| `refsys` → `orbittheory` | 1 (1) | `bodies.CR3BPFactory` → `propagation.numerical.cr3bp.CR3BPConstants` | **Moved down:** `CR3BPConstants`, which imports only `time` and `utils.Constants`, goes to `ferroastro-refsys` (O4) |
+| `refsys` → `models` | 4 (4) | `data.DataContext`, `LazyLoadedDataContext`, `CompositeDataContext`, `ExceptionalDataContext` → `GravityFields`, `LazyLoadedGravityFields` | **Inverted:** the data context holds loaders through the loader trait of `ferroastro-refsys`; `ferroastro-models` registers the gravity-field loaders (O6) |
+| `refsys` → `formats` | 1 (1) | `data.DataProvidersManager` → `files.rinex.HatanakaCompressFilter` | **Inverted:** the filter trait stays in `ferroastro-refsys`; `ferroastro-formats` registers the Hatanaka filter (O11a) |
+| `flight` → `models` | 2 (2) | `NumericalPropagator`, `FieldNumericalPropagator` → `NewtonianAttraction` | **Moved down:** `NewtonianAttraction`, which imports only the force-model trait, spacecraft states, the time-derivatives equations, `TimeInterval` and `ParameterDriver`, goes to `ferroastro-flight` (O6) |
+| `flight` → `models` | 11 (2) | `NumericalPropagator` → `AbstractDragForceModel`, `RadiationForceModel`, `InertialForces`, `Maneuver`, `ManeuverTriggerDetector`, `ResettableManeuverTriggers`, `maneuvers.jacobians` (`TriggerDate`, `MedianDate`, `Duration`, `MassDepletionDelay`); `EpochDerivativesEquations` → `ThirdBodyAttractionEpoch` | **Inverted:** the type tests become queries on the force-model trait in `ferroastro-flight` (O6), and the maneuver-Jacobian set-up becomes a trait there through which a force model supplies its own Jacobian-column generators; `ferroastro-models` implements both (third body in O6; drag, SRP, inertial forces and maneuvers in O7) |
+| `flight` → `models` | 8 (8) | `ElevationDetector`, `GroundAtNightDetector`, their field forms, `AbstractElevationCrossingFunction`, `ElevationValueCrossingFunction`, `GroundAtNightEventFunction`, `MaskedElevationEventFunction` → `models.AtmosphericRefractionModel` | **Moved down:** the `AtmosphericRefractionModel` interface, with no Orekit imports, goes to `ferroastro-flight` (O5); its implementations stay in `ferroastro-models` (O10). These detectors stay in O5 |
+| `flight` → `models` | 2 (1) | `propagation.events.FootprintOverlapDetector` → `EllipsoidTessellator`, `DivertedSingularityAiming` | **Moved up:** the detector goes to `ferroastro-models` with tessellation, in O10 instead of O5 |
+| `flight` → `orbittheory` | 3 (2) | `GLONASSNumericalPropagator` and its builder → `GLONASSOrbitalElements`, `GNSSConstants` | **Moved up:** both go to `ferroastro-orbittheory` with the GNSS broadcast propagators (O8) |
+| `orbittheory` → `estimation` | 17 (5) | the `propagation.conversion` builders (`PropagatorBuilder`, the abstract analytical, numerical, DSST and ephemeris builders) → `BatchLSModel`, `AbstractBatchLSModel`, `DSSTBatchLSModel`, `ModelObserver`, `ObservedMeasurement` | **Inverted:** the least-squares-model factory leaves the builder trait; `ferroastro-estimation` provides it as an extension trait implemented for each builder (O10) |
+| `orbittheory` → `control` | 4 (4) | the Clohessy–Wiltshire and Yamanaka–Ankersen rendezvous classes → `LambertBoundaryVelocities`, `FieldLambertBoundaryVelocities` | **Moved down:** `control.heuristics.lambert`, which imports only `refsys`- and `flight`-level code (orbits, attitudes, states, `NumericalPropagator`), goes to `ferroastro-orbittheory` (O8) |
+| `estimation` → `control` | 8 (2) | `IodGooding`, `IodLambert` → the Lambert solver classes | **Moved down:** as in the previous row |
+| `formats` → `gnss` | 3 (3) | `SP3`, `SP3Parser`, `RinexClockParser` → `gnss.IGSUtils` | **Moved down:** `IGSUtils`, which imports only `data`, `errors`, `frames` and `utils`, goes to `ferroastro-formats` (O11a) |
+| `formats` → `ssa` | 1 (1) | `files.ccsds.definitions.PocMethodType` → `ShortTermEncounter2DPOCMethodType` | **Inverted:** `PocMethodType` stays in `ferroastro-formats` without its method lookup; `ferroastro-ssa`, whose `ShortTermEncounter2DPOCMethodType` already imports `PocMethodType`, maps each value to its method (O13) |
 
 ## 4. Phases
 
@@ -224,8 +270,10 @@ image (proposed `ci/oracles/orekit14`, ADR-0021 §5).
 ### O5 Orbits, state and the propagator core
 
 * **Scope:** Cartesian, Keplerian, circular and equinoctial orbits and their Jacobians; spacecraft
-  state and additional states; basic attitude laws; the propagator trait, step handlers and
-  sampling; the event framework and detector catalogue; Kepler propagator; bounded ephemerides.
+  state and additional states and state covariance; basic attitude laws; the propagator trait, step
+  handlers and sampling; the event framework and detector catalogue with the refraction-model trait
+  its elevation detectors take (not `FootprintOverlapDetector`, which needs tessellation and moves
+  to O10); Kepler propagator; bounded ephemerides; the moved-up state utilities (section 3).
 * **Crates:** `ferroastro-flight` (core).
 * **Oracle families:** `orbit-conversions` (all pairs, near-circular and near-equatorial edges),
   `orbit-jacobians`, `attitude-laws`, `events-kepler` (event times and order), `kepler-propagation`.
@@ -261,7 +309,9 @@ image (proposed `ci/oracles/orekit14`, ADR-0021 §5).
 ### O8 Analytical theories
 
 * **Scope:** Eckstein–Hechler, Brouwer–Lyddane, TLE parsing and SGP4/SDP4, GNSS broadcast
-  propagators, Intelsat, propagator conversion (fitting), covariance, relative motion, CR3BP.
+  propagators and the GLONASS numerical propagator, Intelsat, propagator conversion (fitting),
+  covariance (state covariance itself is in O5), relative motion, CR3BP, the Lambert solvers (moved
+  from O13, because relative motion and IOD import them).
 * **Crates:** `ferroastro-orbittheory`.
 * **Oracle families:** `sgp4` (Orekit's TLE cases plus a published verification set if its terms
   allow), `brouwer-eh`, `gnss-broadcast`, `conversion`, `cr3bp`.
@@ -281,7 +331,8 @@ image (proposed `ci/oracles/orekit14`, ADR-0021 §5).
 ### O10 Estimation and Earth models
 
 * **Scope:** measurements and modifiers, troposphere, ionosphere and weather models (not the SSR
-  VTEC model, which imports `gnss.metric` and moves to O12), displacement models, tessellation,
+  VTEC model, which imports `gnss.metric` and moves to O12), the atmospheric-refraction models,
+  displacement models, tessellation with `FootprintOverlapDetector` (moved from O5),
   signal timing, GNSS attitude and antenna models with the ANTEX loader (moved from O12, because
   estimation imports them), batch least squares, Kalman (extended, unscented, semi-analytical), IOD
   (Gauss, Laplace, Gibbs, Lambert).
@@ -318,7 +369,8 @@ own prerequisites.
 ### O12 GNSS
 
 * **Scope:** metric messages (RTCM, IGS SSR), NTRIP client parsing (no live network in tests), the
-  SSR VTEC ionosphere model, rflink, DOP, SEM and YUMA almanac parsers, IGS utilities.
+  SSR VTEC ionosphere model, rflink, DOP, SEM and YUMA almanac parsers (the IGS utilities move to
+  O11a, section 3).
 * **Crates:** `ferroastro-gnss`.
 * **Oracle families:** `gnss-messages` (recorded byte streams), `gnss-attitude`.
 * **Exit:** families pass.
@@ -327,7 +379,7 @@ own prerequisites.
 ### O13 SSA and control
 
 * **Scope:** collision probability (Alfriend, Alfano, Chan, Foster, Patera, Laas), CDM metrics,
-  encounter frames, indirect optimal control, Lambert heuristics, relative control.
+  encounter frames, indirect optimal control, relative control (the Lambert solvers are in O8).
 * **Crates:** `ferroastro-ssa`, `ferroastro-control`.
 * **Oracle families:** `collision-probability`, `control`.
 * **Exit:** families pass; then the lane's closing PR records the denominator of every corpus and
