@@ -27,6 +27,16 @@ ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = ROOT / "tests" / "vectors" / "schema.json"
 EPS = float(np.finfo(np.float64).eps)
 PHY_IDS = ("PHY-028", "PHY-029", "PHY-030", "PHY-031", "PHY-032")
+#: Structural counts of PR #90 (not physical values): vectors in the file, Folkner mapping rows,
+#: PHY-031 header names, and the points each libration check covers with the pinned products
+#: (testpo.440 target-15 points inside the three ASCII centuries, all of them, and the 2-day grid).
+N_VECTORS, N_MAPPING_ROWS, N_PHY031_NAMES = 109, 78, 80
+LIBRATION_POINTS = {
+    "PHY032-LIBR-ASCII-TESTPO-MAX-DEL": 254,
+    "PHY032-LIBR-PCK-TESTPO-MAX-DEL": 930,
+    "PHY032-LIBR-PCK-ASCII-ANGLE-MAX-DEL": 54_832,  # lint: allow-literal(structural point count)
+    "PHY032-LIBR-PCK-ASCII-RATE-MAX-DEL": 54_832,  # lint: allow-literal(structural point count)
+}
 
 
 def _paths(names: Iterable[str]) -> dict[str, Path]:
@@ -45,6 +55,7 @@ def test_vector_file_validates_and_covers_every_m5_requirement() -> None:
     doc = tomllib.loads(m5.VECTORS.read_text(encoding="utf-8"))
     jsonschema.validate(doc, json.loads(SCHEMA.read_text(encoding="utf-8")))
     ids = [v["id"] for v in doc["vector"]]
+    assert len(ids) == N_VECTORS
     assert len(ids) == len(set(ids))
     covered = {r for v in doc["vector"] for r in v["requirement"]}
     assert set(PHY_IDS) <= covered
@@ -54,7 +65,8 @@ def test_vector_file_validates_and_covers_every_m5_requirement() -> None:
 def test_every_folkner_mapping_row_names_a_phy031_header_name() -> None:
     vectors = m5.load_vectors()
     rows = [v for k, v in vectors.items() if k.startswith(m5.HDR430_PREFIX)]
-    assert rows
+    assert len(rows) == N_MAPPING_ROWS
+    assert len(m5.PHY031_NAMES) == len(set(m5.PHY031_NAMES)) == N_PHY031_NAMES
     for row in rows:
         name = row["id"].removeprefix(m5.HDR430_PREFIX)
         assert name in m5.PHY031_NAMES, name
@@ -119,6 +131,30 @@ def test_testeph_del_scales_only_psi() -> None:
     assert np.allclose(m5.wrap_pi(np.array([two_pi, -two_pi, 0.5])), [0.0, 0.0, 0.5])
 
 
+# Verifies: PHY-032
+def test_max_testpo_wrap_removes_whole_turns_of_angles_only() -> None:
+    # Structural fixture: an angle stored one turn away (as a PCK may store psi) and a rate.
+    two_pi = 2.0 * np.pi
+    jdepoc = 0.0
+    angle, psi, rate = 0.25, 0.5, 0.25
+    points = [
+        m5.TestPoint(jdepoc, m5.LIBRATION_TARGET, 0, 1, angle),
+        m5.TestPoint(jdepoc, m5.LIBRATION_TARGET, 0, m5.PSI_COORD, psi),
+        m5.TestPoint(jdepoc, m5.LIBRATION_TARGET, 0, 4, rate),
+    ]
+    values = np.array([[angle + two_pi, 0.0, 0.0], [0.0, 0.0, psi - two_pi], [0.0, 0.0, 0.0]])
+    rates = np.array([[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [rate, 0.0, 0.0]])
+    d, _ = m5._max_testpo(points, values, rates, jdepoc, wrap=True)
+    assert d <= 8 * EPS * two_pi
+    d, _ = m5._max_testpo(points, values, rates, jdepoc, wrap=False)
+    assert d == pytest.approx(two_pi)
+    # A rate is never wrapped: a whole turn there stays a full difference.
+    rates[2, 0] += two_pi
+    d, where = m5._max_testpo(points, values, rates, jdepoc, wrap=True)
+    assert d == pytest.approx(two_pi)
+    assert where.endswith("coord 4")
+
+
 # Verifies: PHY-031
 def test_decimal_mapping_check_is_exact() -> None:
     header = (
@@ -158,6 +194,8 @@ def test_folkner_2014_tables_against_de430_header() -> None:
     )
     for c in checks:
         print(c.line())
+    assert len(checks) == N_MAPPING_ROWS
+    assert all(c.points == 1 for c in checks)
     failed = [c.vector_id for c in checks if c.gating and not c.passed]
     assert not failed, failed
 
@@ -168,5 +206,6 @@ def test_libration_oracles_against_testpo_and_each_other() -> None:
     checks = m5.libration_checks(paths, m5.load_vectors())
     for c in checks:
         print(c.line())
+    assert {c.vector_id: c.points for c in checks} == LIBRATION_POINTS
     failed = [c.line() for c in checks if not c.passed]
     assert not failed, failed
