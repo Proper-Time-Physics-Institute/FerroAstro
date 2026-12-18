@@ -63,3 +63,12 @@
    when it is absent, and fails under `FA_REQUIRE_DATA=1` or `CI`. The header gate comes first,
    so a mismatching `header.440` is still an error. The orbit viewer's System-mode and Rung-lab
    tests skip separately when built without `embed-header`.
+   The pytest data tests (`tools/tests/test_m5_lunar_reference.py`) follow the same rule for
+   the products they read (`de440-header`, `de440-testpo`, `de430-header`,
+   `naif-moon-pa-de440-bpc` and the three `de440-ascp*` files). Since the founder decision of
+   2026-12-18 the `python` CI job fetches those products with `fetch_jpl.py` (cached
+   with `actions/cache`, keyed on the manifest pins) and runs with `FA_REQUIRE_DATA=1`, so they
+   fail there instead of skipping. The same job syncs the `goldens` dependency group (pyerfa,
+   BSD-3-Clause), so the pyerfa golden-generator tests (`tools/tests/test_goldens_erfa_*.py`)
+   run on every PR instead of skipping. Locally:
+   `(cd tools && uv sync --group goldens && uv run python fetch_jpl.py de440-header de440-testpo de430-header naif-moon-pa-de440-bpc de440-ascp01550 de440-ascp01950 de440-ascp02550 && FA_REQUIRE_DATA=1 uv run pytest)`.

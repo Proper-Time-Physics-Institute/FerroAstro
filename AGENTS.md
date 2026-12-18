@@ -27,8 +27,11 @@ RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --workspace
 reuse lint
 (cd tools && uv run python trace.py --check)
 ```
-Tests that need the cached `header.440` skip with a message when it is absent, and fail instead when
-`FA_REQUIRE_DATA=1` (as in CI); see [docs/standards/testing.md](docs/standards/testing.md) item 9.
+Tests that need a cached pinned data product (`header.440` and the other `tests/data/MANIFEST.toml`
+products, in Rust and in pytest) skip with a message when it is absent, and fail instead when
+`FA_REQUIRE_DATA=1`. CI fetches the products and sets it in the `rust`, `msrv` and `python` jobs; the
+`python` job also syncs the `goldens` group (pyerfa); see
+[docs/standards/testing.md](docs/standards/testing.md) item 9.
 
 ## Rules
 1. **No bare physical literals in tests.** Load expected values by `id` from `tests/vectors/*.toml`, each with
