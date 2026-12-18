@@ -17,18 +17,22 @@ Large parts of Orekit sit outside the current mission. MISSION.md lists "Earth-s
 On 2026-12-18 the founder decided to change this. This ADR records that decision and proposes how to carry it out. It changes no existing requirement, milestone or Mercury-ladder crate, and it adds no code.
 
 ### Size of the source (inventory of 2026-12-18)
-* **Orekit 14.0** (tag `14.0`, commit `884e7fd`, 2026-12-04; Apache-2.0): 2 517 main files, 476 884 lines, about 193 000 code lines (not blank, not comment). Tests: 1 301 files, 349 545 lines, plus 67 MB of test resources.
-* **Hipparchus 5.0** (tag `5.0`, commit `3d74532`; Apache-2.0), the version Orekit 14.0's `pom.xml` pins. Orekit uses seven modules (core, filtering, fitting, geometry, ode, optim, stat). The part reachable from Orekit is about 60 000–70 000 code lines.
+* **Orekit 14.0** (tag `14.0`, commit `884e7fd`, 2026-12-04; Apache-2.0): 2 517 main files, 476 884 lines, about 193 000 code lines (not blank, not comment). Tests: 1 297 `.java` files under `src/test/java`, plus 67 MB of test resources. The jar's own data under `src/main/resources` (about 11 MB: IERS-conventions tables, ITU-R P.834 tables, NeQuick coefficients, DTM2000 and Love-number files, localization) is outside these counts and is handled in §9.
+* **Hipparchus 5.0** (tag `5.0`, commit `3d74532`; Apache-2.0, with third-party terms on a few classes, §8), the version Orekit 14.0's `pom.xml` pins. Orekit uses seven modules (core, filtering, fitting, geometry, ode, optim, stat). The part reachable from Orekit is about 60 000–70 000 code lines.
 * The largest Orekit blocks are file formats (`files`, about 45 000 code lines, of which CCSDS about 25 000), estimation (about 17 000), analytical propagators (about 15 000), DSST (about 13 000) and `models/earth` (about 19 000). The per-package table is in OREKIT-PORT-PLAN.md §1.
 * The Java packages import each other in cycles (for example `time` → `frames` for `EOPHistory`, `utils` → `propagation` for `SpacecraftState`, `data` → `models`, `forces` and `files` for the lazy loaders). A Rust crate graph cannot have cycles, so the port must move or invert these edges.
 
 The working method is that of the [rewrite-rs/skills](https://github.com/rewrite-rs/skills) porting skills (`port-to-rust`, `port-from-java`, `rust-testing`; BSD-3-Clause; read at commit `3401e96`), which `ferroastro-erfa` already follows. Those skills are sized for small and medium libraries and say nothing about numerical tolerances. This ADR adds both.
 
 ## Founder decisions (2026-12-18, questionnaire)
-* **D-1 Full port.** FerroAstro ports **all of Orekit**, not a selection. The port is a derivative work of Orekit and Hipparchus under Apache-2.0, not a clean-room reimplementation.
+* **D-1 Full port.** FerroAstro ports **all of Orekit**, not a selection.
 * **D-2 Inside FerroAstro.** The port lives in this repository, as **new `ferroastro-*` crates** in the existing Cargo workspace. There is no separate repository.
-* **D-3 Parallel lane.** The port is a lane **next to** the current roadmap. The Mercury ladder stays the flagship. Milestones M0–M7 keep their scope, key lists and exit criteria, and no ladder milestone waits on the port.
+* **D-3 Parallel lane.** The port is a lane **next to** the current roadmap. The Mercury ladder stays the flagship.
 * **D-4 Inventory and decision first.** The first step is an inventory, this ADR and a phased plan, for the founder's sign-off **before any port code**.
+
+The following are this ADR's reading of those decisions, not the founder's words, and are part of what the sign-off confirms:
+* A port (D-1) is a **derivative work** of Orekit and of the Hipparchus parts it uses, under Apache-2.0 (§8), not a clean-room reimplementation.
+* A parallel lane (D-3) means that milestones M0–M7 keep their scope, key lists and exit criteria, and that no ladder milestone waits on the port.
 
 ## Decision Drivers
 * One home per piece of mathematics: generic numerics in ferro-fidelity, astrodynamics in FerroAstro (ferro-fidelity ADR-0001 as amended).
@@ -53,7 +57,7 @@ The end state is **A, full replacement** in rewrite-rs terms: native Rust crates
 ### 2. Scope and source pin
 * The source is **Orekit 14.0** (`884e7fd`) and **Hipparchus 5.0** (`3d74532`). A later upstream release is adopted only by a deliberate re-pin PR that regenerates the corpus and records every changed output (OREKIT-PORT-PLAN.md, phase O0).
 * Read-only reference clones live outside every repository, shallow at those tags. They are never vendored or committed.
-* Everything in Orekit's `src/main/java` is in scope (D-1), except: code with no caller (rewrite-rs "do not port dead code"), Java-only infrastructure with no behaviour (annotations, the `compiler` package, logging), and the exclusions in §8 and §9.
+* Everything in Orekit's `src/main/java` is in scope (D-1), except: code with no caller (rewrite-rs "do not port dead code"), Java-only infrastructure with no behaviour (annotations, the `compiler` package, logging), and the exclusions in §8 and §9. Orekit's jar data in `src/main/resources` is covered by §9.
 
 ### 3. The lane
 * The port is a lane of its own, the **O-lane**, with phases O0–O13 (OREKIT-PORT-PLAN.md). It is outside the Mercury ladder, as M7 is, and has no exit criterion that any ladder milestone depends on.
@@ -118,34 +122,47 @@ The placement of `UnivariateDerivative2`/`DerivativeStructure` (higher-order AD,
 `FastMath` is **not** ported. Port crates use `Real` and its elementary functions; the tolerance classes of §5 absorb the difference.
 
 ### 8. Licence and attribution
-* **Licence.** Orekit and Hipparchus are Apache-2.0 (no runtime dependency of Orekit 14.0 is non-Apache). Ported files are `Apache-2.0` only; no second licence expression is involved.
-* **Per-file provenance (section 4(b), 4(c)).** Every Rust file derived from Orekit or Hipparchus carries:
+* **Licence.** Orekit and Hipparchus are Apache-2.0, and Orekit 14.0's runtime dependencies are only the seven Hipparchus modules. Orekit's `LICENSE.txt` is the plain Apache-2.0 text (202 lines, no appendix). **Hipparchus's is not:** its `LICENSE.txt` (469 lines) ends with a "Hipparchus DERIVATIVE WORKS" appendix that reproduces the original terms of code translated from C, Fortran and Python. Those terms travel with any port of that code, in addition to Apache-2.0.
+* **Third-party terms inside Hipparchus** (from its `LICENSE.txt` at `3d74532`), and the classes they cover:
+
+  | Hipparchus class | Original | Terms in `LICENSE.txt` |
+  |---|---|---|
+  | `fitting.leastsquares.LevenbergMarquardtOptimizer` | MINPACK `lmder`, `lmpar`, `qrsolv` | Minpack Copyright Notice (1999) University of Chicago; clause 3 requires the acknowledgment "This product includes software developed by the University of Chicago, as Operator of Argonne National Laboratory" in end-user documentation or in the software |
+  | `ode.nonstiff.GraggBulirschStoerIntegrator` (and its field form) | Hairer and Wanner, `odex` | BSD-style, Copyright (c) 2004 Ernst Hairer |
+  | `random.MersenneTwister` | Matsumoto and Nishimura C code | BSD-style with a non-endorsement clause |
+  | `special.BesselJ` | netlib `rjbesl` (Cody, Argonne) | no licence or copyright statement in the original |
+  | `optim.univariate.BracketFinder`, `optim.nonlinear.scalar.noderiv.PowellOptimizer` | SciPy `optimize.py` | SciPy BSD-style licence |
+  | Sobol direction-number resource files | Kuo and Joe | BSD-style with a non-endorsement clause |
+
+  The same file also lists code granted to the ASF under Apache-2.0 (the `Erf` inverse after Giles, the `optim.linear` simplex classes, "Copyright 2009 Google Inc."); those need only their copyright lines kept.
+* **Rule for derived files with third-party terms.** A Rust file derived from one of these classes carries an SPDX expression `Apache-2.0 AND <id>`, where `<id>` is an SPDX list identifier only if the upstream text matches that licence's text exactly, and otherwise `LicenseRef-<name>` with the text copied verbatim from Hipparchus's `LICENSE.txt` into `LICENSES/LicenseRef-<name>.txt` (REUSE). The copyright line of the original (for example "1999 University of Chicago", "2004 Ernst Hairer") is added as an `SPDX-FileCopyrightText`. The repository's NOTICE gains, in the same PR, the original's acknowledgment where its terms require one (the Argonne sentence for MINPACK) and a pointer to the `LICENSES/` file. This applies **in both repositories**: FerroAstro for anything derived in a port crate, ferro-fidelity for anything derived there (Q4). `special.BesselJ` has no stated terms, so it is not ported from the Java; if needed, it is written from Cody's published algorithm. Which of these classes the lane needs is decided per crate; GBS (O1) and LM (O1, O8, O10) are needed.
+* **Per-file provenance (section 4(b), 4(c)).** Every Rust file derived from Orekit or Hipparchus keeps **the copyright lines of its Java header, copied verbatim**, one `SPDX-FileCopyrightText` per line. Orekit headers do not all name CS GROUP: at the 14.0 tag, 1 573 main files open with "Copyright … CS GROUP", and others name another holder (Romain Serra 251, Thales Alenia Space 235, Luc Maisonobe 198, The Johns Hopkins University Applied Physics Laboratory 43, and more) and are only "Licensed to CS GROUP". 81 non-`package-info` files have no copyright line (73 of them say "Contributed in the public domain"; for example `frames/StaticTransform.java`). The template is:
   ```
-  // SPDX-FileCopyrightText: 2002-2026 CS GROUP
-  // SPDX-FileCopyrightText: <every other holder named in the Java header>
+  // SPDX-FileCopyrightText: <each Copyright line of the Java header, verbatim>
   // SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute
   // SPDX-License-Identifier: Apache-2.0
   //! Port of Orekit 14.0 `src/main/java/org/orekit/<path>.java`.
   //! Modified: translated from Java to Rust by the Proper-Time Physics Institute, 2026.
   ```
-  Hipparchus-derived files use "2016-2021 The Hipparchus project", plus "2001-2016 The Apache Software Foundation" where the Java header is the ASF one. Files whose Java header names another holder (for example "2018 Ulf Adams") keep that holder and any "modified" wording. Where a file implements an algorithm the Orekit NOTICE credits (SGP4/SDP4, DTM2000, JB2006/JB2008, NRLMSISE-00, HARDISP, the IMCCE work), its module docs repeat that credit.
+  **Fallback** for a file whose Java header has no copyright line: the holder of the upstream NOTICE ("2002-2026 CS GROUP" for Orekit, "2016-2021 The Hipparchus project" for Hipparchus, plus "2001-2016 The Apache Software Foundation" where the header is the ASF one), and the header's own statement (for example "Contributed in the public domain") is kept as a comment line. Any "modified" wording in the Java header is kept. Where a file implements an algorithm the Orekit NOTICE credits (SGP4/SDP4, DTM2000, JB2006/JB2008, NRLMSISE-00, HARDISP, the IMCCE work), its module docs repeat that credit. Hipparchus files with third-party terms follow the rule above as well.
 * **Attribution test.** Each port crate has a test like `ferroastro-erfa`'s `dep009_attribution.rs`: every derived file carries the SPDX lines, the upstream path and the "Modified" line, and NOTICE carries the upstream section.
-* **NOTICE (section 4(d)).** NOTICE gains a section "Third-party code: Orekit 14.0" with Orekit's NOTICE.txt verbatim, and "Third-party code: Hipparchus 5.0" with Hipparchus's NOTICE.txt verbatim, each with tag and commit and a list of the derived crates. **When:** in the first PR that merges code derived from that project, not before. A NOTICE that credits code the repository does not contain would be inaccurate. ferro-fidelity's NOTICE gains the Hipparchus section on the same condition there.
+* **NOTICE (section 4(d)).** NOTICE gains a section "Third-party code: Orekit 14.0" with Orekit's NOTICE.txt verbatim, and "Third-party code: Hipparchus 5.0" with Hipparchus's NOTICE.txt verbatim plus the acknowledgments the derivative-works terms above require, each with tag and commit and a list of the derived crates. **When:** in the first PR that merges code derived from that project, not before. A NOTICE that credits code the repository does not contain would be inaccurate. ferro-fidelity's NOTICE gains the Hipparchus section on the same condition there.
 * **PORTING.md per crate** maps each Rust module to its Java file and marks it modified, which also documents section 4(b).
-* **REUSE.** Inline SPDX headers in source files. Test-resource files taken from Orekit's `src/test/resources` are annotated in `REUSE.toml` with their own holders, and each is checked for its terms before use.
+* **REUSE.** Inline SPDX headers in source files; every `LicenseRef-*` used has its text in `LICENSES/`. Test-resource files taken from Orekit's `src/test/resources` are annotated in `REUSE.toml` with their own holders, and each is checked for its terms before use.
 * **Exclusion.** Hipparchus `util/RosenNumberPartitionIterator.java` came from Symja (GPLv3) under a relicensing permission recorded only in a project issue. It is **not ported**. If ever needed, it is written fresh from the textbook.
 * **Names.** "Orekit" and "Hipparchus" are not used as product, crate or package names (section 6).
 
 ### 9. Orekit data
 * `orekit-data` has **no licence file** and is a convenience bundle. It is **never vendored or mirrored**. The port follows the existing pattern (DEP-017, `tests/data/MANIFEST.toml`): each data family is fetched from its primary publisher and pinned by SHA-256.
-* Families, and their status until terms are confirmed:
-  * Fetch and pin: leap seconds (IERS/USNO), IERS EOP (`finals.all`, `finals2000A.all`, C04), JPL DE440 (already pinned), gravity fields from ICGEM (cite per model), MSAFE solar-flux tables (NASA), CSSI space weather (CelesTrak; attribution, fetch only).
-  * Fetch only, never committed, flagged for review: JB2008 `SOLFSMY.TXT` and `DTCFILE.TXT` (Space Environment Technologies, redistribution terms unclear).
-  * **Excluded** until terms are confirmed: FES2004 ocean-tide coefficients (AVISO licence). The IERS Conventions tables are the candidate substitute.
+* Families, and their status until terms are confirmed. **Every terms statement in this list is unverified:** none was read from a fetched terms page (see the last item).
+  * Fetch and pin: leap seconds (IERS/USNO), IERS EOP (`finals.all`, `finals2000A.all`, C04), JPL DE440 (already pinned), gravity fields from ICGEM (cite per model; terms unverified), MSAFE solar-flux tables (NASA; terms unverified), CSSI space weather (CelesTrak; "attribution, fetch only" unverified).
+  * Fetch only, never committed, flagged for review: JB2008 `SOLFSMY.TXT` and `DTCFILE.TXT` (Space Environment Technologies; redistribution terms unverified).
+  * **Excluded** until terms are confirmed: FES2004 ocean-tide coefficients (an AVISO licence, unverified). The IERS Conventions tables are the candidate substitute.
   * Credentialed sources (CDDIS/Earthdata) are fetched only with a CI secret, which is never printed.
   * Orekit's `itrf-versions.conf` is rewritten as FerroAstro's own file, not copied.
+* **Orekit's jar resources** (`src/main/resources/assets/org/orekit`, about 11 MB) are data too, and the models that read them cannot be ported without them: IERS-conventions tables for 1996, 2003 and 2010 (about 1.3 MB), the ITU-R P.834 tropospheric grids (about 7.4 MB), NeQuick coefficient files (CCIR and MODIP, about 0.9 MB), the DTM2000 coefficients, a Love-number file, and the message localization files (about 0.6 MB). They are treated like `orekit-data`: each file is traced to its primary publisher, its terms are checked before the first PR that uses it (ITU-R recommendations carry ITU copyright terms of their own), and it is fetched and pinned from that publisher where possible. A file is committed only with its holder and licence in `REUSE.toml`; otherwise it is fetch-only. The localization files are not needed (error text is not part of parity, §5) and are not ported. Until checked, every one of these files is in the "unverified" state.
 * **No global data context.** Orekit's `DataContext.getDefault()` (366 calls) becomes an explicit context value passed by reference, built from pinned files. There is no lazily loaded process-wide state.
-* The terms of FES2004, JB2008 and CSSI were taken from public knowledge, not from fetched terms pages. They are confirmed before the first PR that fetches each family.
+* `orekit-data` has no licence file, and its README and `pyproject.toml` state no terms. The terms named above for FES2004, JB2008, CSSI, MSAFE and ICGEM were taken from public knowledge, not from fetched terms pages, and are **unverified**. Each is confirmed before the first PR that fetches that family.
 
 ### 10. Java-to-Rust mapping rules
 These follow rewrite-rs `port-from-java` (MAPPING.md, BOUNDARY.md), decided once here:
@@ -168,14 +185,16 @@ These follow rewrite-rs `port-from-java` (MAPPING.md, BOUNDARY.md), decided once
 * Bad: the lane depends on ferro-fidelity work that is not yet scheduled there (more ODE methods, linear algebra, nonlinear least squares, Kalman filters, interpolation, possibly higher-order AD).
 * Bad: for port crates, Orekit is no longer an independent oracle. Physical correctness rests on FerroAstro's other oracles; this is recorded per crate.
 * Bad: about 45% of Orekit's code is Earth-satellite operations, which MISSION.md listed as a non-goal. The amendment there makes that a separate lane, but review and CI load grow accordingly.
-* Bad: some data families (JB2008, FES2004) have unclear redistribution terms, so the corresponding models may be testable only with fetch-only data, or not at all until terms are confirmed.
+* Bad: a few Hipparchus classes (MINPACK-derived LM, `odex`-derived GBS, and others in §8) carry extra licence terms and an acknowledgment duty, in FerroAstro and in ferro-fidelity.
+* Bad: some data families (JB2008, FES2004) and some jar resources (ITU-R P.834) have unverified redistribution terms, so the corresponding models may be testable only with fetch-only data, or not at all until terms are confirmed.
 * Neutral: no existing requirement, vector, milestone or ladder crate changes. REF-006 keeps its pin.
 
 ### Amendments made with this ADR
-* MISSION.md, "Non-goals": Earth-satellite operations stay a non-goal **of the Mercury ladder**, and come into scope through the O-lane of this ADR.
-* AGENTS.md rule 7: Orekit and Hipparchus are Apache-2.0 and **may be read and ported** with attribution, in the port lane; the GPL clean-room list is unchanged.
+* MISSION.md, "Non-goals": Earth-satellite operations stay a non-goal **of the Mercury ladder**, and come into scope through the O-lane only once this ADR is accepted.
+* AGENTS.md rule 7: Orekit and Hipparchus are Apache-2.0 and not on the clean-room list; **once this ADR is accepted** they may be ported with attribution, in the port lane only. Until then no code is derived from them (D-4). The GPL clean-room list is unchanged.
 * COVERAGE-MAP.md: the sentence that neither repository ports Orekit is updated, and statuses are read with this ADR.
 * NOTICE: no change now; the plan and its trigger are §8.
+* **Needed later, not made here:** [ADR-0020](0020-ferroastro-use-of-ferro-fidelity-ode-layer-and-stm.md) item 7 says neither repository uses Hipparchus source as an implementation reference, so Hipparchus is an independent oracle. If Q4 lets ferro-fidelity port Hipparchus, or a port crate takes Hipparchus-derived code, ADR-0020 item 7 needs a qualification: Hipparchus stays independent only for the code that was not derived from it. That amendment goes with the Q4 decision.
 
 ### Confirmation
 * Per crate: `PARITY-CONTRACT.md` and pre-registered tolerance vectors merged before its first Rust code; the corpus test cites its requirement (`trace.py --check`); the attribution test passes; `reuse lint` passes.
@@ -185,15 +204,15 @@ These follow rewrite-rs `port-from-java` (MAPPING.md, BOUNDARY.md), decided once
 
 ## Open questions for the founder
 * **Q1 Frames.** Add a run-time frame tree in the port lane next to ADR-0001's typed frames (recommended), or require typed frames everywhere?
-* **Q2 3D geometry.** `Vector3D`/`Rotation` (663 imports) in a new ferro-fidelity crate (recommended, generic mathematics), or in FerroAstro `core`?
-* **Q3 Higher-order AD.** `UnivariateDerivative2` and `DerivativeStructure` (about 54 second-order uses): a ferro-fidelity ADR-0001 amendment for second-order duals, or a FerroAstro crate?
+* **Q2 3D geometry.** `Vector3D` and `FieldVector3D` (387 and 276 imports), `Rotation` and `FieldRotation` (144 more) in a new ferro-fidelity crate (recommended, generic mathematics), or in FerroAstro `core`?
+* **Q3 Higher-order AD.** `UnivariateDerivative2` and `DerivativeStructure` (69 import lines in 38 main files, counting `import org.hipparchus.analysis.differentiation.` of `UnivariateDerivative2`, `DerivativeStructure`, their `Field` forms and field factories): a ferro-fidelity ADR-0001 amendment for second-order duals, or a FerroAstro crate?
 * **Q4 Hipparchus in ferro-fidelity.** May ferro-fidelity port Hipparchus code (derivative work, attribution there), or must it stay clean-room with Hipparchus as an independent oracle, in which case the Orekit port consumes clean-room numerics and the parity tolerances absorb the difference?
 * **Q5 Oracle image.** A separate `ci/oracles/orekit14` image for the port (recommended), or bump REF-006's image from 13.1.9 to 14.0 for both uses?
 * **Q6 API shape.** Idiomatic Rust names with a correspondence table in PORTING.md (recommended; `ferroastro-erfa` chose this), or Orekit-shaped names?
 * **Q7 Crate granularity and names.** The proposed set of 19 crates in OREKIT-PORT-PLAN.md §3, or fewer, larger crates?
 * **Q8 Requirements.** One requirement family for the lane (for example `ORK-xxx`, `draft`) registered in phase O0, or requirements per crate in the existing families?
 * **Q9 Lane capacity.** Which sessions carry the lane, and does it share review capacity with M5 and M7 or wait for them?
-* **Q10 Data terms.** Who confirms the FES2004, JB2008 and CSSI terms, and is a model without testable data ported anyway (with characterization limited to synthetic inputs)?
+* **Q10 Data terms.** Who confirms the terms of the `orekit-data` families (FES2004, JB2008, CSSI, MSAFE, ICGEM) and of Orekit's jar resources (ITU-R P.834, NeQuick, IERS-conventions tables, DTM2000), and is a model without testable data ported anyway (with characterization limited to synthetic inputs)?
 
 ## More Information
 * Inventory and phased plan: [OREKIT-PORT-PLAN.md](../strategy/OREKIT-PORT-PLAN.md).
