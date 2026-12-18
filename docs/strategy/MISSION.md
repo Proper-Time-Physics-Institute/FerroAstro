@@ -62,8 +62,8 @@ historical comparison against Clemence (1947) (PHY-017). Every reported rate sta
   separately scoped program.
 - Earth-satellite operations (SGP4/TLE, DSST, drag and atmospheres, GNSS, ground stations and measurements,
   CCSDS and the geodesy file formats) **in the Mercury ladder**. They come into scope only through the
-  separate Orekit port lane (founder decision of 2026-12-18, [ADR-0021](../adr/0021-orekit-port.md),
-  [OREKIT-PORT-PLAN.md](OREKIT-PORT-PLAN.md)). That lane runs next to the roadmap, is outside the ladder
+  separate Orekit port lane, once that lane's ADR is accepted (founder decision of 2026-12-18,
+  [ADR-0021](../adr/0021-orekit-port.md), [OREKIT-PORT-PLAN.md](OREKIT-PORT-PLAN.md)). That lane runs next to the roadmap, is outside the ladder
   as M7 is, and no ladder milestone waits on it. The Mercury ladder stays the flagship.
 - Claiming NASA NPR 7150.2 or ECSS compliance. We borrow their tailoring ideas only (ORG-007).
 - Bundling JPL ephemeris data in released artifacts until the redistribution terms are confirmed (DEP-017).

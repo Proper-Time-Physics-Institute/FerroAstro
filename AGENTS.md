@@ -48,10 +48,12 @@ products, in Rust and in pytest) skip with a message when it is absent, and fail
    bindings. Do not vendor and modify MPL files.
 7. **Clean-room:** do not read REBOUND, REBOUNDx, ASSIST or Swiftest source when implementing integrators or force
    models. Work from the papers (DEP-008).
-   Orekit and Hipparchus are Apache-2.0 and **may be read and ported**, with attribution, in the Orekit port
-   lane (ADR-0021: per-file SPDX provenance and a "Modified" line, NOTICE, a `PORTING.md` and
-   `PARITY-CONTRACT.md` per crate). Ladder crates are not edited from Orekit source, so Orekit stays an
-   independent oracle for them (REF-006). The GPL clean-room list above is unchanged.
+   Orekit and Hipparchus are Apache-2.0 and not on this list. **Only once ADR-0021 is accepted** may code be
+   ported from them, with attribution, and only in the Orekit port lane (ADR-0021: per-file SPDX provenance
+   and a "Modified" line, third-party terms of Hipparchus's `LICENSE.txt`, NOTICE, a `PORTING.md` and
+   `PARITY-CONTRACT.md` per crate). Until then no code is derived from them. Ladder crates are never edited
+   from Orekit source, so Orekit stays an independent oracle for them (REF-006). The GPL clean-room list
+   above is unchanged.
 8. **UNVERIFIED values** listed in [docs/requirements/OPEN-ITEMS.md](docs/requirements/OPEN-ITEMS.md) must not
    be used as test oracles.
 9. **Python** under `tools/` must be ruff-clean (lint + format) and pass mypy strict (STD-009).
