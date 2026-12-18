@@ -44,11 +44,20 @@ comments. Orekit in total: 2 517 files, 476 884 lines, about 193 000 code lines.
 | `errors`, `geometry` (FoV), `signal`, annotations, compiler | 39 | 2.1k | | |
 
 **Cycle edges** that point backwards in the planned order and must be moved down or inverted
-through a trait (ADR-0021 §6): `time` → `frames` (`EOPHistory`, `LazyLoadedEop`); `time` → `gnss`
-(`SatelliteSystem`); `frames` → `models` (`ReferenceEllipsoid`, `GeoMagneticField`); `frames` →
-`files` (CCSDS frame definitions); `utils` → `propagation`, `orbits`, `frames`, `attitudes`;
-`orbits` → `propagation` (plane-crossing events); `propagation` → `estimation` and `control`;
-`data` → `models`, `forces`, `files` (lazy loaders, Hatanaka filter).
+through a trait (ADR-0021 §6), checked against the imports at the 14.0 tag: `time` → `frames`
+(`EOPHistory`, `LazyLoadedEop`); `time` → `gnss` (`SatelliteSystem`, used by `GNSSDate`); `frames` →
+`models` (`ReferenceEllipsoid`, `GeoMagneticField`); `frames` → `files` (CCSDS frame definitions);
+`utils` → `propagation`, `orbits`, `frames`, `attitudes`; `orbits` → `propagation` (plane-crossing
+events); `propagation` → `estimation` and `control`; `data` → `models`, `forces`, `files` (lazy
+loaders, Hatanaka filter); `models/earth` → `forces` (`Geoid` uses the gravity potential) and →
+`gnss.metric` (`SsrVtecIonosphericModel`); `files.ccsds` → `ssa` (`PocMethodType`).
+
+**Moved down** to break them: the `gnss` identifier types, which import only `time`, `errors` and
+`utils` (`SatelliteSystem`, `SatInSystem`, `ObservationType`, `PredefinedObservationType`,
+`MeasurementType`, `GnssSignal`, `PredefinedGnssSignal`, `SignalCode`, `RadioWave`, `TimeSystem`,
+`PredefinedTimeSystem`, `ObservationTimeScale`), go to O2; `gnss.attitude` and `gnss.antenna`
+(ANTEX), which estimation imports, go to O10; the collision-method identifiers CCSDS needs go with
+CCSDS in O11.
 
 **Hipparchus reachable from Orekit:** about 60 000–70 000 code lines. Heaviest uses: `FastMath`
 (492 imports, **not ported**; ADR-0021 §7), `CalculusFieldElement` (708) and `Field` (259),
@@ -92,10 +101,10 @@ decision Q7. Each crate is placed in `tools/check_layers.py` by its first PR.
 
 | Crate (proposed) | Phase | Content |
 |---|---|---|
-| `ferroastro-dates` | O2 | `TimeOffset`, absolute dates, every Orekit time scale (incl. GNSS), clocks, date components; wraps `ferroastro-time` |
-| `ferroastro-datactx` | O3 | Explicit data context, loaders and filters, EOP history, leap seconds, space-weather file readers |
-| `ferroastro-frametree` | O3 | Run-time frame tree (if Q1 agrees), IERS conventions, ITRF versions, GCRF/CIRF/TIRF/ITRF, MOD/TOD/GTOD/TEME/Veis, topocentric, LOF, transforms with rates; wraps `ferroastro-erfa` and `ferroastro-frames` |
-| `ferroastro-bodies` | O4 | Celestial bodies over `ferroastro-ephem`, ellipsoids, geodetic points, geoid, geomagnetic field, FoV geometry |
+| `ferroastro-datactx` | O2 | Explicit data context, data providers, loader trait and filters, leap-second file loaders; later phases register their own loaders (space weather, gravity) |
+| `ferroastro-dates` | O2, O3 | `TimeOffset`, absolute dates, every Orekit time scale (UT1 and GMST in O3), clocks, date components, the moved-down GNSS identifier types; wraps `ferroastro-time` |
+| `ferroastro-frametree` | O3 | EOP history and loaders, run-time frame tree (if Q1 agrees), IERS conventions, ITRF versions, GCRF/CIRF/TIRF/ITRF, MOD/TOD/GTOD/TEME/Veis, topocentric, LOF, transforms with rates; wraps `ferroastro-erfa` and `ferroastro-frames` |
+| `ferroastro-bodies` | O4, O6 | Celestial bodies over `ferroastro-ephem`, ellipsoids, geodetic points, geomagnetic field, FoV geometry; the geoid in O6 |
 | `ferroastro-orbits` | O5 | Every orbit type and its Jacobians, spacecraft state, additional states |
 | `ferroastro-attitudes` | O5 | Attitude providers and laws |
 | `ferroastro-events` | O5 | Event-detector trait and catalogue, handlers, boolean and filtered detectors |
@@ -104,11 +113,11 @@ decision Q7. Each crate is placed in `tools/check_layers.py` by its first PR.
 | `ferroastro-atmosphere` | O7 | DTM2000, JB2006/JB2008, NRLMSISE-00, Harris–Priester, exponential |
 | `ferroastro-analytical` | O8 | Eckstein–Hechler, Brouwer–Lyddane, TLE/SGP4/SDP4, GNSS broadcast, Intelsat, conversion, covariance, relative motion, CR3BP |
 | `ferroastro-dsst` | O9 | Semi-analytical satellite theory |
-| `ferroastro-earthmodels` | O10 | Troposphere, ionosphere, weather, displacement |
-| `ferroastro-estimation` | O10 | Measurements and modifiers, signal, batch least squares, Kalman, IOD |
+| `ferroastro-earthmodels` | O10 | Troposphere, ionosphere (SSR VTEC in O12), weather, displacement, tessellation |
+| `ferroastro-estimation` | O10 | Measurements and modifiers, signal, GNSS attitude and antenna (ANTEX), batch least squares, Kalman, IOD |
 | `ferroastro-ccsds` | O11 | CCSDS NDM (OEM, OPM, OMM, OCM, AEM, APM, TDM, CDM), KVN and XML |
-| `ferroastro-geofiles` | O11 | SP3, RINEX, SINEX, ANTEX, ILRS CRD/CPF, IIRV, STK, SPICE kernels as Orekit reads them |
-| `ferroastro-gnss` | O12 | GNSS metric messages (RTCM, IGS SSR, NTRIP), antenna, GNSS attitude, rflink |
+| `ferroastro-geofiles` | O11 | SP3, RINEX, SINEX and Orbex, ILRS CRD/CPF, IIRV, STK, SPICE kernels as Orekit reads them |
+| `ferroastro-gnss` | O12 | GNSS metric messages (RTCM, IGS SSR, NTRIP), rflink, DOP, SEM and YUMA almanacs, IGS utilities |
 | `ferroastro-ssa` | O13 | Collision probability, CDM metrics, encounter frames |
 | `ferroastro-control` | O13 | Indirect optimal control, Lambert heuristics, relative control |
 
@@ -148,37 +157,43 @@ image (proposed `ci/oracles/orekit14`, ADR-0021 §5).
 * **Rough size:** about 15 ferro-fidelity steps, 40–60 PRs there. Runs alongside O2–O5; each later
   phase names the pieces it waits for.
 
-### O2 Time
+### O2 Data-context core and time
 
-* **Scope:** `TimeOffset` (exact integer seconds and attoseconds), absolute dates, date and time
-  components, every time scale (TAI, TT, TDB, TCB, TCG, UTC, UT1 once O3 has EOP, GPS, Galileo,
-  BeiDou, GLONASS, QZSS, NavIC, GMST), clocks, time-stamped and shiftable interfaces, time
-  interpolation.
-* **Crates:** `ferroastro-dates` (wraps `ferroastro-time`).
-* **Oracle families:** `time-scales` (offsets across every leap second and every scale pair),
-  `time-components` (parsing and formatting, calendar edges), `time-offset` (exact arithmetic at
-  integer boundaries).
-* **Exit:** all three families pass; integer outputs exact; agreement with `ferroastro-time`'s pyerfa
+* **Scope:** the explicit data context's core (data providers, the loader trait, gzip and the other
+  generic filters; the model, force and file loaders are not here, each later crate registers its
+  own, which inverts the `data` cycle edges); the leap-second file loaders (pinned in O0);
+  `TimeOffset` (exact integer seconds and attoseconds), absolute dates, date and time components,
+  the time scales that need no EOP (TAI, TT, TDB, TCB, TCG, UTC, GPS, Galileo, BeiDou, GLONASS, QZSS,
+  NavIC), clocks, time-stamped and shiftable interfaces, time interpolation; the moved-down GNSS
+  identifier types (section 1).
+* **Crates:** `ferroastro-datactx` (core), `ferroastro-dates` (wraps `ferroastro-time`).
+* **Oracle families:** `data-loading` (pinned files through the providers and filters),
+  `time-scales` (offsets across every leap second, for every scale pair above), `time-components`
+  (parsing and formatting, calendar edges), `time-offset` (exact arithmetic at integer boundaries),
+  `gnss-ids` (enum parsing and codes, exact).
+* **Exit:** all families pass; integer outputs exact; agreement with `ferroastro-time`'s pyerfa
   evidence recorded.
-* **Rough size:** 12–18 PRs. **Prerequisites:** O0; ferro-fidelity interpolation.
+* **Rough size:** 14–20 PRs. **Prerequisites:** O0 (leap-second pins); ferro-fidelity interpolation.
 
-### O3 Data context and frames
+### O3 EOP and frames
 
-* **Scope:** explicit data context, loaders and filters (gzip, Hatanaka later in O11), EOP history
-  and interpolation, IERS conventions 1996/2003/2010, ITRF versions, the GCRF/CIRF/TIRF/ITRF chain,
-  equinox-based frames (MOD, TOD, GTOD, TEME, Veis), topocentric and local orbital frames, transforms
-  with rates and their interpolation, the run-time frame tree (Q1).
-* **Crates:** `ferroastro-datactx`, `ferroastro-frametree`.
-* **Oracle families:** `eop` (pinned IERS files), `frames-iers` (each convention, dated grid),
-  `frames-equinox`, `frames-lof`, `transforms-rates`.
+* **Scope:** EOP loaders, history and interpolation; the UT1 and GMST time scales, which need EOP;
+  IERS conventions 1996/2003/2010 (with their jar tables, ADR-0021 §9), ITRF versions, the
+  GCRF/CIRF/TIRF/ITRF chain, equinox-based frames (MOD, TOD, GTOD, TEME, Veis), topocentric and
+  local orbital frames, transforms with rates and their interpolation, the run-time frame tree (Q1).
+  Hatanaka and the other format-specific filters come in O11.
+* **Crates:** `ferroastro-frametree`, `ferroastro-dates` (UT1, GMST).
+* **Oracle families:** `eop` (pinned IERS files), `time-scales-eop` (UT1, GMST), `frames-iers`
+  (each convention, dated grid), `frames-equinox`, `frames-lof`, `transforms-rates`.
 * **Exit:** families pass; the CIO chain agrees with M7's pyerfa evidence within the registered band.
-* **Rough size:** 20–28 PRs. **Prerequisites:** O2; M7 (ADR-0018) for the ERFA Earth-orientation
-  chain; Q1.
+* **Rough size:** 20–28 PRs. **Prerequisites:** O2; O0's EOP pins; M7 (ADR-0018) for the ERFA
+  Earth-orientation chain; Q1; terms of the IERS-conventions jar tables (Q10).
 
 ### O4 Bodies and Earth shape
 
 * **Scope:** celestial bodies over `ferroastro-ephem`, one-axis ellipsoid, geodetic points,
-  reference ellipsoid, geoid, geomagnetic models, field-of-view geometry.
+  reference ellipsoid, geomagnetic models, field-of-view geometry. The geoid imports the gravity
+  potential and is ported in O6.
 * **Crates:** `ferroastro-bodies`.
 * **Oracle families:** `bodies-ephem` (DE440 positions through Orekit's loader), `geodesy`,
   `geomagnetic`, `fov`.
@@ -203,10 +218,11 @@ image (proposed `ci/oracles/orekit14`, ADR-0021 §5).
 * **Scope:** integrated propagator, numerical propagator, Newtonian attraction, Holmes–Featherstone
   spherical harmonics and the ICGEM, EGM, SHM and GRGS readers, third-body, relativity and J₂
   terms (wrapping FerroAstro's where they exist), additional equations, STM and Jacobians (shared
-  with NUM-026…029 through ferro-fidelity).
-* **Crates:** `ferroastro-propagation` (numerical), `ferroastro-forcemodels` (gravity).
+  with NUM-026…029 through ferro-fidelity); the geoid (moved from O4).
+* **Crates:** `ferroastro-propagation` (numerical), `ferroastro-forcemodels` (gravity),
+  `ferroastro-bodies` (geoid).
 * **Oracle families:** `numprop-gravity` (fixed scenarios and spans, per integrator), `sh-gravity`
-  (pinned ICGEM field), `stm`.
+  (pinned ICGEM field), `geoid`, `stm`.
 * **Exit:** families pass at their registered bands; STM checked also against ADR-0020's oracles.
 * **Rough size:** 20–28 PRs. **Prerequisites:** O5; ferro-fidelity ODE methods; ADR-0020's M5 work.
 
@@ -230,7 +246,9 @@ image (proposed `ci/oracles/orekit14`, ADR-0021 §5).
 * **Oracle families:** `sgp4` (Orekit's TLE cases plus a published verification set if its terms
   allow), `brouwer-eh`, `gnss-broadcast`, `conversion`, `cr3bp`.
 * **Exit:** families pass.
-* **Rough size:** 25–35 PRs. **Prerequisites:** O5; ferro-fidelity least squares.
+* **Rough size:** 25–35 PRs. **Prerequisites:** O6 (Eckstein–Hechler, Brouwer–Lyddane,
+  `J2DifferentialEffect` and their field forms import the gravity potential), and through it O5;
+  ferro-fidelity least squares.
 
 ### O9 DSST
 
@@ -242,36 +260,49 @@ image (proposed `ci/oracles/orekit14`, ADR-0021 §5).
 
 ### O10 Estimation and Earth models
 
-* **Scope:** measurements and modifiers, troposphere, ionosphere and weather models, signal timing,
-  batch least squares, Kalman (extended, unscented, semi-analytical), IOD (Gauss, Laplace, Gibbs,
-  Lambert).
+* **Scope:** measurements and modifiers, troposphere, ionosphere and weather models (not the SSR
+  VTEC model, which imports `gnss.metric` and moves to O12), displacement models, tessellation,
+  signal timing, GNSS attitude and antenna models with the ANTEX loader (moved from O12, because
+  estimation imports them), batch least squares, Kalman (extended, unscented, semi-analytical), IOD
+  (Gauss, Laplace, Gibbs, Lambert).
 * **Crates:** `ferroastro-earthmodels`, `ferroastro-estimation`.
 * **Oracle families:** `measurements`, `tropo-iono`, `batch-ls` (recorded orbit-determination runs),
   `kalman`, `iod`.
 * **Exit:** families pass; estimation results within registered bands and iteration counts exact.
-* **Rough size:** 35–45 PRs. **Prerequisites:** O6–O9; ferro-fidelity nonlinear LS and Kalman.
+* **Rough size:** 38–50 PRs. **Prerequisites:** O6–O9; O11a (estimation imports RINEX
+  `ObservationData` and `ObservationDataSet`); ferro-fidelity nonlinear LS and Kalman; terms of the
+  ITU-R P.834 and NeQuick jar tables (Q10).
 
 ### O11 File formats
 
-* **Scope:** CCSDS NDM (OEM, OPM, OMM, OCM, AEM, APM, TDM, CDM) in KVN and XML; SP3; RINEX
-  observation, navigation and clock; SINEX; ANTEX; ILRS CRD and CPF; IIRV; STK; SPICE as Orekit reads
-  it; Hatanaka filter.
+The formats do not all sit at the same level: their imports put them in three groups, each with its
+own prerequisites.
+
+* **Scope and groups:**
+  * **O11a** (needs only O5-level code): the general ephemeris-file interfaces, SP3, RINEX
+    observation and clock, ILRS CRD and CPF, IIRV, STK, SPICE as Orekit reads it, the Hatanaka
+    filter.
+  * **O11b** (needs O8): CCSDS NDM (OEM, OPM, OMM, OCM, AEM, APM, TDM, CDM) in KVN and XML, since OMM
+    imports the TLE propagator; RINEX navigation, which builds the GNSS navigation messages of
+    `propagation.analytical.gnss.data`.
+  * **O11c** (needs O10): SINEX and Orbex, since SINEX imports the displacement models.
 * **Crates:** `ferroastro-ccsds`, `ferroastro-geofiles`.
 * **Oracle families:** one per format: parse → re-write round trips and Orekit's parsed values;
   record order exact; error paths per malformed-input case. Orekit test-resource files are used only
   after their terms are checked and annotated in `REUSE.toml`.
 * **Exit:** each format passes independently.
-* **Rough size:** 40–55 PRs. **Prerequisites:** O5. Formats are independent, so this phase can run
-  in parallel with O6–O10 from O5 on.
+* **Rough size:** 40–55 PRs. **Prerequisites:** O11a: O5. O11b: O8 and O11a. O11c: O10. Within a
+  group the formats are independent, so O11a can run in parallel with O6–O9 from O5 on, and O11b
+  with O9 and O10 from O8 on.
 
 ### O12 GNSS
 
-* **Scope:** metric messages (RTCM, IGS SSR), NTRIP client parsing (no live network in tests),
-  antenna models, GNSS attitude, rflink.
+* **Scope:** metric messages (RTCM, IGS SSR), NTRIP client parsing (no live network in tests), the
+  SSR VTEC ionosphere model, rflink, DOP, SEM and YUMA almanac parsers, IGS utilities.
 * **Crates:** `ferroastro-gnss`.
 * **Oracle families:** `gnss-messages` (recorded byte streams), `gnss-attitude`.
 * **Exit:** families pass.
-* **Rough size:** 15–20 PRs. **Prerequisites:** O10, O11.
+* **Rough size:** 12–18 PRs. **Prerequisites:** O8 (almanacs), O10, O11b.
 
 ### O13 SSA and control
 
@@ -281,22 +312,38 @@ image (proposed `ci/oracles/orekit14`, ADR-0021 §5).
 * **Oracle families:** `collision-probability`, `control`.
 * **Exit:** families pass; then the lane's closing PR records the denominator of every corpus and
   retires the side-by-side jobs (ADR-0021 §1).
-* **Rough size:** 12–18 PRs. **Prerequisites:** O6, O11 (CDM).
+* **Rough size:** 12–18 PRs. **Prerequisites:** O8 (covariance, relative motion, conversion),
+  O11b (CCSDS CDM), and through them O6.
 
 **Total:** roughly 200–300 FerroAstro PRs plus 40–60 in ferro-fidelity. O0–O6 is about a third of
-the Orekit code and already gives a usable numerical propagator with frames and dates. O11 is the
-largest single block and the most parallel.
+the Orekit code (roughly 65 000 of 193 000 code lines, from the table in section 1). Re-derived from
+the corrected order, it gives a numerical propagator with spherical-harmonic gravity, frames and
+dates, without drag, SRP, analytical theories, estimation or file formats, and only once O1 has
+delivered the ODE methods and M7 the Earth-orientation chain. O11 is the largest single block; only
+its O11a group runs in parallel from O5 on.
 
 ## 5. Order and dependencies
 
-```
-O0 ─┬─ O1 (ferro-fidelity, alongside)
-    └─ O2 ── O3 (needs M7) ── O4 ── O5 ─┬─ O6 ── O7 ─┬─ O9 ─┐
-                                        │            │      ├─ O10 ── O12
-                                        ├─ O8 ───────┴──────┘
-                                        └─ O11 (parallel) ─────── O12, O13
-                                                     O6 + O11 ── O13
-```
+| Phase | Waits for (each edge checked against imports at the 14.0 tag) | Can run alongside |
+|---|---|---|
+| O1 (ferro-fidelity) | O0 | everything; each phase names the pieces it waits for |
+| O2 | O0 | O1 |
+| O3 | O2, M7 | O1 |
+| O4 | O3 | O1 |
+| O5 | O4 | O1 |
+| O6 | O5 | O11a |
+| O7 | O6 | O8, O11a |
+| O8 | O6 | O7, O11a |
+| O9 | O6, O7 | O8, O11a, O11b |
+| O11a | O5 | O6–O10 |
+| O11b | O8, O11a | O9, O10 |
+| O10 | O6, O7, O8, O9, O11a | O11b |
+| O11c | O10 | O12, O13 |
+| O12 | O8, O10, O11b | O11c, O13 |
+| O13 | O8, O11b | O10, O11c, O12 |
+
+The critical path is O2 → O3 → O4 → O5 → O6 → O7 → O9 → O10 → O12, with M7 as an external gate on
+O3.
 
 ## 6. Open decisions for the founder
 
@@ -319,5 +366,7 @@ These are the open questions of ADR-0021, with the same numbers:
   requirements in the existing families?
 * **Q9 Capacity:** which sessions carry the lane, and whether it shares review capacity with M5 and
   M7 or waits for them.
-* **Q10 Data terms:** who confirms the FES2004, JB2008 and CSSI terms, and whether a model without
+* **Q10 Data terms:** who confirms the terms of the `orekit-data` families (FES2004, JB2008, CSSI,
+  MSAFE, ICGEM) and of Orekit's jar resources (ITU-R P.834, NeQuick, IERS-conventions tables,
+  DTM2000), and whether a model without
   testable data is ported anyway with synthetic-input characterization only.
