@@ -53,8 +53,12 @@ products, in Rust and in pytest) skip with a message when it is absent, and fail
    the licence-grant check, per-file SPDX provenance and a "Modified" line, the extra terms of the files
    it lists, NOTICE, a `PORTING.md` and `PARITY-CONTRACT.md` per crate). Do not consult the original
    implementations that Orekit credits (SGP4, NeQuick, HARDISP and others) unless their licence is checked
-   first. Until then no code is derived from Orekit. Hipparchus is never ported or used as an
-   implementation reference; it stays an independent oracle (ADR-0020 item 7, ADR-0021 D-5). Ladder
+   first. Until then no code is derived from Orekit. Hipparchus itself is never ported or used as an
+   implementation reference, and ferro-fidelity stays clean-room with Hipparchus as its independent
+   oracle (ADR-0020 item 7, ADR-0021 D-5). The exception is narrow: Orekit files that Orekit's own
+   headers or package docs describe as based on Hipparchus code (ADR-0021 §8 lists them) are ported as
+   Orekit files, from the Orekit copy, under the Orekit attribution plus the pertinent Hipparchus NOTICE
+   lines, into port crates only; Hipparchus is not an independent check of that logic. Ladder
    crates are never edited from Orekit source, so Orekit stays an independent oracle for them (REF-006).
    The GPL clean-room list above is unchanged.
 8. **UNVERIFIED values** listed in [docs/requirements/OPEN-ITEMS.md](docs/requirements/OPEN-ITEMS.md) must not

@@ -3,14 +3,15 @@
 
 # Orekit port plan (O-lane)
 
-The phased, dependency-ordered plan for the full port of Orekit 14.0 (with the Hipparchus 5.0 parts
-it needs) into FerroAstro, proposed by [ADR-0021](../adr/0021-orekit-port.md). The founder decided
+The phased, dependency-ordered plan for the full port of Orekit 14.0 into FerroAstro, on top of
+ferro-fidelity's clean-room numerics (Hipparchus itself is not ported), proposed by [ADR-0021](../adr/0021-orekit-port.md). The founder decided
 on 2026-12-18 that the port is complete, lives in this repository as new `ferroastro-*` crates, and
 runs as a lane **next to** the roadmap, outside the Mercury ladder (ADR-0021 D-1 to D-4).
 
 **Status: proposed.** On 2026-12-18 the founder also decided Q1, Q4, Q5, Q6, Q7, Q8 and Q10 (ADR-0021
-D-5 to D-8; [section 6](#6-decided-and-open-questions)): Hipparchus is not ported and ferro-fidelity
-stays clean-room, the API is idiomatic Rust, data terms are approved per family, and the lane starts
+D-5 to D-8; [section 6](#6-decided-and-open-questions); recorded in [PR #93 comment 7855840270](https://github.com/Proper-Time-Physics-Institute/FerroAstro/pull/93#issuecomment-7855840270),
+and the data families in [comment 7857432425](https://github.com/Proper-Time-Physics-Institute/FerroAstro/pull/93#issuecomment-7857432425)): Hipparchus itself is not ported and ferro-fidelity
+stays clean-room (the Orekit files based on Hipparchus code are ported as Orekit files, section 1), the API is idiomatic Rust, data terms are approved per family, and the lane starts
 with fewer, larger crates, one `ORK-xxx` requirement family and a separate Orekit 14 oracle image.
 Nothing in this plan starts before the founder signs off ADR-0021; Q2, Q3 and Q9 are still open. No
 milestone in [ROADMAP.md](ROADMAP.md)
@@ -21,7 +22,9 @@ commitments.
 
 Sources: Orekit tag `14.0` (commit `884e7fd`, 2026-12-04) and Hipparchus tag `5.0` (commit `3d74532`),
 both Apache-2.0. Counts cover `src/main/java` only; "code" means lines that are neither blank nor
-comments. Orekit in total: 2 517 files, 476 884 lines, about 193 000 code lines.
+comments. Orekit in total: 2 517 files, 476 884 lines, about 210 000 code lines (209 912; the command is in
+ADR-0021, More Information: block comments removed, then line comments, then non-blank lines
+counted; the per-package figures below reproduce under the same rule).
 
 | Orekit package | Files | Code lines | Main intra-Orekit dependencies | Main Hipparchus use |
 |---|---|---|---|---|
@@ -56,7 +59,7 @@ events); `propagation` → `estimation` and `control`; `data` → `models`, `for
 loaders, Hatanaka filter); `models/earth` → `forces` (`Geoid` uses the gravity potential) and →
 `gnss.metric` (`SsrVtecIonosphericModel`); `files.ccsds` → `ssa` (`PocMethodType`).
 
-With the nine crates of section 3, several of these edges become module cycles inside one crate, which
+With the nine crates of section 3 (the maintainer session's reading of D-8), several of these edges become module cycles inside one crate, which
 Rust allows: `time` → `frames` and `frames` → `models` (ellipsoid, geomagnetic field) inside
 `ferroastro-refsys`, `orbits` → `propagation` inside `ferroastro-flight`, `models/earth` → `forces`
 inside `ferroastro-models`. The rest still cross crates. Section 3 lists every cross-crate edge that
@@ -71,7 +74,7 @@ runs against the crate order, derived from the imports, with the move or inversi
 needs go with CCSDS in O11. Section 3 adds the further moves the crate order needs.
 
 **Hipparchus reachable from Orekit:** about 60 000–70 000 code lines. None of it is ported (ADR-0021
-D-5): the generic numerics come from ferro-fidelity, written from papers (phase O1). Heaviest uses: `FastMath`
+D-5; the Hipparchus-based Orekit files below are Orekit files, not Hipparchus code): the generic numerics come from ferro-fidelity, written from papers (phase O1). Heaviest uses: `FastMath`
 (492 imports, **not ported**; ADR-0021 §7), `CalculusFieldElement` (708) and `Field` (259),
 `Vector3D` (387) and `FieldVector3D` (276), `Rotation` and `FieldRotation` (144), `RealMatrix` and
 decompositions, `Gradient` and the univariate derivatives, the ODE framework with every
@@ -86,14 +89,17 @@ interfaces; 76 event detectors; 93 builders; 163 enums. The mapping rules are AD
 
 **Licence-grant check** (ADR-0021 §8), run on all 2 517 main files at the 14.0 tag: every file
 carries the Apache-2.0 grant. Two files carry terms beyond it (`Laas2015.java`, MIT;
-`OceanLoading.java`, the IERS Conventions Software License of HARDISP.F), and ten are based on
+`OceanLoading.java`, the IERS Conventions Software License of HARDISP.F), and eleven are based on
 Hipparchus code (six event classes, the two step normalizers, `InsidePointFinder`, one method each of
 `EllipsoidTessellator` and `NewcombOperators`). That count covers file-level statements only. In
 addition, the `package-info.java` files of `propagation.events` and `propagation.sampling` say at
 package level that the low-level interfaces and classes of those packages are heavily based on
 Hipparchus classes (from `ode.events`, and for the `OrekitXxx` sampling types the classes with
-similar names in `ode`); the port treats that whole low-level layer like the ten files. The details and the rule for
-each are in ADR-0021 §8.
+similar names in `ode`); the port treats that whole low-level layer like the eleven files. Hipparchus itself is never ported;
+these Orekit files are ported as Orekit files, from the Orekit copy, under the Orekit attribution,
+with the three pertinent notices of Hipparchus's NOTICE carried under Apache-2.0 section 4(d), and
+Hipparchus is not an independent check of that logic. The three commands of the check, their output
+and the rule for each file are in ADR-0021 §8.
 
 ## 2. What FerroAstro and ferro-fidelity already cover
 
@@ -120,7 +126,8 @@ operations (SGP4/TLE, drag, GNSS, ground measurements, Earth models, geodesy for
 ## 3. Crates
 
 Names avoid "orekit" and "hipparchus" (Apache-2.0 section 6) and stay clear of existing crate names
-(ADR-0021 §6). The lane starts with **nine larger crates** (ADR-0021 D-8) and splits one later only
+(ADR-0021 §6). The lane starts with **nine larger crates** (the maintainer session's reading of ADR-0021 D-8, which
+says "fewer, larger crates" and names no number) and splits one later only
 where a boundary proves itself. Each crate is placed in `tools/check_layers.py` by its first PR, and
 its modules land phase by phase.
 
@@ -388,7 +395,8 @@ own prerequisites.
   O11b (CCSDS CDM), and through them O6.
 
 **Total:** roughly 200–300 FerroAstro PRs plus 40–60 in ferro-fidelity. O0–O6 is about a third of
-the Orekit code (roughly 65 000 of 193 000 code lines, from the table in section 1). Re-derived from
+the Orekit code (roughly 65 000 of 210 000 code lines, from the table in section 1; the recount from 193 000 moves
+the ratio from about 34% to about 31% and leaves the PR estimate unchanged). Re-derived from
 the corrected order, it gives a numerical propagator with spherical-harmonic gravity, frames and
 dates, without drag, SRP, analytical theories, estimation or file formats, and only once O1 has
 delivered the ODE methods and M7 the Earth-orientation chain. O11 is the largest single block; only
@@ -422,16 +430,19 @@ O3.
 The question numbers are ADR-0021's. **Decided by the founder on 2026-12-18** (ADR-0021 D-5 to D-8):
 
 * **Q1 Frames:** typed frames stay; a run-time frame tree only where Orekit needs dynamic frames.
-* **Q4 Hipparchus:** not ported; ferro-fidelity stays clean-room with Hipparchus as an independent
+* **Q4 Hipparchus:** Hipparchus itself is not ported; ferro-fidelity stays clean-room with Hipparchus as an independent
   oracle (ADR-0020 item 7 stands); Orekit is ported on ferro-fidelity's APIs, and missing generic
-  numerics become ferro-fidelity requests written from papers (phase O1).
+  numerics become ferro-fidelity requests written from papers (phase O1). The Orekit files based on
+  Hipparchus code are ported as Orekit files, under the Orekit attribution and the pertinent Hipparchus
+  NOTICE lines; Hipparchus is not an independent check of that logic (section 1, ADR-0021 §8).
 * **Q5 Oracle image:** a separate, pinned `ci/oracles/orekit14` image; REF-006 keeps 13.1.9.
 * **Q6 API shape:** idiomatic Rust names, `Result` errors, no global data context, a name-mapping
   table.
-* **Q7 Crates:** fewer, larger crates first (section 3), split later where a boundary proves itself.
+* **Q7 Crates:** fewer, larger crates first (section 3; nine is the maintainer session's reading), split later where a boundary proves itself.
 * **Q8 Requirements:** one `ORK-xxx` family, `draft`, registered in O0.
 * **Q10 Data terms:** agent research with links, founder approval per family by questionnaire,
-  unclear families left out (section 7).
+  unclear families left out (section 7). The per-family answers of 2026-12-18 are recorded in
+  [PR #93 comment 7857432425](https://github.com/Proper-Time-Physics-Institute/FerroAstro/pull/93#issuecomment-7857432425); the Love-number file is not decided.
 
 **Still open:**
 
@@ -447,21 +458,24 @@ The question numbers are ADR-0021's. **Decided by the founder on 2026-12-18** (A
 
 Filled per family before its first fetch (ADR-0021 §9, D-7): an agent records the publisher's
 published terms with links and the date read, and the founder approves or leaves the family out by
-questionnaire. Nothing is fetched for a family until its row says "approved".
+questionnaire. Nothing is fetched for a family until its row says "approved" (or, for CelesTrak, "allowed"). The founder's decisions
+of 2026-12-18 are recorded in [PR #93 comment 7857432425](https://github.com/Proper-Time-Physics-Institute/FerroAstro/pull/93#issuecomment-7857432425); each decision
+cell below restates that record and nothing beyond it. The terms column is the research the
+questions were based on.
 
 | Family | Publisher | Needed from | Terms (links, date read) | Founder decision |
 |---|---|---|---|---|
-| Leap seconds | IERS / USNO | O0, O2 | US government factual table, no restrictive terms found (inferred); https://maia.usno.navy.mil/ser7, read 2026-12-18 | approved: fetch and pin in CI, cite the source, never vendored (founder, 2026-12-18) |
-| IERS EOP (`finals.all`, `finals2000A.all`, C04) | IERS | O0, O3 | USNO finals: US government work; IERS C04 and Bulletins: free with citation in practice, no terms page found (inferred); https://maia.usno.navy.mil/ser7, https://datacenter.iers.org/data, read 2026-12-18 | approved: fetch and pin in CI, cite the IERS, never vendored (founder, 2026-12-18) |
-| IERS-conventions jar tables (1996, 2003, 2010) | IERS Conventions Centre | O3 | Technical-note data for implementers, no licence stated (inferred); https://iers-conventions.obspm.fr, read 2026-12-18 | approved: fetch and pin from the IERS source in CI, cite, never vendored (founder, 2026-12-18) |
-| Gravity fields | ICGEM (per model) | O6 | EIGEN-6S4 and EIGEN-6C4: CC BY 4.0 with DOI at GFZ Data Services (verified); `eigen-6s` as shipped in orekit-data: no licence found; NGA EGM96/EGM2008: US government public release (inferred); https://icgem.gfz.de/home, read 2026-12-18 | approved: EIGEN-6S4/6C4 under CC BY 4.0 with attribution, and EGM96/EGM2008, fetch and pin in CI; `eigen-6s` not used; parity with Orekit is checked by running the Orekit oracle on the same file (founder, 2026-12-18) |
-| MSAFE solar-flux tables | NASA | O7 | NASA (US government) work, no licence found (inferred); read 2026-12-18 | approved: fetch and pin in CI, cite, never vendored (founder, 2026-12-18) |
-| CSSI space weather | CelesTrak | O7 | Freely available; usage policy limits query rate (verified), redistribution not stated; https://celestrak.org/usage-policy.php, read 2026-12-18 | approved: at most one cached fetch per CI run, pinned, never vendored (founder, 2026-12-18) |
-| JB2008 `SOLFSMY.TXT`, `DTCFILE.TXT` | Space Environment Technologies | O7 | Download page now behind a login, terms not visible (verified); https://sol.spacenvironment.net/JB2008/, read 2026-12-18 | left out for now; JB2008 waits (founder, 2026-12-18) |
-| DTM2000 coefficients | CNES/GRGS (to be traced) | O7 | No terms found; read 2026-12-18 | left out for now; DTM2000 waits (founder, 2026-12-18) |
-| FES2004 ocean tides | AVISO | O7 | AVISO+ licence, registration required, internal use; one record says scientific use only (verified that the licence exists; scope for this file unclear); https://www.aviso.altimetry.fr/fileadmin/documents/data/License_Aviso.pdf, read 2026-12-18 | left out for now; ocean tides wait until the licence is read in full (founder, 2026-12-18) |
-| ITU-R P.834 grids | ITU | O10 | Free download, "Copyright ITU, All Rights Reserved", no reuse grant found (verified); https://www.itu.int/rec/R-REC-P.834-9-201712-I/en, read 2026-12-18 | left out for now; a later implementation from the published recommendation by formula, once terms are read (founder, 2026-12-18) |
-| NeQuick coefficients (CCIR, MODIP) | ITU-R P.531 / EU Galileo OS ICD (to be traced) | O10 | Not verified; https://www.gsc-europa.eu, read 2026-12-18 | left out for now; NeQuick waits (founder, 2026-12-18) |
-| Love-number file | (to be traced) | O7 | not yet researched | pending |
-| JPL DE ephemerides, NAIF kernels | JPL SSD, NAIF | O0, O4 | JPL/Caltech work, no explicit data licence found, widely redistributed (inferred); https://ssd.jpl.nasa.gov/planets/eph_export.html, https://naif.jpl.nasa.gov/naif/rules.html, read 2026-12-18 | approved: fetch and pin in CI, cite Park et al. 2021, never vendored (founder, 2026-12-18) |
-| Klobuchar coefficients | IS-GPS-200 (US government) | O10 | Public domain (inferred) | approved (founder, 2026-12-18) |
+| Leap seconds | IERS / USNO | O0, O2 | US government factual table, no restrictive terms found (inferred); https://maia.usno.navy.mil/ser7, read 2026-12-18 | approved (USNO leap seconds): fetch and pin in CI, SHA-256 pins, never vendored, each source cited (founder, 2026-12-18) |
+| IERS EOP (`finals.all`, `finals2000A.all`, C04) | IERS | O0, O3 | USNO finals: US government work; IERS C04 and Bulletins: free with citation in practice, no terms page found (inferred); https://maia.usno.navy.mil/ser7, https://datacenter.iers.org/data, read 2026-12-18 | approved (USNO EOP finals, IERS C04 and Bulletins): fetch and pin in CI, SHA-256 pins, never vendored, each source cited (founder, 2026-12-18) |
+| IERS-conventions jar tables (1996, 2003, 2010) | IERS Conventions Centre | O3 | Technical-note data for implementers, no licence stated (inferred); https://iers-conventions.obspm.fr, read 2026-12-18 | approved (IERS Conventions tables): fetch and pin in CI, SHA-256 pins, never vendored, each source cited (founder, 2026-12-18) |
+| Gravity fields | ICGEM (per model) | O6 | EIGEN-6S4 and EIGEN-6C4: CC BY 4.0 with DOI at GFZ Data Services (verified); `eigen-6s` as shipped in orekit-data: no licence found; NGA EGM96/EGM2008: US government public release (inferred); https://icgem.gfz.de/home, read 2026-12-18 | approved: EIGEN-6S4/6C4 (CC BY 4.0), chosen over orekit-data's `eigen-6s.gfc`, fetched and pinned from GFZ Data Services with CC BY attribution, and parity with Orekit is checked by running the Orekit oracle on the same file; NGA EGM96/2008: fetch and pin in CI, SHA-256 pins, never vendored, each source cited (founder, 2026-12-18) |
+| MSAFE solar-flux tables | NASA | O7 | NASA (US government) work, no licence found (inferred); read 2026-12-18 | approved (NASA MSAFE): fetch and pin in CI, SHA-256 pins, never vendored, each source cited (founder, 2026-12-18) |
+| CSSI space weather | CelesTrak | O7 | Freely available; usage policy limits query rate (verified), redistribution not stated; https://celestrak.org/usage-policy.php, read 2026-12-18 | allowed with at most one cached fetch per CI run (founder, 2026-12-18) |
+| JB2008 `SOLFSMY.TXT`, `DTCFILE.TXT` | Space Environment Technologies | O7 | Download page now behind a login, terms not visible (verified); https://sol.spacenvironment.net/JB2008/, read 2026-12-18 | excluded from CI and the repository for now; the JB2008 model waits (founder, 2026-12-18) |
+| DTM2000 coefficients | CNES/GRGS (to be traced) | O7 | No terms found; read 2026-12-18 | excluded from CI and the repository for now; the DTM2000 model waits (founder, 2026-12-18) |
+| FES2004 ocean tides | AVISO | O7 | AVISO+ licence, registration required, internal use; one record says scientific use only (verified that the licence exists; scope for this file unclear); https://www.aviso.altimetry.fr/fileadmin/documents/data/License_Aviso.pdf, read 2026-12-18 | excluded from CI and the repository for now (the record names "the FES grids"); the ocean-tide model waits (founder, 2026-12-18) |
+| ITU-R P.834 grids | ITU | O10 | Free download, "Copyright ITU, All Rights Reserved", no reuse grant found (verified); https://www.itu.int/rec/R-REC-P.834-9-201712-I/en, read 2026-12-18 | excluded from CI and the repository for now (the record names "the ITU text", asked as the ITU-R P.834 text); its model waits (founder, 2026-12-18) |
+| NeQuick coefficients (CCIR, MODIP) | ITU-R P.531 / EU Galileo OS ICD (to be traced) | O10 | Not verified; https://www.gsc-europa.eu, read 2026-12-18 | excluded from CI and the repository for now; the NeQuick model waits (founder, 2026-12-18) |
+| Love-number file | (to be traced) | O7 | not yet researched | pending: not decided (not researched yet) |
+| JPL DE ephemerides, NAIF kernels | JPL SSD, NAIF | O0, O4 | JPL/Caltech work, no explicit data licence found, widely redistributed (inferred); https://ssd.jpl.nasa.gov/planets/eph_export.html, https://naif.jpl.nasa.gov/naif/rules.html, read 2026-12-18 | approved (JPL DE440, NAIF kernels): fetch and pin in CI, SHA-256 pins, never vendored, each source cited (founder, 2026-12-18) |
+| Klobuchar coefficients | IS-GPS-200 (US government) | O10 | Public domain (inferred) | approved (Klobuchar from IS-GPS-200): fetch and pin in CI, SHA-256 pins, never vendored, each source cited (founder, 2026-12-18) |
