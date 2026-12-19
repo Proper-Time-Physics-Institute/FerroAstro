@@ -55,8 +55,11 @@ products, in Rust and in pytest) skip with a message when it is absent, and fail
     organisation, and signed with a key registered in `.github/signing/` whose delegation record names that
     operator (ORG-008, ADR-0005). PRs, agent-authored or not, merge when every required evidence check passes
     (ORG-009, ADR-0015). A maintainer's approval is needed only when the PR touches the meta surface in
-    `.github/CODEOWNERS` (ORG-011) or the `ratchet` check flags it (TST-006). Never set or clear `hold` or
-    `golden-change` yourself, and never edit a checker to make your own PR pass.
+    `.github/CODEOWNERS` (ORG-011) or the `ratchet` check flags it (TST-006). Never set or clear `hold`
+    yourself, never apply `golden-change` to a PR you authored, and never edit a checker to make your own PR
+    pass. The maintainer's `golden-change` label is applied by the founder, or by the ptpi-reviewer App only
+    under the rule in ADR-0015, "Who applies golden-change" (founder decision, 2026-12-18); it counts only if
+    applied after the PR's latest push.
 
 ## Where things are
 | Path | What |

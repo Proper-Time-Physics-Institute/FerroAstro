@@ -108,14 +108,16 @@ criticality: high
 verification: test
 statement: >-
   A change to a golden value or tolerance SHALL carry the golden-change label
-  applied by a maintainer, SHALL bring new evidence for the changed vector in
-  the same PR, and SHALL have a maintainer review, which ORG-011 requires
+  applied by a maintainer after the PR's current head arrived, SHALL bring
+  new evidence for the changed vector in the same PR, and SHALL have a maintainer review, which ORG-011 requires
   because tests/vectors/ is on the meta surface. A computed-reference vector
   whose generated_by SHA is a commit of the same PR SHALL be rejected.
 acceptance: >-
   The ratchet check (tools/ratchet.py) fails a PR that changes a vector value
   or tolerance unless the golden-change label is on it and its most recent
-  application was by a maintainer, and unless one of source, citation,
+  application was by a maintainer, at or after the PR's current head arrived
+  (the earliest check suite of the head SHA on the PR's head branch; with no
+  such suite the label does not count), and unless one of source, citation,
   retrieved, verified_by or generated_by of that vector also changed. It fails
   without override a computed-reference vector whose generated_by SHA is in
   the PR's commits. The ruleset requires Code Owner review for tests/vectors/.
@@ -129,7 +131,9 @@ notes: >-
   through the ORG-011 meta surface. "New evidence" is checked mechanically as
   a change to an evidence field of the same vector; whether that evidence is
   adequate is the reviewer's call. Labels set by non-maintainers have no
-  effect (tools/governance.py).
+  effect (tools/governance.py). Since 2026-12-18 (founder decision) the label
+  is applied by the founder, or by the ptpi-reviewer App under the ADR-0015
+  rule "Who applies golden-change"; any later push makes it stale.
 ```
 
 ### TST-005 — Deterministic results
