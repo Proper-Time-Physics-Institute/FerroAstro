@@ -1,0 +1,132 @@
+// SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute
+// SPDX-License-Identifier: Apache-2.0
+//
+// Corpus runner of the Orekit 14 port oracle (ADR-0021 §5, ORK-004; OREKIT-PORT-PLAN.md O0).
+// FerroAstro's own code, compiled in the image against the pinned Orekit 14.0 and Hipparchus 5.0
+// jars. It will call Orekit's documented API only, exchange plain files, and never contains code
+// taken from Orekit or Hipparchus.
+//
+// Usage: java -cp '/opt/orekit/lib/*:/opt/orekit/classes' CorpusRunner FAMILY OUT_DIR [INPUT ...]
+//
+// Every output file starts with a provenance header of '#' lines (tool, family, Orekit and
+// Hipparchus versions and commits, JDK, runner commit, image digest, SHA-256 of every input),
+// followed by the data rows. Only the data rows are compared byte for byte when a corpus is
+// regenerated; the header names the run. The runner commit and the image digest come from
+// FA_ORACLE_RUNNER_SHA and FA_ORACLE_IMAGE_DIGEST (set by tools/oracles/run_oracles.sh), since an
+// image cannot know its own digest.
+//
+// Families in this skeleton:
+//   provenance  one row per jar on the class path: file name, Bundle-Version, SHA-256. It needs
+//               no data and no Orekit call, and proves that the image runs and that its output
+//               is reproducible. The smoke family of O0 (one date, one frame transform) follows
+//               with the leap-second and EOP pins.
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.jar.JarFile;
+import java.util.jar.Manifest;
+import java.util.stream.Stream;
+
+public final class CorpusRunner {
+  private static final Path LIB = Paths.get("/opt/orekit/lib");
+
+  private CorpusRunner() {}
+
+  public static void main(String[] args) throws IOException, NoSuchAlgorithmException {
+    if (args.length < 2) {
+      System.err.println("usage: CorpusRunner FAMILY OUT_DIR [INPUT ...]");
+      System.exit(2);
+    }
+    String family = args[0];
+    Path outDir = Paths.get(args[1]);
+    List<Path> inputs = new ArrayList<>();
+    for (int i = 2; i < args.length; i++) {
+      inputs.add(Paths.get(args[i]));
+    }
+    List<String> rows;
+    switch (family) {
+      case "provenance":
+        rows = provenanceRows();
+        break;
+      default:
+        System.err.println("unknown family: " + family);
+        System.exit(2);
+        return;
+    }
+    Files.createDirectories(outDir);
+    Path out = outDir.resolve("orekit14-" + family + ".csv");
+    StringBuilder text = new StringBuilder(header(family, inputs));
+    for (String row : rows) {
+      text.append(row).append('\n');
+    }
+    Files.write(out, text.toString().getBytes(StandardCharsets.UTF_8));
+    System.err.println("wrote " + out + " (" + (rows.size() - 1) + " data rows)");
+  }
+
+  /** The '#' provenance lines that open every output file. */
+  private static String header(String family, List<Path> inputs)
+      throws IOException, NoSuchAlgorithmException {
+    StringBuilder h = new StringBuilder();
+    h.append("# tool: FerroAstro orekit14 corpus runner (ci/oracles/orekit14)\n");
+    h.append("# family: ").append(family).append('\n');
+    h.append("# orekit: ").append(env("FA_OREKIT_VERSION")).append(" commit ")
+        .append(env("FA_OREKIT_COMMIT")).append('\n');
+    h.append("# hipparchus: ").append(env("FA_HIPPARCHUS_VERSION")).append(" commit ")
+        .append(env("FA_HIPPARCHUS_COMMIT")).append('\n');
+    h.append("# java: ").append(System.getProperty("java.runtime.version")).append('\n');
+    h.append("# runner-commit: ").append(env("FA_ORACLE_RUNNER_SHA")).append('\n');
+    h.append("# image-digest: ").append(env("FA_ORACLE_IMAGE_DIGEST")).append('\n');
+    if (inputs.isEmpty()) {
+      h.append("# input: none\n");
+    }
+    for (Path in : inputs) {
+      h.append("# input: ").append(in.getFileName()).append(" sha256 ")
+          .append(sha256(in)).append('\n');
+    }
+    return h.toString();
+  }
+
+  /** Family `provenance`: a CSV header line, then one row per jar, sorted by file name. */
+  private static List<String> provenanceRows() throws IOException, NoSuchAlgorithmException {
+    List<Path> jars;
+    try (Stream<Path> s = Files.list(LIB)) {
+      jars = s.filter(p -> p.getFileName().toString().endsWith(".jar")).sorted().toList();
+    }
+    List<String> rows = new ArrayList<>();
+    rows.add("jar,bundle_version,sha256");
+    for (Path jar : jars) {
+      String version;
+      try (JarFile jf = new JarFile(jar.toFile())) {
+        Manifest m = jf.getManifest();
+        version = m == null ? "" : m.getMainAttributes().getValue("Bundle-Version");
+      }
+      rows.add(jar.getFileName() + "," + (version == null ? "" : version) + "," + sha256(jar));
+    }
+    return rows;
+  }
+
+  private static String env(String name) {
+    String v = System.getenv(name);
+    return v == null || v.isEmpty() ? "unset" : v;
+  }
+
+  private static String sha256(Path file) throws IOException, NoSuchAlgorithmException {
+    MessageDigest md = MessageDigest.getInstance("SHA-256");
+    try (InputStream in = Files.newInputStream(file)) {
+      byte[] buf = new byte[1 << 16];
+      int n;
+      while ((n = in.read(buf)) > 0) {
+        md.update(buf, 0, n);
+      }
+    }
+    return HexFormat.of().formatHex(md.digest());
+  }
+}

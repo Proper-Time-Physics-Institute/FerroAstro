@@ -49,7 +49,7 @@ VECTOR_DIR = ROOT / "tests" / "vectors"
 NON_CATALOGUE = {"README.md", "OPEN-ITEMS.md", "TRACE.md"}
 WORKFLOW_DIR = Path(".github") / "workflows"
 
-PREFIXES = ("ORG", "STD", "PHY", "NUM", "TST", "API", "AGT", "DEP", "REF", "CI", "LIC")
+PREFIXES = ("ORG", "STD", "PHY", "NUM", "TST", "API", "AGT", "DEP", "REF", "CI", "LIC", "ORK")
 ID_RE = re.compile(r"^(" + "|".join(PREFIXES) + r")-\d{3}$")
 REQUIRED_KEYS = (
     "id",

@@ -1,0 +1,239 @@
+<!-- SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# ORK — Orekit port lane (O-lane)
+
+**Scope.** The lane-level rules of the full port of Orekit 14.0 into FerroAstro, decided by
+[ADR-0021](../adr/0021-orekit-port.md) (accepted 2026-12-18) and phased in
+[OREKIT-PORT-PLAN.md](../strategy/OREKIT-PORT-PLAN.md). The family is one `ORK-xxx` prefix for the
+whole lane (ADR-0021 D-8, Q8) and is registered in phase O0 with every status `draft`. These
+requirements apply to the port crates only (OREKIT-PORT-PLAN.md §3). They change no existing
+requirement, milestone or ladder crate (ADR-0021 §3): ladder crates never depend on port crates and are
+never edited from Orekit source, so REF-006 keeps Orekit 13.1.9 as an independent oracle. Per-crate
+requirements (one or more per crate, for its corpus) are added by each crate's first PR and take the
+next free numbers. *This is engineering guidance, not legal advice.*
+
+---
+
+### ORK-001 — Licence-grant check before a file is ported
+
+```yaml
+id: ORK-001
+title: "Every Orekit file passes the mechanical licence-grant check, or is listed with its terms, before it is ported"
+status: draft
+criticality: high
+verification: test
+statement: >-
+  Before a port crate's first port PR, and in every later PR that ports a
+  further Orekit file, the licence-grant check of ADR-0021 §8 SHALL be run on
+  each Orekit 14.0 Java file the PR ports: (1) the header before `package`
+  carries the Apache-2.0 grant; (2) no licence or permission text other than
+  the grant appears in the file, or each hit is read by hand and cleared with
+  a reason; (3) every file that states it is based on Hipparchus code, or
+  carries the Apache Software Foundation header, is read by hand. A file that
+  fails (1), or that (2) or (3) flags and the reading does not clear, SHALL be
+  listed in the crate's PORTING.md with its terms and SHALL NOT be ported until
+  the matching rule of ADR-0021 §8 is applied.
+acceptance: >-
+  `tools/licence_grant_check.py`, run on the PR's file list against a clone of
+  Orekit at tag 14.0 (commit 884e7fd), exits 0 with a decisions file in which
+  every flagged file has an outcome (`cleared` with a reason, or `listed`), and
+  each `listed` file appears in the crate's PORTING.md with its terms. The
+  script's own tests (`tools/tests/test_licence_grant_check.py`) show that each
+  of the three checks flags a fixture header and passes a clean one.
+source: >-
+  ADR-0021 §8 ("Licence-grant check, mechanical"; the three commands and the
+  run on all of src/main/java at the 14.0 tag, 2026-12-18); Apache License 2.0
+  sections 4 and 6.
+parent: null
+related: [ORK-002, DEP-009]
+notes: >-
+  The script reproduces the three shell commands of ADR-0021 §8 in Python, so
+  that a crate PR can run them on its own file list and record its decisions.
+  The run of 2026-12-18 on all 2 517 main files is ADR-0021's record; it is not
+  repeated per crate. The script reads a clone that lives outside every
+  repository (ADR-0021 §2); no Orekit file is vendored. Status stays `draft`
+  until a maintainer approves it (ORG-011, TST-006).
+```
+
+### ORK-002 — Per-file provenance and attribution
+
+```yaml
+id: ORK-002
+title: "Every Rust file derived from Orekit carries its upstream copyright lines, path and a Modified line"
+status: draft
+criticality: high
+verification: test
+statement: >-
+  Every Rust file derived from an Orekit 14.0 Java file SHALL carry, in this
+  order, one `SPDX-FileCopyrightText` per Copyright line of the Java header
+  (verbatim, or the fallback of ADR-0021 §8 when the header has none), the
+  `SPDX-FileCopyrightText` of the Proper-Time Physics Institute, the SPDX
+  licence expression (`Apache-2.0`, or `Apache-2.0 AND <id>` for a file with
+  terms beyond Apache-2.0), the upstream path
+  (`src/main/java/org/orekit/<path>.java`) and a "Modified:" line. Each port
+  crate SHALL have an attribution test that enforces this for every derived
+  file, and its PORTING.md SHALL map each Rust module to its Java file. NOTICE
+  SHALL gain the section "Third-party code: Orekit 14.0" in the first PR that
+  merges code derived from Orekit, and the Hipparchus-notices section in the
+  first PR that merges a file derived from one of the Hipparchus-based Orekit
+  files ADR-0021 §8 lists, not before.
+acceptance: >-
+  Each port crate's attribution test (modelled on
+  `crates/ferroastro-erfa/tests/dep009_attribution.rs`) passes in CI and fails
+  on a derived file with a missing line; `reuse lint` passes; NOTICE holds the
+  sections above from the PRs named, and no earlier.
+source: >-
+  ADR-0021 §8 ("Per-file provenance", "Attribution test", "NOTICE", "Rule for
+  ported files with terms beyond Apache-2.0", "REUSE"); Apache License 2.0
+  sections 4(b), 4(c), 4(d).
+parent: null
+related: [ORK-001, DEP-009]
+notes: >-
+  The attribution-test template lands in O0 (OREKIT-PORT-PLAN.md) before any
+  port crate exists; until a port crate exists this requirement has nothing to
+  check. Copyright lines are copied verbatim, never normalised.
+```
+
+### ORK-003 — A parity contract per port crate before its first Rust code
+
+```yaml
+id: ORK-003
+title: "Each port crate merges PARITY-CONTRACT.md and its pre-registered tolerance vectors before its first Rust code"
+status: draft
+criticality: high
+verification: inspection
+statement: >-
+  Each port crate SHALL have a PARITY-CONTRACT.md, merged before the crate's
+  first Rust code, with the four parts of ADR-0021 §5: the unit of parity (a
+  public Rust item against the corresponding Orekit call on a recorded input);
+  the closed list of acceptable differences; the unacceptable differences
+  (error kind, input domain, ordering, counts and discrete results, which match
+  exactly); and the measurement (named corpus, denominator, maximum difference
+  per quantity). Each compared quantity SHALL have one tolerance class (exact,
+  ULP-bounded, or an absolute or relative band) registered as a vector with
+  provenance (ADR-0004) before the port code it bounds. Triage outcomes (2) and
+  (3) of ADR-0021 §5 SHALL be decisions of the contract owner, recorded in the
+  contract with a date and a reason.
+acceptance: >-
+  For every port crate, `git log` shows PARITY-CONTRACT.md and its tolerance
+  vectors merged in a PR earlier than the first PR adding a `.rs` file under the
+  crate's `src/`; the contract has the four parts; every corpus test cites an
+  ORK requirement (`trace.py --check`); each tolerance change is a
+  `golden-change` PR with provenance.
+source: >-
+  ADR-0021 §4 (phase 2, "Characterize") and §5; rewrite-rs/skills
+  port-to-rust PARITY-CONTRACT.md at 3401e96; ADR-0004.
+parent: null
+related: [ORK-004, TST-002, TST-003]
+notes: >-
+  The house pattern is crates/ferroastro-erfa/PARITY-CONTRACT.md. Where a port
+  crate wraps an existing FerroAstro crate (ADR-0021 §6, reuse rule), the
+  contract records the FerroAstro-against-Orekit tolerance. Where a quantity runs
+  through ferro-fidelity's clean-room numerics, it is in the band class, with
+  the band measured on a pilot run (ADR-0021 §5).
+```
+
+### ORK-004 — Reproducible Orekit 14 parity oracle
+
+```yaml
+id: ORK-004
+title: "Port corpora come from a separate, pinned Orekit 14 image and regenerate byte-identically"
+status: draft
+criticality: high
+verification: test
+statement: >-
+  Every recorded corpus a port crate is checked against SHALL be generated in
+  the port oracle image `ci/oracles/orekit14`, separate from the REF-006 image,
+  built with the base image by digest, the JDK at an exact version, the Orekit
+  14.0 and Hipparchus 5.0 jars by URL and SHA-256, and data by pinned commit or
+  SHA-256, with no FerroAstro build inside. The runner SHALL use Orekit's
+  documented API only and exchange plain files. Every output SHALL carry a
+  provenance header (tool, Orekit and Hipparchus versions, runner commit, image
+  digest, input-file SHA-256), and its data rows SHALL be pinned by SHA-256 in
+  the vectors that use them. Regenerating a corpus in the image SHALL reproduce
+  its data rows byte for byte.
+acceptance: >-
+  The image builds twice from the same Dockerfile and yields the same output
+  digests for the smoke family; the manual `oracles` workflow's
+  `oracle: orekit14` entry regenerates each committed corpus and its `check`
+  job finds the data rows byte-identical; `ci/oracles/orekit` stays at Orekit
+  13.1.9 / Hipparchus 4.0.3.
+source: >-
+  ADR-0021 §5 ("Oracle"), D-8 and Q5; OREKIT-PORT-PLAN.md O0; ADR-0009;
+  CI-001, CI-003.
+parent: null
+related: [ORK-003, CI-001, CI-003, CI-004, LIC-005, REF-006]
+notes: >-
+  For a port crate the image is a parity oracle: it shows the port reproduces
+  Orekit, not that Orekit is right; physical correctness keeps coming from
+  FerroAstro's independent oracles (ADR-0021 §5, "Independence"). A re-pin to a
+  later Orekit release is a deliberate PR that regenerates every corpus and
+  records each changed output (ADR-0021 §2). The O0 skeleton of the image has
+  no data and no workflow entry yet; both follow in O0 (OREKIT-PORT-PLAN.md).
+```
+
+### ORK-005 — Data-family gate
+
+```yaml
+id: ORK-005
+title: "No Orekit-lane data family is fetched or committed before its founder approval is recorded"
+status: draft
+criticality: high
+verification: inspection
+statement: >-
+  A data family used by the port lane (orekit-data contents, external data
+  products, and the files of Orekit's jar resources) SHALL NOT be fetched,
+  mirrored or committed until its row in OREKIT-PORT-PLAN.md §7 records the
+  publisher's terms (with links and the date read) and the founder's decision
+  "approved" (or, for CelesTrak space weather, "allowed", with at most one
+  cached fetch per CI run). An approved family SHALL be fetched from its primary
+  publisher and pinned by SHA-256 (tests/data/MANIFEST.toml), never vendored or
+  mirrored from orekit-data; a file SHALL be committed only where the approved
+  terms allow redistribution and its holder and licence are in REUSE.toml. A
+  model whose family is excluded or undecided SHALL NOT be ported, including on
+  synthetic inputs alone, until the family is approved.
+acceptance: >-
+  For every data product a port crate or the orekit14 image uses, the plan's §7
+  row says "approved" (or "allowed") with the founder's date; the product has a
+  SHA-256 pin from its primary publisher; no file of an excluded family
+  (JB2008, the FES grids, DTM2000, the ITU-R P.834 text, NeQuick on
+  2026-12-18) or of the undecided Love-number file is fetched or committed.
+source: >-
+  ADR-0021 §9 and D-7 (Q10); OREKIT-PORT-PLAN.md §7; founder decisions of
+  2026-12-18 recorded in FerroAstro PR #93 comment 7857432425.
+parent: null
+related: [DEP-017, LIC-003]
+notes: >-
+  Approval covers use in CI; committing a file needs terms that allow
+  redistribution. Credentialed sources are fetched only with a CI secret that
+  is never printed (ADR-0021 §9).
+```
+
+### ORK-006 — Lane-wide name-mapping index
+
+```yaml
+id: ORK-006
+title: "Every ported Orekit class and public method appears in its crate's PORTING.md and the lane-wide name-mapping index"
+status: draft
+criticality: low
+verification: inspection
+statement: >-
+  Each port crate's PORTING.md SHALL map every ported Orekit class and public
+  method to its Rust item (crate and module), and the lane-wide index
+  docs/strategy/OREKIT-NAME-MAP.md SHALL collect those rows, so that Orekit
+  users can find the Rust item for an Orekit name. A PR that adds, renames or removes a
+  row in a crate's PORTING.md SHALL make the same change in the index.
+acceptance: >-
+  For every port crate, the rows of its PORTING.md name-mapping table and its
+  rows in OREKIT-NAME-MAP.md are the same set; every Rust item named there
+  exists in the crate's public API.
+source: >-
+  ADR-0021 §10 ("Names", D-6, Q6); OREKIT-PORT-PLAN.md O0.
+parent: null
+related: [ORK-002]
+notes: >-
+  Names follow Rust conventions (ADR-0021 §10); the index exists only to keep
+  Orekit users oriented. A Field twin collapsed into one generic item maps both
+  Orekit names to the same Rust item.
+```

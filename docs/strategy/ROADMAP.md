@@ -84,5 +84,10 @@ No milestone has exited yet.
   it is closed (PHY-018, NUM-020).
 - **Legal**: draft the CLA for counsel review (ORG-010). The JPL DE, SOFA/`sofars` and NAIF redistribution terms are
   deferred until before the first release (see [OPEN-ITEMS](../requirements/OPEN-ITEMS.md)).
+- **Orekit port lane (O-lane)**: a parallel lane outside the Mercury ladder ([ADR-0021](../adr/0021-orekit-port.md),
+  accepted 2026-12-18; phases O0–O13 in [OREKIT-PORT-PLAN.md](OREKIT-PORT-PLAN.md)). No milestone above
+  waits on it. **O0 (governance and oracle): in progress** since 2026-12-18; the first PR registers the
+  `ORK` requirements and adds the `ci/oracles/orekit14` image skeleton, the licence-grant check script and
+  the name-mapping index. No port crate exists yet.
 - **Proper time** is the long-term research thread. Time-scale correctness (TT/TDB/TCB/TCG) is built from
   M1 onward so that the proper-time milestone needs no rework.

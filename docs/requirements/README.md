@@ -25,6 +25,7 @@ IDs have the form `<PREFIX>-NNN`. Each ID is unique and stable. **IDs are never 
 | `REF` | Reference implementations and ground-truth data (oracles) | 03 |
 | `CI` | Oracle containers, goldens, job tiers, benchmarking | 03, revised by 06 |
 | `LIC` | License isolation of GPL oracles and third-party sources | 03 |
+| `ORK` | Orekit port lane (O-lane): licence-grant check, provenance, parity contracts, port oracle, data-family gate | ADR-0021 (not a journal) |
 
 ## Requirement format
 
@@ -120,11 +121,12 @@ def test_horizons_cross_check() -> None: ...
 | REF | 11 | [REF.md](REF.md) |
 | CI | 10 | [CI.md](CI.md) |
 | LIC | 5 | [LIC.md](LIC.md) |
-| **Total** | **141** | |
+| ORK | 6 | [ORK.md](ORK.md) |
+| **Total** | **147** | |
 
-Recounted 2026-12-13 from the YAML blocks of the prefix files (ADR-0019, PR #85): 137 requirements, and 141 after NUM-026…NUM-029 (ADR-0020, PR #84); the table above had stayed at 125 since ORG-011, TST-006, PHY-023 and PHY-024…PHY-027 were added.
+Recounted 2026-12-13 from the YAML blocks of the prefix files (ADR-0019, PR #85): 137 requirements, and 141 after NUM-026…NUM-029 (ADR-0020, PR #84); the table above had stayed at 125 since ORG-011, TST-006, PHY-023 and PHY-024…PHY-027 were added. 147 after ORK-001…ORK-006 (ADR-0021 phase O0, 2026-12-18).
 
-Criticality split (recounted 2026-12-13, with NUM-026…NUM-029 at high by founder decision D-D): 92 high, 33 medium, 16 low. Earlier history of the split (API-004, the orbit viewer, proposed 2026-11-14 as a draft; PHY-020, the conformal-gravity comparison model, added 2026-11-14 as a high-criticality draft with ADR-0016; PHY-021, the Proper Time (Gill) comparison model, added 2026-11-15 as a high-criticality draft under ADR-0016 decision D6; PHY-022, the three-clock diagnostic, added 2026-11-15 as a medium-criticality draft).
+Criticality split (recounted 2026-12-13, with NUM-026…NUM-029 at high by founder decision D-D): 92 high, 33 medium, 16 low. With ORK-001…ORK-006 (2026-12-18; five high, ORK-006 low): 97 high, 33 medium, 17 low. Earlier history of the split (API-004, the orbit viewer, proposed 2026-11-14 as a draft; PHY-020, the conformal-gravity comparison model, added 2026-11-14 as a high-criticality draft with ADR-0016; PHY-021, the Proper Time (Gill) comparison model, added 2026-11-15 as a high-criticality draft under ADR-0016 decision D6; PHY-022, the three-clock diagnostic, added 2026-11-15 as a medium-criticality draft).
 
 Counts re-checked on 2026-10-20 after the build-evidence sync: unchanged (no requirement added, retired or re-rated; every status is still `draft`). Open items: 78 in total (OI-01…OI-78), 2 closed (OI-05, OI-23), 76 open; OI-73…OI-78 are new.
 
