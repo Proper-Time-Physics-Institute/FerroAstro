@@ -451,15 +451,17 @@ questionnaire. Nothing is fetched for a family until its row says "approved".
 
 | Family | Publisher | Needed from | Terms (links, date read) | Founder decision |
 |---|---|---|---|---|
-| Leap seconds | IERS / USNO | O0, O2 | not yet researched | pending |
-| IERS EOP (`finals.all`, `finals2000A.all`, C04) | IERS | O0, O3 | not yet researched | pending |
-| IERS-conventions jar tables (1996, 2003, 2010) | IERS Conventions Centre | O3 | not yet researched | pending |
-| Gravity fields | ICGEM (per model) | O6 | not yet researched | pending |
-| MSAFE solar-flux tables | NASA | O7 | not yet researched | pending |
-| CSSI space weather | CelesTrak | O7 | not yet researched | pending |
-| JB2008 `SOLFSMY.TXT`, `DTCFILE.TXT` | Space Environment Technologies | O7 | not yet researched | pending |
-| DTM2000 coefficients | (to be traced) | O7 | not yet researched | pending |
-| FES2004 ocean tides | AVISO | O7 | not yet researched | pending |
-| ITU-R P.834 grids | ITU | O10 | not yet researched | pending |
-| NeQuick coefficients (CCIR, MODIP) | (to be traced; ITU-R / ICTP) | O10 | not yet researched | pending |
+| Leap seconds | IERS / USNO | O0, O2 | US government factual table, no restrictive terms found (inferred); https://maia.usno.navy.mil/ser7, read 2026-12-18 | approved: fetch and pin in CI, cite the source, never vendored (founder, 2026-12-18) |
+| IERS EOP (`finals.all`, `finals2000A.all`, C04) | IERS | O0, O3 | USNO finals: US government work; IERS C04 and Bulletins: free with citation in practice, no terms page found (inferred); https://maia.usno.navy.mil/ser7, https://datacenter.iers.org/data, read 2026-12-18 | approved: fetch and pin in CI, cite the IERS, never vendored (founder, 2026-12-18) |
+| IERS-conventions jar tables (1996, 2003, 2010) | IERS Conventions Centre | O3 | Technical-note data for implementers, no licence stated (inferred); https://iers-conventions.obspm.fr, read 2026-12-18 | approved: fetch and pin from the IERS source in CI, cite, never vendored (founder, 2026-12-18) |
+| Gravity fields | ICGEM (per model) | O6 | EIGEN-6S4 and EIGEN-6C4: CC BY 4.0 with DOI at GFZ Data Services (verified); `eigen-6s` as shipped in orekit-data: no licence found; NGA EGM96/EGM2008: US government public release (inferred); https://icgem.gfz.de/home, read 2026-12-18 | approved: EIGEN-6S4/6C4 under CC BY 4.0 with attribution, and EGM96/EGM2008, fetch and pin in CI; `eigen-6s` not used; parity with Orekit is checked by running the Orekit oracle on the same file (founder, 2026-12-18) |
+| MSAFE solar-flux tables | NASA | O7 | NASA (US government) work, no licence found (inferred); read 2026-12-18 | approved: fetch and pin in CI, cite, never vendored (founder, 2026-12-18) |
+| CSSI space weather | CelesTrak | O7 | Freely available; usage policy limits query rate (verified), redistribution not stated; https://celestrak.org/usage-policy.php, read 2026-12-18 | approved: at most one cached fetch per CI run, pinned, never vendored (founder, 2026-12-18) |
+| JB2008 `SOLFSMY.TXT`, `DTCFILE.TXT` | Space Environment Technologies | O7 | Download page now behind a login, terms not visible (verified); https://sol.spacenvironment.net/JB2008/, read 2026-12-18 | left out for now; JB2008 waits (founder, 2026-12-18) |
+| DTM2000 coefficients | CNES/GRGS (to be traced) | O7 | No terms found; read 2026-12-18 | left out for now; DTM2000 waits (founder, 2026-12-18) |
+| FES2004 ocean tides | AVISO | O7 | AVISO+ licence, registration required, internal use; one record says scientific use only (verified that the licence exists; scope for this file unclear); https://www.aviso.altimetry.fr/fileadmin/documents/data/License_Aviso.pdf, read 2026-12-18 | left out for now; ocean tides wait until the licence is read in full (founder, 2026-12-18) |
+| ITU-R P.834 grids | ITU | O10 | Free download, "Copyright ITU, All Rights Reserved", no reuse grant found (verified); https://www.itu.int/rec/R-REC-P.834-9-201712-I/en, read 2026-12-18 | left out for now; a later implementation from the published recommendation by formula, once terms are read (founder, 2026-12-18) |
+| NeQuick coefficients (CCIR, MODIP) | ITU-R P.531 / EU Galileo OS ICD (to be traced) | O10 | Not verified; https://www.gsc-europa.eu, read 2026-12-18 | left out for now; NeQuick waits (founder, 2026-12-18) |
 | Love-number file | (to be traced) | O7 | not yet researched | pending |
+| JPL DE ephemerides, NAIF kernels | JPL SSD, NAIF | O0, O4 | JPL/Caltech work, no explicit data licence found, widely redistributed (inferred); https://ssd.jpl.nasa.gov/planets/eph_export.html, https://naif.jpl.nasa.gov/naif/rules.html, read 2026-12-18 | approved: fetch and pin in CI, cite Park et al. 2021, never vendored (founder, 2026-12-18) |
+| Klobuchar coefficients | IS-GPS-200 (US government) | O10 | Public domain (inferred) | approved (founder, 2026-12-18) |
