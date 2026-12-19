@@ -82,8 +82,11 @@ satisfies 2 to 4. This binds the founder's labels too. Known gaps: a force-push 
 branch back to an older commit that already had suites on that branch restores that commit's
 earlier arrival time, so a label applied after it counts again (the repository's rules never
 force-push); and suites are matched on the head branch name only, not on the head repository, so
-for a PR from a fork the name is the fork's branch name. `tools/tests/test_governance.py` drives
-`cmd_flags` end to end for the fail-closed and head-bound cases (TST-004).
+for a PR from a fork the name is the fork's branch name. A fork's author cannot set a suite's
+`created_at`, so this matching normally makes the arrival time later, not earlier; the contrived
+exception is an older commit that already had suites on a same-named branch of this repository,
+reused as the fork PR's head, whose earlier suites then count. `tools/tests/test_governance.py`
+drives `cmd_flags` end to end for the fail-closed and head-bound cases (TST-004).
 
 The authoring session never applies the label. Removing a wrongly applied label, by the founder or
 the App, is always allowed. `hold` stays human-only. Items 1 to 4 are working rules: the checker

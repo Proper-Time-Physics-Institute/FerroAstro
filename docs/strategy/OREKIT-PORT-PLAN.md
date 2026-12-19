@@ -473,8 +473,8 @@ The question numbers are ADR-0021's. **Decided by the founder on 2026-12-18** (A
 * **Q3 Higher-order AD:** "Extend ff dual type". A ferro-fidelity ADR-0013 amendment for
   higher-order and multivariate duals, after ferro-fidelity ROADMAP step 11 lands the first-order
   dual (D-11, phase O1).
-* **Q9 Capacity:** "Shared, lower priority". Small workflows run the lane, and w6:p1 reviews it
-  after the ferro-fidelity steps and the M5/M7 PRs in its queue (D-12).
+* **Q9 Capacity:** "Shared, lower priority". Small workflows run the lane, and the review lane
+  reviews it after the ferro-fidelity steps and the M5/M7 PRs in its queue (D-12).
 
 The record of D-9 to D-12 is the maintainer session's questionnaire of 2026-12-18. No question is open.
 
