@@ -216,6 +216,20 @@ image (`ci/oracles/orekit14`, ADR-0021 §5, D-8).
 * **Exit:** the image builds reproducibly twice with the same digests of outputs; the smoke
   corpus regenerates byte-identically.
 * **Rough size:** 5–8 PRs. **Prerequisite:** founder sign-off (given 2026-12-18, ADR-0021 D-9).
+* **Status (2026-12-18): in progress.** First PR (lane scaffolding, no ported code): the `ORK`
+  family ORK-001…ORK-006 in [`docs/requirements/ORK.md`](../requirements/ORK.md), registered in
+  `tools/trace.py` and the vector schema; the image skeleton
+  [`ci/oracles/orekit14`](../../ci/oracles/orekit14/README.md) (base image by digest, JDK 21 build
+  fixed by that digest, the eight jars by SHA-256, `CorpusRunner.java` with a data-free
+  `provenance` family; no data, no workflow entry); the licence-grant check script
+  `tools/licence_grant_check.py` with fixture tests (it reproduces ADR-0021 §8's run on all of
+  `src/main/java` at the 14.0 tag: 0 files without the grant, 4 keyword files, 17 Hipparchus
+  files); and the name-mapping index [OREKIT-NAME-MAP.md](OREKIT-NAME-MAP.md). Remaining O0 PRs:
+  the leap-second and EOP pins (both families approved in section 7) in `tests/data/MANIFEST.toml`;
+  the smoke family (one date, one frame transform) in the runner; the `oracle: orekit14` entry of
+  the manual `oracles` workflow with its `run_oracles.sh` subcommand and the byte-identical `check`
+  job; the attribution-test template (ADR-0021 §8). The exit (two builds, same output digests;
+  smoke corpus byte-identical) is checked after those.
 
 ### O1 Generic numerics in ferro-fidelity
 

@@ -7,8 +7,8 @@ use serde::Deserialize;
 use std::path::Path;
 
 /// Requirement-ID prefixes (ORG-003).
-const PREFIXES: [&str; 11] = [
-    "ORG", "STD", "PHY", "NUM", "TST", "API", "AGT", "DEP", "REF", "CI", "LIC",
+const PREFIXES: [&str; 12] = [
+    "ORG", "STD", "PHY", "NUM", "TST", "API", "AGT", "DEP", "REF", "CI", "LIC", "ORK",
 ];
 
 /// Markers that make a value ineligible as an oracle (PHY-018).
@@ -520,4 +520,20 @@ pub(crate) fn parse_file(path: &Path, text: &str) -> Result<Vec<Vector>, VectorE
         });
     }
     raw.vector.into_iter().map(|v| validate(path, v)).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::valid_requirement;
+
+    /// Verifies: ORG-003
+    #[test]
+    fn requirement_ids_take_every_catalogue_prefix_and_nothing_else() {
+        for ok in ["ORG-001", "LIC-005", "ORK-001", "CI-010"] {
+            assert!(valid_requirement(ok), "{ok} should be accepted");
+        }
+        for bad in ["OKR-001", "ORK-01", "ORK-0001", "ORK001", "ork-001"] {
+            assert!(!valid_requirement(bad), "{bad} should be rejected");
+        }
+    }
 }
