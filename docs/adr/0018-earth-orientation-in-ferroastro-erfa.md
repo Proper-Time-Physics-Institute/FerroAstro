@@ -120,7 +120,7 @@ ERFA has no EOP code: its routines take xp, yp, UT1 − UTC (through the UT1 dat
 ### 6. Milestone
 **Owner decision of 2026-12-13 (founder questionnaire):** Earth orientation is its own milestone, **M7 Earth orientation**, scheduled after the current ladder. ROADMAP.md lists it after the existing milestones.
 - Key list: PHY-024, PHY-025, PHY-026 and PHY-027.
-- Entry: the vector PR (Confirmation, step 1) is merged before any port code.
+- Entry: the vector PR (Confirmation, step 1) is merged before any port code. It landed as two PRs, #88 and #89 (Confirmation, step 1), and the entry needs both.
 - Exit: PHY-024…PHY-027 are `verified`.
 
 The requirements keep `parent: null` (no ladder parent) and stay `draft`. M7 is not part of M5, unless the DE440 Earth-figure and tide work turns out to need the nutated pole (open question below).
@@ -142,6 +142,7 @@ Nothing is enforced yet: this ADR adds draft requirements only. The confirmation
    - The self-consistency bounds: `ERFA-GST-ERA-EO-MAX`, `ERFA-C2T-CIO-EQX-MAX`, `GCRS-ITRS-ROUNDTRIP-F64-MAX` and `GCRS-ITRS-ROUNDTRIP-DD-MAX`.
    - The EOP bounds: `EOP-INTERP-POLY-MAX`, `EOP-UT1-LEAP-CONTINUITY-MAX`, `EOP-NODE-EXACT` and `EOP-ORACLE-INTERP-MAX`.
    - Every bound is marked PROVISIONAL with a derived rationale until a maintainer approves it. The golden generator, the golden and the `oracles` workflow entry also land here.
+   - **Landed as two PRs (TST-004: a golden lands after the PR that adds its generator).** #88 (part 1/2) added the `t_erfa_c.c` vectors, the self-consistency and EOP bounds and the pyerfa generator, and extended the existing ERFA oracle image and runner (`ci/oracles/erfa/Dockerfile`, `tools/oracles/erfa_runner.py`, `tools/oracles/run_oracles.sh`) to run that generator, with no golden and no `PYERFA-*` rows. #89 (part 2/2) added the goldens `tests/goldens/erfa-earth-pyerfa.csv` and `erfa-ut1-pyerfa.csv`, the 15 `PYERFA-*-MAX-DIFF` rows and the `oracles` workflow entry. Step 1, and the M7 entry condition of section 6, are met only with both merged; port work waits on #89.
 2. **Port PR(s)** for PHY-024, then PHY-025 and PHY-026: the ports, NOTICE, PORTING.md and PARITY-CONTRACT.md rows, and tests citing the requirements.
 3. **EOP PR** for PHY-027: the manifest entry (human-owned), the fetcher, the crate, the synthetic fixtures and the data-tier test.
 

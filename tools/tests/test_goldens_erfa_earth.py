@@ -29,6 +29,32 @@ def data_rows(path: Path) -> list[str]:
     return [line for line in path.read_text(encoding="utf-8").splitlines() if line[:1] != "#"]
 
 
+#: Generator dimensions of the committed goldens (PR #88/#89): 101 grid epochs 1800-2200 every
+#: 4 years plus J2000.0 and the t_erfa_c epoch, and 238 UTC instants. Structural, not physical.
+EARTH_ROWS, UT1_ROWS, GRID_EPOCHS = 103, 238, 101
+FIRST_YEAR, LAST_YEAR, STEP_YEARS = 1800, 2200, 4  # lint: allow-literal(structural generator grid)
+
+
+# Verifies: REF-009, PHY-024, PHY-025
+def test_generator_dimensions_are_pinned() -> None:
+    mod = load()
+    assert (mod.FIRST_YEAR, mod.LAST_YEAR, mod.STEP_YEARS) == (FIRST_YEAR, LAST_YEAR, STEP_YEARS)
+    eps = list(mod.epochs())
+    assert len(eps) == EARTH_ROWS
+    years = [int(mod.erfa.jd2cal(tt1, tt2)[0]) for _, tt1, tt2 in eps[:GRID_EPOCHS]]
+    assert years == list(range(FIRST_YEAR, LAST_YEAR + 1, STEP_YEARS))
+    assert len(list(mod.utc_instants())) == UT1_ROWS
+
+
+# Verifies: REF-009, TST-003, TST-005
+def test_generated_data_rows_equal_the_committed_goldens(tmp_path: Path) -> None:
+    mod = load()
+    assert mod.main(["--out-dir", str(tmp_path)]) == 0
+    for name in ("erfa-earth-pyerfa.csv", "erfa-ut1-pyerfa.csv"):
+        committed = data_rows(mod.ROOT / "tests" / "goldens" / name)
+        assert data_rows(tmp_path / name) == committed, name
+
+
 # Verifies: REF-009, PHY-024
 def test_epochs_span_first_to_last_year_plus_j2000_and_t_erfa_c_date() -> None:
     mod = load()
