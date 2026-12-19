@@ -240,6 +240,29 @@ def test_missing_listed_file_has_its_own_check_that_cannot_be_decided(
         assert "UNDECIDED: src/main/java/org/example/Gone.java: [missing]" in out
 
 
+# Verifies: ORK-001
+@pytest.mark.parametrize("kind", ["under-a-file", "directory"])
+def test_listed_path_that_is_not_a_regular_file_is_missing(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], kind: str
+) -> None:
+    """A path under a regular file, or a directory, is one `missing` finding, not an error."""
+    make_tree(tmp_path)
+    if kind == "under-a-file":
+        rel = "src/main/java/org/example/Clean.java/x"
+    else:
+        rel = "src/main/java/org/example/d.java"
+        (tmp_path / rel).mkdir()
+    assert lgc.check_files(tmp_path, [rel]) == [
+        lgc.Finding(rel, lgc.MISSING, "file not found under the Orekit root")
+    ]
+    listing = tmp_path / "files.txt"
+    listing.write_text(rel + "\n", encoding="utf-8")
+    assert lgc.main(["--orekit-root", str(tmp_path), "--files", str(listing)]) == 1
+    captured = capsys.readouterr()
+    assert f"{rel}: [missing]" in captured.out
+    assert captured.err == ""
+
+
 def outside_paths(tmp_path: Path) -> list[str]:
     """Build an Orekit root and three listed paths that each reach a clean file outside it."""
     root = tmp_path / "orekit"
