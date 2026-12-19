@@ -17,7 +17,11 @@ it ports and record what the hand reading decided:
 Every finding must be read by hand. A decisions file (TOML) records the outcome per file and
 check: ``cleared`` with the reason, or ``listed`` (the file goes into the crate's PORTING.md with
 its terms and is not ported until the ADR-0021 §8 rule for it is applied). A ``grant`` finding
-can only be ``listed``. The check exits 0 when every finding has a decision, and 1 otherwise.
+can only be ``listed``. A listed path that is not a file under the root is a ``missing`` finding,
+which no decision can clear or list. The check exits 0 when every finding has a decision, 1 when
+a finding is undecided or a decision is wrong, and 2 on a usage or input error: a listed path that
+leaves the Orekit root (an absolute path, ``..``, or a symlink pointing outside), or a file list,
+decisions file or Java file that cannot be read or parsed.
 
 The script only reads a clone of Orekit that lives outside every repository (ADR-0021 §2); it
 copies nothing from it. Usage, from ``tools/``::
@@ -48,6 +52,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 CHECKS = ("grant", "keywords", "hipparchus")
+# A listed file that does not exist; not in CHECKS, so no decision can clear or list it.
+MISSING = "missing"
 OUTCOMES = ("cleared", "listed")
 
 # Check 1: the grant phrase, then the URL, in the header joined into one line.
@@ -62,6 +68,10 @@ KEYWORD_RE = re.compile(
 # Check 3: the ASF header, or a file naming Hipparchus that says it is based on other code.
 ASF_HEADER = "Licensed to the Apache Software Foundation"
 BASED_ON_RE = re.compile(r"based on|modified version of", re.IGNORECASE)
+
+
+class InputError(Exception):
+    """An input the check cannot use; ``main`` reports it as ``ERROR:`` and exits 2."""
 
 
 @dataclass(frozen=True, order=True)
@@ -112,16 +122,38 @@ def check_text(path: str, text: str) -> list[Finding]:
     return findings
 
 
+def resolve_under(root: Path, rel: str) -> Path:
+    """Return ``root / rel`` resolved; raise ``InputError`` if it leaves ``root``.
+
+    ``root / rel`` alone is not enough: an absolute ``rel`` replaces the root, and ``..`` or a
+    symlink can point outside it. Resolving both sides and requiring ``is_relative_to`` covers all
+    three.
+    """
+    base = root.resolve()
+    file = (base / rel).resolve()
+    if not file.is_relative_to(base):
+        raise InputError(f"{rel}: path leaves the Orekit root {base}")
+    return file
+
+
 def check_files(root: Path, paths: Iterable[str]) -> list[Finding]:
-    """Check each file (relative to ``root``); a missing file is a ``grant`` finding."""
+    """Check each file (relative to ``root``); a missing file is a ``missing`` finding.
+
+    Raises ``InputError`` for a path outside ``root`` or a file that cannot be read.
+    """
     findings: list[Finding] = []
     for rel in paths:
-        file = root / rel
+        file = resolve_under(root, rel)
         if not file.is_file():
-            findings.append(Finding(rel, "grant", "file not found under the Orekit root"))
+            findings.append(Finding(rel, MISSING, "file not found under the Orekit root"))
             continue
-        # Bytes that are not UTF-8 are kept as surrogates, so no header text is lost.
-        text = file.read_bytes().decode("utf-8", errors="surrogateescape")
+        try:
+            data = file.read_bytes()
+        except OSError as exc:
+            raise InputError(f"{rel}: cannot read: {exc.strerror or exc}") from exc
+        # Bytes that are not UTF-8 are kept as surrogates, as `grep` keeps the raw bytes: they
+        # neither break a match into a false grant nor vanish to join one.
+        text = data.decode("utf-8", errors="surrogateescape")
         findings += check_text(rel, text)
     return sorted(findings)
 
@@ -134,14 +166,26 @@ def default_paths(root: Path) -> list[str]:
 
 def read_file_list(path: Path) -> list[str]:
     """Read one path per line; skip blank lines and ``#`` comments."""
-    lines = (line.strip() for line in path.read_text(encoding="utf-8").splitlines())
+    try:
+        content = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise InputError(f"{path}: cannot read the file list: {exc}") from exc
+    lines = (line.strip() for line in content.splitlines())
     return [line for line in lines if line and not line.startswith("#")]
 
 
 def load_decisions(path: Path) -> tuple[dict[tuple[str, str], Decision], list[str]]:
-    """Parse a decisions file; return the decisions and any errors in it."""
-    with path.open("rb") as fh:
-        data = tomllib.load(fh)
+    """Parse a decisions file; return the decisions and any errors in it.
+
+    Raises ``InputError`` when the file cannot be read or is not valid TOML.
+    """
+    try:
+        with path.open("rb") as fh:
+            data = tomllib.load(fh)
+    except OSError as exc:
+        raise InputError(f"{path}: cannot read the decisions file: {exc}") from exc
+    except tomllib.TOMLDecodeError as exc:
+        raise InputError(f"{path}: invalid TOML: {exc}") from exc
     decisions: dict[tuple[str, str], Decision] = {}
     errors: list[str] = []
     entries = data.get("decision", [])
@@ -197,15 +241,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not root.is_dir():
         print(f"error: {root} is not a directory", file=sys.stderr)
         return 2
-    paths = read_file_list(args.files) if args.files else default_paths(root)
-    if not paths:
-        print("error: no files to check", file=sys.stderr)
+    try:
+        paths = read_file_list(args.files) if args.files else default_paths(root)
+        if not paths:
+            print("error: no files to check", file=sys.stderr)
+            return 2
+        findings = check_files(root, paths)
+        decisions: dict[tuple[str, str], Decision] = {}
+        errors: list[str] = []
+        if args.decisions:
+            decisions, errors = load_decisions(args.decisions)
+    except InputError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
         return 2
-    findings = check_files(root, paths)
-    decisions: dict[tuple[str, str], Decision] = {}
-    errors: list[str] = []
-    if args.decisions:
-        decisions, errors = load_decisions(args.decisions)
     flagged = {(f.path, f.check) for f in findings}
     errors += [
         f"decision for {rel} ({check}) matches no finding"
