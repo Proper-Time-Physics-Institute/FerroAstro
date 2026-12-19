@@ -9,9 +9,14 @@ FerroAstro and ferro-fidelity cover today. It is a snapshot of `origin/main` of 
 on 2026-12-13 (FerroAstro `6730afa`, ferro-fidelity `a4a9359`). It changes no requirement, milestone or
 ADR. The order in the last section is a **suggestion**. Scope decisions belong to the maintainer.
 
-Neither repository ports Orekit or the Fortran numerics. Both are clean-room reimplementations
-checked against oracles run from files and against pre-registered vectors (ADR-0004, ADR-0009). The
-one port is `ferroastro-erfa`, from ERFA 2.0.1 (C, BSD-3-Clause; DEP-009). The reference capabilities
+At this snapshot neither repository ported Orekit or the Fortran numerics. Both were clean-room
+reimplementations checked against oracles run from files and against pre-registered vectors (ADR-0004,
+ADR-0009), and the one port was `ferroastro-erfa`, from ERFA 2.0.1 (C, BSD-3-Clause; DEP-009). On
+2026-12-18 the founder decided on a full port of Orekit 14.0 into new `ferroastro-*` crates, as a lane
+next to the roadmap, and accepted [ADR-0021](../adr/0021-orekit-port.md) the same day (plan in
+[OREKIT-PORT-PLAN.md](OREKIT-PORT-PLAN.md)). The statuses below are unchanged by that decision and
+describe the snapshot: an "Out of scope" row, including one that cites the MISSION non-goal
+"Earth-satellite operations", is out of scope for the Mercury ladder and in scope for the port lane. The reference capabilities
 below come from public feature lists and user guides only (see [Sources](#sources)), at planning
 granularity. They do not list every class or routine.
 
