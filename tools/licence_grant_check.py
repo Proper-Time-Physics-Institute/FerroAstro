@@ -20,8 +20,9 @@ its terms and is not ported until the ADR-0021 §8 rule for it is applied). A ``
 can only be ``listed``. A listed path that is not a file under the root is a ``missing`` finding,
 which no decision can clear or list. The check exits 0 when every finding has a decision, 1 when
 a finding is undecided or a decision is wrong, and 2 on a usage or input error: a listed path that
-leaves the Orekit root (an absolute path, ``..``, or a symlink pointing outside), or a file list,
-decisions file or Java file that cannot be read or parsed.
+leaves the Orekit root (an absolute path, ``..``, or a symlink pointing outside), a listed path
+that cannot be resolved (a symlink loop or a NUL byte), or a file list, decisions file or Java file
+that cannot be read or parsed.
 
 The script only reads a clone of Orekit that lives outside every repository (ADR-0021 §2); it
 copies nothing from it. Usage, from ``tools/``::
@@ -45,6 +46,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import stat
 import sys
 import tomllib
 from collections.abc import Iterable, Sequence
@@ -127,10 +129,14 @@ def resolve_under(root: Path, rel: str) -> Path:
 
     ``root / rel`` alone is not enough: an absolute ``rel`` replaces the root, and ``..`` or a
     symlink can point outside it. Resolving both sides and requiring ``is_relative_to`` covers all
-    three.
+    three. A path that cannot be resolved (a symlink loop, or a NUL byte in the listed path) is an
+    ``InputError`` too, not a traceback.
     """
-    base = root.resolve()
-    file = (base / rel).resolve()
+    try:
+        base = root.resolve()
+        file = (base / rel).resolve()
+    except (OSError, RuntimeError, ValueError) as exc:
+        raise InputError(f"{rel!r}: cannot resolve the path: {exc}") from exc
     if not file.is_relative_to(base):
         raise InputError(f"{rel}: path leaves the Orekit root {base}")
     return file
@@ -139,12 +145,20 @@ def resolve_under(root: Path, rel: str) -> Path:
 def check_files(root: Path, paths: Iterable[str]) -> list[Finding]:
     """Check each file (relative to ``root``); a missing file is a ``missing`` finding.
 
-    Raises ``InputError`` for a path outside ``root`` or a file that cannot be read.
+    Raises ``InputError`` for a path outside ``root``, a path that cannot be resolved, or a file
+    that cannot be read.
     """
     findings: list[Finding] = []
     for rel in paths:
         file = resolve_under(root, rel)
-        if not file.is_file():
+        try:
+            mode = file.stat().st_mode
+        except (FileNotFoundError, NotADirectoryError):
+            mode = 0
+        except OSError as exc:
+            # A symlink loop that `resolve` let through (Python 3.13 and later) lands here.
+            raise InputError(f"{rel}: cannot read: {exc.strerror or exc}") from exc
+        if not stat.S_ISREG(mode):
             findings.append(Finding(rel, MISSING, "file not found under the Orekit root"))
             continue
         try:
