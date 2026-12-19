@@ -48,12 +48,12 @@ products, in Rust and in pytest) skip with a message when it is absent, and fail
    bindings. Do not vendor and modify MPL files.
 7. **Clean-room:** do not read REBOUND, REBOUNDx, ASSIST or Swiftest source when implementing integrators or force
    models. Work from the papers (DEP-008).
-   Orekit is Apache-2.0 and not on this list. **Only once ADR-0021 is accepted** may code be ported from it,
-   with attribution, only from Orekit's own Java sources, and only in the Orekit port lane (ADR-0021 §8:
+   Orekit is Apache-2.0 and not on this list. ADR-0021 is accepted (2026-12-18), so code may be ported from
+   it, with attribution, only from Orekit's own Java sources, and only in the Orekit port lane (ADR-0021 §8:
    the licence-grant check, per-file SPDX provenance and a "Modified" line, the extra terms of the files
    it lists, NOTICE, a `PORTING.md` and `PARITY-CONTRACT.md` per crate). Do not consult the original
    implementations that Orekit credits (SGP4, NeQuick, HARDISP and others) unless their licence is checked
-   first. Until then no code is derived from Orekit. Hipparchus itself is never ported or used as an
+   first. Outside the port lane no code is derived from Orekit. Hipparchus itself is never ported or used as an
    implementation reference, and ferro-fidelity stays clean-room with Hipparchus as its independent
    oracle (ADR-0020 item 7, ADR-0021 D-5). The exception is narrow: Orekit files that Orekit's own
    headers or package docs describe as based on Hipparchus code (ADR-0021 §8 lists them) are ported as
