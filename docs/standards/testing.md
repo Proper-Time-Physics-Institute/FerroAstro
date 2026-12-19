@@ -18,8 +18,9 @@
    - PR-fast: under 10 min, cached goldens only.
    - Nightly long runs: `#[ignore]`, on larger runners.
    - Weekly DE440 reproduction: checkpointed (CI-010).
-6. **Golden changes** need the maintainer-applied `golden-change` label, new evidence in the same PR and a
-   CODEOWNERS review through the ORG-011 meta surface (TST-004). The `ratchet` check also fails widened
+6. **Golden changes** need the maintainer-applied `golden-change` label (applied by the founder, or by the
+   ptpi-reviewer App under the ADR-0015 rule of 2026-12-18; applied after the PR's latest push), new evidence
+   in the same PR and a CODEOWNERS review through the ORG-011 meta surface (TST-004). The `ratchet` check also fails widened
    tolerances, downgraded oracles, deleted tests, pytest configuration changes, and Rust `#[ignore]`/`cfg`
    gates or Python skip/xfail/collection gates off the allowlist that are new on the test or item they stand
    on (moving a gate onto another test counts), unless a maintainer approves. The ratchet is a heuristic,

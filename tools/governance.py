@@ -23,8 +23,17 @@ Rules:
   only when the most recent ``unlabeled`` event by a maintainer comes after the most recent
   ``labeled`` event by anyone. So only a maintainer can clear any hold. If a non-maintainer removed
   the label first, a maintainer clears the hold by adding and removing the label again.
-* **golden-change** (permissive label). It counts only while it is on the PR and its most recent
-  ``labeled`` event was by a maintainer (TST-004).
+* **golden-change** (permissive label). It counts only while it is on the PR, its most recent
+  ``labeled`` event was by a maintainer (TST-004), and that event came after the PR's current head
+  arrived (head-bound, like an approval; 2026-12-18). The head's arrival time is the earliest
+  ``created_at`` of the check suites GitHub created for the head SHA on the PR's head branch, a
+  server timestamp the PR author cannot set. With no such suite the label does not count (fail
+  closed). So every push, including a merge of the base branch, needs the label applied again.
+  Known gaps: a force-push of the head branch back to an older commit that already had suites on
+  that branch restores that commit's earlier arrival time (the repository's rules never
+  force-push); and suites are matched on the head branch name only, not on the head repository,
+  so for a PR from a fork the name is the fork's branch name (its author cannot set a suite's
+  ``created_at``, so this can only make the arrival time later, never earlier).
 * **approved**. Some maintainer's most recent decisive review (approved, changes requested or
   dismissed) is ``APPROVED`` and was given on the PR's current head SHA (TST-006 override).
 
@@ -97,14 +106,36 @@ def maintainer_label(
     current_labels: Iterable[str],
     label: str,
     maintainers: frozenset[str],
+    not_before: str | None = None,
 ) -> bool:
-    """Whether ``label`` is on the PR and was last applied by a maintainer."""
+    """Whether ``label`` is on the PR and was last applied by a maintainer.
+
+    With ``not_before`` (an ISO-8601 UTC timestamp as the API writes it), the last ``labeled``
+    event must also have ``created_at`` at or after it; a missing ``created_at`` fails.
+    """
     if label not in set(current_labels):
         return False
     applied = [e for e in _label_events(events, label) if e.get("event") == "labeled"]
-    return bool(applied) and is_maintainer(
-        (applied[-1].get("actor") or {}).get("login"), maintainers
-    )
+    if not applied or not is_maintainer((applied[-1].get("actor") or {}).get("login"), maintainers):
+        return False
+    if not_before is None:
+        return True
+    created = applied[-1].get("created_at")
+    return isinstance(created, str) and created >= not_before
+
+
+def head_arrived_at(check_suites: Iterable[Mapping[str, Any]], head_ref: str) -> str | None:
+    """Return the earliest ``created_at`` of the head SHA's suites on ``head_ref`` (or ``None``).
+
+    Only suites created for the PR's own head branch count, so a commit pushed to another branch
+    earlier does not bring an earlier arrival time with it.
+    """
+    times = [
+        s["created_at"]
+        for s in check_suites
+        if isinstance(s.get("created_at"), str) and s.get("head_branch") == head_ref
+    ]
+    return min(times) if times else None
 
 
 def maintainer_approved(
@@ -157,12 +188,17 @@ class GitHub:
         with urllib.request.urlopen(request, timeout=30) as response:  # noqa: S310
             return json.load(response)
 
-    def get_all(self, path: str) -> list[Any]:
-        """GET every page of a list endpoint."""
+    def get_all(self, path: str, key: str | None = None) -> list[Any]:
+        """GET every page of a list endpoint.
+
+        With ``key``, each page is an object and the list is its ``key`` member (as for
+        ``check-suites``, whose pages are ``{"total_count": …, "check_suites": [...]}``).
+        """
         items: list[Any] = []
         sep = "&" if "?" in path else "?"
         for page in range(1, 51):
-            batch = self.get(f"{path}{sep}per_page=100&page={page}")
+            body = self.get(f"{path}{sep}per_page=100&page={page}")
+            batch = body[key] if key is not None else body
             items.extend(batch)
             if len(batch) < 100:
                 break
@@ -201,8 +237,13 @@ def cmd_flags(maintainers: frozenset[str]) -> int:
         labels = [lab["name"] for lab in pr["labels"]]
         events = gh.get_all(f"issues/{number}/events")
         reviews = gh.get_all(f"pulls/{number}/reviews")
-        approved = maintainer_approved(reviews, pr["head"]["sha"], maintainers)
-        golden = maintainer_label(events, labels, GOLDEN_LABEL, maintainers)
+        head_sha = pr["head"]["sha"]
+        approved = maintainer_approved(reviews, head_sha, maintainers)
+        suites = gh.get_all(f"commits/{head_sha}/check-suites", key="check_suites")
+        arrived = head_arrived_at(suites, pr["head"]["ref"])
+        golden = arrived is not None and maintainer_label(
+            events, labels, GOLDEN_LABEL, maintainers, not_before=arrived
+        )
     except Exception as exc:  # fail closed: no flag is granted
         print(f"::warning::governance: cannot read PR state ({exc}); no override granted")
     lines = f"approved={str(approved).lower()}\ngolden_change={str(golden).lower()}\n"
