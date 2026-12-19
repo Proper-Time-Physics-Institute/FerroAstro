@@ -222,7 +222,7 @@ statement: >-
   Each port crate's PORTING.md SHALL map every ported Orekit class and public
   method to its Rust item (crate and module), and the lane-wide index
   docs/strategy/OREKIT-NAME-MAP.md SHALL collect those rows, so that Orekit
-  users can find the Rust item for an Orekit name. A PR that adds or renames a
+  users can find the Rust item for an Orekit name. A PR that adds, renames or removes a
   row in a crate's PORTING.md SHALL make the same change in the index.
 acceptance: >-
   For every port crate, the rows of its PORTING.md name-mapping table and its

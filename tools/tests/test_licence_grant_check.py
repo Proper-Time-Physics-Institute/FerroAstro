@@ -72,6 +72,13 @@ def test_missing_grant_is_flagged(text: str) -> None:
         "// Example Software License applies\n",
         "// All Rights Reserved\n",
         "// see LicenseRef-Example\n",
+        "// adapted from BSD-licensed code\n",
+        "// part of the GNU Scientific Library\n",
+        "// shared under Creative Commons terms\n",
+        "// figure released as CC-BY 4.0\n",
+        "// figure released as CC BY 4.0\n",
+        "// covered by the example software licence\n",
+        "// All rights reserved\n",  # lower-case r forms; the ADR pattern keeps "All"
     ],
 )
 def test_other_licence_text_is_flagged(extra: str) -> None:
@@ -98,6 +105,13 @@ def test_copyright_line_alone_is_not_a_keyword_hit() -> None:
 def test_hipparchus_based_file_is_flagged(text: str) -> None:
     """Check 3 flags the ASF header and files that say they are based on Hipparchus code."""
     assert checks(lgc.check_text("Demo.java", text)) == ["hipparchus"]
+
+
+# Verifies: ORK-001
+def test_based_on_without_hipparchus_is_not_flagged() -> None:
+    """A "based on" sentence is a check-3 hit only in a file that names Hipparchus."""
+    text = GRANT + "/** Based on the algorithm of a published paper. */\n" + BODY
+    assert lgc.check_text("Demo.java", text) == []
 
 
 # Verifies: ORK-001
