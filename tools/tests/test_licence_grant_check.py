@@ -213,3 +213,121 @@ def test_stale_decision_is_an_error(tmp_path: Path) -> None:
     listing.write_text("src/main/java/org/example/Clean.java\n", encoding="utf-8")
     argv = ["--orekit-root", str(tmp_path), "--files", str(listing), "--decisions", str(decisions)]
     assert lgc.main(argv) == 1
+
+
+# Verifies: ORK-001
+def test_missing_listed_file_has_its_own_check_that_cannot_be_decided(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A listed path that is not a file is a `missing` finding; no decision can pass it."""
+    make_tree(tmp_path)
+    listing = tmp_path / "files.txt"
+    listing.write_text("src/main/java/org/example/Gone.java\n", encoding="utf-8")
+    argv = ["--orekit-root", str(tmp_path), "--files", str(listing)]
+    assert lgc.main(argv) == 1
+    assert "[missing]" in capsys.readouterr().out
+    for check in ("grant", "missing"):
+        decisions = tmp_path / "d.toml"
+        decisions.write_text(
+            f'[[decision]]\npath = "src/main/java/org/example/Gone.java"\ncheck = "{check}"\n'
+            'outcome = "listed"\nreason = "x"\n',
+            encoding="utf-8",
+        )
+        assert lgc.main([*argv, "--decisions", str(decisions)]) == 1
+        out = capsys.readouterr().out
+        assert "listed:" not in out
+        assert "UNDECIDED: src/main/java/org/example/Gone.java: [missing]" in out
+
+
+def outside_paths(tmp_path: Path) -> list[str]:
+    """Build an Orekit root and three listed paths that each reach a clean file outside it."""
+    root = tmp_path / "orekit"
+    make_tree(root)
+    outside = tmp_path / "Outside.java"
+    outside.write_text(GRANT + BODY, encoding="utf-8")
+    (root / "link.java").symlink_to(outside)
+    return [str(outside), "../Outside.java", "link.java"]
+
+
+# Verifies: ORK-001
+@pytest.mark.parametrize("which", [0, 1, 2], ids=["absolute", "dotdot", "symlink"])
+def test_paths_outside_the_root_exit_2(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], which: int
+) -> None:
+    """A listed path that leaves the root is an input error, never read or reported as clean."""
+    entry = outside_paths(tmp_path)[which]
+    listing = tmp_path / "files.txt"
+    listing.write_text(entry + "\n", encoding="utf-8")
+    assert lgc.main(["--orekit-root", str(tmp_path / "orekit"), "--files", str(listing)]) == 2
+    captured = capsys.readouterr()
+    assert "ERROR:" in captured.err
+    assert "leaves the Orekit root" in captured.err
+    assert "1 files" not in captured.out
+
+
+# Verifies: ORK-001
+@pytest.mark.parametrize(
+    ("kind", "message"),
+    [
+        ("no-decisions", "cannot read the decisions file"),
+        ("bad-toml", "invalid TOML"),
+        ("no-file-list", "cannot read the file list"),
+        ("binary-file-list", "cannot read the file list"),
+    ],
+)
+def test_unreadable_inputs_are_reported_cleanly(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], kind: str, message: str
+) -> None:
+    """IO and TOML errors print one `ERROR:` line and exit 2, without a traceback."""
+    orekit = tmp_path / "orekit"
+    make_tree(orekit)
+    argv = ["--orekit-root", str(orekit)]
+    if kind == "no-decisions":
+        argv += ["--decisions", str(tmp_path / "absent.toml")]
+    elif kind == "bad-toml":
+        bad = tmp_path / "bad.toml"
+        bad.write_text("[[decision]\npath = \n", encoding="utf-8")
+        argv += ["--decisions", str(bad)]
+    elif kind == "no-file-list":
+        argv += ["--files", str(tmp_path / "absent.txt")]
+    else:
+        listing = tmp_path / "files.txt"
+        listing.write_bytes(b"src/main/java/\xff.java\n")
+        argv += ["--files", str(listing)]
+    assert lgc.main(argv) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("ERROR: ")
+    assert message in err
+    assert "Traceback" not in err
+
+
+# Verifies: ORK-001
+def test_duplicate_decision_is_an_error(tmp_path: Path) -> None:
+    """Two decisions for one (path, check) are an error; the first one is kept."""
+    decisions = tmp_path / "d.toml"
+    entry = '[[decision]]\npath = "A.java"\ncheck = "keywords"\noutcome = "{}"\nreason = "{}"\n'
+    decisions.write_text(
+        entry.format("cleared", "first") + entry.format("listed", "second"), encoding="utf-8"
+    )
+    loaded, errors = lgc.load_decisions(decisions)
+    assert loaded == {("A.java", "keywords"): lgc.Decision("cleared", "first")}
+    assert len(errors) == 1
+    assert "duplicate decision for A.java (keywords)" in errors[0]
+
+
+# Verifies: ORK-001
+def test_non_utf8_bytes_are_kept_like_grep(tmp_path: Path) -> None:
+    """A non-UTF-8 byte stays in the text, as `grep` keeps it on raw bytes.
+
+    A byte inside the grant phrase breaks the phrase, so the grant is flagged (dropping the byte
+    would join the phrase into a false grant), and the file is read without a decoding error.
+    """
+    rel = "src/main/java/org/example/Latin.java"
+    raw = (GRANT + BODY).encode("utf-8").replace(b"Version 2.0", b"Version\xff 2.0")
+    path = tmp_path / rel
+    path.parent.mkdir(parents=True)
+    path.write_bytes(raw)
+    assert checks(lgc.check_files(tmp_path, [rel])) == ["grant"]
+    clean = tmp_path / "src/main/java/org/example/Clean.java"
+    clean.write_bytes((GRANT + "// caf\xe9\n" + BODY).encode("latin-1"))
+    assert lgc.check_files(tmp_path, ["src/main/java/org/example/Clean.java"]) == []
