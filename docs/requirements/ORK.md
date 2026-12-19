@@ -146,8 +146,8 @@ statement: >-
   Every recorded corpus a port crate is checked against SHALL be generated in
   the port oracle image `ci/oracles/orekit14`, separate from the REF-006 image,
   built with the base image by digest, the JDK at an exact version, the Orekit
-  14.0 and Hipparchus 5.0 jars by URL and SHA-256, and data by pinned commit or
-  SHA-256, with no FerroAstro build inside. The runner SHALL use Orekit's
+  14.0 and Hipparchus 5.0 jars by URL and SHA-256, and data by pinned commit and
+  tree digest, with no FerroAstro build inside. The runner SHALL use Orekit's
   documented API only and exchange plain files. Every output SHALL carry a
   provenance header (tool, Orekit and Hipparchus versions, runner commit, image
   digest, input-file SHA-256), and its data rows SHALL be pinned by SHA-256 in

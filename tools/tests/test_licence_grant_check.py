@@ -7,6 +7,7 @@ The fixtures are small invented Java headers written here, not Orekit source.
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
@@ -239,6 +240,29 @@ def test_missing_listed_file_has_its_own_check_that_cannot_be_decided(
         assert "UNDECIDED: src/main/java/org/example/Gone.java: [missing]" in out
 
 
+# Verifies: ORK-001
+@pytest.mark.parametrize("kind", ["under-a-file", "directory"])
+def test_listed_path_that_is_not_a_regular_file_is_missing(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], kind: str
+) -> None:
+    """A path under a regular file, or a directory, is one `missing` finding, not an error."""
+    make_tree(tmp_path)
+    if kind == "under-a-file":
+        rel = "src/main/java/org/example/Clean.java/x"
+    else:
+        rel = "src/main/java/org/example/d.java"
+        (tmp_path / rel).mkdir()
+    assert lgc.check_files(tmp_path, [rel]) == [
+        lgc.Finding(rel, lgc.MISSING, "file not found under the Orekit root")
+    ]
+    listing = tmp_path / "files.txt"
+    listing.write_text(rel + "\n", encoding="utf-8")
+    assert lgc.main(["--orekit-root", str(tmp_path), "--files", str(listing)]) == 1
+    captured = capsys.readouterr()
+    assert f"{rel}: [missing]" in captured.out
+    assert captured.err == ""
+
+
 def outside_paths(tmp_path: Path) -> list[str]:
     """Build an Orekit root and three listed paths that each reach a clean file outside it."""
     root = tmp_path / "orekit"
@@ -331,3 +355,69 @@ def test_non_utf8_bytes_are_kept_like_grep(tmp_path: Path) -> None:
     clean = tmp_path / "src/main/java/org/example/Clean.java"
     clean.write_bytes((GRANT + "// caf\xe9\n" + BODY).encode("latin-1"))
     assert lgc.check_files(tmp_path, ["src/main/java/org/example/Clean.java"]) == []
+
+
+def run_listing(tmp_path: Path, root: Path, entry: str) -> int:
+    """Run the CLI on ``root`` with a file list holding the one line ``entry``."""
+    listing = tmp_path / "files.txt"
+    listing.write_text(entry + "\n", encoding="utf-8")
+    return lgc.main(["--orekit-root", str(root), "--files", str(listing)])
+
+
+# Verifies: ORK-001
+@pytest.mark.parametrize("kind", ["symlink-loop", "nul-byte"])
+def test_unresolvable_listed_path_exits_2(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], kind: str
+) -> None:
+    """A symlink loop or a NUL byte in a listed path is an input error, not a traceback."""
+    orekit = tmp_path / "orekit"
+    make_tree(orekit)
+    if kind == "symlink-loop":
+        (orekit / "loop1.java").symlink_to("loop2.java")
+        (orekit / "loop2.java").symlink_to("loop1.java")
+        entry = "loop1.java"
+    else:
+        entry = "src/main/java/org/example/Cl\0ean.java"
+    assert run_listing(tmp_path, orekit, entry) == 2
+    captured = capsys.readouterr()
+    assert captured.err.startswith("ERROR: ")
+    assert "Traceback" not in captured.err
+    assert "files," not in captured.out
+
+
+# Verifies: ORK-001
+@pytest.mark.parametrize("kind", ["relative", "symlinked"])
+def test_root_is_resolved_before_the_containment_check(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, kind: str
+) -> None:
+    """A relative or symlinked Orekit root still accepts the files under it."""
+    orekit = tmp_path / "orekit"
+    make_tree(orekit)
+    if kind == "relative":
+        monkeypatch.chdir(tmp_path)
+        root = Path("orekit")
+    else:
+        root = tmp_path / "orekit-link"
+        root.symlink_to(orekit, target_is_directory=True)
+    assert run_listing(tmp_path, root, "src/main/java/org/example/Clean.java") == 0
+
+
+# Verifies: ORK-001
+@pytest.mark.skipif(
+    not hasattr(os, "geteuid") or os.geteuid() == 0, reason="root reads a mode-000 file"
+)
+def test_unreadable_listed_java_file_exits_2(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A listed Java file that cannot be read prints one `ERROR:` line and exits 2."""
+    orekit = tmp_path / "orekit"
+    make_tree(orekit)
+    rel = "src/main/java/org/example/Clean.java"
+    (orekit / rel).chmod(0)
+    try:
+        assert run_listing(tmp_path, orekit, rel) == 2
+    finally:
+        (orekit / rel).chmod(0o644)
+    captured = capsys.readouterr()
+    assert captured.err == f"ERROR: {rel}: cannot read: Permission denied\n"
+    assert "files," not in captured.out
