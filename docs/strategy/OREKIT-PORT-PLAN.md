@@ -4,16 +4,21 @@
 # Orekit port plan (O-lane)
 
 The phased, dependency-ordered plan for the full port of Orekit 14.0 into FerroAstro, on top of
-ferro-fidelity's clean-room numerics (Hipparchus itself is not ported), proposed by [ADR-0021](../adr/0021-orekit-port.md). The founder decided
+ferro-fidelity's clean-room numerics (Hipparchus itself is not ported), decided by [ADR-0021](../adr/0021-orekit-port.md). The founder decided
 on 2026-12-18 that the port is complete, lives in this repository as new `ferroastro-*` crates, and
 runs as a lane **next to** the roadmap, outside the Mercury ladder (ADR-0021 D-1 to D-4).
 
-**Status: proposed.** On 2026-12-18 the founder also decided Q1, Q4, Q5, Q6, Q7, Q8 and Q10 (ADR-0021
-D-5 to D-8; [section 6](#6-decided-and-open-questions); recorded in [PR #93 comment 7855840270](https://github.com/Proper-Time-Physics-Institute/FerroAstro/pull/93#issuecomment-7855840270),
+**Status: accepted** (ADR-0021 accepted by the founder on 2026-12-18, D-9: "Accept it"). On 2026-12-18 the founder also decided Q1, Q4, Q5, Q6, Q7, Q8 and Q10 (ADR-0021
+D-5 to D-8; [section 6](#6-decided-questions); recorded in [PR #93 comment 7855840270](https://github.com/Proper-Time-Physics-Institute/FerroAstro/pull/93#issuecomment-7855840270),
 and the data families in [comment 7857432425](https://github.com/Proper-Time-Physics-Institute/FerroAstro/pull/93#issuecomment-7857432425)): Hipparchus itself is not ported and ferro-fidelity
 stays clean-room (the Orekit files based on Hipparchus code are ported as Orekit files, section 1), the API is idiomatic Rust, data terms are approved per family, and the lane starts
 with fewer, larger crates, one `ORK-xxx` requirement family and a separate Orekit 14 oracle image.
-Nothing in this plan starts before the founder signs off ADR-0021; Q2, Q3 and Q9 are still open. No
+The same day, by questionnaire answers to the maintainer session, the founder accepted ADR-0021 and
+decided the last three questions (D-9 to D-12, [section 6](#6-decided-questions)): 3D geometry goes to
+ferro-fidelity, clean-room (Q2); higher-order AD extends ferro-fidelity's dual type (Q3); and the lane
+shares capacity at a lower priority (Q9). With the sign-off given, the lane may start with O0. It
+waits on two ferro-fidelity requests besides the numerics of O1: generic 3D vectors and rotations, and
+higher-order and multivariate duals after ferro-fidelity ROADMAP step 11 (O1). No
 milestone in [ROADMAP.md](ROADMAP.md)
 changes, and no ladder milestone waits on this lane. PR counts are rough planning estimates, not
 commitments.
@@ -193,11 +198,11 @@ inside one crate (section 1) do not cross crates and are not listed.
 Every crate follows ADR-0021 §4: an inventory-and-seam PR (docs), then `PARITY-CONTRACT.md` and the
 pre-registered tolerance vectors, then the recorded corpus from the oracle, then leaf-first port
 PRs, each ending green. Oracle families are the Java runner's output groups in the port oracle
-image (proposed `ci/oracles/orekit14`, ADR-0021 §5).
+image (`ci/oracles/orekit14`, ADR-0021 §5, D-8).
 
 ### O0 Governance and oracle
 
-* **Scope:** sign-off of ADR-0021; the `ORK-xxx` requirement family (D-8) in
+* **Scope:** the `ORK-xxx` requirement family (D-8) in
   `docs/requirements/ORK.md`, statuses `draft`; the separate port oracle image `ci/oracles/orekit14`
   (D-8; base image by digest, Orekit 14.0 and Hipparchus 5.0 jars by SHA-256, JDK by exact
   version, data by pinned commit and tree digest); the Java corpus runner skeleton (documented API
@@ -209,19 +214,23 @@ image (proposed `ci/oracles/orekit14`, ADR-0021 §5).
 * **Crates:** none.
 * **Oracle families:** a smoke family (one date, one frame transform) to prove the pipeline.
 * **Exit:** the image builds reproducibly twice with the same digests of outputs; the smoke
-  corpus regenerates byte-identically; ADR-0021 accepted.
-* **Rough size:** 5–8 PRs. **Prerequisite:** founder sign-off.
+  corpus regenerates byte-identically.
+* **Rough size:** 5–8 PRs. **Prerequisite:** founder sign-off (given 2026-12-18, ADR-0021 D-9).
 
 ### O1 Generic numerics in ferro-fidelity
 
 * **Scope:** ferro-fidelity roadmap requests (ADR-0021 §7, D-5), each naming the published method and
   the Orekit callers that need it. ferro-fidelity writes each one **from papers**, under its own ADRs,
   roadmap and clean-room rule, and checks it against Hipparchus as an independent oracle; nothing is
-  ported from Hipparchus. The requests: 3D vectors and rotations (if Q2 places them there),
+  ported from Hipparchus. The requests: generic 3D vectors and rotations (quaternions), generic
+  over `Real` so that double-double and `Dual` work (Q2, D-10),
   interpolation (Hermite, bilinear, splines) and polynomials, LU, SVD and eigen, the further ODE methods (classical RK, Higham–Hall,
   GBS, Adams–Nordsieck) with events and dense output beyond ferro-fidelity ADR-0012's first scope,
   nonlinear least squares, Kalman filters, Jacobi elliptic functions, correlated random vectors,
-  and second-order AD if Q3 places it there.
+  and higher-order and multivariate duals by an amendment of ferro-fidelity ADR-0013, after
+  ferro-fidelity ROADMAP step 11 lands the first-order dual (Q3, D-11). Every phase whose packages
+  list 3D geometry in section 1 waits for the 3D geometry request; users of `UnivariateDerivative2` and `DerivativeStructure` wait for the dual
+  amendment.
 * **Crates:** ferro-fidelity's, not FerroAstro's.
 * **Oracle families:** ferro-fidelity's evidence, with Hipparchus as an independent oracle; the O-lane
   re-checks only through its own corpora, with bands measured for the method (ADR-0021 §5).
@@ -395,8 +404,7 @@ own prerequisites.
   O11b (CCSDS CDM), and through them O6.
 
 **Total:** roughly 200–300 FerroAstro PRs plus 40–60 in ferro-fidelity. O0–O6 is about a third of
-the Orekit code (roughly 65 000 of 210 000 code lines, from the table in section 1; the recount from 193 000 moves
-the ratio from about 34% to about 31% and leaves the PR estimate unchanged). Re-derived from
+the Orekit code (roughly 65 000 of about 210 000 code lines, from the table in section 1). Re-derived from
 the corrected order, it gives a numerical propagator with spherical-harmonic gravity, frames and
 dates, without drag, SRP, analytical theories, estimation or file formats, and only once O1 has
 delivered the ODE methods and M7 the Earth-orientation chain. O11 is the largest single block; only
@@ -425,9 +433,9 @@ its O11a group runs in parallel from O5 on.
 The critical path is O2 → O3 → O4 → O5 → O6 → O7 → O9 → O10 → O12, with M7 as an external gate on
 O3.
 
-## 6. Decided and open questions
+## 6. Decided questions
 
-The question numbers are ADR-0021's. **Decided by the founder on 2026-12-18** (ADR-0021 D-5 to D-8):
+The question numbers are ADR-0021's. **Decided by the founder on 2026-12-18** (ADR-0021 D-5 to D-12):
 
 * **Q1 Frames:** typed frames stay; a run-time frame tree only where Orekit needs dynamic frames.
 * **Q4 Hipparchus:** Hipparchus itself is not ported; ferro-fidelity stays clean-room with Hipparchus as an independent
@@ -444,15 +452,17 @@ The question numbers are ADR-0021's. **Decided by the founder on 2026-12-18** (A
   unclear families left out (section 7). The per-family answers of 2026-12-18 are recorded in
   [PR #93 comment 7857432425](https://github.com/Proper-Time-Physics-Institute/FerroAstro/pull/93#issuecomment-7857432425); the Love-number file is not decided.
 
-**Still open:**
+* **Sign-off of ADR-0021:** "Accept it"; ADR-0021 is `accepted` (D-9).
+* **Q2 3D geometry:** "ferro-fidelity, clean-room". Generic 3D vectors and rotations (quaternions),
+  generic over `Real` so that double-double and dual numbers work, written from papers under
+  ferro-fidelity's clean-room rule; a ferro-fidelity roadmap request (D-10, phase O1).
+* **Q3 Higher-order AD:** "Extend ff dual type". A ferro-fidelity ADR-0013 amendment for
+  higher-order and multivariate duals, after ferro-fidelity ROADMAP step 11 lands the first-order
+  dual (D-11, phase O1).
+* **Q9 Capacity:** "Shared, lower priority". Small workflows run the lane, and w6:p1 reviews it
+  after the ferro-fidelity steps and the M5/M7 PRs in its queue (D-12).
 
-* **Sign-off of ADR-0021** as a whole.
-* **Q2 3D geometry:** `Vector3D`/`Rotation` in a new ferro-fidelity crate (recommended) or in
-  FerroAstro `core`? Written clean-room either way.
-* **Q3 Higher-order AD:** second-order duals in ferro-fidelity (an ADR-0001 amendment there) or a
-  FerroAstro crate?
-* **Q9 Capacity:** which sessions carry the lane, and whether it shares review capacity with M5 and
-  M7 or waits for them.
+The record of D-9 to D-12 is the maintainer session's questionnaire of 2026-12-18. No question is open.
 
 ## 7. Data-terms table
 
