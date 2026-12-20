@@ -49,6 +49,20 @@ def test_manifest_pins_every_jpl_product() -> None:
         assert len(p.sha256) == 64
 
 
+# Verifies: REF-001
+def test_all_leaves_out_dated_snapshots() -> None:
+    # A snapshot of a live file (ADR-0018 section 3) cannot be fetched again once the publisher
+    # rewrites it, so `--all` (tools/run_long_local.sh data tier) must not ask for it.
+    products = fetch_jpl.load_manifest()
+    for name in fetch_jpl.SNAPSHOT_PRODUCTS:
+        assert name in products
+    every = fetch_jpl.select(products, [], every=True)
+    assert not set(every) & set(fetch_jpl.SNAPSHOT_PRODUCTS)
+    assert set(every) | set(fetch_jpl.SNAPSHOT_PRODUCTS) == set(products)
+    assert fetch_jpl.select(products, ["iers-eop-20-c04"], every=False) == ["iers-eop-20-c04"]
+    assert fetch_jpl.select(products, [], every=False) == list(fetch_jpl.DEFAULT_PRODUCTS)
+
+
 # Verifies: LIC-003
 def test_fetch_verifies_pin_and_writes_sidecar(tmp_path: Path) -> None:
     calls: list[str] = []

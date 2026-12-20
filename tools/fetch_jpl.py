@@ -16,9 +16,15 @@ Usage::
 
     uv run python fetch_jpl.py                 # the PR-fast set: header.440, de440.bsp, testpo.440
     uv run python fetch_jpl.py de440-ascp01950 # named products
-    uv run python fetch_jpl.py --all           # every manifest product (about 1.2 GB)
+    uv run python fetch_jpl.py --all           # every non-snapshot product (about 1.2 GB)
+    uv run python fetch_jpl.py iers-eop-20-c04 # a dated snapshot: by name only (see below)
     uv run python fetch_jpl.py --verify-only   # no network: check the cache against the pins
     uv run python fetch_jpl.py --list
+
+``SNAPSHOT_PRODUCTS`` are pins of a dated snapshot of a live file that the publisher rewrites
+(ADR-0018 section 3: the IERS C04 file). Once the publisher has rewritten it, a fresh download
+cannot match the pin, so ``--all`` leaves these out and a run on an empty cache stays green; they
+are fetched or verified only when named.
 """
 
 from __future__ import annotations
@@ -41,6 +47,8 @@ MANIFEST = ROOT / "tests" / "data" / "MANIFEST.toml"
 DATA_DIR_ENV = "FA_DATA_DIR"
 # The PR-fast cache of CI-005: products the non-ignored ephemeris tests read.
 DEFAULT_PRODUCTS = ("de440-header", "de440-bsp", "de440-testpo")
+# Pins of a dated snapshot of a live upstream file (ADR-0018 section 3): never in ``--all``.
+SNAPSHOT_PRODUCTS = ("iers-eop-20-c04",)
 RETRIES = 3
 TIMEOUT_S = 300
 CHUNK = 1 << 20
@@ -182,11 +190,22 @@ def verify(p: Product, directory: Path) -> str:
     return "ok" if sha256_file(path) == p.sha256 else "MISMATCH"
 
 
+def select(products: dict[str, Product], named: Sequence[str], every: bool) -> list[str]:
+    """Return the products a run covers: ``--all`` minus snapshots, the named ones, else PR-fast."""
+    if every:
+        return [n for n in products if n not in SNAPSHOT_PRODUCTS]
+    return list(named) or list(DEFAULT_PRODUCTS)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Command-line entry point."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else None)
     ap.add_argument("products", nargs="*", help="manifest product names (default: PR-fast set)")
-    ap.add_argument("--all", action="store_true", help="every product in the manifest")
+    ap.add_argument(
+        "--all",
+        action="store_true",
+        help="every manifest product except dated snapshots (SNAPSHOT_PRODUCTS)",
+    )
     ap.add_argument("--list", action="store_true", help="list the manifest and exit")
     ap.add_argument("--verify-only", action="store_true", help="no network; check the cache")
     ap.add_argument("--manifest", type=Path, default=MANIFEST)
@@ -197,7 +216,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         for p in products.values():
             print(f"{p.name:<20} {p.sha256[:12]}…  {p.url}")
         return 0
-    names = list(products) if args.all else (args.products or list(DEFAULT_PRODUCTS))
+    names = select(products, args.products, args.all)
     unknown = [n for n in names if n not in products]
     if unknown:
         print(f"unknown product(s): {', '.join(unknown)} (see --list)", file=sys.stderr)

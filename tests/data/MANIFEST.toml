@@ -133,8 +133,10 @@ terms = "Redistribution terms not yet confirmed; download-only, not committed (L
 # NEEDS FOUNDER SIGN-OFF (this manifest is human-owned). The URL is a LIVE file that the IERS
 # Earth Orientation Centre rewrites daily, so this pin names the snapshot served on 2026-12-19
 # (rows 1962-01-01 .. 2026-11-19, MJD 37665 .. 61363, 23699 daily rows; C04 2020 solution,
-# version v4 of 2026-02-05). A later download will not match and is refused (FA-E0201); the
-# snapshot lives only in a data cache. No CI job fetches it yet. datacenter.iers.org's
+# version v4 of 2026-02-05). A later download will not match and is refused (FA-E0201), and
+# `fetch_jpl.py --all` leaves it out (SNAPSHOT_PRODUCTS). PROVISIONAL: no CI data cache holds the
+# snapshot yet (the cache step comes with the EOP code); if no copy of these bytes survives until
+# then, the product is pinned again with a new hash. No CI job fetches it. datacenter.iers.org's
 # latestVersion/EOP_20_C04_one_file_1962-now.txt is not used: it stopped at 2025-05-05
 # (Last-Modified: Wed, 04 Jun 2025 15:28:56 GMT) and predates v4.
 [[product]]

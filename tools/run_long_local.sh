@@ -72,6 +72,7 @@ log="target/long-local/${stamp}-${short}.log"
 status=0
 cache_dir="${FA_DATA_DIR:-${CARGO_TARGET_DIR:-$root/target}/fa-data}"
 fetch_args=()
+# --all leaves out dated snapshots of live files (fetch_jpl.SNAPSHOT_PRODUCTS, ADR-0018 section 3).
 if [[ "$run_data" == 1 ]]; then fetch_args=(--all); fi
 echo "## fetch_jpl.py ${fetch_args[*]:-(PR-fast set)} (pinned SHA-256; cache hit = no download)" | tee -a "$log"
 if ! (cd tools && FA_DATA_DIR="$cache_dir" uv run python fetch_jpl.py "${fetch_args[@]}") 2>&1 | tee -a "$log"; then
