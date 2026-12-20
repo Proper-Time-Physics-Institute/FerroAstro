@@ -36,11 +36,31 @@ def test_manifest_pins_every_jpl_product() -> None:
     for name in fetch_jpl.DEFAULT_PRODUCTS:
         assert name in products
     for p in products.values():
-        # JPL SSD, and NAIF generic kernels (ADR-0019 Q8, owner decision 2026-12-13).
+        # JPL SSD, NAIF generic kernels (ADR-0019 Q8, owner decision 2026-12-13), and the IERS
+        # Earth Orientation Centre's C04 directory (ADR-0018 section 3, owner decision 2026-12-13;
+        # founder decision 2026-12-18, OREKIT-PORT-PLAN.md section 7).
         assert p.url.startswith(
-            ("https://ssd.jpl.nasa.gov/", "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/")
+            (
+                "https://ssd.jpl.nasa.gov/",
+                "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/",
+                "https://hpiers.obspm.fr/iers/eop/eopc04/",
+            )
         )
         assert len(p.sha256) == 64
+
+
+# Verifies: REF-001
+def test_all_leaves_out_dated_snapshots() -> None:
+    # A snapshot of a live file (ADR-0018 section 3) cannot be fetched again once the publisher
+    # rewrites it, so `--all` (tools/run_long_local.sh data tier) must not ask for it.
+    products = fetch_jpl.load_manifest()
+    for name in fetch_jpl.SNAPSHOT_PRODUCTS:
+        assert name in products
+    every = fetch_jpl.select(products, [], every=True)
+    assert not set(every) & set(fetch_jpl.SNAPSHOT_PRODUCTS)
+    assert set(every) | set(fetch_jpl.SNAPSHOT_PRODUCTS) == set(products)
+    assert fetch_jpl.select(products, ["iers-eop-20-c04"], every=False) == ["iers-eop-20-c04"]
+    assert fetch_jpl.select(products, [], every=False) == list(fetch_jpl.DEFAULT_PRODUCTS)
 
 
 # Verifies: LIC-003
