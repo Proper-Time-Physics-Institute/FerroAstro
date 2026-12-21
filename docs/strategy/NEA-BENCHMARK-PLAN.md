@@ -3,13 +3,14 @@
 
 # Relativistic near-Earth-asteroid benchmark on MPC and Rubin data (design)
 
-**Status: draft design, not decided.** The founder chose on 2026-12-21, in the maintainer session's
-questionnaire (answer "In parallel now"), to start the design of this benchmark now, in parallel
-with ferro-fidelity's remaining steps and at lower priority. That answer is not yet recorded on a
-public page; it is to be restated on this document's PR together with the answers to
-NEA-Q1…NEA-Q5. This document is that design. It adds no code, no data, no `tests/data/MANIFEST.toml` entry and no requirement. The decisions it needs are
-listed as questions in [section 9](#9-open-questions-for-the-founder). Its input is the scoping note
-of 2026-12-20 (the institute's research note `2026-12-20-rubin-lsst-scoping.md`, kept in the
+**Status: decided by [ADR-0022](../adr/0022-relativistic-nea-benchmark.md) (proposed 2026-12-21);
+requirements [NEA-001…NEA-006](../requirements/NEA.md).** This is the long-form plan; the ADR holds the
+decisions, as ADR-0021 does for [OREKIT-PORT-PLAN.md](OREKIT-PORT-PLAN.md). The founder chose on
+2026-12-21, in the maintainer session's questionnaire (answer "In parallel now"), to start the design
+now, in parallel with ferro-fidelity's remaining steps and at lower priority, and answered
+NEA-Q1…NEA-Q5 the same day ([section 9](#9-decided-questions); ADR-0022 D-1…D-6). Those answers are
+to be restated on this document's pull request. This plan adds no code, no data and no
+`tests/data/MANIFEST.toml` entry. Its input is the scoping note of 2026-12-20 (the institute's research note `2026-12-20-rubin-lsst-scoping.md`, kept in the
 maintainer's research notes, not in this repository; 28 sources, all retrieved 2026-12-20). Facts
 taken from it carry its source numbers in the [sources list](#10-sources); figures marked
 "maintainer measurement" are the maintainer's own measurement of the public X05 dump [11] on
@@ -35,7 +36,7 @@ perihelion precession** [note §5]. Related work exists: masses from mutual enco
 prospects from NEA radar and optical data [20], a Gaia forecast of σJ₂ ≈ 9×10⁻⁸ and σβ ≈ 2×10⁻⁴
 with the warning that omitting solar Lense–Thirring biases both [21], and Yarkovsky detections
 [22–24]. A forecast for Rubin, produced by this pipeline, is a possible later result; it is out of
-scope here (question NEA-Q5).
+scope here (NEA-Q5: a separate later study).
 
 **Why it fits FerroAstro.** The flagship is the Mercury precession ladder (MISSION.md). NEAs with
 small perihelia are its natural extension: (1566) Icarus has a perihelion advance from general
@@ -49,15 +50,15 @@ and the adapter to the ODE layer is planned by ADR-0020 (NUM-026), not built.
 
 ## 2. Scope
 
-**In scope:** optical astrometry (right ascension, declination) from the MPC, every observatory or
-X05 only (question NEA-Q3); the observer position from the MPC observatory-code table and Earth
+**In scope:** optical astrometry (right ascension, declination) from the MPC, every observatory, with
+X05 reported separately (NEA-Q3); the observer position from the MPC observatory-code table and Earth
 orientation; the observation model (light time, aberration, gravitational deflection); weighting,
 debiasing and outlier rejection; batch least squares with variational partials; the three
 dynamical models with A₂; the comparison with SBDB and NEOCC.
 
 **Out of scope:** discovery, linking or orbit identification; Rubin data other than what reaches the
-MPC (data rights, scoping note §1); photometry; Kalman filtering; spacecraft; radar unless question
-NEA-Q4 adds it.
+MPC (data rights, scoping note §1); photometry; Kalman filtering; spacecraft; radar (NEA-Q4: a later
+extension).
 
 **Relation to the Orekit port lane.** The lane's O10 (`ferroastro-estimation`: measurements, batch
 least squares) and O3 (`ferroastro-refsys`: EOP, UT1, topocentric frames) cover parts of this
@@ -81,8 +82,8 @@ Proposed rule, all values from SBDB at a stated retrieval date:
   registered);
 * numbered objects with an observation arc of at least 20 years and at least 200 optical
   observations, so that the fit is well conditioned before Rubin data are added;
-* at least one X05 observation in the MPC at the retrieval date (if NEA-Q3 chooses "all observatories",
-  this condition only ranks the candidates);
+* at least one X05 observation in the MPC at the retrieval date (since every observatory
+  is used, NEA-Q3, this condition only ranks the candidates);
 * SBDB lists an A₂ value (for the validation of step 2).
 
 Candidates to check against the rule include (1566) Icarus, (3200) Phaethon, (5786) Talos,
@@ -101,8 +102,8 @@ as DEP-017 requires for the JPL products.
 
 | Product | Source | Volume | Pinning | Terms |
 |---|---|---|---|---|
-| Observations of the selected objects (ADES 2022 XML) | MPC Observations API `get-obs`, one designation per request, 5 requests/s [9] | 10⁴–10⁵ rows, under 100 MB [note §6] | One file per object, retrieved on a stated date, SHA-256 per file; a live service, so a dated snapshot like the IERS C04 pin (ADR-0018) | MPC states its database is "freely available to the public" [10]; no explicit licence found; acknowledgement "the IAU Minor Planet Center" customary [14]. **Founder item (NEA-Q2)** |
-| Rubin-only X05 observations | Asteroid Institute dump `obs_sbn_X05_full.csv.gz` [11] | 938 MB compressed, 8.55 M rows (maintainer measurement of [11], 2026-12-20) | Only if NEA-Q3 needs X05 rows beyond what `get-obs` returns; dated snapshot, SHA-256 | Same as the MPC; redistribution of derived catalogues unclear. **Founder item (NEA-Q2)** |
+| Observations of the selected objects (ADES 2022 XML) | MPC Observations API `get-obs`, one designation per request, 5 requests/s [9] | 10⁴–10⁵ rows, under 100 MB [note §6] | One file per object, retrieved on a stated date, SHA-256 per file; a live service, so a dated snapshot like the IERS C04 pin (ADR-0018) | MPC states its database is "freely available to the public" [10]; no explicit licence found; acknowledgement "the IAU Minor Planet Center" customary [14]. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (NEA-Q2, NEA-002) |
+| Rubin-only X05 observations | Asteroid Institute dump `obs_sbn_X05_full.csv.gz` [11] | 938 MB compressed, 8.55 M rows (maintainer measurement of [11], 2026-12-20) | Only if X05 rows beyond what `get-obs` returns are needed; dated snapshot, SHA-256 | As the MPC (NEA-Q2, NEA-002) |
 | Observatory codes and parallax constants | MPC ObsCodes API | under 1 MB | Dated snapshot, SHA-256 | As the MPC |
 | SBDB orbit and A₂ for each object | JPL SBDB API | under 1 MB | Dated snapshot per object; the values become vector rows with retrieval date | JPL terms (as the DE440 products) |
 | NEOCC A₂ values | ESA NEOCC | under 1 MB | As SBDB | ESA terms, to be checked |
@@ -143,7 +144,7 @@ State of `origin/main` on 2026-12-21. "Exists" means a tested implementation in 
 | Outlier rejection (χ² thresholds, Carpino et al. 2003 style) | missing | — | O10 batch least squares outlier filter |
 | Batch weighted least squares | partial | `ferro-fidelity-lsq` (ff step 7; QR, covariance, whitening; not yet a FerroAstro dependency); `crates/ferroastro-precession/src/lsq.rs` is a private fit, not reusable | O10 batch least squares |
 | Iteration control (Gauss–Newton or Levenberg–Marquardt) | missing | — | O10; ferro-fidelity nonlinear LS (O10 prerequisite) |
-| Radar delay and Doppler | missing | — | O10 measurements (range, range rate) — only if NEA-Q4 |
+| Radar delay and Doppler | missing | — | O10 measurements (range, range rate) — later extension (NEA-Q4) |
 
 ## 6. Evidence plan
 
@@ -176,7 +177,7 @@ Each sub-step is one or more PRs; the order follows the evidence rule (vectors b
 
 | Sub-step | Content | Needs |
 |---|---|---|
-| B0 | Founder decisions NEA-Q1–NEA-Q5; this design promoted to an ADR with requirements if NEA-Q1 says so | — |
+| B0 | ADR-0022 and the `NEA` family (founder decisions NEA-Q1–NEA-Q5, 2026-12-21) | — |
 | B1 | Data pins (section 4), founder sign-off on each MANIFEST entry | NEA-Q2, NEA-Q3 |
 | B2 | Object selection as a pre-registered vector file | B1 (SBDB snapshot) |
 | B3 | Earth orientation subset and observatory positions | M7 port (ADR-0018) or its subset |
@@ -200,39 +201,28 @@ From the scoping note, with the mitigation proposed here:
   [20]; omitting solar Lense–Thirring biases β and J₂ [21]. Mitigation: A₂ per object, solar
   Lense–Thirring in the 1PN model, and the joint fit framed as validation.
 * **MPC schema in beta and no explicit data licence.** Mitigation: dated snapshots pinned by
-  SHA-256; derived catalogues not redistributed until NEA-Q2 is decided.
+  SHA-256; derived catalogues never redistributed (NEA-Q2, NEA-002).
 * **Prior coverage by JPL and NEOCC.** The A₂ and orbit results reproduce published work.
   Mitigation: the contribution is the open, reproducible pipeline and, later, a Rubin forecast.
 * **Dependency on M7.** Earth orientation is planned as M7 after the ladder milestones (ADR-0018).
   Mitigation: B3 may port only the subset the benchmark needs (ERA, polar motion, the CIO chain),
-  if the founder moves it forward (part of NEA-Q1).
+  if the founder moves it forward (a later decision).
 
-## 9. Open questions for the founder
+## 9. Decided questions
 
-Each question lists its options, the recommended one first.
+Answered by the founder on 2026-12-21 in the maintainer session's questionnaire; recorded as
+ADR-0022 D-2…D-6.
 
-* **NEA-Q1. Form and place of the decision.**
-  * (a) Promote this design to an ADR (ADR-0022) with a new requirement family, as a new science
-    capability outside the ladder, like M7 (recommended);
-  * (b) keep it a strategy document and decide each sub-step in its PR;
-  * (c) fold it into the Orekit port lane's O10.
-* **NEA-Q2. MPC data terms.**
-  * (a) Accept the MPC's public statement and customary acknowledgement for download-only use, with
-    no redistribution of raw or derived catalogues until terms are confirmed (recommended);
-  * (b) ask the MPC for written terms first;
-  * (c) do not use MPC data yet.
-* **NEA-Q3. Which observations.**
-  * (a) Every observatory, with X05 rows reported separately (recommended);
-  * (b) X05 only;
-  * (c) every observatory except pre-1950 photographic plates.
-* **NEA-Q4. Radar.**
-  * (a) Optical only in this benchmark; radar delay and Doppler as a later extension (recommended);
-  * (b) include radar from the start.
-* **NEA-Q5. Publication intent.**
-  * (a) An open, reproducible pipeline and a technical report; a Rubin β/γ/J₂ forecast as a
-    separate later study (recommended);
-  * (b) aim the benchmark itself at a journal paper;
-  * (c) internal validation only.
+* **NEA-Q1. Form and place of the decision:** promote this design to an ADR (ADR-0022) with a new
+  requirement family (`NEA`), outside the ladder like M7. This plan stays as the long-form plan.
+* **NEA-Q2. MPC data terms:** download-only. Each file is pinned by its SHA-256 checksum, never
+  committed and never redistributed, raw or derived, and every use credits the IAU Minor Planet
+  Center (NEA-002).
+* **NEA-Q3. Which observations:** every observatory, with the X05 observations reported separately
+  (NEA-005).
+* **NEA-Q4. Radar:** optical only; radar delay and Doppler later.
+* **NEA-Q5. Publication intent:** an open, reproducible pipeline and a technical report; a Rubin
+  β/γ/J₂ forecast as a separate later study.
 
 ## 10. Sources
 

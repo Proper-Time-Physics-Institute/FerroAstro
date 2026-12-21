@@ -7,8 +7,8 @@
 > `(cd tools && uv run python trace.py)`. CI evidence for a commit is its `ci`
 > workflow run; run URLs are not written here so that the file stays deterministic.
 
-- Requirements: **147** (draft 133, implemented 2, verified 12)
-- `verification: test` requirements cited by at least one test: **92 / 118**
+- Requirements: **153** (draft 139, implemented 2, verified 12)
+- `verification: test` requirements cited by at least one test: **92 / 124**
 - Citing tests: **1213**; vectors referencing a requirement: **1605**
 - Gate evidence (ADR-0010): **15** requirements name a gate; **8** counted, **7** `gate (unpinned)`; `verification: test` requirements covered by a counted gate alone: **6**
 
@@ -163,6 +163,12 @@
 | [ORK-004](ORK.md) | draft | high | test | — | — |
 | [ORK-005](ORK.md) | draft | high | inspection | — | — |
 | [ORK-006](ORK.md) | draft | low | inspection | — | — |
+| [NEA-001](NEA.md) | draft | high | test | — | — |
+| [NEA-002](NEA.md) | draft | high | test | — | — |
+| [NEA-003](NEA.md) | draft | high | test | — | — |
+| [NEA-004](NEA.md) | draft | high | test | — | — |
+| [NEA-005](NEA.md) | draft | medium | test | — | — |
+| [NEA-006](NEA.md) | draft | medium | test | — | — |
 
 ## Gate evidence
 
