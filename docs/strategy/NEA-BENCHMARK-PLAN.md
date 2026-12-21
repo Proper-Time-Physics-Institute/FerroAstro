@@ -1,0 +1,241 @@
+<!-- SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Relativistic near-Earth-asteroid benchmark on MPC and Rubin data (design)
+
+**Status: draft design, not decided.** The founder chose on 2026-12-21 (maintainer-session
+questionnaire, answer "In parallel now") to start the design of this benchmark now, in parallel with
+ferro-fidelity's remaining steps and at lower priority. This document is that design. It adds no
+code, no data, no `tests/data/MANIFEST.toml` entry and no requirement. The decisions it needs are
+listed as questions in [section 9](#9-open-questions-for-the-founder). Its input is the scoping note
+of 2026-12-20 (maintainer's research notes, `2026-12-20-rubin-lsst-scoping.md`, 28 sources, all
+retrieved 2026-12-20); the facts below that come from it carry its source numbers in the
+[sources list](#10-sources).
+
+## 1. Goal
+
+Build an open, reproducible orbit-determination pipeline in FerroAstro for optical astrometry of
+near-Earth asteroids (NEAs), and use it to measure relativistic and non-gravitational signals:
+
+1. **Benchmark:** fit about 30 low-perihelion, high-eccentricity NEAs from Minor Planet Center (MPC)
+   observations, including those of the Vera C. Rubin Observatory (observatory code X05), in three
+   dynamical models: Newtonian, 1PN (PPN β = γ = 1), and 1PN plus the solar quadrupole J₂. Every
+   model also fits the Yarkovsky transverse parameter A₂.
+2. **Validation:** reproduce the A₂ values published by JPL's Small-Body Database (SBDB) and ESA's
+   NEO Coordination Centre (NEOCC), and the relativistic signal as the χ² difference between the
+   Newtonian and 1PN fits and as the shift in the perihelion rate ω̇.
+3. **Pipeline check:** a joint fit of PPN β and solar J₂ over all objects, framed as validation of
+   the pipeline against published bounds, not as a competitive bound.
+
+The scoping note found **no published LSST-specific forecast of PPN β, γ or solar J₂ from asteroid
+perihelion precession** [note §5]. Related work exists: masses from mutual encounters [19], β–J₂
+prospects from NEA radar and optical data [20], a Gaia forecast of σJ₂ ≈ 9×10⁻⁸ and σβ ≈ 2×10⁻⁴
+with the warning that omitting solar Lense–Thirring biases both [21], and Yarkovsky detections
+[22–24]. A forecast for Rubin, produced by this pipeline, is a possible later result; it is out of
+scope here (question Q5).
+
+**Why it fits FerroAstro.** The flagship is the Mercury precession ladder (MISSION.md). NEAs with
+small perihelia are its natural extension: (1566) Icarus has a perihelion advance from general
+relativity of about 10″ per century, from Δω = 6πGM/[c²a(1 − e²)] per orbit. FerroAstro already
+has the 1PN force models with free β and γ (`SchwarzschildPpn`, the EIH model with PPN β, γ), the
+solar J₂ and Lense–Thirring terms, and DE440 reading, and ferro-fidelity now provides the ODE layer
+with variational equations (step 10), dense least squares (step 7) and dual-number Jacobians
+(step 11).
+
+## 2. Scope
+
+**In scope:** optical astrometry (right ascension, declination) from the MPC, every observatory or
+X05 only (question Q3); the observer position from the MPC observatory-code table and Earth
+orientation; the observation model (light time, aberration, gravitational deflection); weighting,
+debiasing and outlier rejection; batch least squares with variational partials; the three
+dynamical models with A₂; the comparison with SBDB and NEOCC.
+
+**Out of scope:** discovery, linking or orbit identification; Rubin data other than what reaches the
+MPC (data rights, scoping note §1); photometry; Kalman filtering; spacecraft; radar unless question
+Q4 adds it.
+
+**Relation to the Orekit port lane.** The lane's O10 (`ferroastro-estimation`: measurements, batch
+least squares) and O3 (`ferroastro-refsys`: EOP, UT1, topocentric frames) cover parts of this
+pipeline for Earth satellites (OREKIT-PORT-PLAN.md). The benchmark needs only a heliocentric subset
+and could reach a result long before O10. The design therefore builds the subset in the ladder's
+style and names, for each capability, the Orekit item that would later share or replace it
+(section 5); it does not derive code from Orekit outside the port lane (AGENTS.md rule 7).
+
+## 3. Object selection
+
+Selection is pre-registered (a vector file listing the designations and the rule) before any fit.
+Proposed rule, all values from SBDB at a stated retrieval date:
+
+* perihelion distance q < 0.35 au and eccentricity e > 0.6, so that the 1PN perihelion advance is
+  several arcseconds per century or more (the exact threshold is fixed when the rule is
+  registered);
+* numbered objects with an observation arc of at least 20 years and at least 200 optical
+  observations, so that the fit is well conditioned before Rubin data are added;
+* at least one X05 observation in the MPC at the retrieval date (if Q3 chooses "all observatories",
+  this condition only ranks the candidates);
+* SBDB lists an A₂ value (for the validation of step 2).
+
+Candidates to check against the rule include (1566) Icarus, (3200) Phaethon, (5786) Talos,
+(66391) Moshup, (137924) 2000 BD19, (155140) 2005 UD and (394130) 2006 HY51 (orbital elements to be
+confirmed from SBDB when the rule is registered); the final list is whatever the rule yields, capped
+at about 30 by arc length.
+
+## 4. Data and pinning
+
+No data are fetched or pinned by this design. Each product below would get a
+`tests/data/MANIFEST.toml` entry, fetched on demand and never committed, like the JPL products; the
+MANIFEST is human-owned, so each entry needs the founder's sign-off (DEP-017).
+
+| Product | Source | Volume | Pinning | Terms |
+|---|---|---|---|---|
+| Observations of the selected objects (ADES 2022 XML) | MPC Observations API `get-obs`, one designation per request, 5 requests/s [9] | 10⁴–10⁵ rows, under 100 MB [note §6] | One file per object, retrieved on a stated date, SHA-256 per file; a live service, so a dated snapshot like the IERS C04 pin (ADR-0018) | MPC states its database is "freely available to the public" [10]; no explicit licence found; acknowledgement "the IAU Minor Planet Center" customary [14]. **Founder item (Q2)** |
+| Rubin-only X05 observations | Asteroid Institute dump `obs_sbn_X05_full.csv.gz` [11] | 938 MB compressed, 8.55 M rows [note §3] | Only if Q3 needs X05 rows beyond what `get-obs` returns; dated snapshot, SHA-256 | Same as the MPC; redistribution of derived catalogues unclear. **Founder item (Q2)** |
+| Observatory codes and parallax constants | MPC ObsCodes API | under 1 MB | Dated snapshot, SHA-256 | As the MPC |
+| SBDB orbit and A₂ for each object | JPL SBDB API | under 1 MB | Dated snapshot per object; the values become vector rows with retrieval date | JPL terms (as the DE440 products) |
+| NEOCC A₂ values | ESA NEOCC | under 1 MB | As SBDB | ESA terms, to be checked |
+| Star-catalogue debiasing table | Farnocchia et al. 2015 [27], published table | a few MB | Dated snapshot, SHA-256 | Journal supplementary data, to be checked |
+| Earth orientation | IERS EOP 20 C04 | — | Already pinned (`iers-eop-20-c04`, 2026-12-19) | Existing pin |
+| Planetary ephemeris | DE440 | — | Already pinned | Existing pin |
+
+The ADES fields used are `obstime`, `ra`, `dec`, `rmsra`, `rmsdec`, `rmscorr`, `astcat`, `stn` and
+the status flag. For X05 the scoping note measured a median reported per-coordinate uncertainty of
+46 mas, Gaia DR3 as reference catalogue for 99.1% of rows, and `rmstime` almost never set [note
+§3–4].
+
+## 5. Capability gap
+
+State of `origin/main` on 2026-12-21. "Exists" means a tested implementation in the repository;
+"partial" means a related implementation that needs extending; "missing" means nothing yet.
+
+| Capability | State | Where today | Orekit lane item that covers it |
+|---|---|---|---|
+| Planetary ephemeris (DE440, SPK) | exists | `crates/ferroastro-ephem` (`spk.rs`, `daf.rs`) | O4 bodies over `ferroastro-ephem` |
+| Time scales UTC, TAI, TT, TDB | exists | `crates/ferroastro-time`, `crates/ferroastro-erfa` (`tai_tt.rs`, `tdb_tt.rs`, `dtdb.rs`) | O2 |
+| UT1, Earth rotation, polar motion, GCRS ↔ ITRS | missing (planned) | M7 (ADR-0018, PHY-024…027); vectors merged, port not started | O3 |
+| EOP ingestion | partial | C04 snapshot pinned (`tests/data/MANIFEST.toml`); reader planned in M7 | O3 `eop` |
+| Observatory positions from MPC parallax constants | missing | — | O3 topocentric frames, O4 geodetic points |
+| Asteroid dynamics: Sun, planets, Moon, 1PN with free β, γ | exists | `crates/ferroastro-forces` (`relativity.rs` `SchwarzschildPpn`), `crates/ferroastro-eih` | O6 (different scope) |
+| Solar J₂ and solar Lense–Thirring | exists | `crates/ferroastro-forces` (`SolarJ2`, `SolarLenseThirring`) | — |
+| Perturbing asteroid masses (sb441-n373 set) | exists | `crates/ferroastro-system/src/small_bodies.rs` (provisional while OI-24 is open) | — |
+| Yarkovsky A₂ (transverse 1/r² model) | missing | — | O7 empirical accelerations (related, not the same model) |
+| Integration with variational equations (STM, ∂/∂parameters) | missing in FerroAstro; provided by ferro-fidelity | `ferro-fidelity-ode` (step 10), adapter planned by ADR-0020 (NUM-026) | O5/O6 STM and Jacobians |
+| Force-model Jacobians | partial | Analytic Jacobians not yet written; `ferro-fidelity-dual` (step 11) can produce them through generic `Real` code | O6 |
+| Iterated light time | missing | — | O10 signal timing |
+| Stellar aberration | missing | — | O10 measurement modifiers |
+| Gravitational light deflection (Sun, planets) | missing | — | O10 (not in Orekit's optical model at mas level; to check) |
+| ADES parsing | missing | — | O11 file formats (ADES not in Orekit; to check) |
+| Star-catalogue debiasing (Farnocchia et al. 2015) | missing | — | none |
+| Weighting (Vereš et al. 2017; X05 `rms*`/`rmscorr` with a fitted inflation factor, SITCOMTN-180 [16]) | missing | — | O10 measurement weights (different scheme) |
+| Outlier rejection (χ² thresholds, Carpino et al. 2003 style) | missing | — | O10 batch least squares outlier filter |
+| Batch weighted least squares | partial | `ferro-fidelity-lsq` (QR, covariance, whitening; not yet a FerroAstro dependency); `crates/ferroastro-precession/src/lsq.rs` is a private fit, not reusable | O10 batch least squares |
+| Iteration control (Gauss–Newton or Levenberg–Marquardt) | missing | — | O10; ferro-fidelity nonlinear LS (O10 prerequisite) |
+| Radar delay and Doppler | missing | — | O10 measurements (range, range rate) — only if Q4 |
+
+## 6. Evidence plan
+
+In the repository's style (ADR-0004, ADR-0015): every expected value is a pre-registered row with
+source, citation, tolerance and rationale, merged before the code it tests.
+
+* **Unit level, per capability.** Light time, aberration, deflection and topocentric positions each
+  get a vector file whose rows come from an independent oracle: pyerfa 2.0.1.5 where ERFA has the
+  routine (aberration `ab`, deflection `ld`, `ldsun`), JPL Horizons observer ephemerides for
+  end-to-end apparent positions at a pinned set of epochs, and closed forms for the iterated
+  light-time solution on a two-body test. Tolerance class: a stated bound in mas per routine, set
+  from the oracle's own precision.
+* **Observation model end to end.** For each selected object at a pinned set of epochs, the
+  predicted astrometric RA/Dec from SBDB's orbit through FerroAstro's model, compared with Horizons'
+  astrometric RA/Dec for the same orbit solution. Tolerance class: a few mas, to be calibrated on a
+  pinned pilot set.
+* **Fits.** For each object and model: the fitted elements and A₂ against SBDB and NEOCC within
+  their published 1σ (tolerance class: k·σ_published with k fixed in advance); the number of
+  observations kept after outlier rejection as an exact count; the χ² of each model; the
+  Newtonian–1PN Δχ² and the ω̇ shift against the analytic 1PN advance within a stated relative band.
+* **Reproducibility.** A digest of the fit outputs per object, as the digest sets of ferro-fidelity,
+  so that any change is visible.
+* **Oracle independence.** Horizons and SBDB are external truth; pyerfa is the existing ERFA oracle;
+  Orekit is not used as an oracle here unless the port lane reaches O10 (REF-006 keeps the ladder
+  crates free of Orekit-derived code).
+
+## 7. Milestones (sub-steps)
+
+Each sub-step is one or more PRs; the order follows the evidence rule (vectors before code).
+
+| Sub-step | Content | Needs |
+|---|---|---|
+| B0 | Founder decisions Q1–Q5; this design promoted to an ADR with requirements if Q1 says so | — |
+| B1 | Data pins (section 4), founder sign-off on each MANIFEST entry | Q2, Q3 |
+| B2 | Object selection as a pre-registered vector file | B1 (SBDB snapshot) |
+| B3 | Earth orientation subset and observatory positions | M7 port (ADR-0018) or its subset |
+| B4 | Observation model: light time, aberration, deflection; vectors then code | B3 |
+| B5 | ADES reader, weighting, debiasing, outlier rejection | B1 |
+| B6 | Variational equations through the ferro-fidelity ODE adapter (ADR-0020) and force-model Jacobians through `ferro-fidelity-dual`; Yarkovsky A₂ force | ff steps 10–11 (done), ADR-0020 adapter |
+| B7 | Batch least squares on `ferro-fidelity-lsq` with Gauss–Newton iteration | B4–B6 |
+| B8 | Fits of the selected objects, the three models; validation rows against SBDB/NEOCC | B2, B7 |
+| B9 | Joint β–J₂ fit as pipeline validation; report | B8 |
+
+## 8. Risks
+
+From the scoping note, with the mitigation proposed here:
+
+* **Short Rubin arc.** Rubin data are still sparse in time; most X05 rows are 2025 commissioning
+  data [note §3]. Mitigation: the fits rest on the full MPC arc; X05 rows add weight, and their
+  effect is reported separately.
+* **Understated Rubin errors.** SITCOMTN-180 finds the pipeline's positional uncertainties too
+  small [16]. Mitigation: a fitted inflation factor for X05, registered with its derivation.
+* **Degeneracy of β, J₂ and A₂.** They correlate strongly and need a spread of orbits to separate
+  [20]; omitting solar Lense–Thirring biases β and J₂ [21]. Mitigation: A₂ per object, solar
+  Lense–Thirring in the 1PN model, and the joint fit framed as validation.
+* **MPC schema in beta and no explicit data licence.** Mitigation: dated snapshots pinned by
+  SHA-256; derived catalogues not redistributed until Q2 is decided.
+* **Prior coverage by JPL and NEOCC.** The A₂ and orbit results reproduce published work.
+  Mitigation: the contribution is the open, reproducible pipeline and, later, a Rubin forecast.
+* **Dependency on M7.** Earth orientation is planned as M7 after the ladder milestones (ADR-0018).
+  Mitigation: B3 may port only the subset the benchmark needs (ERA, polar motion, the CIO chain),
+  if the founder moves it forward (part of Q1).
+
+## 9. Open questions for the founder
+
+Each question lists its options, the recommended one first.
+
+* **Q1. Form and place of the decision.**
+  * (a) Promote this design to an ADR (ADR-0022) with a new requirement family, as a new science
+    capability outside the ladder, like M7 (recommended);
+  * (b) keep it a strategy document and decide each sub-step in its PR;
+  * (c) fold it into the Orekit port lane's O10.
+* **Q2. MPC data terms.**
+  * (a) Accept the MPC's public statement and customary acknowledgement for download-only use, with
+    no redistribution of raw or derived catalogues until terms are confirmed (recommended);
+  * (b) ask the MPC for written terms first;
+  * (c) do not use MPC data yet.
+* **Q3. Which observations.**
+  * (a) Every observatory, with X05 rows reported separately (recommended);
+  * (b) X05 only;
+  * (c) every observatory except pre-1950 photographic plates.
+* **Q4. Radar.**
+  * (a) Optical only in this benchmark; radar delay and Doppler as a later extension (recommended);
+  * (b) include radar from the start.
+* **Q5. Publication intent.**
+  * (a) An open, reproducible pipeline and a technical report; a Rubin β/γ/J₂ forecast as a
+    separate later study (recommended);
+  * (b) aim the benchmark itself at a journal paper;
+  * (c) internal validation only.
+
+## 10. Sources
+
+All retrieved 2026-12-20 for the scoping note; numbers as in that note.
+
+* [9] MPC Observations API: https://docs.minorplanetcenter.net/mpc-ops-docs/apis/get-obs
+* [10] MPC FAQ: https://docs.minorplanetcenter.net/mpc-ops-docs/faqs/
+* [11] Asteroid Institute Rubin X05 downloads: https://b612.ai/rubin-mpc-downloads/
+* [14] MPC citation guidance (as quoted): https://dc.zah.uni-heidelberg.de/mpc/q/pla/howtocite
+* [16] SITCOMTN-180: https://sitcomtn-180.lsst.io/
+* [19] Bernstein, Najafi & Gomes 2025, arXiv:2504.01184
+* [20] Verma, Margot & Greenberg 2017, ApJ, doi:10.3847/1538-4357/aa8308, arXiv:1707.08675
+* [21] Hees et al. 2015, arXiv:1509.06868
+* [22] Greenberg et al. 2020, AJ 159, 92, arXiv:1708.05513
+* [23] Fenucci et al. 2023, arXiv:2311.10175
+* [24] Dziadura et al. 2025, A&A 693, A31, arXiv:2411.09750
+* [27] Farnocchia et al. 2015, arXiv:1407.8317
+* [28] Vereš et al. 2017, Icarus 296, 139, doi:10.1016/j.icarus.2017.05.021, arXiv:1703.03479
+* Carpino, Milani & Chesley 2003, Icarus 166, 248 (outlier rejection; not in the scoping note, to
+  be retrieved before B5)
