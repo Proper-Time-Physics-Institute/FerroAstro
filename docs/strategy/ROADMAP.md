@@ -89,5 +89,9 @@ No milestone has exited yet.
   waits on it. **O0 (governance and oracle): in progress** since 2026-12-18; the first PR registers the
   `ORK` requirements and adds the `ci/oracles/orekit14` image skeleton, the licence-grant check script and
   the name-mapping index. No port crate exists yet.
+- **Relativistic NEA benchmark**: a separately scoped program outside the Mercury ladder
+  ([ADR-0022](../adr/0022-relativistic-nea-benchmark.md), proposed 2026-12-21; founder decisions D-1…D-7;
+  requirements NEA-001…NEA-006; sub-steps B0–B9 in [NEA-BENCHMARK-PLAN.md](NEA-BENCHMARK-PLAN.md)). It runs
+  in parallel with ferro-fidelity's remaining steps at lower priority, and no milestone above waits on it.
 - **Proper time** is the long-term research thread. Time-scale correctness (TT/TDB/TCB/TCG) is built from
   M1 onward so that the proper-time milestone needs no rework.
