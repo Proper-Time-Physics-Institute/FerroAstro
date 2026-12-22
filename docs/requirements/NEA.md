@@ -5,7 +5,7 @@
 
 **Scope.** The relativistic NEA benchmark on Minor Planet Center (MPC) and Rubin data, decided by
 [ADR-0022](../adr/0022-relativistic-nea-benchmark.md) (proposed 2026-12-21; founder decisions
-D-1…D-6 of 2026-12-21) and planned in
+D-1…D-7 of 2026-12-21) and planned in
 [NEA-BENCHMARK-PLAN.md](../strategy/NEA-BENCHMARK-PLAN.md). The program is outside the Mercury
 ladder: no ladder milestone waits on it, and these requirements change no existing requirement.
 Every status starts `draft`. Expected values are pre-registered with provenance before the code
@@ -41,14 +41,15 @@ related: [NEA-002, NEA-004]
 notes: >-
   Proposed thresholds (ADR-0022): q < 0.35 au, e > 0.6, arc >= 20 years,
   >= 200 optical observations, numbered, an SBDB A2. The exact thresholds are
-  fixed in the vector file, not here.
+  fixed in the vector file, not here. Using X05 presence for ranking is a
+  maintainer design choice, not a founder decision.
 ```
 
 ### NEA-002 — MPC data download-only, pinned and credited
 
 ```yaml
 id: NEA-002
-title: "MPC data are fetched by checksum pin, never committed or redistributed, and credited"
+title: "MPC data are fetched by checksum pin, never committed or redistributed, only results are published, and the MPC is credited"
 status: draft
 criticality: high
 verification: test
@@ -58,17 +59,24 @@ statement: >-
   be a dated snapshot listed in tests/data/MANIFEST.toml with its URL, file
   name, size, SHA-256 and retrieval date, fetched on demand and verified
   against that pin. No such file, and no catalogue derived from MPC data,
-  SHALL be committed to the repository or redistributed in any form. Every
+  SHALL be committed to the repository or redistributed in any form. Outputs
+  derived from MPC data MAY be published only as fitted parameters, their
+  uncertainties and covariances, residual statistics and digests; the
+  observations, and per-observation residual tables or any output from which
+  the observations can be reconstructed, SHALL NOT be published. Every
   report, published output and data-loading module that uses MPC data SHALL
   credit "the IAU Minor Planet Center".
 acceptance: >-
   The fetch tool refuses a file whose SHA-256 differs from its pin (a test with
   a corrupted fixture); a repository check finds no MPC-derived data file under
   version control; a test checks that the data-loading module's documentation
-  and the report template contain the credit line.
+  and the report template contain the credit line; a test checks that the
+  benchmark's published outputs (report tables, vector rows) carry no
+  per-observation time, position or residual column.
 source: >-
   ADR-0022 D-3 (founder decision 2026-12-21, NEA-Q2: download-only, checksum
-  pins, never commit or redistribute, credit the IAU Minor Planet Center); MPC
+  pins, never commit or redistribute, credit the IAU Minor Planet Center) and
+  D-7 (founder decision 2026-12-21, "Results yes, data no"); MPC
   FAQ (database "freely available to the public"; no licence published,
   NEA-BENCHMARK-PLAN.md §4).
 parent: null
@@ -153,11 +161,12 @@ verification: test
 statement: >-
   The benchmark SHALL use the optical observations of every observatory, and
   SHALL report every fit both with and without the observations of
-  observatory code X05, together with the X05 residuals and the fitted X05
-  error-inflation factor separately.
+  observatory code X05, together with the X05 residual statistics and the
+  fitted X05 error-inflation factor separately (statistics only, never
+  per-observation residuals, NEA-002).
 acceptance: >-
   The fit output for each object contains both variants and an X05 residual
-  summary; a test checks that the variant without X05 uses no observation
+  summary (counts, mean, RMS, chi-squared); a test checks that the variant without X05 uses no observation
   whose station code is X05 and that the counts add up.
 source: >-
   ADR-0022 D-4 (founder decision 2026-12-21, NEA-Q3: all observatories, X05
@@ -184,7 +193,8 @@ statement: >-
   pre-registered rows from an independent oracle (pyerfa, JPL Horizons, or a
   closed form), and the end-to-end predicted astrometric positions against JPL
   Horizons at pinned epochs, each within a stated bound in mas. The benchmark
-  SHALL pin a SHA-256 digest of each object's fit outputs.
+  SHALL pin a SHA-256 digest of each object's fit outputs (a digest may be
+  published, NEA-002).
 acceptance: >-
   Each computation's test loads its rows by id and meets its bound; the
   end-to-end test meets its registered band on the pilot set; the digest test

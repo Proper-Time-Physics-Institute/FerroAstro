@@ -1,7 +1,7 @@
 ---
 status: proposed
 date: 2026-12-21
-decision-makers: founder (D-1 to D-6, 2026-12-21, questionnaire answers to the maintainer session)
+decision-makers: founder (D-1 to D-7, 2026-12-21, questionnaire answers to the maintainer session, recorded on PR #100 by the maintainer)
 ---
 <!-- SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
@@ -17,13 +17,14 @@ The maintainer's scoping note of 2026-12-20 (an institute research note, not in 
 MISSION.md lists "fitting a new ephemeris to observations" as a non-goal for now, "a later, separately scoped program". This ADR scopes one such program, limited to the orbits of selected asteroids: it fits no planetary ephemeris.
 
 ## Founder decisions (2026-12-21, questionnaire)
-Given in the maintainer session's questionnaires of 2026-12-21; to be restated on this ADR's pull request.
+The founder gave these decisions in the maintainer session's questionnaires of 2026-12-21. The maintainer recorded them on PR #100 ([comment](https://github.com/Proper-Time-Physics-Institute/FerroAstro/pull/100#issuecomment-7912197486), posted by the ptpi-builder App), and D-7 in a later comment on the same PR; the founder may confirm them there. They are not otherwise signed by the founder.
 * **D-1 Start now, in parallel.** The design starts now, in parallel with ferro-fidelity's remaining steps and at lower priority than them ("In parallel now").
 * **D-2 Form (NEA-Q1).** The design is an ADR with its own requirement family, `NEA` (this ADR and [NEA.md](../requirements/NEA.md)), outside the Mercury ladder like M7 and the Orekit lane. The long-form plan stays a strategy document.
-* **D-3 MPC data terms (NEA-Q2).** MPC data are used **download-only**: each file is pinned by its SHA-256 checksum, never committed and never redistributed, raw or derived, and every use credits the IAU Minor Planet Center.
+* **D-3 MPC data terms (NEA-Q2).** MPC data are used **download-only**: each file is pinned by its SHA-256 checksum, never committed and never redistributed, and every use credits the IAU Minor Planet Center. (As first written, this ADR said "raw or derived", which went beyond the answer; D-7 settles what derived output may be published.)
 * **D-4 Observations (NEA-Q3).** Every observatory is used; the observations of X05 are reported separately.
 * **D-5 Radar (NEA-Q4).** Optical astrometry only; radar delay and Doppler are a later extension.
 * **D-6 Output (NEA-Q5).** An open, reproducible pipeline and a technical report. A Rubin forecast of β, γ and J₂ is a separate later study.
+* **D-7 MPC-derived outputs (2026-12-21, answer "Results yes, data no").** Fitted parameters, their uncertainties and covariances, residual statistics (counts, means, RMS, χ², per-observatory summaries) and digests **may** be published. The observations themselves, and per-observation residual tables or any other output from which the observations can be reconstructed, are **never** published.
 
 ## Decision Drivers
 * The precession ladder's physics (1PN with free β, γ; solar J₂; Lense–Thirring) applies directly to NEAs, and the result is checkable against independent published solutions (JPL SBDB, ESA NEOCC).
@@ -43,16 +44,17 @@ Chosen option 1. The benchmark is a separately scoped program outside the ladder
 1. **Benchmark.** Fit about 30 low-perihelion, high-eccentricity NEAs from MPC optical observations of every observatory (D-4), in three dynamical models: Newtonian; 1PN (PPN β = γ = 1, with solar Lense–Thirring); 1PN plus the solar quadrupole J₂. Every model also fits the Yarkovsky transverse parameter A₂. Every model declares its gauge (AGENTS.md rule 4) (NEA-003).
 2. **Validation.** Reproduce the orbits and A₂ of JPL SBDB and ESA NEOCC within k·σ_published, k fixed before any fit (NEA-004); report the relativistic signal as the χ² difference between the Newtonian and 1PN fits and as the shift in ω̇ against the analytic 1PN advance.
 3. **Pipeline check.** A joint fit of β and J₂ over all objects, framed as validation of the pipeline against published bounds, not as a competitive bound.
-4. **X05.** Every result is reported with and without the X05 observations, and the X05 residuals separately (NEA-005).
+4. **X05.** Every result is reported with and without the X05 observations, and the X05 residual statistics separately (NEA-005; statistics only, D-7).
 
 Out of scope: discovery and linking; Rubin data other than what reaches the MPC; photometry; Kalman filtering; spacecraft; radar (D-5); a Rubin forecast (D-6).
 
 ### Object selection
-A pre-registered vector file holds the designations and the rule, with SBDB values at a stated retrieval date, before any fit (NEA-001). Proposed rule (fixed in that file): perihelion distance q < 0.35 au; eccentricity e > 0.6; a numbered object with an arc of at least 20 years and at least 200 optical observations; at least one X05 observation at the retrieval date (used for ranking, since D-4 uses every observatory); an A₂ value listed by SBDB. Capped at about 30 objects by arc length.
+A pre-registered vector file holds the designations and the rule, with SBDB values at a stated retrieval date, before any fit (NEA-001). Proposed rule (fixed in that file): perihelion distance q < 0.35 au; eccentricity e > 0.6; a numbered object with an arc of at least 20 years and at least 200 optical observations; at least one X05 observation at the retrieval date (used for ranking only, since D-4 uses every observatory; this ranking criterion is a maintainer design choice, not a founder decision); an A₂ value listed by SBDB. Capped at about 30 objects by arc length.
 
-### Data policy (D-3)
+### Data policy (D-3, D-7)
 * Each product (MPC observations per object as ADES 2022 XML; the MPC observatory-code table; the X05 dump only if needed; SBDB and NEOCC values; the Farnocchia et al. 2015 debiasing table) is a dated snapshot pinned by SHA-256 in `tests/data/MANIFEST.toml`. Each entry needs the founder's sign-off: the MANIFEST is part of the human-owned meta surface (ORG-011), and agent-taken pins await human confirmation (REF-001 notes).
-* Files are fetched on demand, never committed (LIC-003), never redistributed raw or derived, and never bundled in released artifacts (as DEP-017 requires for the JPL products).
+* Files are fetched on demand, never committed (LIC-003), never redistributed, and never bundled in released artifacts (as DEP-017 requires for the JPL products).
+* Published outputs (the report, vector rows, digests, the repository) contain only what D-7 allows: fitted parameters, uncertainties, covariances, residual statistics and digests; never the observations or per-observation residual tables (NEA-002).
 * Every report, output and data-loading module that uses MPC data credits "the IAU Minor Planet Center" (NEA-002).
 * JPL and ESA terms are checked per product before its entry is signed off.
 
@@ -66,7 +68,7 @@ A pre-registered vector file holds the designations and the rule, with SBDB valu
 ### Sub-steps
 | Sub-step | Content |
 |---|---|
-| B0 | This ADR and the `NEA` family (this PR); founder decisions D-1…D-6 |
+| B0 | This ADR and the `NEA` family (this PR); founder decisions D-1…D-7 |
 | B1 | Data pins (section "Data policy"), founder sign-off on each MANIFEST entry |
 | B2 | Object selection as a pre-registered vector file (NEA-001) |
 | B3 | Earth-orientation subset and observatory positions (from M7, ADR-0018, or the subset the benchmark needs) |
@@ -75,7 +77,7 @@ A pre-registered vector file holds the designations and the rule, with SBDB valu
 | B6 | Variational equations through the ferro-fidelity ODE adapter (ADR-0020), force-model Jacobians through `ferro-fidelity-dual`, the Yarkovsky A₂ force; FerroAstro pins the ferro-fidelity crates it uses at a full SHA (ADR-0017 item 2) |
 | B7 | Batch least squares on `ferro-fidelity-lsq` with Gauss–Newton iteration |
 | B8 | Fits of the selected objects in the three models; validation rows (NEA-003, NEA-004, NEA-005) |
-| B9 | Joint β–J₂ fit as pipeline validation; the technical report (D-6) |
+| B9 | Joint β–J₂ fit as pipeline validation; the technical report (D-6), publishing only what D-7 allows |
 
 The capability-gap table (what exists in FerroAstro and ferro-fidelity, what is missing, and the Orekit lane item that covers each) is in the plan, §5.
 

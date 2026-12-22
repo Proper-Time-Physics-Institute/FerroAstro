@@ -8,8 +8,9 @@ requirements [NEA-001…NEA-006](../requirements/NEA.md).** This is the long-for
 decisions, as ADR-0021 does for [OREKIT-PORT-PLAN.md](OREKIT-PORT-PLAN.md). The founder chose on
 2026-12-21, in the maintainer session's questionnaire (answer "In parallel now"), to start the design
 now, in parallel with ferro-fidelity's remaining steps and at lower priority, and answered
-NEA-Q1…NEA-Q5 the same day ([section 9](#9-decided-questions); ADR-0022 D-1…D-6). Those answers are
-to be restated on this document's pull request. This plan adds no code, no data and no
+NEA-Q1…NEA-Q5 the same day, and settled published outputs ("Results yes, data no")
+([section 9](#9-decided-questions); ADR-0022 D-1…D-7). The maintainer recorded the answers on PR #100
+([comment](https://github.com/Proper-Time-Physics-Institute/FerroAstro/pull/100#issuecomment-7912197486)); the founder may confirm them there. This plan adds no code, no data and no
 `tests/data/MANIFEST.toml` entry. Its input is the scoping note of 2026-12-20 (the institute's research note `2026-12-20-rubin-lsst-scoping.md`, kept in the
 maintainer's research notes, not in this repository; 28 sources, all retrieved 2026-12-20). Facts
 taken from it carry its source numbers in the [sources list](#10-sources); figures marked
@@ -83,7 +84,8 @@ Proposed rule, all values from SBDB at a stated retrieval date:
 * numbered objects with an observation arc of at least 20 years and at least 200 optical
   observations, so that the fit is well conditioned before Rubin data are added;
 * at least one X05 observation in the MPC at the retrieval date (since every observatory
-  is used, NEA-Q3, this condition only ranks the candidates);
+  is used, NEA-Q3, this condition only ranks the candidates; a maintainer design choice, not a
+  founder decision);
 * SBDB lists an A₂ value (for the validation of step 2).
 
 Candidates to check against the rule include (1566) Icarus, (3200) Phaethon, (5786) Talos,
@@ -98,7 +100,9 @@ No data are fetched or pinned by this design. Each product below would get a
 MANIFEST is part of the human-owned meta surface (ORG-011), and agent-taken pins await human
 confirmation (REF-001 notes), so each entry needs the founder's sign-off. Downloaded files are never
 committed (LIC-003) and, while redistribution terms are open, never bundled in released artifacts,
-as DEP-017 requires for the JPL products.
+as DEP-017 requires for the JPL products. Results derived from MPC data may be published only as
+fitted parameters, uncertainties, residual statistics and digests, never as the observations or
+per-observation residual tables (ADR-0022 D-7, NEA-002).
 
 | Product | Source | Volume | Pinning | Terms |
 |---|---|---|---|---|
@@ -201,7 +205,7 @@ From the scoping note, with the mitigation proposed here:
   [20]; omitting solar Lense–Thirring biases β and J₂ [21]. Mitigation: A₂ per object, solar
   Lense–Thirring in the 1PN model, and the joint fit framed as validation.
 * **MPC schema in beta and no explicit data licence.** Mitigation: dated snapshots pinned by
-  SHA-256; derived catalogues never redistributed (NEA-Q2, NEA-002).
+  SHA-256; the observations and per-observation residuals never published (ADR-0022 D-7, NEA-002).
 * **Prior coverage by JPL and NEOCC.** The A₂ and orbit results reproduce published work.
   Mitigation: the contribution is the open, reproducible pipeline and, later, a Rubin forecast.
 * **Dependency on M7.** Earth orientation is planned as M7 after the ladder milestones (ADR-0018).
@@ -211,13 +215,15 @@ From the scoping note, with the mitigation proposed here:
 ## 9. Decided questions
 
 Answered by the founder on 2026-12-21 in the maintainer session's questionnaire; recorded as
-ADR-0022 D-2…D-6.
+ADR-0022 D-2…D-7.
 
 * **NEA-Q1. Form and place of the decision:** promote this design to an ADR (ADR-0022) with a new
   requirement family (`NEA`), outside the ladder like M7. This plan stays as the long-form plan.
 * **NEA-Q2. MPC data terms:** download-only. Each file is pinned by its SHA-256 checksum, never
-  committed and never redistributed, raw or derived, and every use credits the IAU Minor Planet
-  Center (NEA-002).
+  committed and never redistributed, and every use credits the IAU Minor Planet Center (NEA-002).
+* **Published outputs (D-7, answer "Results yes, data no"):** fitted parameters, uncertainties,
+  residual statistics and digests may be published; the observations and per-observation residual
+  tables never.
 * **NEA-Q3. Which observations:** every observatory, with the X05 observations reported separately
   (NEA-005).
 * **NEA-Q4. Radar:** optical only; radar delay and Doppler later.
