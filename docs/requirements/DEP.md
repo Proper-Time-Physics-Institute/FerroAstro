@@ -211,7 +211,10 @@ notes: >-
   ferro-fidelity's DEP-007 there, at that commit. FerroAstro keeps this
   requirement and its citations in the other crates; the shim's thin test
   crates/ferroastro-real/tests/pinned.rs checks the f128 backend through the
-  forwarded feature on the pinned nightly (ci.yml `f128` job).
+  forwarded feature on the pinned nightly (ci.yml `f128` job). Re-pinned 2026-12-23 (ADR-0017 amendment) at
+  02473a87365297b4256761cb4ea492e79bed22bd,
+  together with ferro-fidelity-fft; FerroAstro's full test suite passes
+  unchanged at the new pin.
 ```
 
 ### DEP-008 — Clean-room integrators
@@ -457,7 +460,10 @@ notes: >-
   requirement with a thin test that the pinned commit, reached through the
   ferroastro-real shim, still meets it
   (crates/ferroastro-real/tests/pinned.rs, an exactly representable
-  double-double product returned exactly).
+  double-double product returned exactly). Re-pinned 2026-12-23 (ADR-0017 amendment) at
+  02473a87365297b4256761cb4ea492e79bed22bd,
+  together with ferro-fidelity-fft; FerroAstro's full test suite passes
+  unchanged at the new pin.
 ```
 
 ### DEP-013 — MCP server on rmcp

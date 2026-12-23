@@ -36,7 +36,7 @@
 use crate::PrecessionError;
 use crate::lsq::{LsqSolution, lstsq};
 use crate::report::{RateReport, RateReportBuilder};
-use crate::spectral::fft_in_place;
+use ferro_fidelity_fft::{Plan, plan_len, work_len};
 use ferroastro_analytic::advance::rate_arcsec_per_century;
 use ferroastro_analytic::vector::{cross, dot, norm};
 use ferroastro_core::frames::{Center, Frame, Heliocentric, Icrf, State};
@@ -931,14 +931,21 @@ pub fn fft_frequencies(
         quadratic: cfg.quadratic,
         frequencies: Vec::new(),
     };
+    // One plan of length m for the whole search (ferro-fidelity-fft, ADR-0015 API: caller-provided
+    // plan and work slices; the work slice is empty for m = 2^k).
+    let (Some(plen), Some(wlen)) = (plan_len(m), work_len(m)) else {
+        return Err(input("FFT size exceeds the FFT's length limit"));
+    };
+    let (mut plan_buf, mut work) = (vec![0.0; plen], vec![0.0; wlen]);
+    let plan = Plan::new(m, &mut plan_buf, &mut work)
+        .map_err(|_| input("FFT size exceeds the FFT's length limit"))?;
     while model.frequencies.len() < cfg.max_terms {
         let resid = solve(&t_cy, &y, &model)?.residuals;
         let mut re = resid.clone();
         re.resize(m, 0.0);
         let mut im = vec![0.0; m];
-        if !fft_in_place(&mut re, &mut im) {
-            return Err(input("FFT size is not a power of two"));
-        }
+        plan.forward(&mut re, &mut im, &mut work)
+            .map_err(|_| input("FFT input lengths do not match the plan"))?;
         // Bin k has k·n/m cycles over the span.
         let k_min = (cfg.min_cycles * mf / nf).ceil();
         let best = re

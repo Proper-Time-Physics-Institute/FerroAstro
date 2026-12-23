@@ -604,7 +604,7 @@ profile was not re-run: no WP4 change touches the integrator or the NUM-023 test
   ICRF pole cannot be applied to ecliptic data; `xy_plane()` for any frame), `find_passages`,
   `perihelion_longitudes` (`Projected` / `DogLeg`), `fit_longitudes` (formal and block jack-knife σ),
   `fft_frequencies` and `Park2017Result::report` (PHY-015 metadata). Also `lsq` (Householder QR with column
-  equilibration and a rank check) and `spectral` (radix-2 FFT). New code `FA-E0603`.
+  equilibration and a rank check) and `spectral` (radix-2 FFT; since 2026-12-23 a wrapper over ferro-fidelity-fft, ADR-0017 amendment). New code `FA-E0603`.
 - Vectors `tests/vectors/park2017-estimator.toml`: Park17 pole, total rate (± 0.01 NUM-011), its σ and Q; SW92
   Table 1 and 2a ϖ̇ and mean motions, all re-read digit for digit from the JPL page by `data_sw92_table1_mercury`.
   SW92 ϖ̇ in ″/cy carries the ± 20 bound derived in the plan.

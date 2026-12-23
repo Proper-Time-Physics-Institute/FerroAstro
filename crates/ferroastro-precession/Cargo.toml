@@ -11,6 +11,7 @@ authors.workspace = true
 repository.workspace = true
 
 [dependencies]
+ferro-fidelity-fft.workspace = true
 ferroastro-analytic.workspace = true
 ferroastro-core.workspace = true
 ferroastro-frames.workspace = true

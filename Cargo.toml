@@ -23,7 +23,11 @@ ferroastro-real = { path = "crates/ferroastro-real", version = "0.0.0", default-
 # a PR that re-runs FerroAstro's full CI. Default features off, as for ferroastro-real above: the
 # shim's own features select std, libm or f128. `version` is stated so that cargo-deny's
 # `wildcards = "deny"` does not read the git dependency as a wildcard.
-ferro-fidelity-real = { git = "https://github.com/Proper-Time-Physics-Institute/ferro-fidelity", rev = "c4e7fd431acd4e4c0fe72d123b4b0fb95d0cc91f", version = "0.0.0", default-features = false }
+ferro-fidelity-real = { git = "https://github.com/Proper-Time-Physics-Institute/ferro-fidelity", rev = "02473a87365297b4256761cb4ea492e79bed22bd", version = "0.0.0", default-features = false }
+# The FFT of the Park-2017 frequency search (ROADMAP 8.5 of ferro-fidelity; founder decision
+# 2026-12-21, "Yes, switch"): pinned at the same commit as ferro-fidelity-real above, because it
+# depends on that crate by path and a single commit keeps one copy of the Real trait.
+ferro-fidelity-fft = { git = "https://github.com/Proper-Time-Physics-Institute/ferro-fidelity", rev = "02473a87365297b4256761cb4ea492e79bed22bd", version = "0.0.0", default-features = false, features = ["std"] }
 ferroastro-core = { path = "crates/ferroastro-core", version = "0.0.0" }
 ferroastro-erfa = { path = "crates/ferroastro-erfa", version = "0.0.0" }
 ferroastro-frames = { path = "crates/ferroastro-frames", version = "0.0.0" }

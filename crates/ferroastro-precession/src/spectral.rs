@@ -1,59 +1,35 @@
 // SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute
 // SPDX-License-Identifier: Apache-2.0
-//! A radix-2 complex FFT (iterative Cooley–Tukey, decimation in time) and a direct
-//! non-uniform DFT power, used to find periodic terms for the Park-2017 fit.
+//! The forward FFT used to find periodic terms for the Park-2017 fit, and a direct non-uniform DFT
+//! power.
+//!
+//! The FFT is `ferro-fidelity-fft` (ferro-fidelity ADR-0015, ROADMAP 8.5; founder decision of
+//! 2026-12-21, "Yes, switch"): radix-2 for `n = 2^k` with directly generated, accurate twiddles and a
+//! fixed operation order without fused multiply-add, and a stated error bound. It replaces the
+//! private radix-2 transform this module carried before (twiddles by recurrence, products fused),
+//! whose bins differed from the new ones by rounding only.
 
-use std::f64::consts::TAU;
+use ferro_fidelity_fft::{Plan, plan_len, work_len};
 
-/// In-place forward FFT `X_k = Σ_j x_j e^{−2πi jk/N}` of `re + i·im`. The length must be a power
-/// of two; other lengths are left unchanged and `false` is returned.
+/// In-place forward FFT `X_k = Σ_j x_j e^{−2πi jk/N}` of `re + i·im`, unscaled. The length must be
+/// a power of two (the contract of the Park-2017 search, which zero-pads to `2^k`); other lengths
+/// and mismatched lengths are left unchanged and `false` is returned.
+///
+/// Builds a fresh plan on every call; a caller transforming many vectors of one length builds a
+/// `ferro_fidelity_fft::Plan` once instead, as [`crate::park2017::fft_frequencies`] does.
 #[must_use]
-#[expect(
-    clippy::indexing_slicing,
-    reason = "indices are below n = re.len() = im.len(), checked on entry"
-)]
 pub fn fft_in_place(re: &mut [f64], im: &mut [f64]) -> bool {
     let n = re.len();
     if n != im.len() || !n.is_power_of_two() {
         return false;
     }
-    // Bit-reversal permutation.
-    let mut j = 0;
-    for i in 1..n {
-        let mut bit = n >> 1;
-        while j & bit != 0 {
-            j ^= bit;
-            bit >>= 1;
-        }
-        j |= bit;
-        if i < j {
-            re.swap(i, j);
-            im.swap(i, j);
-        }
-    }
-    let mut len = 2;
-    while len <= n {
-        #[expect(clippy::cast_precision_loss, reason = "FFT lengths are far below 2^53")]
-        let ang = -TAU / len as f64;
-        let (ws, wc) = ang.sin_cos();
-        for start in (0..n).step_by(len) {
-            let (mut cr, mut ci) = (1.0_f64, 0.0_f64);
-            for k in 0..len / 2 {
-                let (a, b) = (start + k, start + k + len / 2);
-                let tr = re[b].mul_add(cr, -(im[b] * ci));
-                let ti = re[b].mul_add(ci, im[b] * cr);
-                re[b] = re[a] - tr;
-                im[b] = im[a] - ti;
-                re[a] += tr;
-                im[a] += ti;
-                let next = cr.mul_add(wc, -(ci * ws));
-                ci = cr.mul_add(ws, ci * wc);
-                cr = next;
-            }
-        }
-        len <<= 1;
-    }
-    true
+    let (Some(plen), Some(wlen)) = (plan_len(n), work_len(n)) else {
+        return false;
+    };
+    let (mut plan, mut work) = (vec![0.0; plen], vec![0.0; wlen]);
+    Plan::new(n, &mut plan, &mut work)
+        .and_then(|p| p.forward(re, im, &mut work))
+        .is_ok()
 }
 
 /// `|Σ_j y_j e^{−iωt_j}|²`, the direct (non-uniform) DFT power at angular frequency `omega`.
@@ -102,6 +78,7 @@ pub fn refine_peak(t: &[f64], y: &[f64], lo: f64, hi: f64, iters: usize) -> f64 
 mod tests {
     #![allow(clippy::suboptimal_flops, reason = "test fixtures favour readability")]
     use super::*;
+    use std::f64::consts::TAU;
 
     /// The FFT equals a direct DFT, and the golden-section search finds an off-grid tone.
     ///

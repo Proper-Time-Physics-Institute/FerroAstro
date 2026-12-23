@@ -23,7 +23,7 @@ This page states what FerroAstro guarantees about the bits of its results, and w
 4. **Checkpoint and resume continue bit for bit (CI-010).**
 
 5. **The guarantee holds for a FerroAstro commit together with the ferro-fidelity commit it pins (ADR-0017).**
-   - The `Real` backends (f64, double-double, f128), the error-free transformations and Neumaier summation live in `ferro-fidelity-real`. The root `Cargo.toml` pins it to ferro-fidelity commit `c4e7fd431acd4e4c0fe72d123b4b0fb95d0cc91f` (full SHA, never a branch) and `Cargo.lock` records it.
+   - The `Real` backends (f64, double-double, f128), the error-free transformations and Neumaier summation live in `ferro-fidelity-real`. The root `Cargo.toml` pins it to ferro-fidelity commit `02473a87365297b4256761cb4ea492e79bed22bd` (full SHA, never a branch; first pinned at `c4e7fd431acd4e4c0fe72d123b4b0fb95d0cc91f`, re-pinned on 2026-12-23 together with `ferro-fidelity-fft`, ADR-0017 amendment) and `Cargo.lock` records it. The Park-2017 frequency search's FFT is `ferro-fidelity-fft` at the same commit.
    - Bumping the SHA can change bits; it is a PR that re-runs FerroAstro's full CI, including the bitwise tests above.
 
 ## Why: the arithmetic rules
