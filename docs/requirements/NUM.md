@@ -317,7 +317,10 @@ notes: >-
   FerroAstro crates that cite NUM-006. The thin test
   crates/ferroastro-real/tests/pinned.rs checks through the shim that the
   pinned f64 backend is the inherent binary64 arithmetic bit for bit and that
-  the double-double backend is reachable.
+  the double-double backend is reachable. Re-pinned 2026-12-23 (ADR-0017
+  amendment) at 02473a87365297b4256761cb4ea492e79bed22bd,
+  together with ferro-fidelity-fft; FerroAstro's full test suite passes
+  unchanged at the new pin.
 ```
 
 ### NUM-007 — Ephemeris precision mode (mixed double-double)
@@ -599,7 +602,13 @@ notes: >-
   every progress review since). Also unresolved and reported, not asserted:
   Park17 Table 2 amplitudes are not reproduced, because once-per-orbit
   sampling aliases k·n_M + j·n_P pairs; the rate is orthogonal to them (11
-  FFT-derived terms give the same ϖ̇ to 1e-5 ″/cy) (WP5).
+  FFT-derived terms give the same ϖ̇ to 1e-5 ″/cy) (WP5). Since 2026-12-23
+  the frequency search's FFT is ferro-fidelity-fft (ferro-fidelity ADR-0015,
+  ROADMAP 8.5; founder decision 2026-12-21, "Yes, switch"), replacing the
+  private radix-2 transform. Its bins differ from the old ones by rounding
+  only (about 5e-13 relative at 2^16 points, the old recurrence twiddles'
+  drift), and the search's output is bit-identical: the synthetic NUM-011
+  case and all 11 frequencies of the DE441 data run (ADR-0017 amendment).
 ```
 
 ### NUM-012 — Alternative estimators with labelled definitions
