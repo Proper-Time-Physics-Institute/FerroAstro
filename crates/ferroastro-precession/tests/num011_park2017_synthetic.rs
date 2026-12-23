@@ -201,6 +201,20 @@ fn recovers_periodic_terms_supplied_and_fft_derived() {
     .unwrap();
     assert_eq!(found.len(), 1, "{found:?}");
     assert!((found[0].rad_per_century / s.nu_per_cy - 1.0).abs() < 1e-6); // lint: allow-literal(golden-section on 400 samples)
+    // The search output is pinned bit for bit (review of #101): any change of the FFT path or of
+    // the refinement that moves these bits takes the golden-change route.
+    let pin = VectorSet::load_workspace()
+        .unwrap()
+        .get("PARK17-SYNTH-FFT-FREQUENCY")
+        .unwrap()
+        .value()
+        .unwrap();
+    assert_eq!(
+        found[0].rad_per_century.to_bits(),
+        pin.to_bits(),
+        "PARK17-SYNTH-FFT-FREQUENCY: {:e} vs {pin:e}",
+        found[0].rad_per_century
+    );
     let g = fit_longitudes(
         &t,
         &lon,

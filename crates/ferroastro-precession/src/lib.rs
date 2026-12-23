@@ -14,7 +14,8 @@
 //! * [`lrl`]: eccentricity-vector (LRL) perihelion longitude (NUM-012 alternative estimator).
 //! * [`fit`]: straight-line fits and the secular-rate fit with mandatory metadata.
 //! * [`report`]: [`report::RateReport`], a rate that cannot exist without its metadata (PHY-015).
-//! * [`lsq`], [`spectral`]: Householder least squares and a radix-2 FFT used by the fit.
+//! * [`lsq`], [`spectral`]: Householder least squares and the FFT used by the fit (a wrapper over
+//!   `ferro-fidelity-fft`, which handles any length; the fit uses powers of two).
 //!
 //! The estimator definitions differ (NUM-012): on the same trajectory they can disagree by
 //! periodic and gauge terms, which is why every report names its estimator.

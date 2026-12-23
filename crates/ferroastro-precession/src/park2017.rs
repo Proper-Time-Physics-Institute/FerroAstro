@@ -946,7 +946,10 @@ pub fn fft_frequencies(
         let mut im = vec![0.0; m];
         plan.forward(&mut re, &mut im, &mut work)
             .map_err(|_| input("FFT input lengths do not match the plan"))?;
-        // Bin k has k·n/m cycles over the span.
+        // Bin k has k·n/m cycles over the span. Only the argmax of the power is used: for this
+        // real input a forward and an inverse transform give conjugate bins of equal power, and a
+        // constant scale of the power does not move the argmax, so those changes are equivalent
+        // (review of #101); the search's output is pinned by PARK17-SYNTH-FFT-FREQUENCY.
         let k_min = (cfg.min_cycles * mf / nf).ceil();
         let best = re
             .iter()
