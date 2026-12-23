@@ -608,7 +608,11 @@ notes: >-
   private radix-2 transform. Its bins differ from the old ones by rounding
   only (about 5e-13 relative at 2^16 points, the old recurrence twiddles'
   drift), and the search's output is bit-identical: the synthetic NUM-011
-  case and all 11 frequencies of the DE441 data run (ADR-0017 amendment).
+  case, pinned by PARK17-SYNTH-FFT-FREQUENCY, and all 11 frequencies of the
+  DE441 data run, measured once, locally, at this change (data tier;
+  ADR-0017 amendment). The FFT spectrum itself is not pinned: a forward
+  versus inverse transform of real input and a constant scale of the power
+  leave the search's argmax unchanged (equivalent mutants, review of #101).
 ```
 
 ### NUM-012 — Alternative estimators with labelled definitions
