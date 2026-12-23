@@ -255,3 +255,20 @@ retrieved = "2026-10-15"
 tolerance = { abs = 0.0 }
 tolerance_rationale = "A transcribed table entry used to build Park17 Table 2 frequencies; exact. Table 2a is the default because it spans the fit interval; Table 1 is a sensitivity run."
 verified_by = "WP5 builder agent, 2026-10-15: read in the downloaded page (sha256 above, unchanged since WP3); re-checked digit for digit on every run of data_sw92_table1_mercury."
+
+[[vector]]
+id = "PARK17-SYNTH-FFT-FREQUENCY"
+requirement = ["NUM-011"]
+quantity = "regression pin: the single frequency found by park2017::fft_frequencies on the synthetic fixture of crates/ferroastro-precession/tests/num011_park2017_synthetic.rs (recovers_periodic_terms_supplied_and_fft_derived: 400 orbits x 40 samples, amp 2e-5 rad, 7.3 cycles per century; FftConfig min_amplitude 0.5 arcsec, max_terms 5, min_cycles 2, oversample 16, quadratic), bits 0x4046ef02234a97fc"
+value = "45.86725274221678"
+unit = "rad/cy"
+kind = "computed-reference"
+source = "Computed by FerroAstro itself (fft_frequencies, then the golden-section refinement of the residual sum of squares at the true sample times). The same bits, 0x4046ef02234a97fc, were produced with FerroAstro's former private radix-2 FFT (f0bb4bd) and with ferro-fidelity-fft (5e55f7b, PR #101), reproduced by the review of #101 at both commits with a temporary print."
+citation = "FerroAstro PR #101 (switch to ferro-fidelity-fft) and its review https://github.com/Proper-Time-Physics-Institute/FerroAstro/pull/101#pullrequestreview-6476761817; ferro-fidelity ADR-0015"
+retrieved = "2026-12-23"
+generated_by = "Proper-Time-Physics-Institute/FerroAstro:crates/ferroastro-precession/tests/num011_park2017_synthetic.rs@b6afaa35d2994c73f30a771894c5b94aeefae414"
+engine = { name = "ferroastro-precession (park2017::fft_frequencies on ferro-fidelity-fft)", version = "FerroAstro b6afaa3, ferro-fidelity 02473a8", settings = "f64, the fixture and FftConfig named in the quantity" }
+tolerance = { abs = 0.0 }
+tolerance_rationale = "A bit-exact regression pin: the search output is a deterministic function of the fixture (the FFT only picks the starting bin; the refinement fixes the bits). Any change of bits is a change of the search and must take the golden-change route."
+verified_by = "Follow-up to the review of #101 (2026-12-23): registered before the test that asserts it; the value is the decimal round trip of the bits 0x4046ef02234a97fc (Python struct, shortest repr), which the review reproduced at f0bb4bd and 5e55f7b."
+notes = "The FFT spectrum itself is not pinned: for real input a forward and an inverse transform give conjugate bins with equal power, and a constant scale of the power does not move its argmax, so those two mutants of the search are equivalent (review of #101). min_amplitude is compared with the fitted amplitude, not with the power."
