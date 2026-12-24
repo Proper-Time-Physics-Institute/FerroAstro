@@ -14,7 +14,7 @@ This image is separate from [`ci/oracles/orekit`](../orekit/), which stays at Or
 Hipparchus 4.0.3 as the REF-006 oracle for the ladder. A re-pin of this image never moves ladder
 evidence.
 
-## State: O0, smoke family
+## State: O0, smoke family and workflow entry
 
 | Part | State |
 |---|---|
@@ -117,6 +117,10 @@ read their corpora from here (ADR-0021 §5).
 On 2026-12-24 the smoke family ran twice in one image and once in an image rebuilt with
 `--no-cache` (a different image digest); all three gave byte-identical data rows (SHA-256
 `87c77364…d279c`).
+
+On 2026-12-24 two runs of `tools/oracles/run_oracles.sh orekit14` at commit f795261 (image
+`sha256:ee8137ff…c1609`) gave data rows identical to the committed corpus and valid manifests; the
+committed corpus header comes from the first of them.
 
 On 2026-12-18 two runs of `provenance` in a locally built image gave byte-identical files, and its
 eight SHA-256 values equal the `Dockerfile` pins.
