@@ -124,8 +124,8 @@ written authorisation. No NEOCC data has been downloaded. Robots.txt disallows o
 
 **MPC observations.** Fetched on 2026-12-24 from the Observations API (`get-obs`, one designation per
 request, ADES 2022 XML, a generic User-Agent and at least 3 s between requests) as 26 dated snapshots
-`mpc-obs-<designation>` (30,778,702 bytes in all, from 1,057,038 bytes for Icarus up to Phaethon's
-9,608 observations), each pending founder sign-off. Download-only, never committed or redistributed,
+`mpc-obs-<designation>` (20,926,074 bytes in all, from 134,600 bytes for (491007) 2011 GL62 to 5,311,128
+bytes for Phaethon's 9,608 observations), each pending founder sign-off. Download-only, never committed or redistributed,
 credit "the IAU Minor Planet Center" (ADR-0022 D-3, D-7). Four objects already carry X05 (Rubin)
 observations: (747011) 2012 PG6 (37), (217837) 2001 LC (19), (247517) 2002 QY6 (2) and (437844)
 1999 MN (2); X05 ranks only (D-4).
