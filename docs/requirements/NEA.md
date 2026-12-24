@@ -88,9 +88,12 @@ notes: >-
   data files, DEP-017 for released artifacts; this requirement adds the
   no-redistribution and credit rules of D-3 for MPC data. JPL and ESA terms
   are checked per product before its entry is signed off. B1 (2026-12-24):
-  first pin `mpc-obscodes`, signed off by the founder 2026-12-23; citing tests in
+  first pin `mpc-obscodes`, signed off by the founder 2026-12-23; then the
+  debiasing table `jpl-debias-2018` and the 26 `mpc-obs-<designation>`
+  observation snapshots, signed off by the founder 2026-12-24; citing tests in
   tools/tests/test_fetch_jpl.py (snapshot products with a JSON body, no MPC
-  file tracked).
+  file tracked, observation pins match the approved list, debias archive not
+  tracked).
 ```
 
 ### NEA-003 — Three dynamical models, each with A2

@@ -227,7 +227,7 @@ terms = "MPC data are freely available to the public; no explicit licence. Downl
 
 # ADR-0022 B1/B2: the Eggl et al. 2020 star-catalogue debiasing table and the MPC observations of the
 # 26 NEAs of the approved list (docs/strategy/NEA-OBJECT-SELECTION-PROPOSAL.md; founder decisions
-# 2026-12-24). PENDING FOUNDER SIGN-OFF of every pin below (this manifest is human-owned). All are
+# 2026-12-24). Every pin below signed off by the founder 2026-12-24 (this manifest is human-owned). All are
 # dated snapshots of live services (SNAPSHOT_PRODUCTS): a later download that differs is refused
 # (FA-E0201). Bytes kept read-only on the host (PTPI/fa-data) with a Tower backup
 # (workflow_user ~/fa-data-snapshots), hashes matched.
