@@ -1,62 +1,87 @@
 // SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute
 // SPDX-License-Identifier: Apache-2.0
-//! ORK-002 attribution checks for the Orekit port crates (ADR-0021 §8): the template that each
-//! port crate's attribution test calls.
+//! ORK-002 attribution checks for the Orekit port lane (ADR-0021 §8): the template that every
+//! port crate's attribution test calls, and the workspace check that runs today.
 //!
-//! A Rust file is **derived from Orekit** when its module docs, outside fenced code blocks, hold
-//! the "Port of" line of the header below or name an upstream Java path (the header template of
-//! ADR-0021 §8). [`check_derived_file`] enforces that header on one file, [`check_crate`] on every
-//! `.rs` file under a crate's `src/` together with the crate's `PORTING.md`, and
-//! [`check_workspace_notice`] the NOTICE sections, which must appear in the first PR that merges
-//! derived code and not before.
+//! **Port crates.** A crate is a port crate when its `PORTING.md` or `PARITY-CONTRACT.md` names
+//! Orekit. A port crate must hold at least one derived file and must have the attribution test
+//! `tests/ork002_attribution.rs` ([`PORT_CRATE_TEST_TEMPLATE`]). A derived file in any other crate
+//! is an error: code is derived from Orekit only in the port lane (AGENTS.md rule 7).
 //!
-//! The per-file header, in this order (ADR-0021 §8, "Per-file provenance"):
+//! **Derived files.** Every `.rs` file of every crate is scanned, not only `src/`. A file counts
+//! as derived when any comment line names an upstream Java path (Orekit's Java source root
+//! followed by a file), when a doc line names the upstream project together with a porting phrase, or, in
+//! a port crate, when it carries an `SPDX-FileCopyrightText` line of a holder other than the institute.
+//! Fenced code in the docs exempts nothing. A derived file must open with the header of
+//! [`HEADER_TEMPLATE`], all in the leading comment block, in that order, with exactly one "Port
+//! of" line, a dated institute line and a non-empty "Modified:" line.
 //!
-//! ```text
-//! // SPDX-FileCopyrightText: <each Copyright line of the Java header, verbatim>
-//! // SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute
-//! // SPDX-License-Identifier: Apache-2.0
-//! //! Port of Orekit 14.0 `src/main/java/org/orekit/<path>.java`.
-//! //! Modified: translated from Java to Rust by the Proper-Time Physics Institute, 2026.
-//! ```
+//! **Named files** (ADR-0021 §8): the eight Orekit files with an Apache Software Foundation
+//! header keep "The Apache Software Foundation" as a holder; `OceanLoading.java` carries the IERS
+//! notice, says it is not IERS Conventions software and is not endorsed by the IERS Conventions
+//! Center, and has a licence expression beyond Apache-2.0; `Laas2015.java` carries the "2019 Romain
+//! Serra" line and `Apache-2.0 AND MIT` (or a `LicenseRef-*`). A file derived from a
+//! Hipparchus-based Orekit file ([`is_hipparchus_based`]) repeats the Orekit file's statement on a
+//! `//! Hipparchus:` line; a file directly in `propagation/events` that is neither listed nor a
+//! detector needs that line too, either with the statement or saying why it is not in the
+//! low-level layer ([`needs_hipparchus_classification`]).
 //!
-//! The licence expression may be `Apache-2.0 AND <id>` for a file with terms beyond Apache-2.0;
-//! a `LicenseRef-<name>` then needs `LICENSES/LicenseRef-<name>.txt`. A file derived from one of
-//! the Hipparchus-based Orekit files that ADR-0021 §8 lists (see [`is_hipparchus_based`]) repeats
-//! the Orekit file's Hipparchus statement in its module docs, so the word "Hipparchus" must appear
-//! there.
+//! **`PORTING.md`** has, for each derived file, one line naming the Rust file (relative to the
+//! crate), its full upstream path `org/orekit/<path>.java` and the word "modified"
+//! ([`PORTING_ROW_TEMPLATE`]).
 //!
-//! **Template.** Each port crate copies this file to `tests/ork002_attribution.rs`, with
-//! `ferroastro-testdata` as a dev-dependency:
-//!
-//! ```text
-//! // SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute
-//! // SPDX-License-Identifier: Apache-2.0
-//! //! ORK-002 attribution checks for this port crate (ADR-0021 §8).
-//!
-//! use ferroastro_testdata::ork_attribution::{check_crate, check_workspace_notice};
-//! use std::path::Path;
-//!
-//! /// Verifies: ORK-002
-//! #[test]
-//! fn every_derived_file_carries_its_orekit_attribution() {
-//!     let krate = Path::new(env!("CARGO_MANIFEST_DIR"));
-//!     let report = check_crate(&krate.join("../.."), krate).unwrap_or_else(|p| panic!("{p:#?}"));
-//!     assert!(report.derived > 0, "a port crate has at least one derived file");
-//! }
-//!
-//! /// Verifies: ORK-002
-//! #[test]
-//! fn notice_carries_the_orekit_sections_exactly_when_due() {
-//!     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-//!     check_workspace_notice(&root).unwrap_or_else(|p| panic!("{p:#?}"));
-//! }
-//! ```
+//! **NOTICE** has the Orekit section exactly when derived code exists, with the tag 14.0, commit
+//! `884e7fd`, the CS GROUP holder and every port crate's name; and the Hipparchus section exactly
+//! when a Hipparchus-based derived file exists, with Hipparchus 5.0, commit `3d74532`, the three
+//! pertinent notices, every such file's path, and no Ulf Adams notice.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
-// REUSE-IgnoreStart (searched-for text, not this file's copyright or licence)
+// REUSE-IgnoreStart (template and searched-for text, not this file's copyright or licence)
+/// The header every derived file opens with (ADR-0021 §8, "Per-file provenance"). The first line
+/// is repeated once per Copyright line of the Java header, verbatim.
+pub const HEADER_TEMPLATE: &str = concat!(
+    "// SPDX-FileCopyrightText: <each Copyright line of the Java header, verbatim>\n",
+    "// SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute\n",
+    "// SPDX-License-Identifier: Apache-2.0\n",
+    "//! Port of Orekit 14.0 `src/main/java/org/orekit/<path>.java`.\n",
+    "//! Modified: translated from Java to Rust by the Proper-Time Physics Institute, 2026.\n",
+);
+
+/// The attribution test each port crate copies to `tests/ork002_attribution.rs`, with
+/// `ferroastro-testdata` as a dev-dependency.
+pub const PORT_CRATE_TEST_TEMPLATE: &str = concat!(
+    "// SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute\n",
+    "// SPDX-License-Identifier: Apache-2.0\n",
+    "//! ORK-002 attribution checks for this port crate (ADR-0021 §8).\n",
+    "\n",
+    "use ferroastro_testdata::ork_attribution::{check_crate, check_workspace_notice};\n",
+    "use std::path::Path;\n",
+    "\n",
+    "/// Verifies: ORK-002\n",
+    "#[test]\n",
+    "fn every_derived_file_carries_its_orekit_attribution() {\n",
+    "    let krate = Path::new(env!(\"CARGO_MANIFEST_DIR\"));\n",
+    "    if let Err(p) = check_crate(&krate.join(\"../..\"), krate) {\n",
+    "        panic!(\"{p:#?}\");\n",
+    "    }\n",
+    "}\n",
+    "\n",
+    "/// Verifies: ORK-002\n",
+    "#[test]\n",
+    "fn notice_carries_the_orekit_sections_exactly_when_due() {\n",
+    "    let root = Path::new(env!(\"CARGO_MANIFEST_DIR\")).join(\"../..\");\n",
+    "    if let Err(p) = check_workspace_notice(&root) {\n",
+    "        panic!(\"{p:#?}\");\n",
+    "    }\n",
+    "}\n",
+);
+
+/// One `PORTING.md` row for a derived file.
+pub const PORTING_ROW_TEMPLATE: &str =
+    "| `src/<module>.rs` | `org/orekit/<path>.java` | modified: translated from Java to Rust |";
+
 const COPYRIGHT_PREFIX: &str = "// SPDX-FileCopyrightText: ";
 const LICENCE_PREFIX: &str = "// SPDX-License-Identifier: ";
 // REUSE-IgnoreEnd
@@ -64,7 +89,11 @@ const INSTITUTE: &str = "Proper-Time Physics Institute";
 const PORT_PREFIX: &str = "//! Port of Orekit 14.0 `src/main/java/org/orekit/";
 const PORT_SUFFIX: &str = ".java`.";
 const MODIFIED_PREFIX: &str = "//! Modified:";
+const HIPPARCHUS_MARKER: &str = "//! Hipparchus:";
 const UPSTREAM_ROOT: &str = "src/main/java/org/orekit/";
+const FENCE: &str = "```";
+/// The attribution test a port crate must have.
+pub const PORT_CRATE_TEST: &str = "tests/ork002_attribution.rs";
 
 /// NOTICE section required from the first PR that merges Orekit-derived code (ADR-0021 §8).
 pub const NOTICE_OREKIT_SECTION: &str = "Third-party code: Orekit 14.0";
@@ -72,8 +101,23 @@ pub const NOTICE_OREKIT_SECTION: &str = "Third-party code: Orekit 14.0";
 /// Orekit file (ADR-0021 §8).
 pub const NOTICE_HIPPARCHUS_SECTION: &str =
     "Third-party code: Hipparchus 5.0 notices carried through Orekit 14.0";
+const NOTICE_SECTION_PREFIX: &str = "Third-party code:";
+/// Text the Orekit section must contain: the tag, the commit and the holder of Orekit's NOTICE.
+const NOTICE_OREKIT_NEEDS: [&str; 3] = ["14.0", "884e7fd", "CS GROUP"];
+/// Text the Hipparchus section must contain: the tag, the commit and the three pertinent notices.
+const NOTICE_HIPPARCHUS_NEEDS: [&str; 7] = [
+    "5.0",
+    "3d74532",
+    "The Hipparchus project",
+    "The Apache Software Foundation",
+    "2001-2016",
+    "CS GROUP",
+    "2010-2012",
+];
+/// The Hipparchus notice that does not pertain to these files (ADR-0021 §8).
+const NOTICE_HIPPARCHUS_EXCLUDED: &str = "Ulf Adams";
 
-/// Orekit 14.0 files (relative to `src/main/java/org/orekit/`) that state, file by file, that they
+/// Orekit 14.0 files (relative to Orekit's Java source root) that state, file by file, that they
 /// are based on Hipparchus code (ADR-0021 §8, the eleven file-level statements).
 const HIPPARCHUS_FILES: [&str; 11] = [
     "propagation/events/EventState.java",
@@ -89,58 +133,154 @@ const HIPPARCHUS_FILES: [&str; 11] = [
     "propagation/semianalytical/dsst/utilities/NewcombOperators.java",
 ];
 
-/// Packages whose `package-info.java` makes the package-level statement (ADR-0021 §8). The ADR
-/// treats their whole low-level layer like the eleven files; this check treats every file in
-/// them so, which errs towards carrying the Hipparchus notices.
-const HIPPARCHUS_PACKAGES: [&str; 2] = ["propagation/events/", "propagation/sampling/"];
+/// The eight Orekit files whose header is the Apache Software Foundation one (ADR-0021 §8).
+const ASF_HEADER_FILES: [&str; 8] = [
+    "propagation/events/EventState.java",
+    "propagation/events/FieldEventState.java",
+    "propagation/events/EventSlopeFilter.java",
+    "propagation/events/FieldEventSlopeFilter.java",
+    "propagation/events/FilterType.java",
+    "propagation/events/Transformer.java",
+    "propagation/sampling/OrekitStepNormalizer.java",
+    "propagation/sampling/FieldOrekitStepNormalizer.java",
+];
+const OCEAN_LOADING: &str = "models/earth/displacement/OceanLoading.java";
+const LAAS2015: &str = "ssa/collision/shorttermencounter/probability/twod/Laas2015.java";
 
 /// The provenance a derived file states.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DerivedFile {
-    /// Upstream path relative to `src/main/java/org/orekit/`, ending in `.java`.
+    /// Upstream path relative to Orekit's Java source root, ending in `.java`.
     pub upstream: String,
     /// The SPDX licence expression.
     pub licence: String,
 }
 
-/// What [`check_crate`] found in a crate that passes.
+/// What [`check_crate`] (or [`check_workspace_notice`], summed) found.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CrateReport {
     /// Number of derived files.
     pub derived: usize,
     /// Number of derived files based on Hipparchus code ([`is_hipparchus_based`]).
     pub hipparchus_based: usize,
+    /// Names (directory names) of the crates holding derived files.
+    pub crates: Vec<String>,
+    /// Paths, relative to the workspace root, of the Hipparchus-based derived files.
+    pub hipparchus_files: Vec<String>,
 }
 
-/// Whether an upstream path (relative to `src/main/java/org/orekit/`) is one of the Orekit files
-/// that ADR-0021 §8 lists as based on Hipparchus code, file by file or by package.
+/// Whether an upstream path (relative to Orekit's Java source root) is based on Hipparchus code
+/// under ADR-0021 §8: one of the eleven files, or an `OrekitXxx`/`FieldOrekitXxx` file directly in
+/// `propagation/sampling` (that package's statement).
 #[must_use]
 pub fn is_hipparchus_based(upstream: &str) -> bool {
     HIPPARCHUS_FILES.contains(&upstream)
-        || HIPPARCHUS_PACKAGES.iter().any(|p| upstream.starts_with(p))
+        || upstream
+            .strip_prefix("propagation/sampling/")
+            .is_some_and(|f| {
+                !f.contains('/') && (f.starts_with("Orekit") || f.starts_with("FieldOrekit"))
+            })
 }
 
-/// Whether the module docs, outside fenced code blocks, contain a `Port of Orekit` line or an
-/// `org/orekit/` upstream path. Fenced blocks are skipped so that documentation showing the header
-/// template (as this module's does) is not taken for a derived file.
-fn docs_mention_orekit(lines: &[&str]) -> bool {
-    let mut in_fence = false;
-    for l in lines {
-        let Some(doc) = l.strip_prefix("//!") else {
-            continue;
-        };
-        if doc.trim_start().starts_with("```") {
-            in_fence = !in_fence;
-            continue;
-        }
-        if !in_fence && (doc.contains("Port of Orekit") || doc.contains(UPSTREAM_ROOT)) {
-            return true;
-        }
+/// Whether a file directly in `propagation/events` (not a subpackage), neither listed nor a
+/// detector, must state on a `//! Hipparchus:` line whether it belongs to the package's low-level
+/// layer, which `propagation/events/package-info.java` says is based on Hipparchus. Its members
+/// cannot be listed without reading Orekit, so the port that touches them classifies each one.
+#[must_use]
+pub fn needs_hipparchus_classification(upstream: &str) -> bool {
+    !is_hipparchus_based(upstream)
+        && upstream
+            .strip_prefix("propagation/events/")
+            .is_some_and(|f| !f.contains('/') && !f.ends_with("Detector.java"))
+}
+
+/// Whether `lower` (lower-cased) contains `word` not preceded by a letter, so that "port of"
+/// does not match "support of" and "ported" does not match "supported".
+fn has_word(lower: &str, word: &str) -> bool {
+    lower.match_indices(word).any(|(i, _)| {
+        lower
+            .get(..i)
+            .and_then(|b| b.chars().last())
+            .is_none_or(|c| !c.is_alphabetic())
+    })
+}
+
+fn is_comment(t: &str) -> bool {
+    t.starts_with("//") || t.starts_with("/*") || t.starts_with('*')
+}
+
+/// Whether a line signals code derived from Orekit (see the module docs).
+fn derived_signal(line: &str, in_port_crate: bool) -> bool {
+    let t = line.trim_start();
+    if !is_comment(t) {
+        return false;
     }
-    false
+    if t.contains(UPSTREAM_ROOT) {
+        return true;
+    }
+    let doc = t.starts_with("//!") || t.starts_with("/*!");
+    let lower = t.to_lowercase();
+    if doc
+        && lower.contains("orekit")
+        && (has_word(&lower, "port of") || has_word(&lower, "ported"))
+    {
+        return true;
+    }
+    in_port_crate && t.starts_with(COPYRIGHT_PREFIX) && !t.ends_with(INSTITUTE)
 }
 
-/// Header order: upstream copyrights (the last one), institute, licence, Port line, Modified line.
+/// Index of the first line after the leading comment block (comments, blank lines and `#![...]`
+/// inner attributes).
+fn header_block_end(lines: &[&str]) -> usize {
+    lines
+        .iter()
+        .position(|l| {
+            let t = l.trim();
+            !(t.is_empty() || t.starts_with("//") || t.starts_with("#!["))
+        })
+        .unwrap_or(lines.len())
+}
+
+/// `YYYY` or `YYYY-YYYY` followed by a space and the institute's name.
+fn is_dated_institute(text: &str) -> bool {
+    let Some(years) = text
+        .strip_suffix(INSTITUTE)
+        .and_then(|y| y.strip_suffix(' '))
+    else {
+        return false;
+    };
+    let year = |y: &str| y.len() == 4 && y.bytes().all(|b| b.is_ascii_digit());
+    match years.split_once('-') {
+        Some((a, b)) => year(a) && year(b),
+        None => year(years),
+    }
+}
+
+fn valid_upstream(p: &str) -> bool {
+    p.len() > ".java".len()
+        && !p.starts_with('/')
+        && !p.contains("//")
+        && !p.contains("..")
+        && p.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"/._$-".contains(&b))
+}
+
+fn valid_licence(e: &str) -> bool {
+    match e.strip_prefix("Apache-2.0") {
+        Some("") => true,
+        Some(rest) => rest.strip_prefix(" AND ").is_some_and(|id| {
+            id == "MIT"
+                || id.strip_prefix("LicenseRef-").is_some_and(|n| {
+                    !n.is_empty()
+                        && n.bytes()
+                            .all(|b| b.is_ascii_alphanumeric() || b"-.".contains(&b))
+                })
+        }),
+        None => false,
+    }
+}
+
+/// Order: upstream copyrights (the last one), institute, licence, Port line, Modified line.
 fn order_problems(at: [Option<usize>; 5], problems: &mut Vec<String>) {
     const WHAT: [&str; 4] = [
         "the upstream copyright lines must come before the institute's",
@@ -157,86 +297,246 @@ fn order_problems(at: [Option<usize>; 5], problems: &mut Vec<String>) {
     }
 }
 
-/// Checks the ORK-002 header of one Rust file.
-///
-/// Returns `Ok(None)` for a file that is not derived from Orekit (no `Port of Orekit` line and no
-/// `org/orekit/` path in its module docs), `Ok(Some(_))` for a derived file whose header is
-/// complete, and `Err` with every problem found otherwise.
-///
-/// # Errors
-/// Each missing, malformed or misordered header line, as one message per problem.
-pub fn check_derived_file(text: &str) -> Result<Option<DerivedFile>, Vec<String>> {
-    let lines: Vec<&str> = text.lines().map(str::trim_end).collect();
-    if !docs_mention_orekit(&lines) {
-        return Ok(None);
+/// `//! Hipparchus:` lines of the header block outside fenced code, or an error for an unbalanced
+/// fence.
+fn hipparchus_markers<'a>(block: &[&'a str]) -> Result<Vec<&'a str>, String> {
+    let mut in_fence = false;
+    let mut out = Vec::new();
+    for l in block {
+        if l.strip_prefix("//!")
+            .is_some_and(|d| d.trim_start().starts_with(FENCE))
+        {
+            in_fence = !in_fence;
+        } else if !in_fence {
+            if let Some(m) = l.strip_prefix(HIPPARCHUS_MARKER) {
+                out.push(m.trim());
+            }
+        }
     }
-    let mut problems = Vec::new();
-    let find = |pred: &dyn Fn(&str) -> bool| lines.iter().position(|l| pred(l));
-
-    let institute = find(&|l| l.starts_with(COPYRIGHT_PREFIX) && l.ends_with(INSTITUTE));
-    let upstream_copyrights: Vec<usize> = lines
-        .iter()
-        .enumerate()
-        .filter(|(_, l)| l.starts_with(COPYRIGHT_PREFIX) && !l.ends_with(INSTITUTE))
-        .map(|(i, _)| i)
-        .collect();
-    let licence = find(&|l| l.starts_with(LICENCE_PREFIX));
-    let port = find(&|l| l.starts_with(PORT_PREFIX));
-    let modified = find(&|l| l.starts_with(MODIFIED_PREFIX));
-
-    if upstream_copyrights.is_empty() {
-        problems.push(
-            "no upstream SPDX-FileCopyrightText line (the Java header's Copyright lines, or the \
-             ADR-0021 §8 fallback)"
-                .to_owned(),
-        );
+    if in_fence {
+        Err("the module docs open a fenced block that is never closed".to_owned())
+    } else {
+        Ok(out)
     }
-    if institute.is_none() {
+}
+
+/// The duties of the files ADR-0021 §8 names.
+fn named_file_problems(
+    upstream: &str,
+    block: &[&str],
+    upstream_copyrights: &[&str],
+    licence: &str,
+    problems: &mut Vec<String>,
+) {
+    let docs = |needle: &str| {
+        block
+            .iter()
+            .any(|l| l.starts_with("//!") && l.contains(needle))
+    };
+    if ASF_HEADER_FILES.contains(&upstream)
+        && !upstream_copyrights
+            .iter()
+            .any(|c| c.contains("The Apache Software Foundation"))
+    {
         problems.push(format!(
-            "no SPDX-FileCopyrightText line for the {INSTITUTE}"
+            "{upstream} has the ASF header: an SPDX-FileCopyrightText line must name The Apache \
+             Software Foundation (ADR-0021 §8 fallback)"
         ));
     }
-    let licence_expr = licence
-        .and_then(|i| lines.get(i))
-        .and_then(|l| l.strip_prefix(LICENCE_PREFIX))
-        .map(str::trim);
-    match licence_expr {
-        None => problems.push("no SPDX-License-Identifier line".to_owned()),
-        Some(e) if e != "Apache-2.0" && !e.starts_with("Apache-2.0 AND ") => {
+    if upstream == OCEAN_LOADING {
+        if licence == "Apache-2.0" {
             problems.push(format!(
-                "licence expression {e:?} is not `Apache-2.0` or `Apache-2.0 AND <id>`"
+                "{upstream} needs `Apache-2.0 AND <id>` for the IERS terms"
             ));
         }
-        Some(_) => {}
+        for needle in [
+            "Copyright (C) 2008 IERS Conventions Center",
+            "not IERS Conventions software",
+            "not endorsed by the IERS Conventions Center",
+        ] {
+            if !docs(needle) {
+                problems.push(format!(
+                    "{upstream}: the module docs must contain {needle:?}"
+                ));
+            }
+        }
     }
+    if upstream == LAAS2015 {
+        if !(licence == "Apache-2.0 AND MIT" || licence.starts_with("Apache-2.0 AND LicenseRef-")) {
+            problems.push(format!(
+                "{upstream} needs `Apache-2.0 AND MIT` (or a LicenseRef) for its MIT block"
+            ));
+        }
+        if !upstream_copyrights
+            .iter()
+            .any(|c| c.contains("2019 Romain Serra"))
+        {
+            problems.push(format!(
+                "{upstream} needs the SPDX-FileCopyrightText line 2019 Romain Serra"
+            ));
+        }
+    }
+    match hipparchus_markers(block) {
+        Err(e) => problems.push(e),
+        Ok(markers) => {
+            if is_hipparchus_based(upstream)
+                && !markers
+                    .iter()
+                    .any(|m| !m.is_empty() && !m.to_lowercase().starts_with("not"))
+            {
+                problems.push(format!(
+                    "{upstream} is based on Hipparchus code (ADR-0021 §8): a `//! Hipparchus:` \
+                     line must repeat the Orekit file's statement"
+                ));
+            }
+            if needs_hipparchus_classification(upstream) && !markers.iter().any(|m| !m.is_empty()) {
+                problems.push(format!(
+                    "{upstream} is in propagation/events: a `//! Hipparchus:` line must give the \
+                     Orekit statement or say why the file is not in the low-level layer"
+                ));
+            }
+        }
+    }
+}
+
+/// The single Port line (in the leading header block) and the upstream path it names.
+fn port_line(
+    lines: &[&str],
+    block_end: usize,
+    problems: &mut Vec<String>,
+) -> (Option<usize>, Option<String>) {
+    let port_lines: Vec<usize> = lines
+        .iter()
+        .enumerate()
+        .filter(|(_, l)| {
+            let t = l.trim_start();
+            (t.starts_with("//!") || t.starts_with("/*!")) && has_word(&t.to_lowercase(), "port of")
+        })
+        .map(|(i, _)| i)
+        .collect();
+    let port = match port_lines.as_slice() {
+        [i] if *i < block_end => Some(*i),
+        [_] => {
+            problems.push("the Port of Orekit line is not in the leading header block".to_owned());
+            None
+        }
+        [] => {
+            problems.push(
+                "no `//! Port of Orekit 14.0 `src/main/java/org/orekit/<path>.java`.` line"
+                    .to_owned(),
+            );
+            None
+        }
+        _ => {
+            problems.push(format!(
+                "{} Port lines; a derived file has exactly one",
+                port_lines.len()
+            ));
+            None
+        }
+    };
     let upstream = port
         .and_then(|i| lines.get(i))
         .and_then(|l| l.strip_prefix(PORT_PREFIX))
         .and_then(|rest| rest.strip_suffix(PORT_SUFFIX))
         .map(|p| format!("{p}.java"));
     match (port, &upstream) {
-        (None, _) => problems.push(
-            "no `//! Port of Orekit 14.0 `src/main/java/org/orekit/<path>.java`.` line".to_owned(),
+        (Some(_), None) => problems.push(
+            "the Port line must read `//! Port of Orekit 14.0 `src/main/java/org/orekit/<path>.java`.`"
+                .to_owned(),
         ),
-        (Some(_), None) => {
-            problems.push(
-                "the Port of Orekit line does not end in `.java`.` after the path".to_owned(),
-            );
-        }
-        (Some(_), Some(p)) if p == ".java" || p.contains("..") => {
-            problems.push(format!(
-                "upstream path {p:?} is not a file under {UPSTREAM_ROOT}"
-            ));
+        (Some(_), Some(p)) if !valid_upstream(p) => {
+            problems.push(format!("upstream path {p:?} is not a file under {UPSTREAM_ROOT}"));
         }
         _ => {}
     }
-    if modified.is_none() {
-        problems.push("no `//! Modified:` line".to_owned());
+    (port, upstream)
+}
+
+fn check_file(text: &str, in_port_crate: bool) -> Result<Option<DerivedFile>, Vec<String>> {
+    let text = text.strip_prefix('\u{feff}').unwrap_or(text);
+    let lines: Vec<&str> = text.lines().map(str::trim_end).collect();
+    if !lines.iter().any(|l| derived_signal(l, in_port_crate)) {
+        return Ok(None);
+    }
+    let mut problems = Vec::new();
+    let block_end = header_block_end(&lines);
+    let block = lines.get(..block_end).unwrap_or(&[]);
+    let find = |pred: &dyn Fn(&str) -> bool| block.iter().position(|l| pred(l));
+
+    if lines.iter().any(|l| l.trim_start().starts_with("/*")) {
+        problems.push(
+            "write the header and module docs as `//` and `//!` lines, not `/* */`".to_owned(),
+        );
+    }
+    let institute = find(&|l| l.starts_with(COPYRIGHT_PREFIX) && l.ends_with(INSTITUTE));
+    let upstream_at: Vec<usize> = block
+        .iter()
+        .enumerate()
+        .filter(|(_, l)| l.starts_with(COPYRIGHT_PREFIX) && !l.ends_with(INSTITUTE))
+        .map(|(i, _)| i)
+        .collect();
+    let upstream_copyrights: Vec<&str> = upstream_at
+        .iter()
+        .filter_map(|&i| block.get(i))
+        .filter_map(|l| l.strip_prefix(COPYRIGHT_PREFIX))
+        .collect();
+    let licence = find(&|l| l.starts_with(LICENCE_PREFIX));
+    let modified = find(&|l| l.starts_with(MODIFIED_PREFIX));
+
+    if upstream_copyrights.is_empty() {
+        problems.push(
+            "no upstream SPDX-FileCopyrightText line in the leading header block (the Java \
+             header's Copyright lines, or the ADR-0021 §8 fallback)"
+                .to_owned(),
+        );
+    }
+    if upstream_copyrights.iter().any(|c| c.trim().is_empty()) {
+        problems.push("an upstream SPDX-FileCopyrightText line is empty".to_owned());
+    }
+    match institute
+        .and_then(|i| block.get(i))
+        .and_then(|l| l.strip_prefix(COPYRIGHT_PREFIX))
+    {
+        None => problems.push(format!(
+            "no SPDX-FileCopyrightText line for the {INSTITUTE} in the leading header block"
+        )),
+        Some(t) if !is_dated_institute(t) => {
+            problems.push(format!(
+                "the institute's line {t:?} must read `YYYY {INSTITUTE}`"
+            ));
+        }
+        Some(_) => {}
+    }
+    let licence_expr = licence
+        .and_then(|i| block.get(i))
+        .and_then(|l| l.strip_prefix(LICENCE_PREFIX))
+        .map(str::trim);
+    match licence_expr {
+        None => {
+            problems.push("no SPDX-License-Identifier line in the leading header block".to_owned());
+        }
+        Some(e) if !valid_licence(e) => problems.push(format!(
+            "licence expression {e:?} is not `Apache-2.0`, `Apache-2.0 AND MIT` or \
+             `Apache-2.0 AND LicenseRef-<name>`"
+        )),
+        Some(_) => {}
     }
 
+    let (port, upstream) = port_line(&lines, block_end, &mut problems);
+    match modified
+        .and_then(|i| block.get(i))
+        .and_then(|l| l.strip_prefix(MODIFIED_PREFIX))
+    {
+        None => problems.push("no `//! Modified:` line in the leading header block".to_owned()),
+        Some(t) if t.trim().is_empty() => {
+            problems.push("the `//! Modified:` line is empty".to_owned());
+        }
+        Some(_) => {}
+    }
     order_problems(
         [
-            upstream_copyrights.last().copied(),
+            upstream_at.last().copied(),
             institute,
             licence,
             port,
@@ -244,18 +544,8 @@ pub fn check_derived_file(text: &str) -> Result<Option<DerivedFile>, Vec<String>
         ],
         &mut problems,
     );
-
-    if let Some(p) = &upstream {
-        if is_hipparchus_based(p)
-            && !lines
-                .iter()
-                .any(|l| l.starts_with("//!") && l.contains("Hipparchus"))
-        {
-            problems.push(format!(
-                "{p} is based on Hipparchus code (ADR-0021 §8): its module docs must repeat the \
-                 Orekit file's Hipparchus statement"
-            ));
-        }
+    if let (Some(p), Some(l)) = (&upstream, licence_expr) {
+        named_file_problems(p, block, &upstream_copyrights, l, &mut problems);
     }
 
     match (problems.is_empty(), upstream, licence_expr) {
@@ -265,6 +555,25 @@ pub fn check_derived_file(text: &str) -> Result<Option<DerivedFile>, Vec<String>
         })),
         _ => Err(problems),
     }
+}
+
+/// Checks the ORK-002 header of one Rust file outside a port crate: `Ok(None)` when nothing in it
+/// signals code derived from Orekit, `Ok(Some(_))` for a derived file whose header is complete,
+/// and `Err` with every problem otherwise.
+///
+/// # Errors
+/// Each missing, malformed or misordered header line and each unmet duty of a named file.
+pub fn check_derived_file(text: &str) -> Result<Option<DerivedFile>, Vec<String>> {
+    check_file(text, false)
+}
+
+/// As [`check_derived_file`], for a file in a port crate, where an upstream
+/// `SPDX-FileCopyrightText` line alone also marks the file as derived.
+///
+/// # Errors
+/// As [`check_derived_file`].
+pub fn check_port_crate_file(text: &str) -> Result<Option<DerivedFile>, Vec<String>> {
+    check_file(text, true)
 }
 
 fn rust_files(dir: &Path, out: &mut Vec<PathBuf>, problems: &mut Vec<String>) {
@@ -284,7 +593,9 @@ fn rust_files(dir: &Path, out: &mut Vec<PathBuf>, problems: &mut Vec<String>) {
             }
         };
         if path.is_dir() {
-            rust_files(&path, out, problems);
+            if path.file_name().is_some_and(|n| n != "target") {
+                rust_files(&path, out, problems);
+            }
         } else if path.extension().is_some_and(|e| e == "rs") {
             out.push(path);
         }
@@ -297,21 +608,55 @@ fn licence_refs(expr: &str) -> impl Iterator<Item = &str> {
         .filter(|w| w.starts_with("LicenseRef-"))
 }
 
-/// Checks every `.rs` file under `crate_dir/src`, the crate's `PORTING.md` and the `LICENSES/`
-/// texts that derived files name, for the workspace at `root`.
-///
-/// `PORTING.md` must exist when the crate has a derived file, and must name each derived file's
-/// upstream path.
+/// Whether a crate is a port crate: its `PORTING.md` or `PARITY-CONTRACT.md` names Orekit.
+#[must_use]
+pub fn is_port_crate(crate_dir: &Path) -> bool {
+    ["PORTING.md", "PARITY-CONTRACT.md"]
+        .iter()
+        .any(|f| fs::read_to_string(crate_dir.join(f)).is_ok_and(|t| t.contains("Orekit")))
+}
+
+fn rel(path: &Path, base: &Path) -> String {
+    path.strip_prefix(base)
+        .unwrap_or(path)
+        .components()
+        .map(|c| c.as_os_str().to_string_lossy())
+        .collect::<Vec<_>>()
+        .join("/")
+}
+
+/// Whether `PORTING.md` maps a Rust file to its upstream file and marks it modified, on one line.
+fn porting_maps(porting: &str, rust_rel: &str, upstream: &str) -> bool {
+    let java = format!("org/orekit/{upstream}");
+    porting.lines().any(|l| {
+        l.contains(rust_rel)
+            && l.match_indices(&java).any(|(i, _)| {
+                let before = l.get(..i).and_then(|b| b.chars().last());
+                let after = l.get(i + java.len()..).and_then(|a| a.chars().next());
+                before.is_none_or(|c| !(c.is_ascii_alphanumeric() || c == '_'))
+                    && after.is_none_or(|c| !(c.is_ascii_alphanumeric() || c == '_' || c == '/'))
+            })
+            && l.to_lowercase().contains("modified")
+    })
+}
+
+/// Checks every `.rs` file of the crate at `crate_dir` (all directories but `target`), its
+/// `PORTING.md`, its attribution test and the `LICENSES/` texts its derived files name, for the
+/// workspace at `root`.
 ///
 /// # Errors
 /// Every problem found, each prefixed with the file it concerns.
 pub fn check_crate(root: &Path, crate_dir: &Path) -> Result<CrateReport, Vec<String>> {
     let mut problems = Vec::new();
     let mut files = Vec::new();
-    rust_files(&crate_dir.join("src"), &mut files, &mut problems);
+    rust_files(crate_dir, &mut files, &mut problems);
     files.sort();
+    let port_crate = is_port_crate(crate_dir);
+    let name = crate_dir
+        .file_name()
+        .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
     let mut report = CrateReport::default();
-    let mut upstreams = Vec::new();
+    let mut derived = Vec::new();
     for path in &files {
         let text = match fs::read_to_string(path) {
             Ok(t) => t,
@@ -320,36 +665,57 @@ pub fn check_crate(root: &Path, crate_dir: &Path) -> Result<CrateReport, Vec<Str
                 continue;
             }
         };
-        match check_derived_file(&text) {
+        match check_file(&text, port_crate) {
             Ok(None) => {}
             Ok(Some(d)) => {
                 report.derived += 1;
                 if is_hipparchus_based(&d.upstream) {
                     report.hipparchus_based += 1;
+                    report.hipparchus_files.push(rel(path, root));
                 }
                 for r in licence_refs(&d.licence) {
                     if !root.join("LICENSES").join(format!("{r}.txt")).is_file() {
                         problems.push(format!("{}: LICENSES/{r}.txt is missing", path.display()));
                     }
                 }
-                upstreams.push((path.clone(), d.upstream));
+                derived.push((path.clone(), d.upstream));
             }
             Err(ps) => problems.extend(ps.into_iter().map(|p| format!("{}: {p}", path.display()))),
         }
     }
-    if !upstreams.is_empty() {
+    if !derived.is_empty() {
+        report.crates.push(name.clone());
+        if !port_crate {
+            problems.push(format!(
+                "{name}: holds code derived from Orekit, but neither PORTING.md nor \
+                 PARITY-CONTRACT.md names Orekit (Orekit code goes in port crates only)"
+            ));
+        }
         match fs::read_to_string(crate_dir.join("PORTING.md")) {
             Ok(porting) => {
-                for (path, up) in &upstreams {
-                    if !porting.contains(up.as_str()) {
+                for (path, up) in &derived {
+                    if !porting_maps(&porting, &rel(path, crate_dir), up) {
                         problems.push(format!(
-                            "{}: PORTING.md does not map it to {up}",
-                            path.display()
+                            "{}: PORTING.md has no line naming {}, org/orekit/{up} and \
+                             \"modified\"",
+                            path.display(),
+                            rel(path, crate_dir)
                         ));
                     }
                 }
             }
             Err(e) => problems.push(format!("{}: {e}", crate_dir.join("PORTING.md").display())),
+        }
+    }
+    if port_crate {
+        if report.derived == 0 {
+            problems.push(format!(
+                "{name}: a port crate (its PORTING.md or PARITY-CONTRACT.md names Orekit) has no \
+                 file with the ORK-002 header"
+            ));
+        }
+        if !crate_dir.join(PORT_CRATE_TEST).is_file() {
+            problems.push(format!("{name}: a port crate needs {PORT_CRATE_TEST}"));
         }
     }
     if problems.is_empty() {
@@ -359,26 +725,63 @@ pub fn check_crate(root: &Path, crate_dir: &Path) -> Result<CrateReport, Vec<Str
     }
 }
 
-/// Checks the NOTICE sections against the derived code present: the Orekit section exists exactly
-/// when some derived file exists, and the Hipparchus section exactly when some derived file is
-/// based on Hipparchus code (ADR-0021 §8, "NOTICE": "in the first PR that merges code derived from
-/// Orekit, not before").
+/// The text of a NOTICE section: from its heading to the next `Third-party code:` heading.
+fn section<'a>(notice: &'a str, heading: &str) -> Option<&'a str> {
+    let start = notice.find(heading)?;
+    let body = notice.get(start + heading.len()..)?;
+    let end = body.find(NOTICE_SECTION_PREFIX).unwrap_or(body.len());
+    body.get(..end)
+}
+
+/// Checks the NOTICE sections against the derived code present (ADR-0021 §8, "NOTICE"): each
+/// section exists exactly when due ("in the first PR that merges code derived from Orekit, not
+/// before"), and a section that is due names what §8 requires.
 ///
 /// # Errors
-/// A message for each section that is missing or present too early.
+/// A message for each section that is missing, present too early or incomplete.
 pub fn check_notice(notice: &str, report: &CrateReport) -> Result<(), Vec<String>> {
     let mut problems = Vec::new();
-    for (section, due) in [
-        (NOTICE_OREKIT_SECTION, report.derived > 0),
-        (NOTICE_HIPPARCHUS_SECTION, report.hipparchus_based > 0),
-    ] {
-        match (notice.contains(section), due) {
-            (false, true) => problems.push(format!("NOTICE lacks the section {section:?}")),
-            (true, false) => problems.push(format!(
-                "NOTICE has the section {section:?} but no derived file needs it yet"
+    let checks: [(&str, bool, &[&str], &[String]); 2] = [
+        (
+            NOTICE_OREKIT_SECTION,
+            report.derived > 0,
+            &NOTICE_OREKIT_NEEDS,
+            &report.crates,
+        ),
+        (
+            NOTICE_HIPPARCHUS_SECTION,
+            report.hipparchus_based > 0,
+            &NOTICE_HIPPARCHUS_NEEDS,
+            &report.hipparchus_files,
+        ),
+    ];
+    for (heading, due, needs, listed) in checks {
+        match (section(notice, heading), due) {
+            (None, true) => problems.push(format!("NOTICE lacks the section {heading:?}")),
+            (Some(_), false) => problems.push(format!(
+                "NOTICE has the section {heading:?} but no derived file needs it yet"
             )),
-            _ => {}
+            (Some(body), true) => {
+                for n in needs
+                    .iter()
+                    .copied()
+                    .chain(listed.iter().map(String::as_str))
+                {
+                    if !body.contains(n) {
+                        problems.push(format!("NOTICE section {heading:?} does not contain {n:?}"));
+                    }
+                }
+            }
+            (None, false) => {}
         }
+    }
+    if section(notice, NOTICE_HIPPARCHUS_SECTION)
+        .is_some_and(|b| b.contains(NOTICE_HIPPARCHUS_EXCLUDED))
+    {
+        problems.push(format!(
+            "NOTICE section {NOTICE_HIPPARCHUS_SECTION:?} must not carry the {NOTICE_HIPPARCHUS_EXCLUDED} \
+             notice (it does not pertain, ADR-0021 §8)"
+        ));
     }
     if problems.is_empty() {
         Ok(())
@@ -409,6 +812,8 @@ pub fn check_workspace_notice(root: &Path) -> Result<CrateReport, Vec<String>> {
             Ok(r) => {
                 total.derived += r.derived;
                 total.hipparchus_based += r.hipparchus_based;
+                total.crates.extend(r.crates);
+                total.hipparchus_files.extend(r.hipparchus_files);
             }
             Err(ps) => problems.extend(ps),
         }
@@ -433,30 +838,34 @@ mod tests {
     use super::*;
 
     // REUSE-IgnoreStart (fixture headers, not this file's copyright or licence)
-    // Built with `concat!` so that no fixture line starts a source line with `//!`.
-    const GOOD: &str = concat!(
-        "// SPDX-FileCopyrightText: 2002-2025 CS GROUP\n",
-        "// SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute\n",
-        "// SPDX-License-Identifier: Apache-2.0\n",
-        "//! Port of Orekit 14.0 `src/main/java/org/orekit/time/TimeOffset.java`.\n",
-        "//! Modified: translated from Java to Rust by the Proper-Time Physics Institute, 2026.\n",
-        "\n",
-        "pub struct TimeOffset;\n",
-    );
-    const OWN: &str = concat!(
-        "// SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute\n",
-        "// SPDX-License-Identifier: Apache-2.0\n",
-        "//! FerroAstro's own module.\n",
-    );
+    const CP: &str = "// SPDX-FileCopyrightText: 2002-2025 CS GROUP";
+    const ASF: &str = "// SPDX-FileCopyrightText: The Apache Software Foundation";
+    const INST: &str = "// SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute";
+    const LIC: &str = "// SPDX-License-Identifier: Apache-2.0";
+    const PORT: &str = "//! Port of Orekit 14.0 `src/main/java/org/orekit/time/TimeOffset.java`.";
+    const MODIFIED: &str =
+        "//! Modified: translated from Java to Rust by the Proper-Time Physics Institute, 2026.";
     // REUSE-IgnoreEnd
 
-    fn without(line_start: &str) -> String {
+    fn file(lines: &[&str]) -> String {
         let mut out = String::new();
-        for l in GOOD.lines().filter(|l| !l.starts_with(line_start)) {
+        for l in lines {
             out.push_str(l);
             out.push('\n');
         }
         out
+    }
+
+    fn good() -> String {
+        file(&[CP, INST, LIC, PORT, MODIFIED, "", "pub struct TimeOffset;"])
+    }
+
+    fn port_of(upstream: &str, extra: &[&str]) -> String {
+        let port = format!("//! Port of Orekit 14.0 `src/main/java/org/orekit/{upstream}`.");
+        let mut lines = vec![CP, INST, LIC, port.as_str(), MODIFIED];
+        lines.extend_from_slice(extra);
+        lines.push("pub struct T;");
+        file(&lines)
     }
 
     fn fails_with(text: &str, needle: &str) {
@@ -469,76 +878,225 @@ mod tests {
         }
     }
 
+    fn passes(text: &str) {
+        let r = check_derived_file(text);
+        assert!(r.as_ref().is_ok_and(Option::is_some), "{r:?}");
+    }
+
     /// Verifies: ORK-002
     #[test]
     fn a_complete_header_passes_and_names_its_source() {
-        let d = check_derived_file(GOOD)
+        let d = check_derived_file(&good())
             .expect("complete header")
             .expect("derived");
         assert_eq!(d.upstream, "time/TimeOffset.java");
         assert_eq!(d.licence, "Apache-2.0");
+        // A byte-order mark does not hide the header.
+        passes(&format!("\u{feff}{}", good()));
+    }
+
+    /// Verifies: ORK-002
+    #[test]
+    fn the_published_templates_are_consistent() {
+        let header = HEADER_TEMPLATE
+            .replace(
+                "<each Copyright line of the Java header, verbatim>",
+                "2002-2025 CS GROUP",
+            )
+            .replace("<path>", "time/TimeOffset");
+        passes(&format!("{header}\npub struct T;\n"));
+        assert!(PORT_CRATE_TEST_TEMPLATE.contains("check_crate"));
+        assert!(PORT_CRATE_TEST_TEMPLATE.contains("check_workspace_notice"));
+        assert!(PORTING_ROW_TEMPLATE.contains("modified"));
     }
 
     /// Verifies: ORK-002
     #[test]
     fn a_file_of_our_own_is_not_derived() {
-        assert_eq!(check_derived_file(OWN), Ok(None));
+        let own = file(&[
+            INST,
+            LIC,
+            "//! FerroAstro's own module; Orekit is an oracle for it.",
+        ]);
+        assert_eq!(check_derived_file(&own), Ok(None));
+        // "support of" and "supported" are not porting phrases.
+        let words = file(&[
+            INST,
+            LIC,
+            "//! Support of Orekit 14.0 formats, as supported by Orekit.",
+        ]);
+        assert_eq!(check_derived_file(&words), Ok(None));
+        // An upstream holder alone marks a file as derived only inside a port crate (ERFA ports
+        // elsewhere carry their own holders).
+        let erfa = file(&[
+            "// SPDX-FileCopyrightText: 2013-2023 NumFOCUS Foundation",
+            INST,
+            LIC,
+        ]);
+        assert_eq!(check_derived_file(&erfa), Ok(None));
+        assert!(check_port_crate_file(&erfa).is_err());
     }
 
     /// Verifies: ORK-002
     #[test]
     fn each_missing_header_line_fails() {
-        fails_with(&without("// SPDX-FileCopyrightText: 2002"), "no upstream");
+        fails_with(&file(&[INST, LIC, PORT, MODIFIED]), "no upstream");
+        fails_with(&file(&[CP, LIC, PORT, MODIFIED]), "for the Proper-Time");
         fails_with(
-            &without("// SPDX-FileCopyrightText: 2026"),
+            &file(&[CP, INST, PORT, MODIFIED]),
+            "no SPDX-License-Identifier",
+        );
+        fails_with(&file(&[CP, INST, LIC, PORT]), "no `//! Modified:` line");
+        fails_with(
+            &file(&[
+                CP,
+                INST,
+                LIC,
+                "//! From src/main/java/org/orekit/time/TimeOffset.java.",
+                MODIFIED,
+            ]),
+            "no `//! Port of Orekit 14.0",
+        );
+    }
+
+    /// Verifies: ORK-002
+    #[test]
+    fn other_spellings_of_the_port_line_are_derived_and_fail() {
+        // Refuting-check reproducers (finding 1): a paraphrased Port line and a block-comment header.
+        fails_with(
+            &file(&[
+                INST,
+                LIC,
+                "//! Port of the Orekit 14.0 class TimeOffset.",
+                "pub struct T;",
+            ]),
+            "the Port line must read",
+        );
+        fails_with(
+            &file(&[
+                INST,
+                LIC,
+                "/*! Port of Orekit 14.0 `src/main/java/org/orekit/time/TimeOffset.java`. */",
+                "pub struct T;",
+            ]),
+            "not `/* */`",
+        );
+        // An upstream holder in a port crate, with no Port line at all.
+        let r = check_port_crate_file(&file(&[
+            CP,
+            INST,
+            LIC,
+            "//! Keplerian orbit.",
+            "pub struct T;",
+        ]));
+        assert!(r.is_err_and(|ps| ps.iter().any(|p| p.contains("no `//! Port of"))));
+    }
+
+    /// Verifies: ORK-002
+    #[test]
+    fn a_fence_exempts_nothing() {
+        // Refuting-check reproducers (finding 2).
+        fails_with(
+            &file(&[CP, "//! ```text", PORT, MODIFIED]),
             "for the Proper-Time",
         );
         fails_with(
-            &without("// SPDX-License-Identifier"),
-            "no SPDX-License-Identifier",
+            &file(&["//! ```rust", "//! ", PORT, MODIFIED, "pub struct T;"]),
+            "no upstream",
         );
-        fails_with(&without("//! Modified"), "no `//! Modified:` line");
-        // Without its Port line, a file that still names an org/orekit path is flagged.
-        let no_port = without("//! Port of").replace(
-            "//! Modified:",
-            "//! From src/main/java/org/orekit/time/TimeOffset.java.\n//! Modified:",
-        );
-        fails_with(&no_port, "no `//! Port of Orekit 14.0");
     }
 
     /// Verifies: ORK-002
     #[test]
-    fn misordered_or_malformed_lines_fail() {
-        let swapped = GOOD.replacen(
-            "// SPDX-FileCopyrightText: 2002-2025 CS GROUP\n// SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute",
-            "// SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute\n// SPDX-FileCopyrightText: 2002-2025 CS GROUP",
-            1,
-        );
-        fails_with(&swapped, "upstream copyright lines must come before");
+    fn misordered_scattered_or_malformed_lines_fail() {
         fails_with(
-            &GOOD.replace("Apache-2.0\n", "MIT\n"),
+            &file(&[INST, CP, LIC, PORT, MODIFIED]),
+            "upstream copyright lines must come before",
+        );
+        fails_with(
+            &good().replace("Apache-2.0\n", "MIT\n"),
             "is not `Apache-2.0`",
         );
         fails_with(
-            &GOOD.replace("TimeOffset.java`.", "TimeOffset`."),
-            "does not end in",
+            &good().replace("Apache-2.0\n", "Apache-2.0 AND GPL-3.0-only\n"),
+            "is not `Apache-2.0`",
         );
         fails_with(
-            &GOOD.replace("time/TimeOffset.java", "../x.java"),
+            &good().replace("TimeOffset.java`.", "TimeOffset`."),
+            "the Port line must read",
+        );
+        fails_with(
+            &good().replace("time/TimeOffset.java", "../x.java"),
             "is not a file under",
+        );
+        fails_with(
+            &good().replace("time/TimeOffset.java", "/etc/x.java"),
+            "is not a file under",
+        );
+        fails_with(
+            &good().replace("time/TimeOffset.java", " /x y.java"),
+            "is not a file under",
+        );
+        // Finding 7: lines spread between code, an empty Modified line, an undated institute line.
+        fails_with(
+            &file(&[
+                "pub struct A;",
+                CP,
+                "fn f() {}",
+                INST,
+                "const X: u8 = 0;",
+                LIC,
+                PORT,
+                MODIFIED,
+            ]),
+            "leading header block",
+        );
+        fails_with(&file(&[CP, INST, LIC, PORT, "//! Modified:"]), "is empty");
+        fails_with(
+            &file(&[
+                CP,
+                "// SPDX-FileCopyrightText: Proper-Time Physics Institute",
+                LIC,
+                PORT,
+                MODIFIED,
+            ]),
+            "must read `YYYY",
+        );
+        // Notes: two Port lines.
+        fails_with(
+            &file(&[CP, INST, LIC, PORT, PORT, MODIFIED]),
+            "2 Port lines",
         );
     }
 
     /// Verifies: ORK-002
     #[test]
-    fn a_hipparchus_based_file_must_repeat_the_statement() {
-        let ev = GOOD.replace("time/TimeOffset.java", "propagation/events/EventState.java");
-        fails_with(&ev, "based on Hipparchus code");
-        let ok = ev.replace(
-            "//! Modified:",
-            "//! The Orekit file states it is heavily based on Hipparchus's EventState.\n//! Modified:",
+    fn hipparchus_based_files_repeat_the_statement_on_a_marker_line() {
+        let ev = "propagation/events/EventState.java";
+        fails_with(&port_of(ev, &[]), "must repeat the Orekit file's statement");
+        // Finding 6: a mention inside a fence, or a denial, is not the statement.
+        fails_with(
+            &port_of(
+                ev,
+                &["//! ```text", "//! Hipparchus: heavily based", "//! ```"],
+            ),
+            "must repeat",
         );
-        assert!(check_derived_file(&ok).is_ok_and(|d| d.is_some()));
+        fails_with(
+            &port_of(ev, &["//! Not based on Hipparchus."]),
+            "must repeat",
+        );
+        fails_with(
+            &port_of(ev, &["//! Hipparchus: not based on it."]),
+            "must repeat",
+        );
+        fails_with(&port_of(ev, &["//! ```text"]), "never closed");
+        let asf = port_of(
+            ev,
+            &["//! Hipparchus: heavily based on Hipparchus's EventState."],
+        )
+        .replacen(CP, &format!("{CP}\n{ASF}"), 1);
+        passes(&asf);
         assert!(is_hipparchus_based(
             "propagation/sampling/OrekitFixedStepHandler.java"
         ));
@@ -550,24 +1108,120 @@ mod tests {
 
     /// Verifies: ORK-002
     #[test]
-    fn notice_sections_appear_exactly_when_due() {
+    fn only_the_low_level_layer_needs_the_statement() {
+        // Finding 3: subpackages and detectors are not based on Hipparchus.
+        passes(&port_of(
+            "propagation/events/handlers/StopOnEvent.java",
+            &[],
+        ));
+        passes(&port_of("propagation/events/DateDetector.java", &[]));
+        assert!(!is_hipparchus_based(
+            "propagation/sampling/StepHandlerMultiplexer.java"
+        ));
+        passes(&port_of(
+            "propagation/sampling/StepHandlerMultiplexer.java",
+            &[],
+        ));
+        // Other files directly in propagation/events are classified explicitly.
+        let other = "propagation/events/EventsLogger.java";
+        fails_with(
+            &port_of(other, &[]),
+            "say why the file is not in the low-level layer",
+        );
+        passes(&port_of(
+            other,
+            &["//! Hipparchus: not in the low-level layer (a logging utility)."],
+        ));
+    }
+
+    /// Verifies: ORK-002
+    #[test]
+    fn named_files_carry_their_extra_duties() {
+        // Finding 5.
+        let ev = "propagation/events/EventState.java";
+        fails_with(
+            &port_of(
+                ev,
+                &["//! Hipparchus: heavily based on Hipparchus's EventState."],
+            ),
+            "must name The Apache",
+        );
+        let ocean = port_of(OCEAN_LOADING, &[]);
+        fails_with(&ocean, "needs `Apache-2.0 AND <id>`");
+        fails_with(&ocean, "not IERS Conventions software");
+        let ocean_ok = port_of(
+            OCEAN_LOADING,
+            &[
+                "//! IERS notice: Copyright (C) 2008 IERS Conventions Center ...",
+                "//! This module is not IERS Conventions software and is not endorsed by the IERS Conventions Center.",
+            ],
+        )
+        .replace("Apache-2.0\n", "Apache-2.0 AND LicenseRef-IERS-Conventions-Software\n");
+        passes(&ocean_ok);
+        let laas = port_of(LAAS2015, &[]);
+        fails_with(&laas, "needs `Apache-2.0 AND MIT`");
+        fails_with(&laas, "2019 Romain Serra");
+        let laas_ok = laas
+            .replace("Apache-2.0\n", "Apache-2.0 AND MIT\n")
+            .replacen(
+                CP,
+                &format!("{CP}\n// SPDX-FileCopyrightText: 2019 Romain Serra"),
+                1,
+            );
+        passes(&laas_ok);
+    }
+
+    /// Verifies: ORK-002
+    #[test]
+    fn notice_sections_appear_exactly_when_due_and_complete() {
         let none = CrateReport::default();
         let one = CrateReport {
             derived: 1,
-            hipparchus_based: 0,
+            crates: vec!["ferroastro-refsys".to_owned()],
+            ..CrateReport::default()
         };
         let hip = CrateReport {
             derived: 1,
             hipparchus_based: 1,
+            crates: vec!["ferroastro-propagation".to_owned()],
+            hipparchus_files: vec!["crates/ferroastro-propagation/src/events/state.rs".to_owned()],
+        };
+        let orekit = |krate: &str| {
+            format!(
+                "{NOTICE_OREKIT_SECTION}\nOrekit 14.0, commit 884e7fd, 2002-2026 CS GROUP.\nDerived crates: {krate}\n"
+            )
         };
         assert!(check_notice("", &none).is_ok());
-        assert!(check_notice(NOTICE_OREKIT_SECTION, &none).is_err());
+        assert!(check_notice(&orekit("ferroastro-refsys"), &none).is_err());
         assert!(check_notice("", &one).is_err());
-        assert!(check_notice(NOTICE_OREKIT_SECTION, &one).is_ok());
-        assert!(check_notice(NOTICE_OREKIT_SECTION, &hip).is_err());
-        let both = format!("{NOTICE_OREKIT_SECTION}\n{NOTICE_HIPPARCHUS_SECTION}");
+        // Finding 4: the heading alone is not enough.
+        assert!(check_notice(NOTICE_OREKIT_SECTION, &one).is_err());
+        assert!(check_notice(&orekit("ferroastro-other"), &one).is_err());
+        assert!(check_notice(&orekit("ferroastro-refsys"), &one).is_ok());
+        let hipparchus = format!(
+            "{NOTICE_HIPPARCHUS_SECTION}\nHipparchus 5.0, commit 3d74532.\n\
+             Hipparchus, Copyright 2016-2021 The Hipparchus project\n\
+             The Apache Software Foundation, Copyright 2001-2016\n\
+             CS GROUP, Copyright 2010-2012\n\
+             Files: crates/ferroastro-propagation/src/events/state.rs\n"
+        );
+        let both = format!("{}{hipparchus}", orekit("ferroastro-propagation"));
         assert!(check_notice(&both, &hip).is_ok());
-        assert!(check_notice(&both, &one).is_err());
+        assert!(check_notice(&orekit("ferroastro-propagation"), &hip).is_err());
+        let one_prop = CrateReport {
+            crates: vec!["ferroastro-propagation".to_owned()],
+            ..one
+        };
+        assert!(check_notice(&both, &one_prop).is_err());
+        let ulf = format!("{both}Ulf Adams, Copyright 2018\n");
+        assert!(
+            check_notice(&ulf, &hip).is_err_and(|ps| ps.iter().any(|p| p.contains("Ulf Adams")))
+        );
+        let no_files = both.replace(
+            "Files: crates/ferroastro-propagation/src/events/state.rs\n",
+            "",
+        );
+        assert!(check_notice(&no_files, &hip).is_err());
     }
 
     fn scratch(name: &str) -> PathBuf {
@@ -578,43 +1232,70 @@ mod tests {
         let dir = base.join("ork002-fixtures").join(name);
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(dir.join("crates/port/src/time")).expect("scratch dir");
+        fs::create_dir_all(dir.join("crates/port/tests")).expect("scratch dir");
         fs::create_dir_all(dir.join("LICENSES")).expect("scratch dir");
         dir
     }
 
+    const ROW: &str = "| `src/time/offset.rs` | `org/orekit/time/TimeOffset.java` | modified |\n";
+
     /// Verifies: ORK-002
     #[test]
-    fn a_crate_needs_porting_md_and_its_licence_texts() {
+    fn a_port_crate_needs_derived_files_porting_md_and_its_test() {
         let root = scratch("crate");
         let krate = root.join("crates/port");
-        fs::write(krate.join("src/lib.rs"), OWN).expect("write");
-        fs::write(krate.join("src/time/offset.rs"), GOOD).expect("write");
-        let e = check_crate(&root, &krate).expect_err("no PORTING.md");
-        assert!(e.iter().any(|p| p.contains("PORTING.md")), "{e:?}");
-        fs::write(
-            krate.join("PORTING.md"),
-            "| offset.rs | other/File.java |\n",
-        )
-        .expect("write");
-        let e = check_crate(&root, &krate).expect_err("wrong mapping");
+        let own = file(&[
+            INST,
+            LIC,
+            "//! Keplerian orbit, translated from the Java KeplerianOrbit class.",
+        ]);
+        fs::write(krate.join("src/lib.rs"), &own).expect("write");
+        // Not a port crate yet: nothing to check.
+        assert_eq!(check_crate(&root, &krate), Ok(CrateReport::default()));
+        // Finding 1: once PORTING.md names Orekit, an empty or untested port crate fails.
+        fs::write(krate.join("PORTING.md"), "Ported from Orekit 14.0.\n").expect("write");
+        let e = check_crate(&root, &krate).expect_err("no derived file");
         assert!(
             e.iter()
-                .any(|p| p.contains("does not map it to time/TimeOffset.java")),
+                .any(|p| p.contains("has no file with the ORK-002 header")),
             "{e:?}"
         );
+        assert!(e.iter().any(|p| p.contains(PORT_CRATE_TEST)), "{e:?}");
+        fs::write(krate.join(PORT_CRATE_TEST), PORT_CRATE_TEST_TEMPLATE).expect("write");
+        fs::write(krate.join("src/time/offset.rs"), good()).expect("write");
+        let e = check_crate(&root, &krate).expect_err("unmapped");
+        assert!(
+            e.iter()
+                .any(|p| p.contains("PORTING.md has no line naming")),
+            "{e:?}"
+        );
+        // Finding 8: the row must name the Rust file and say "modified", and a longer path that
+        // ends in the upstream path does not count.
+        for bad in [
+            "| `src/time/offset.rs` | `org/orekit/time/TimeOffset.java` |\n",
+            "| `src/time/other.rs` | `org/orekit/time/TimeOffset.java` | modified |\n",
+            "| `src/time/offset.rs` | `org/orekit/datetime/TimeOffset.java` | modified |\n",
+            "| `src/time/offset.rs` | `org/orekit/time/TimeOffset.javax` | modified |\n",
+        ] {
+            fs::write(krate.join("PORTING.md"), format!("Orekit 14.0\n{bad}")).expect("write");
+            assert!(check_crate(&root, &krate).is_err(), "{bad}");
+        }
+        fs::write(krate.join("PORTING.md"), format!("Orekit 14.0\n{ROW}")).expect("write");
+        let ok = check_crate(&root, &krate).expect("complete port crate");
+        assert_eq!(
+            (ok.derived, ok.crates.clone()),
+            (1, vec!["port".to_owned()])
+        );
+        // Derived code outside src/ is checked too.
         fs::write(
-            krate.join("PORTING.md"),
-            "| offset.rs | time/TimeOffset.java |\n",
+            krate.join("tests/copied.rs"),
+            file(&[INST, LIC, PORT, MODIFIED]),
         )
         .expect("write");
-        assert_eq!(
-            check_crate(&root, &krate),
-            Ok(CrateReport {
-                derived: 1,
-                hipparchus_based: 0
-            })
-        );
-        let mit = GOOD.replace("Apache-2.0\n", "Apache-2.0 AND LicenseRef-Laas2015\n");
+        assert!(check_crate(&root, &krate).is_err());
+        fs::remove_file(krate.join("tests/copied.rs")).expect("remove");
+        // A LicenseRef needs its text.
+        let mit = good().replace("Apache-2.0\n", "Apache-2.0 AND LicenseRef-Laas2015\n");
         fs::write(krate.join("src/time/offset.rs"), mit).expect("write");
         let e = check_crate(&root, &krate).expect_err("missing licence text");
         assert!(
@@ -629,19 +1310,38 @@ mod tests {
 
     /// Verifies: ORK-002
     #[test]
+    fn derived_code_outside_a_port_crate_fails() {
+        let root = scratch("ladder");
+        let krate = root.join("crates/port");
+        fs::write(krate.join("src/time/offset.rs"), good()).expect("write");
+        fs::write(krate.join("PORTING.md"), ROW).expect("write");
+        let e = check_crate(&root, &krate).expect_err("not a port crate");
+        assert!(e.iter().any(|p| p.contains("port crates only")), "{e:?}");
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    /// Verifies: ORK-002
+    #[test]
     fn the_workspace_check_sums_crates_and_reads_notice() {
         let root = scratch("workspace");
         let krate = root.join("crates/port");
-        fs::write(krate.join("src/lib.rs"), OWN).expect("write");
+        fs::write(
+            krate.join("src/lib.rs"),
+            file(&[INST, LIC, "//! Own code."]),
+        )
+        .expect("write");
         fs::write(root.join("NOTICE"), "FerroAstro\n").expect("write");
         assert_eq!(check_workspace_notice(&root), Ok(CrateReport::default()));
-        fs::write(krate.join("src/time/offset.rs"), GOOD).expect("write");
-        fs::write(krate.join("PORTING.md"), "time/TimeOffset.java\n").expect("write");
+        fs::write(krate.join("src/time/offset.rs"), good()).expect("write");
+        fs::write(krate.join("PORTING.md"), format!("Orekit 14.0\n{ROW}")).expect("write");
+        fs::write(krate.join(PORT_CRATE_TEST), PORT_CRATE_TEST_TEMPLATE).expect("write");
         let e = check_workspace_notice(&root).expect_err("NOTICE section missing");
         assert!(e.iter().any(|p| p.contains(NOTICE_OREKIT_SECTION)), "{e:?}");
         fs::write(
             root.join("NOTICE"),
-            format!("FerroAstro\n{NOTICE_OREKIT_SECTION}\n"),
+            format!(
+                "FerroAstro\n{NOTICE_OREKIT_SECTION}\nOrekit 14.0 884e7fd CS GROUP; crates: port\n"
+            ),
         )
         .expect("write");
         assert!(check_workspace_notice(&root).is_ok());
