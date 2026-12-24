@@ -28,8 +28,11 @@
 //               TAI-UTC, TT-TAI and UT1-UTC offsets, the EOP pole and nutation corrections, and
 //               the GCRF -> ITRF (IERS 2010, simple EOP) rotation as quaternion and matrix, plus
 //               one transformed position. Every value is written as Java's hex-float text, so
-//               the data rows are exact. The IERS 2010 precession-nutation tables come from the
-//               pinned Orekit jar (IERS Conventions tables, approved 2026-12-18, plan section 7).
+//               the data rows are exact. The IERS 2010 precession-nutation tables come from
+//               inside the pinned Orekit jar (pinned by its SHA-256 in the Dockerfile). That
+//               in-jar use is allowed inside this oracle image only (founder decision 2026-12-24,
+//               "Allow in the oracle (Recommended)"); anything the Rust port uses fetches those
+//               tables from the IERS and pins them by SHA-256 (O3), as approved on 2026-12-18.
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -152,8 +155,21 @@ public final class CorpusRunner {
       System.exit(2);
     }
     Path dir = Files.createTempDirectory("orekit14-smoke-");
-    Files.copy(inputs.get(0), dir.resolve("tai-utc.dat"));
-    Files.copy(inputs.get(1), dir.resolve("finals2000A.all"));
+    Path leap = dir.resolve("tai-utc.dat");
+    Path finals = dir.resolve("finals2000A.all");
+    try {
+      Files.copy(inputs.get(0), leap);
+      Files.copy(inputs.get(1), finals);
+      return smokeRowsIn(dir);
+    } finally {
+      Files.deleteIfExists(leap);
+      Files.deleteIfExists(finals);
+      Files.deleteIfExists(dir);
+    }
+  }
+
+  /** The smoke rows, from a directory holding exactly the two renamed input files. */
+  private static List<String> smokeRowsIn(Path dir) {
     LazyLoadedDataContext ctx = new LazyLoadedDataContext();
     ctx.getDataProvidersManager().addProvider(new DirectoryCrawler(dir.toFile()));
     TimeScales ts = ctx.getTimeScales();
