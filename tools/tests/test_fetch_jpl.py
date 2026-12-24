@@ -40,12 +40,15 @@ def test_manifest_pins_every_jpl_product() -> None:
     for p in products.values():
         # JPL SSD, NAIF generic kernels (ADR-0019 Q8, owner decision 2026-12-13), and the IERS
         # Earth Orientation Centre's C04 directory (ADR-0018 section 3, owner decision 2026-12-13;
-        # founder decision 2026-12-18, OREKIT-PORT-PLAN.md section 7).
+        # founder decision 2026-12-18, OREKIT-PORT-PLAN.md section 7), and USNO's IERS Rapid
+        # Service/Prediction Center ser7 directory (USNO leap seconds and EOP finals, founder
+        # decision 2026-12-18, OREKIT-PORT-PLAN.md section 7).
         assert p.url.startswith(
             (
                 "https://ssd.jpl.nasa.gov/",
                 "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/",
                 "https://hpiers.obspm.fr/iers/eop/eopc04/",
+                "https://maia.usno.navy.mil/ser7/",
                 # ADR-0022 B1 (NEA-002): MPC APIs, download-only.
                 "https://data.minorplanetcenter.net/api/",
             )
@@ -155,6 +158,40 @@ def test_no_jpl_sofa_or_novas_file_is_tracked() -> None:
     # The data crate never ships: it is test infrastructure only (DEP-017).
     cargo = (ROOT / "crates" / "ferroastro-testdata" / "Cargo.toml").read_text()
     assert "publish = false" in cargo
+
+
+# Verifies: REF-001
+def test_usno_products_are_snapshots() -> None:
+    # The USNO ser7 files (OREKIT-PORT-PLAN.md O0 pins) are live files that USNO rewrites (finals
+    # weekly), so each must stay a dated snapshot: never in `--all` or the default set. This
+    # guards a merge resolution of SNAPSHOT_PRODUCTS that drops them.
+    products = fetch_jpl.load_manifest()
+    usno = sorted(n for n, p in products.items() if p.url.startswith("https://maia.usno.navy.mil/"))
+    assert usno == ["usno-finals-all", "usno-finals2000a-all", "usno-tai-utc"]
+    every = fetch_jpl.select(products, [], every=True)
+    for name in usno:
+        assert name in fetch_jpl.SNAPSHOT_PRODUCTS
+        assert name not in fetch_jpl.DEFAULT_PRODUCTS
+        assert name not in every
+
+
+# Verifies: LIC-003, REF-001, DEP-017
+def test_no_usno_eop_data_file_is_tracked() -> None:
+    # The USNO leap-second and EOP files are download-only (MANIFEST.toml terms), never committed.
+    files = subprocess.run(
+        ["git", "ls-files"],  # noqa: S607
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.splitlines()
+    banned = [
+        f
+        for f in files
+        if (name := Path(f).name.lower()).startswith(("usno-", "finals", "tai-utc"))
+        or name in ("leapsec.dat", "ser7.dat")
+    ]
+    assert banned == []
 
 
 # Verifies: NEA-002
