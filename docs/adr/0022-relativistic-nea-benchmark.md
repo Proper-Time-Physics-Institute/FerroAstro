@@ -70,7 +70,7 @@ A pre-registered vector file holds the designations and the rule, with SBDB valu
 |---|---|
 | B0 | This ADR and the `NEA` family (this PR); founder decisions D-1…D-7 |
 | B1 | Data pins (section "Data policy"), founder sign-off on each MANIFEST entry. Status: in progress. First pin `mpc-obscodes` (the MPC observatory-code table, snapshot of 2026-12-24), signed off by the founder 2026-12-23; `tools/fetch_jpl.py` sends the JSON body the MPC APIs require. The per-object products (ADES observations, SBDB and NEOCC values) wait for the object list of B2; the debiasing table waits for its source and terms check |
-| B2 | Object selection as a pre-registered vector file (NEA-001) |
+| B2 | Object selection as a pre-registered vector file (NEA-001). Status: proposal pending founder decision ([NEA-OBJECT-SELECTION-PROPOSAL.md](../strategy/NEA-OBJECT-SELECTION-PROPOSAL.md)): the rule applied to an SBDB query of 2026-12-24 yields 26 objects (`tools/nea_select.py`); the vector file follows the decision |
 | B3 | Earth-orientation subset and observatory positions (from M7, ADR-0018, or the subset the benchmark needs) |
 | B4 | Observation model: light time, aberration, deflection (vectors, then code) |
 | B5 | ADES reader, weighting (Vereš et al. 2017; X05 `rms*`/`rmscorr` with a fitted inflation factor), debiasing, outlier rejection |
