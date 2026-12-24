@@ -22,7 +22,8 @@ Usage::
     uv run python fetch_jpl.py --list
 
 ``SNAPSHOT_PRODUCTS`` are pins of a dated snapshot of a live file that the publisher rewrites
-(ADR-0018 section 3: the IERS C04 file). Once the publisher has rewritten it, a fresh download
+(ADR-0018 section 3: the IERS C04 file; OREKIT-PORT-PLAN.md O0: the USNO tai-utc.dat and EOP
+finals files). Once the publisher has rewritten it, a fresh download
 cannot match the pin, so ``--all`` leaves these out and a run on an empty cache stays green; they
 are fetched or verified only when named.
 """
@@ -48,7 +49,12 @@ DATA_DIR_ENV = "FA_DATA_DIR"
 # The PR-fast cache of CI-005: products the non-ignored ephemeris tests read.
 DEFAULT_PRODUCTS = ("de440-header", "de440-bsp", "de440-testpo")
 # Pins of a dated snapshot of a live upstream file (ADR-0018 section 3): never in ``--all``.
-SNAPSHOT_PRODUCTS = ("iers-eop-20-c04",)
+SNAPSHOT_PRODUCTS = (
+    "iers-eop-20-c04",
+    "usno-tai-utc",
+    "usno-finals-all",
+    "usno-finals2000a-all",
+)
 RETRIES = 3
 TIMEOUT_S = 300
 CHUNK = 1 << 20

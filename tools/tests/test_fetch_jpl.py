@@ -38,12 +38,15 @@ def test_manifest_pins_every_jpl_product() -> None:
     for p in products.values():
         # JPL SSD, NAIF generic kernels (ADR-0019 Q8, owner decision 2026-12-13), and the IERS
         # Earth Orientation Centre's C04 directory (ADR-0018 section 3, owner decision 2026-12-13;
-        # founder decision 2026-12-18, OREKIT-PORT-PLAN.md section 7).
+        # founder decision 2026-12-18, OREKIT-PORT-PLAN.md section 7), and USNO's IERS Rapid
+        # Service/Prediction Center ser7 directory (USNO leap seconds and EOP finals, founder
+        # decision 2026-12-18, OREKIT-PORT-PLAN.md section 7).
         assert p.url.startswith(
             (
                 "https://ssd.jpl.nasa.gov/",
                 "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/",
                 "https://hpiers.obspm.fr/iers/eop/eopc04/",
+                "https://maia.usno.navy.mil/ser7/",
             )
         )
         assert len(p.sha256) == 64
