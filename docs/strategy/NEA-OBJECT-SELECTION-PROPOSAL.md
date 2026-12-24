@@ -14,7 +14,7 @@ become the vector file of NEA-001, merged before any fit.
 3. Debiasing table: "2018 Gaia-era (Recommended)". `debias_2018` is pinned after its provenance is
    confirmed, and the 2014 table is named for comparison.
 4. Per-object MPC observations: "Yes (Recommended)". Dated snapshots, each pinned by SHA-256, each pin
-   pending founder sign-off; download-only, never committed.
+   pending founder sign-off; download-only, never committed. (Since signed off, item 5.)
 5. Pins: "Sign off all 27" (2026-12-24). All 27 pins (the debiasing table and the 26 observation
    snapshots) are signed off by the founder 2026-12-24.
 
@@ -32,7 +32,7 @@ The rule is ADR-0022 "Object selection" and NEA-BENCHMARK-PLAN.md §3, with thes
 | Optical observations | at least 200 | `n_obs_used` − `n_del_obs_used` − `n_dop_obs_used` (SBDB's `n_obs_used` counts all types) |
 | Published Yarkovsky A₂ | listed by SBDB | `A2` |
 | Order and cap | longest arc first, at most 30 | — |
-| X05 observations | ranking only, not applied yet | needs the per-object MPC observations, which wait for approval |
+| X05 observations | ranking only, never changes the list | counted from the 26 MPC observation snapshots: 4 objects have X05 rows (see "Other data products") |
 
 **Query.** One request to the JPL SBDB Query API, `https://ssd-api.jpl.nasa.gov/sbdb_query.api`, with
 `fields=pdes,full_name,q,e,a,i,data_arc,n_obs_used,n_del_obs_used,n_dop_obs_used,first_obs,last_obs,A1,A2,A3,DT,condition_code`,
@@ -42,11 +42,18 @@ SHA-256 `a5378996ea4eeb7db02c8fdfd9c71eefe866cc167de13f31f3f3125f0fd1afaa`; it i
 repository, because JPL redistribution terms are an open item (tests/data/MANIFEST.toml). The SBDB API
 page states no terms of use.
 
-**Funnel.** 163 numbered NEAs with q < 0.35 au and e > 0.6 → 105 with an arc of at least 20 years →
-85 with at least 200 optical observations → **26 with a listed A₂**. The cap of 30 does not bind.
+**Full-precision query.** The same query with `full-prec=true`, retrieved 2026-12-24 14:29:50 UTC,
+SHA-256 `3bbf5ee2551ac2f677ca7a242bd8b523966fd20123da0b2573719283463a45c5` (also kept outside the
+repository), is the input the rule is re-applied to and the source of the NEA-001 vector file.
 
-Values below are SBDB's reduced-precision display values. The registered vector file will use
-`full-prec=true`. The last column is the analytic 1PN perihelion advance
+**Funnel** (as `tools/nea_select.py` computes it on the full-precision answer): 163 numbered NEAs
+returned → 163 with q < 0.35 au and e > 0.6 → 105 with an arc of at least 20 years → 85 with at least
+200 optical observations → **26 with a listed A₂**. The cap of 30 does not bind. On the
+reduced-precision answer the code computes 163 → 162 → 104 → 84 → 26: SBDB displays the q of
+(378124) as "0.350" (full precision 0.34994), so the client-side q test drops it there. That object
+has no A₂ either way, and both answers give the same 26 objects.
+
+Values below are SBDB's reduced-precision display values. The last column is the analytic 1PN perihelion advance
 6πGM☉/(c²a(1−e²)) per orbit, scaled to a century (for orientation only, not a registered value).
 
 ## Approved list (26 objects)
@@ -101,7 +108,7 @@ versions:
 * `https://ssd.jpl.nasa.gov/ftp/ssd/debias/debias_2014.tgz`: 7,719,973 bytes, Last-Modified
   2014-06-11, by its date and name the Farnocchia et al. 2015 table;
 * `https://ssd.jpl.nasa.gov/ftp/ssd/debias/debias_2018.tgz`: 9,852,628 bytes, Last-Modified
-  2023-03-01, by its name the later Gaia-era table (Eggl et al. 2020, Icarus 339); its contents are not yet inspected.
+  2023-03-01, the later Gaia-era table (Eggl et al. 2020, Icarus 339); provenance confirmed from its README below.
 
 The same directory returned 404 during B1; on 2026-12-24 it answers 200. No terms
 are stated on the file browser or the SSD API pages, the same open item as the other JPL products.

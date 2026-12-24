@@ -231,6 +231,20 @@ def test_nea_observation_pins_match_the_approved_list() -> None:
         }
 
 
+# Verifies: NEA-001
+def test_nea_designations_match_the_approved_proposal_table() -> None:
+    # The designation tuple is tied to the approved list in the proposal (founder 2026-12-24),
+    # parsed from its table independently of fetch_jpl.py and the MANIFEST.
+    text = (ROOT / "docs" / "strategy" / "NEA-OBJECT-SELECTION-PROPOSAL.md").read_text()
+    section = text.split("## Approved list (26 objects)", 1)[1].split("\n## ", 1)[0]
+    rows = [line.split("|") for line in section.splitlines() if line.startswith("| ")]
+    listed = [cells[2].split()[0] for cells in rows if cells[1].strip().isdigit()]
+    assert [int(cells[1]) for cells in rows if cells[1].strip().isdigit()] == list(
+        range(1, len(listed) + 1)
+    )
+    assert tuple(listed) == fetch_jpl.NEA_DESIGNATIONS
+
+
 # Verifies: NEA-002
 def test_debias_table_is_a_snapshot_and_not_tracked() -> None:
     # B1 (founder 2026-12-24, "2018 Gaia-era"): the JPL debiasing archive is a dated snapshot,
@@ -293,6 +307,11 @@ def test_no_mpc_data_file_is_tracked() -> None:
         if Path(f).name in mpc_files
         or Path(f).name.lower().startswith(("mpc-", "obs_sbn"))
         or Path(f).name.lower().endswith((".ades", ".psv", ".obs80"))
+        # No ADES XML or SBDB answer under tests/ either (ADR-0022 D-3; JPL terms open).
+        or (
+            f.startswith("tests/")
+            and (f.lower().endswith(".xml") or Path(f).name.lower().startswith("sbdb"))
+        )
     ]
     assert banned == []
 

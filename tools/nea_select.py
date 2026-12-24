@@ -7,9 +7,9 @@ recorded in ``docs/strategy/NEA-OBJECT-SELECTION-PROPOSAL.md``. The response its
 committed: JPL redistribution terms are an open item (tests/data/MANIFEST.toml), so the file lives
 outside the repository and is passed by path.
 
-The rule is a *proposal* until the founder approves it; once approved, the designations and the
-SBDB values the rule reads become the pre-registered vector file of NEA-001, and a test re-applies
-this function to those recorded values.
+The rule and its 26-object list were approved by the founder on 2026-12-24. The designations and
+the SBDB values the rule reads (from a ``full-prec=true`` query) become the pre-registered vector
+file of NEA-001, and a test re-applies this function to those recorded values.
 
 Usage: ``uv run python nea_select.py <sbdb_query_response.json>``
 """
@@ -103,8 +103,8 @@ def parse(response: dict[str, object]) -> list[Candidate]:
 def select(candidates: list[Candidate]) -> list[Candidate]:
     """Apply the proposed rule: q, e, arc, optical count, A2 listed; longest arc first, capped.
 
-    The X05 criterion ranks only (D-4 uses every observatory) and needs the per-object MPC
-    observations, which wait for the list's approval, so it is not applied here.
+    The X05 criterion ranks only (D-4 uses every observatory), so it never changes the list and
+    is not applied here; it is counted from the per-object MPC observation snapshots.
     """
     kept = [
         c
