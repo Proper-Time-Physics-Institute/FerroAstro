@@ -13,6 +13,7 @@
 //! run with `cargo nextest run --workspace --profile data --run-ignored only`.
 
 pub mod horizons;
+pub mod ork_attribution;
 
 use ferroastro_core::ErrorCode;
 use serde::Deserialize;

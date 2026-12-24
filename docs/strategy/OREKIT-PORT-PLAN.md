@@ -228,7 +228,9 @@ image (`ci/oracles/orekit14`, ADR-0021 §5, D-8).
   the leap-second and EOP pins (both families approved in section 7) in `tests/data/MANIFEST.toml`;
   the smoke family (one date, one frame transform) in the runner; the `oracle: orekit14` entry of
   the manual `oracles` workflow with its `run_oracles.sh` subcommand and the byte-identical `check`
-  job; the attribution-test template (ADR-0021 §8). The exit (two builds, same output digests;
+  job. The attribution-test template (ADR-0021 §8, ORK-002) is done: the checks are in
+  `ferroastro_testdata::ork_attribution`, the per-crate test template is in that module's docs, and
+  `crates/ferroastro-testdata/tests/ork002_workspace.rs` runs the workspace check. The exit (two builds, same output digests;
   smoke corpus byte-identical) is checked after those.
 
 ### O1 Generic numerics in ferro-fidelity

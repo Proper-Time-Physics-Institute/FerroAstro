@@ -90,9 +90,17 @@ source: >-
 parent: null
 related: [ORK-001, DEP-009]
 notes: >-
-  The attribution-test template lands in O0 (OREKIT-PORT-PLAN.md) before any
-  port crate exists; until a port crate exists this requirement has nothing to
-  check. Copyright lines are copied verbatim, never normalised.
+  The attribution-test template landed in O0 (OREKIT-PORT-PLAN.md) before any
+  port crate exists: the checks are in `ferroastro_testdata::ork_attribution`
+  (header order and content per derived file, PORTING.md mapping, LICENSES
+  texts for `LicenseRef-*`, the Hipparchus statement for the files ADR-0021 §8
+  lists, and the NOTICE sections present exactly when due), with fixture unit
+  tests that fail on each missing or misordered line. Each port crate copies
+  the template test in that module's docs to `tests/ork002_attribution.rs`.
+  `crates/ferroastro-testdata/tests/ork002_workspace.rs` runs the workspace
+  check now; until a port crate exists it checks only that NOTICE does not yet
+  carry the Orekit or Hipparchus sections. Copyright lines are copied verbatim,
+  never normalised.
 ```
 
 ### ORK-003 — A parity contract per port crate before its first Rust code
