@@ -92,26 +92,41 @@ related: [ORK-001, DEP-009]
 notes: >-
   The attribution-test template landed in O0 (OREKIT-PORT-PLAN.md) before any
   port crate exists, in `ferroastro_testdata::ork_attribution`. A crate is a
-  port crate when its PORTING.md or PARITY-CONTRACT.md names Orekit; it must
-  hold at least one derived file and `tests/ork002_attribution.rs` (the
-  module's `PORT_CRATE_TEST_TEMPLATE`), and derived code outside a port crate
-  is an error. Every `.rs` file of every crate is scanned; a file counts as
-  derived when a comment names an upstream Java path, a doc line names Orekit
-  with a porting phrase, or, in a port crate, it has an upstream
-  `SPDX-FileCopyrightText` line, and fenced docs exempt nothing. The checks
-  cover the header (in the leading comment block, in order, exactly one Port
-  line, a dated institute line, a non-empty Modified line, licence
-  `Apache-2.0`, `Apache-2.0 AND MIT` or `Apache-2.0 AND LicenseRef-*`), the
-  duties of the files ADR-0021 §8 names (the eight ASF-header files,
-  OceanLoading, Laas2015, the Hipparchus-based files on a `//! Hipparchus:`
-  line), the PORTING.md row (Rust file, full upstream path, "modified"), the
-  LICENSES texts, and NOTICE (each section exactly when due, with its tag,
-  commit, holders, derived crates or files, and no Ulf Adams notice). Fixture
-  unit tests reproduce each finding of the refuting check.
+  port crate when its PORTING.md or PARITY-CONTRACT.md names Orekit (any
+  case); it must hold at least one derived file and `tests/ork002_attribution.rs`
+  (the module's `PORT_CRATE_TEST_TEMPLATE`), and derived code outside a port
+  crate is an error. Every `.rs` file under each crate in `crates/` is
+  scanned, except the crate's own `target/`. Every comment is read (leading,
+  trailing, doc and block-comment lines; string and character literals are
+  skipped). A file counts as derived when a comment names `org/orekit` or
+  `org.orekit`, names Orekit with a porting phrase ("port of", "ported",
+  "translation of", "translated", "derived from", "adapted from", "copied
+  from", "transcribed"), or, in a port crate, carries an upstream
+  `SPDX-FileCopyrightText` line. This is a heuristic: a derived file that
+  names neither its source nor Orekit in any comment is not detected outside
+  a port crate, and inside one the crate fails unless some file is derived.
+  Files other than `.rs` (for example `include!`d fragments) and Rust files
+  outside `crates/` are not scanned. Header lines inside a fenced doc block do
+  not count, and an unclosed fence is an error. The checks cover the header
+  (in the leading comment block, in order, exactly one Port, licence,
+  institute and Modified line each, a dated institute line, a non-empty
+  Modified line, licence `Apache-2.0`, `Apache-2.0 AND MIT` or `Apache-2.0
+  AND LicenseRef-*`), the duties of the files ADR-0021 §8 names (the eight
+  ASF-header files, OceanLoading, Laas2015, the Hipparchus-based files on a
+  `//! Hipparchus:` line), the PORTING.md row (Rust file, full upstream path,
+  "modified"), the LICENSES texts, and NOTICE: each section exactly when due,
+  with its tag and commit, the text §8 quotes verbatim ("2002-2026 CS GROUP";
+  "Hipparchus, Copyright 2016-2021 The Hipparchus project"), the holders and
+  years §8 paraphrases, the derived crates or files, and no Ulf Adams notice.
+  Orekit's NOTICE.txt itself is not checked verbatim: §8 does not quote it,
+  and the lane reads no Orekit file outside a port PR. Fixture unit tests
+  reproduce each finding of the refuting check and of the #104 review.
   `crates/ferroastro-testdata/tests/ork002_workspace.rs` runs the workspace
-  check now; until a port crate exists it finds no derived file and checks
-  that NOTICE carries neither section. Copyright lines are copied verbatim,
-  never normalised; that cannot be checked without the Orekit source.
+  check now and asserts that it scanned the workspace and did not class
+  `ferroastro-erfa` as an Orekit port crate; until a port crate exists it
+  finds no derived file and checks that NOTICE carries neither section.
+  Copyright lines are copied verbatim, never normalised; that cannot be
+  checked without the Orekit source.
 ```
 
 ### ORK-003 — A parity contract per port crate before its first Rust code

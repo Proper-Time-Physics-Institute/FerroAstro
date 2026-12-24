@@ -6,7 +6,7 @@
 //! **Port crates.** A crate is a port crate when its `PORTING.md` or `PARITY-CONTRACT.md` names
 //! Orekit. A port crate must hold at least one derived file and must have the attribution test
 //! `tests/ork002_attribution.rs` ([`PORT_CRATE_TEST_TEMPLATE`]). A derived file in any other crate
-//! is an error: code is derived from Orekit only in the port lane (AGENTS.md rule 7).
+//! is an error: upstream-derived code belongs in the port lane only (AGENTS.md rule 7).
 //!
 //! **Derived files.** Every `.rs` file of every crate is scanned, not only `src/`. A file counts
 //! as derived when any comment line names an upstream Java path (Orekit's Java source root
@@ -27,8 +27,8 @@
 //! low-level layer ([`needs_hipparchus_classification`]).
 //!
 //! **`PORTING.md`** has, for each derived file, one line naming the Rust file (relative to the
-//! crate), its full upstream path `org/orekit/<path>.java` and the word "modified"
-//! ([`PORTING_ROW_TEMPLATE`]).
+//! crate), its full upstream path (as in the Port line, from the `org` package down) and the
+//! word "modified" ([`PORTING_ROW_TEMPLATE`]).
 //!
 //! **NOTICE** has the Orekit section exactly when derived code exists, with the tag 14.0, commit
 //! `884e7fd`, the CS GROUP holder and every port crate's name; and the Hipparchus section exactly
@@ -103,12 +103,14 @@ pub const NOTICE_HIPPARCHUS_SECTION: &str =
     "Third-party code: Hipparchus 5.0 notices carried through Orekit 14.0";
 const NOTICE_SECTION_PREFIX: &str = "Third-party code:";
 /// Text the Orekit section must contain: the tag, the commit and the holder of Orekit's NOTICE.
-const NOTICE_OREKIT_NEEDS: [&str; 3] = ["14.0", "884e7fd", "CS GROUP"];
+/// "2002-2026 CS GROUP" is the holder of Orekit's NOTICE as ADR-0021 §8 quotes it.
+const NOTICE_OREKIT_NEEDS: [&str; 3] = ["14.0", "884e7fd", "2002-2026 CS GROUP"];
 /// Text the Hipparchus section must contain: the tag, the commit and the three pertinent notices.
 const NOTICE_HIPPARCHUS_NEEDS: [&str; 7] = [
     "5.0",
     "3d74532",
-    "The Hipparchus project",
+    // ADR-0021 §8 quotes this notice verbatim; the other two it paraphrases (holder and years).
+    "Hipparchus, Copyright 2016-2021 The Hipparchus project",
     "The Apache Software Foundation",
     "2001-2016",
     "CS GROUP",
@@ -167,6 +169,10 @@ pub struct CrateReport {
     pub crates: Vec<String>,
     /// Paths, relative to the workspace root, of the Hipparchus-based derived files.
     pub hipparchus_files: Vec<String>,
+    /// Number of `.rs` files scanned.
+    pub scanned: usize,
+    /// Names of the crates classified as port crates ([`is_port_crate`]).
+    pub port_crates: Vec<String>,
 }
 
 /// Whether an upstream path (relative to Orekit's Java source root) is based on Hipparchus code
@@ -205,28 +211,168 @@ fn has_word(lower: &str, word: &str) -> bool {
     })
 }
 
-fn is_comment(t: &str) -> bool {
-    t.starts_with("//") || t.starts_with("/*") || t.starts_with('*')
+/// Porting phrases that, on a comment together with the upstream project's name, mark a file as derived.
+const PORTING_PHRASES: [&str; 8] = [
+    "port of",
+    "ported",
+    "translation of",
+    "translated",
+    "derived from",
+    "adapted from",
+    "copied from",
+    "transcribed",
+];
+
+/// The text of every comment in a Rust source, outside string and character literals: line
+/// comments (leading or trailing code), doc comments, and each line of a block comment (nested
+/// block comments included). Raw strings (`r"…"`, `r#"…"#`, `br"…"`), byte strings and escapes
+/// are skipped; a `'` starts a character literal only when one closes it, otherwise a lifetime.
+fn comment_texts(text: &str) -> Vec<String> {
+    let c: Vec<char> = text.chars().collect();
+    let at = |i: usize| c.get(i).copied();
+    let mut out = Vec::new();
+    let mut i = 0;
+    while let Some(ch) = at(i) {
+        match (ch, at(i + 1)) {
+            ('/', Some('/')) => {
+                let mut s = String::new();
+                i += 2;
+                while let Some(x) = at(i).filter(|&x| x != '\n') {
+                    s.push(x);
+                    i += 1;
+                }
+                out.push(s);
+            }
+            ('/', Some('*')) => {
+                let mut depth = 1usize;
+                let mut s = String::new();
+                i += 2;
+                while depth > 0 {
+                    match (at(i), at(i + 1)) {
+                        (None, _) => break,
+                        (Some('*'), Some('/')) => {
+                            depth -= 1;
+                            i += 2;
+                        }
+                        (Some('/'), Some('*')) => {
+                            depth += 1;
+                            i += 2;
+                        }
+                        (Some('\n'), _) => {
+                            out.push(std::mem::take(&mut s));
+                            i += 1;
+                        }
+                        (Some(x), _) => {
+                            s.push(x);
+                            i += 1;
+                        }
+                    }
+                }
+                out.push(s);
+            }
+            ('"', _) => {
+                i += 1;
+                while let Some(x) = at(i) {
+                    i += if x == '\\' { 2 } else { 1 };
+                    if x == '"' {
+                        break;
+                    }
+                }
+            }
+            ('r', Some('#' | '"'))
+                if i == 0
+                    || at(i - 1)
+                        .is_some_and(|p| p == 'b' || !(p.is_alphanumeric() || p == '_')) =>
+            {
+                let mut j = i + 1;
+                let mut hashes = 0;
+                while at(j) == Some('#') {
+                    hashes += 1;
+                    j += 1;
+                }
+                if at(j) == Some('"') {
+                    i = j + 1;
+                    'raw: while let Some(x) = at(i) {
+                        i += 1;
+                        if x == '"' && (0..hashes).all(|k| at(i + k) == Some('#')) {
+                            i += hashes;
+                            break 'raw;
+                        }
+                    }
+                } else {
+                    i += 1; // a raw identifier such as r#type
+                }
+            }
+            ('\'', Some('\\')) => {
+                i += 3;
+                while at(i).is_some_and(|x| x != '\'') {
+                    i += 1;
+                }
+                i += 1;
+            }
+            ('\'', Some(_)) if at(i + 2) == Some('\'') => i += 3,
+            _ => i += 1,
+        }
+    }
+    out
 }
 
-/// Whether a line signals code derived from Orekit (see the module docs).
-fn derived_signal(line: &str, in_port_crate: bool) -> bool {
-    let t = line.trim_start();
-    if !is_comment(t) {
-        return false;
-    }
-    if t.contains(UPSTREAM_ROOT) {
+/// Whether a comment's text signals upstream-derived code (see the module docs).
+fn derived_signal(comment: &str, in_port_crate: bool) -> bool {
+    let lower = comment.to_lowercase();
+    if lower.contains("org/orekit") || lower.contains("org.orekit") {
         return true;
     }
-    let doc = t.starts_with("//!") || t.starts_with("/*!");
-    let lower = t.to_lowercase();
-    if doc
-        && lower.contains("orekit")
-        && (has_word(&lower, "port of") || has_word(&lower, "ported"))
-    {
+    if lower.contains("orekit") && PORTING_PHRASES.iter().any(|p| has_word(&lower, p)) {
         return true;
     }
-    in_port_crate && t.starts_with(COPYRIGHT_PREFIX) && !t.ends_with(INSTITUTE)
+    let t = comment.trim_start_matches(['!', '/', '*', ' ']);
+    in_port_crate
+        && t.strip_prefix("SPDX-FileCopyrightText:")
+            .is_some_and(|h| !h.trim_end().ends_with(INSTITUTE))
+}
+
+/// Lines of `lines` with every doc line inside a fenced block (and the fence lines) blanked, and
+/// whether a fence is left open. Header lines inside a fence do not count.
+fn unfenced<'a>(lines: &[&'a str]) -> (Vec<&'a str>, bool) {
+    let mut in_fence = false;
+    let mut out = Vec::with_capacity(lines.len());
+    for &l in lines {
+        let fence = l
+            .trim_start()
+            .strip_prefix("//!")
+            .is_some_and(|d| d.trim_start().starts_with(FENCE));
+        if fence {
+            in_fence = !in_fence;
+            out.push("");
+        } else {
+            out.push(if in_fence { "" } else { l });
+        }
+    }
+    (out, in_fence)
+}
+
+/// More than one licence, institute or Modified line anywhere in the file.
+fn duplicate_problems(lines: &[&str], problems: &mut Vec<String>) {
+    let count = |pred: &dyn Fn(&str) -> bool| lines.iter().filter(|l| pred(l.trim_start())).count();
+    for (n, what) in [
+        (
+            count(&|l| l.starts_with(LICENCE_PREFIX)),
+            "SPDX-License-Identifier",
+        ),
+        (
+            count(&|l| l.starts_with(COPYRIGHT_PREFIX) && l.ends_with(INSTITUTE)),
+            "institute SPDX-FileCopyrightText",
+        ),
+        (
+            count(&|l| l.starts_with(MODIFIED_PREFIX)),
+            "`//! Modified:`",
+        ),
+    ] {
+        if n > 1 {
+            problems.push(format!("{n} {what} lines; a derived file has exactly one"));
+        }
+    }
 }
 
 /// Index of the first line after the leading comment block (comments, blank lines and `#![...]`
@@ -297,27 +443,13 @@ fn order_problems(at: [Option<usize>; 5], problems: &mut Vec<String>) {
     }
 }
 
-/// `//! Hipparchus:` lines of the header block outside fenced code, or an error for an unbalanced
-/// fence.
-fn hipparchus_markers<'a>(block: &[&'a str]) -> Result<Vec<&'a str>, String> {
-    let mut in_fence = false;
-    let mut out = Vec::new();
-    for l in block {
-        if l.strip_prefix("//!")
-            .is_some_and(|d| d.trim_start().starts_with(FENCE))
-        {
-            in_fence = !in_fence;
-        } else if !in_fence {
-            if let Some(m) = l.strip_prefix(HIPPARCHUS_MARKER) {
-                out.push(m.trim());
-            }
-        }
-    }
-    if in_fence {
-        Err("the module docs open a fenced block that is never closed".to_owned())
-    } else {
-        Ok(out)
-    }
+/// `//! Hipparchus:` lines of the (unfenced) header block.
+fn hipparchus_markers<'a>(block: &[&'a str]) -> Vec<&'a str> {
+    block
+        .iter()
+        .filter_map(|l| l.strip_prefix(HIPPARCHUS_MARKER))
+        .map(str::trim)
+        .collect()
 }
 
 /// The duties of the files ADR-0021 §8 names.
@@ -376,26 +508,22 @@ fn named_file_problems(
             ));
         }
     }
-    match hipparchus_markers(block) {
-        Err(e) => problems.push(e),
-        Ok(markers) => {
-            if is_hipparchus_based(upstream)
-                && !markers
-                    .iter()
-                    .any(|m| !m.is_empty() && !m.to_lowercase().starts_with("not"))
-            {
-                problems.push(format!(
-                    "{upstream} is based on Hipparchus code (ADR-0021 §8): a `//! Hipparchus:` \
-                     line must repeat the Orekit file's statement"
-                ));
-            }
-            if needs_hipparchus_classification(upstream) && !markers.iter().any(|m| !m.is_empty()) {
-                problems.push(format!(
-                    "{upstream} is in propagation/events: a `//! Hipparchus:` line must give the \
-                     Orekit statement or say why the file is not in the low-level layer"
-                ));
-            }
-        }
+    let markers = hipparchus_markers(block);
+    if is_hipparchus_based(upstream)
+        && !markers
+            .iter()
+            .any(|m| !m.is_empty() && !m.to_lowercase().starts_with("not"))
+    {
+        problems.push(format!(
+            "{upstream} is based on Hipparchus code (ADR-0021 §8): a `//! Hipparchus:` \
+             line must repeat the Orekit file's statement"
+        ));
+    }
+    if needs_hipparchus_classification(upstream) && !markers.iter().any(|m| !m.is_empty()) {
+        problems.push(format!(
+            "{upstream} is in propagation/events: a `//! Hipparchus:` line must give the \
+             Orekit statement or say why the file is not in the low-level layer"
+        ));
     }
 }
 
@@ -453,18 +581,39 @@ fn port_line(
     (port, upstream)
 }
 
+fn licence_problems(licence_expr: Option<&str>, problems: &mut Vec<String>) {
+    match licence_expr {
+        None => {
+            problems.push("no SPDX-License-Identifier line in the leading header block".to_owned());
+        }
+        Some(e) if !valid_licence(e) => problems.push(format!(
+            "licence expression {e:?} is not `Apache-2.0`, `Apache-2.0 AND MIT` or \
+             `Apache-2.0 AND LicenseRef-<name>`"
+        )),
+        Some(_) => {}
+    }
+}
+
 fn check_file(text: &str, in_port_crate: bool) -> Result<Option<DerivedFile>, Vec<String>> {
     let text = text.strip_prefix('\u{feff}').unwrap_or(text);
-    let lines: Vec<&str> = text.lines().map(str::trim_end).collect();
-    if !lines.iter().any(|l| derived_signal(l, in_port_crate)) {
+    if !comment_texts(text)
+        .iter()
+        .any(|c| derived_signal(c, in_port_crate))
+    {
         return Ok(None);
     }
+    let raw: Vec<&str> = text.lines().map(str::trim_end).collect();
     let mut problems = Vec::new();
-    let block_end = header_block_end(&lines);
+    let (lines, open_fence) = unfenced(&raw);
+    if open_fence {
+        problems.push("the module docs open a fenced block that is never closed".to_owned());
+    }
+    duplicate_problems(&lines, &mut problems);
+    let block_end = header_block_end(&raw);
     let block = lines.get(..block_end).unwrap_or(&[]);
     let find = |pred: &dyn Fn(&str) -> bool| block.iter().position(|l| pred(l));
 
-    if lines.iter().any(|l| l.trim_start().starts_with("/*")) {
+    if raw.iter().any(|l| l.trim_start().starts_with("/*")) {
         problems.push(
             "write the header and module docs as `//` and `//!` lines, not `/* */`".to_owned(),
         );
@@ -512,16 +661,7 @@ fn check_file(text: &str, in_port_crate: bool) -> Result<Option<DerivedFile>, Ve
         .and_then(|i| block.get(i))
         .and_then(|l| l.strip_prefix(LICENCE_PREFIX))
         .map(str::trim);
-    match licence_expr {
-        None => {
-            problems.push("no SPDX-License-Identifier line in the leading header block".to_owned());
-        }
-        Some(e) if !valid_licence(e) => problems.push(format!(
-            "licence expression {e:?} is not `Apache-2.0`, `Apache-2.0 AND MIT` or \
-             `Apache-2.0 AND LicenseRef-<name>`"
-        )),
-        Some(_) => {}
-    }
+    licence_problems(licence_expr, &mut problems);
 
     let (port, upstream) = port_line(&lines, block_end, &mut problems);
     match modified
@@ -558,7 +698,7 @@ fn check_file(text: &str, in_port_crate: bool) -> Result<Option<DerivedFile>, Ve
 }
 
 /// Checks the ORK-002 header of one Rust file outside a port crate: `Ok(None)` when nothing in it
-/// signals code derived from Orekit, `Ok(Some(_))` for a derived file whose header is complete,
+/// signals upstream-derived code, `Ok(Some(_))` for a derived file whose header is complete,
 /// and `Err` with every problem otherwise.
 ///
 /// # Errors
@@ -576,7 +716,8 @@ pub fn check_port_crate_file(text: &str) -> Result<Option<DerivedFile>, Vec<Stri
     check_file(text, true)
 }
 
-fn rust_files(dir: &Path, out: &mut Vec<PathBuf>, problems: &mut Vec<String>) {
+/// Every `.rs` file under `dir`, skipping only `skip` (the crate's own build directory, if any).
+fn rust_files(dir: &Path, skip: &Path, out: &mut Vec<PathBuf>, problems: &mut Vec<String>) {
     let entries = match fs::read_dir(dir) {
         Ok(e) => e,
         Err(e) => {
@@ -593,8 +734,8 @@ fn rust_files(dir: &Path, out: &mut Vec<PathBuf>, problems: &mut Vec<String>) {
             }
         };
         if path.is_dir() {
-            if path.file_name().is_some_and(|n| n != "target") {
-                rust_files(&path, out, problems);
+            if path != skip {
+                rust_files(&path, skip, out, problems);
             }
         } else if path.extension().is_some_and(|e| e == "rs") {
             out.push(path);
@@ -611,9 +752,9 @@ fn licence_refs(expr: &str) -> impl Iterator<Item = &str> {
 /// Whether a crate is a port crate: its `PORTING.md` or `PARITY-CONTRACT.md` names Orekit.
 #[must_use]
 pub fn is_port_crate(crate_dir: &Path) -> bool {
-    ["PORTING.md", "PARITY-CONTRACT.md"]
-        .iter()
-        .any(|f| fs::read_to_string(crate_dir.join(f)).is_ok_and(|t| t.contains("Orekit")))
+    ["PORTING.md", "PARITY-CONTRACT.md"].iter().any(|f| {
+        fs::read_to_string(crate_dir.join(f)).is_ok_and(|t| t.to_lowercase().contains("orekit"))
+    })
 }
 
 fn rel(path: &Path, base: &Path) -> String {
@@ -649,13 +790,24 @@ fn porting_maps(porting: &str, rust_rel: &str, upstream: &str) -> bool {
 pub fn check_crate(root: &Path, crate_dir: &Path) -> Result<CrateReport, Vec<String>> {
     let mut problems = Vec::new();
     let mut files = Vec::new();
-    rust_files(crate_dir, &mut files, &mut problems);
+    rust_files(
+        crate_dir,
+        &crate_dir.join("target"),
+        &mut files,
+        &mut problems,
+    );
     files.sort();
     let port_crate = is_port_crate(crate_dir);
     let name = crate_dir
         .file_name()
         .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
-    let mut report = CrateReport::default();
+    let mut report = CrateReport {
+        scanned: files.len(),
+        ..CrateReport::default()
+    };
+    if port_crate {
+        report.port_crates.push(name.clone());
+    }
     let mut derived = Vec::new();
     for path in &files {
         let text = match fs::read_to_string(path) {
@@ -734,7 +886,7 @@ fn section<'a>(notice: &'a str, heading: &str) -> Option<&'a str> {
 }
 
 /// Checks the NOTICE sections against the derived code present (ADR-0021 §8, "NOTICE"): each
-/// section exists exactly when due ("in the first PR that merges code derived from Orekit, not
+/// section exists exactly when due ("in the first PR that merges upstream-derived code, not
 /// before"), and a section that is due names what §8 requires.
 ///
 /// # Errors
@@ -814,6 +966,8 @@ pub fn check_workspace_notice(root: &Path) -> Result<CrateReport, Vec<String>> {
                 total.hipparchus_based += r.hipparchus_based;
                 total.crates.extend(r.crates);
                 total.hipparchus_files.extend(r.hipparchus_files);
+                total.scanned += r.scanned;
+                total.port_crates.extend(r.port_crates);
             }
             Err(ps) => problems.extend(ps),
         }
@@ -1185,6 +1339,7 @@ mod tests {
             hipparchus_based: 1,
             crates: vec!["ferroastro-propagation".to_owned()],
             hipparchus_files: vec!["crates/ferroastro-propagation/src/events/state.rs".to_owned()],
+            ..CrateReport::default()
         };
         let orekit = |krate: &str| {
             format!(
@@ -1251,8 +1406,11 @@ mod tests {
         ]);
         fs::write(krate.join("src/lib.rs"), &own).expect("write");
         // Not a port crate yet: nothing to check.
-        assert_eq!(check_crate(&root, &krate), Ok(CrateReport::default()));
-        // Finding 1: once PORTING.md names Orekit, an empty or untested port crate fails.
+        assert_eq!(
+            check_crate(&root, &krate).map(|r| (r.derived, r.scanned, r.port_crates)),
+            Ok((0, 1, vec![]))
+        );
+        // Finding 1: once PORTING.md names the upstream project, an empty or untested port crate fails.
         fs::write(krate.join("PORTING.md"), "Ported from Orekit 14.0.\n").expect("write");
         let e = check_crate(&root, &krate).expect_err("no derived file");
         assert!(
@@ -1314,7 +1472,6 @@ mod tests {
         let root = scratch("ladder");
         let krate = root.join("crates/port");
         fs::write(krate.join("src/time/offset.rs"), good()).expect("write");
-        fs::write(krate.join("PORTING.md"), ROW).expect("write");
         let e = check_crate(&root, &krate).expect_err("not a port crate");
         assert!(e.iter().any(|p| p.contains("port crates only")), "{e:?}");
         let _ = fs::remove_dir_all(&root);
@@ -1331,7 +1488,10 @@ mod tests {
         )
         .expect("write");
         fs::write(root.join("NOTICE"), "FerroAstro\n").expect("write");
-        assert_eq!(check_workspace_notice(&root), Ok(CrateReport::default()));
+        assert_eq!(
+            check_workspace_notice(&root).map(|r| (r.derived, r.scanned)),
+            Ok((0, 1))
+        );
         fs::write(krate.join("src/time/offset.rs"), good()).expect("write");
         fs::write(krate.join("PORTING.md"), format!("Orekit 14.0\n{ROW}")).expect("write");
         fs::write(krate.join(PORT_CRATE_TEST), PORT_CRATE_TEST_TEMPLATE).expect("write");
@@ -1340,11 +1500,114 @@ mod tests {
         fs::write(
             root.join("NOTICE"),
             format!(
-                "FerroAstro\n{NOTICE_OREKIT_SECTION}\nOrekit 14.0 884e7fd CS GROUP; crates: port\n"
+                "FerroAstro\n{NOTICE_OREKIT_SECTION}\nOrekit 14.0 884e7fd 2002-2026 CS GROUP; crates: port\n"
             ),
         )
         .expect("write");
         assert!(check_workspace_notice(&root).is_ok());
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    /// Verifies: ORK-002
+    #[test]
+    fn every_comment_is_scanned_but_no_string_is() {
+        // w6:p1 R2: a trailing comment and a block-comment interior line are signals.
+        let trailing = "pub fn f() {} // src/main/java/org/orekit/time/X.java\n";
+        fails_with(trailing, "no upstream");
+        let block = "/*\n src/main/java/org/orekit/time/X.java\n*/\nfn f() {}\n";
+        fails_with(block, "no upstream");
+        let nested = "/* outer /* inner */ still org.orekit.time.X */\nfn f() {}\n";
+        fails_with(nested, "no upstream");
+        // Wider porting phrases, on any comment.
+        for line in [
+            "// Translation of org.orekit.time.TimeOffset.",
+            "// Derived from Orekit's TimeOffset.",
+            "// Port of Orekit 14.0 TimeOffset.",
+            "/// Adapted from OREKIT.",
+        ] {
+            fails_with(&file(&[line, "fn f() {}"]), "no upstream");
+        }
+        // A string or char literal is not a comment, nor is a raw string or a lifetime.
+        for text in [
+            "const S: &str = \"// src/main/java/org/orekit/time/X.java\";\n",
+            "const S: &str = r#\"/* ported from Orekit */\"#;\n",
+            "const B: &[u8] = br\"// org.orekit\";\n",
+            "fn f<'a>(x: &'a str) -> char { let _ = x; '\"' }\nconst S: &str = \"// org.orekit\";\n",
+            "const C: char = '\\'';\nconst S: &str = \"// org.orekit\";\n",
+        ] {
+            assert_eq!(check_derived_file(text), Ok(None), "{text}");
+        }
+    }
+
+    // REUSE-IgnoreStart (fixture licence lines, not this file's licence)
+    /// Verifies: ORK-002
+    #[test]
+    fn duplicate_header_lines_fail() {
+        // w6:p1 R3.
+        let gpl = "// SPDX-License-Identifier: GPL-3.0-only";
+        fails_with(
+            &file(&[CP, INST, LIC, gpl, PORT, MODIFIED]),
+            "2 SPDX-License-Identifier lines",
+        );
+        fails_with(
+            &file(&[CP, INST, LIC, PORT, MODIFIED, "//! Modified:"]),
+            "2 `//! Modified:` lines",
+        );
+        fails_with(&file(&[CP, INST, INST, LIC, PORT, MODIFIED]), "2 institute");
+        // A second licence line after the code counts too.
+        fails_with(
+            &format!("{}{gpl}\n", good()),
+            "2 SPDX-License-Identifier lines",
+        );
+    }
+    // REUSE-IgnoreEnd
+
+    /// Verifies: ORK-002
+    #[test]
+    fn header_lines_inside_a_fence_do_not_count() {
+        fails_with(
+            &file(&[CP, INST, LIC, "//! ```text", PORT, MODIFIED, "//! ```"]),
+            "no `//! Port of Orekit 14.0",
+        );
+        fails_with(
+            &file(&[CP, INST, LIC, PORT, "//! ```text", MODIFIED, "//! ```"]),
+            "no `//! Modified:` line",
+        );
+        fails_with(
+            &file(&[CP, INST, LIC, PORT, MODIFIED, "//! ```text"]),
+            "never closed",
+        );
+    }
+
+    /// Verifies: ORK-002
+    #[test]
+    fn only_the_crate_build_directory_is_skipped() {
+        // w6:p1 R1: a directory named target inside src is scanned.
+        let root = scratch("nested-target");
+        let krate = root.join("crates/port");
+        fs::create_dir_all(krate.join("src/target")).expect("dir");
+        fs::create_dir_all(krate.join("target/debug")).expect("dir");
+        fs::write(
+            krate.join("src/target/x.rs"),
+            "// src/main/java/org/orekit/time/X.java\n",
+        )
+        .expect("write");
+        let e = check_crate(&root, &krate).expect_err("nested target scanned");
+        assert!(e.iter().any(|p| p.contains("src/target/x.rs")), "{e:?}");
+        fs::remove_file(krate.join("src/target/x.rs")).expect("remove");
+        fs::write(
+            krate.join("target/debug/x.rs"),
+            "// src/main/java/org/orekit/time/X.java\n",
+        )
+        .expect("write");
+        assert_eq!(check_crate(&root, &krate).map(|r| r.scanned), Ok(0));
+        // Port-crate detection ignores case.
+        fs::write(
+            krate.join("PARITY-CONTRACT.md"),
+            "Parity with OREKIT 14.0\n",
+        )
+        .expect("write");
+        assert!(is_port_crate(&krate));
         let _ = fs::remove_dir_all(&root);
     }
 }
