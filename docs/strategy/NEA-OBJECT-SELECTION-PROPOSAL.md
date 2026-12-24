@@ -4,10 +4,17 @@ SPDX-License-Identifier: Apache-2.0
 -->
 # NEA benchmark: proposed object list (ADR-0022 B2)
 
-**Status: proposal, pending founder decision.** Nothing here is pre-registered yet. Once the founder
-approves the rule and the list, the designations and the SBDB values the rule reads become the
-vector file of NEA-001, merged before any fit. No per-object MPC observations have been downloaded;
-they wait for this approval (ADR-0022 B1).
+**Status: approved by the founder, 2026-12-24.** The designations and the SBDB values the rule reads
+become the vector file of NEA-001, merged before any fit.
+
+## Founder decisions (2026-12-24), as given
+
+1. List: "Approve all 26 (Recommended)". Phaethon, 2001 ME1 and 2005 UY6 are flagged in the report.
+2. NEOCC: "SBDB only (Recommended)". No NEOCC values are published.
+3. Debiasing table: "2018 Gaia-era (Recommended)". `debias_2018` is pinned after its provenance is
+   confirmed, and the 2014 table is named for comparison.
+4. Per-object MPC observations: "Yes (Recommended)". Dated snapshots, each pinned by SHA-256, each pin
+   pending founder sign-off; download-only, never committed.
 
 ## Rule as applied
 
@@ -40,7 +47,7 @@ Values below are SBDB's reduced-precision display values. The registered vector 
 `full-prec=true`. The last column is the analytic 1PN perihelion advance
 6πGM☉/(c²a(1−e²)) per orbit, scaled to a century (for orientation only, not a registered value).
 
-## Proposed list (26 objects)
+## Approved list (26 objects)
 
 | # | Object | q (au) | e | a (au) | arc (yr) | optical obs | radar | A2 (au/d²) | 1PN ω̇ ("/cy) |
 |---|---|---|---|---|---|---|---|---|---|

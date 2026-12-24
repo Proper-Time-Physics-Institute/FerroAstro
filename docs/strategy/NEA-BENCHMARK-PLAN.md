@@ -92,7 +92,7 @@ Candidates to check against the rule include (1566) Icarus, (3200) Phaethon, (57
 (66391) Moshup, (137924) 2000 BD19, (155140) 2005 UD and (394130) 2006 HY51 (orbital elements to be
 confirmed from SBDB when the rule is registered); the final list is whatever the rule yields, capped
 at about 30 by arc length. Applied to an SBDB query of 2026-12-24, the rule yields 26 objects; Talos,
-2005 UD and 2006 HY51 drop out for lack of an SBDB A₂ ([proposal](NEA-OBJECT-SELECTION-PROPOSAL.md), pending founder decision).
+2005 UD and 2006 HY51 drop out for lack of an SBDB A₂ ([list](NEA-OBJECT-SELECTION-PROPOSAL.md), approved by the founder 2026-12-24: "Approve all 26 (Recommended)"; Phaethon, 2001 ME1 and 2005 UY6 flagged in the report).
 
 ## 4. Data and pinning
 
@@ -112,8 +112,8 @@ per-observation residual tables (ADR-0022 D-7, NEA-002).
 | Rubin-only X05 observations | Asteroid Institute dump `obs_sbn_X05_full.csv.gz` [11] | 938 MB compressed, 8.55 M rows (maintainer measurement of [11], 2026-12-20) | Only if X05 rows beyond what `get-obs` returns are needed; dated snapshot, SHA-256 | As the MPC (NEA-Q2, NEA-002) |
 | Observatory codes and parallax constants | MPC ObsCodes API | under 1 MB | Dated snapshot, SHA-256 | As the MPC |
 | SBDB orbit and A₂ for each object | JPL SBDB API | under 1 MB | Dated snapshot per object; the values become vector rows with retrieval date | JPL terms (as the DE440 products) |
-| NEOCC A₂ values | ESA NEOCC | under 1 MB | As SBDB | Checked 2026-12-24: ESA general terms allow personal non-commercial use only; redistribution, derivative works and publication need ESA's prior written authorisation (NEA-OBJECT-SELECTION-PROPOSAL.md). Not downloaded |
-| Star-catalogue debiasing table | Farnocchia et al. 2015 [27]: JPL SSD `ftp/ssd/debias/debias_2014.tgz` (7.7 MB); the Gaia-era successor `debias_2018.tgz` (9.9 MB) | a few MB | Dated snapshot, SHA-256 | No terms stated by JPL (checked 2026-12-24), the same open item as the other JPL products. Not downloaded |
+| NEOCC A₂ values | ESA NEOCC | under 1 MB | As SBDB | Checked 2026-12-24: ESA general terms allow personal non-commercial use only; redistribution, derivative works and publication need ESA's prior written authorisation (NEA-OBJECT-SELECTION-PROPOSAL.md). Not downloaded. Founder decision 2026-12-24: "SBDB only (Recommended)"; no NEOCC values are published |
+| Star-catalogue debiasing table | Farnocchia et al. 2015 [27]: JPL SSD `ftp/ssd/debias/debias_2014.tgz` (7.7 MB); the Gaia-era successor `debias_2018.tgz` (9.9 MB) | a few MB | Dated snapshot, SHA-256 | No terms stated by JPL (checked 2026-12-24), the same open item as the other JPL products. Founder decision 2026-12-24: "2018 Gaia-era (Recommended)": pin `debias_2018` after confirming its provenance; name the 2014 table for comparison |
 | Earth orientation | IERS EOP 20 C04 | — | Already pinned (`iers-eop-20-c04`, 2026-12-19) | Existing pin |
 | Planetary ephemeris | DE440 | — | Already pinned | Existing pin |
 
