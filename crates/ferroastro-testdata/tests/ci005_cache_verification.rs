@@ -11,7 +11,7 @@
 )]
 
 use ferroastro_core::ErrorCode;
-use ferroastro_testdata::{DATA_DIR_ENV, locate_product_in, product, sha256_hex};
+use ferroastro_testdata::{DATA_DIR_ENV, fetch_product, locate_product_in, product, sha256_hex};
 use std::path::PathBuf;
 use std::process::Command;
 
@@ -149,4 +149,23 @@ fn child_locate_probe() {
         f.bytes,
         f.sha256
     );
+}
+
+/// Verifies: NEA-002
+#[test]
+fn a_product_with_a_request_body_is_refused_by_fetch_product() {
+    // ADR-0022 B1: fetch_product cannot send the JSON body the MPC APIs need, so it refuses
+    // such a product before touching the cache or the network, and names the Python fetcher.
+    assert!(product("mpc-obscodes").unwrap().request_body.is_some());
+    let err = fetch_product("mpc-obscodes").unwrap_err();
+    assert_eq!(err.code(), ErrorCode::DataManifest);
+    let msg = err.to_string();
+    for needle in [
+        "FA-E0202",
+        "request body",
+        "fetch_jpl.py mpc-obscodes",
+        "locate_product",
+    ] {
+        assert!(msg.contains(needle), "{msg:?} lacks {needle:?}");
+    }
 }
