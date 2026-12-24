@@ -18,9 +18,9 @@
 # * Source pins, for the provenance header only (the image contains no Orekit or Hipparchus source):
 #   Orekit tag 14.0 = 884e7fdd3d818bbc119f72964bc22e58d46bd685; Hipparchus tag 5.0 =
 #   3d7453207292e93c81fe737abb3a47491fa5a773 (ADR-0021 §2).
-# * No data yet. The smoke family needs the leap-second and EOP files, which are approved
-#   (OREKIT-PORT-PLAN.md §7) but not yet pinned; they will be mounted read-only at run time from
-#   tests/data/MANIFEST.toml pins, never taken from orekit-data (ADR-0021 §9, ORK-005).
+# * No data in the image. The smoke family reads the USNO leap-second and EOP files pinned in
+#   tests/data/MANIFEST.toml (usno-tai-utc, usno-finals2000a-all), mounted read-only at run time,
+#   never taken from orekit-data (ADR-0021 §9, ORK-005).
 # * CorpusRunner.java (FerroAstro, Apache-2.0) is compiled here against the pinned jars.
 FROM eclipse-temurin:21.0.13.1_2-jdk-noble@sha256:a14f6874e06bff96fbb3eba067a30fdb3581cf6ec59e1666b0e32b8635242138
 

@@ -203,8 +203,14 @@ notes: >-
   Orekit, not that Orekit is right; physical correctness keeps coming from
   FerroAstro's independent oracles (ADR-0021 §5, "Independence"). A re-pin to a
   later Orekit release is a deliberate PR that regenerates every corpus and
-  records each changed output (ADR-0021 §2). The O0 skeleton of the image has
-  no data and no workflow entry yet; both follow in O0 (OREKIT-PORT-PLAN.md).
+  records each changed output (ADR-0021 §2). The image holds no data: the
+  smoke family reads the pinned USNO leap-second and EOP files, mounted
+  read-only. Its corpus is ci/corpus/orekit14/orekit14-smoke.csv, data rows
+  pinned by SHA-256 in tools/tests/test_orekit14_smoke.py (an O0 choice:
+  the pin is a Python constant, not a tests/vectors row, so the ratchet does
+  not watch it; port-crate corpora are pinned in their vectors); two runs and a
+  --no-cache rebuild gave byte-identical data rows (2026-12-24). The workflow
+  entry and its byte-identical check job follow in O0 (OREKIT-PORT-PLAN.md).
 ```
 
 ### ORK-005 — Data-family gate
@@ -242,6 +248,17 @@ notes: >-
   Approval covers use in CI; committing a file needs terms that allow
   redistribution. Credentialed sources are fetched only with a CI secret that
   is never printed (ADR-0021 §9).
+  Founder decision 2026-12-24, question "may the smoke test use the IERS 2010
+  tables inside the pinned Orekit jar?", answer "Allow in the oracle
+  (Recommended)": in-jar use of Orekit's own data tables is allowed inside the
+  orekit14 oracle image only, pinned through the jar's SHA-256 and cited;
+  anything the Rust port uses fetches the tables from their publisher and pins
+  them by SHA-256 (O3). The committed smoke corpus
+  (ci/corpus/orekit14/orekit14-smoke.csv) repeats a few values derived from the
+  pinned USNO files (UTC-TAI, UT1-UTC, pole and nutation corrections at one
+  date) inside Orekit's outputs; USNO states no terms and the files are treated
+  as US government work, so these derived values may be committed, while the
+  USNO files themselves stay download-only.
 ```
 
 ### ORK-006 — Lane-wide name-mapping index

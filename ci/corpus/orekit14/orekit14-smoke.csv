@@ -1,0 +1,37 @@
+# SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute
+# SPDX-License-Identifier: Apache-2.0
+# tool: FerroAstro orekit14 corpus runner (ci/oracles/orekit14)
+# family: smoke
+# orekit: 14.0 commit 884e7fdd3d818bbc119f72964bc22e58d46bd685
+# hipparchus: 5.0 commit 3d7453207292e93c81fe737abb3a47491fa5a773
+# java: 21.0.13.1+2-LTS
+# runner-commit: 24cd76d87ce1abc6762420fabaeedb610a048f9c
+# image-digest: sha256:584a68dab63546507f716fe46388fe1382d5e651871375acc6fac52e8009219b
+# input: usno-tai-utc.dat sha256 3524e1ae34d67e858873a89e59983bbc5bd100221da898e796c1b36036a310c3
+# input: usno-finals2000A.all sha256 d5d82c50f00c07768116e124da0863c663d2eaaad82661a6950be1f19396d92c
+quantity,value
+date_utc_iso,2020-01-01T00:00:00.000
+utc_minus_tai_s,-0x1.28p5
+tt_minus_tai_s,0x1.0178d4fdf3b64p5
+ut1_minus_tai_s,-0x1.296ac34a6d0bap5
+eop_ut1_minus_utc_s,-0x1.6ac34a6d0b9c1p-3
+pole_xp_rad,0x1.8ec8a80c0c4bep-22
+pole_yp_rad,0x1.6f6c77304644bp-20
+nro_dx_rad,0x1.93caa95e630e7p-30
+nro_dy_rad,0x1.252e9b145f943p-32
+gcrf_to_itrf_q0,0x1.4991caf8abaffp-1
+gcrf_to_itrf_q1,0x1.815d9b06d7ecep-11
+gcrf_to_itrf_q2,0x1.3fa4cacdc0fa2p-11
+gcrf_to_itrf_q3,0x1.87d37c306b2dbp-1
+gcrf_to_itrf_m00,-0x1.5edf340e74b68p-3
+gcrf_to_itrf_m01,0x1.f86e0e1fc8276p-1
+gcrf_to_itrf_m02,0x1.64a700f145a96p-12
+gcrf_to_itrf_m10,-0x1.f86dd1fa5179ap-1
+gcrf_to_itrf_m11,-0x1.5edf614e19778p-3
+gcrf_to_itrf_m12,0x1.ecacc2b73e0e3p-10
+gcrf_to_itrf_m20,0x1.f4aa92a422ffap-10
+gcrf_to_itrf_m21,-0x1.b80089c6e2cp-17
+gcrf_to_itrf_m22,0x1.ffffc2cc935f4p-1
+itrf_of_gcrf_7e6_0_0_x_m,-0x1.24ca5260f61d8p20
+itrf_of_gcrf_7e6_0_0_y_m,-0x1.a4eda821994p22
+itrf_of_gcrf_7e6_0_0_z_m,0x1.a1c9dc48ee629p13
