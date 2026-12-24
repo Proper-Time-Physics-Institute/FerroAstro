@@ -102,8 +102,16 @@ versions:
   2023-03-01, by its name the later Gaia-era table (Eggl et al. 2020, Icarus 339); its contents are not yet inspected.
 
 The same directory returned 404 during B1; on 2026-12-24 it answers 200. No terms
-are stated on the file browser or the SSD API pages. That is the same open item as the other JPL
-products, so neither file has been downloaded.
+are stated on the file browser or the SSD API pages, the same open item as the other JPL products.
+
+Following the founder's decision, `debias_2018.tgz` was downloaded on 2026-12-24 as a dated snapshot
+(`jpl-debias-2018`, SHA-256 `288132ce…ea6c`, pending founder sign-off) and its provenance confirmed
+from the archive's own README, read as text in an empty scratch directory. The archive holds
+`README.txt`, `bias.dat` and `tiles.dat`. The README cites Eggl et al. (2020, Icarus); `bias.dat`
+declares `BIAS_VERSION= 3.0 (September 21, 2018)`, a HEALPix grid with NSIDE 64 (49,152 tiles),
+corrections for 26 star catalogues with respect to Gaia-DR2, and a 2023-03-01 update that corrected
+the UCAC-5 catalogue code from W to Y (W is Gaia-DR3). Gaia-DR1, ACT, Tycho-2 and UCAC-5 are not
+debiased. `debias_2014.tgz` (Farnocchia et al. 2015) is named for comparison only and not pinned.
 
 **ESA NEOCC.** The NEOCC terms page (`https://neo.ssa.esa.int/terms-conditions`) defers to ESA's
 general terms (`https://www.esa.int/Services/Terms_and_conditions`, read 2026-12-24). Those grant
@@ -114,5 +122,10 @@ as vector rows, or citing them in the technical report beyond a reference, there
 written authorisation. No NEOCC data has been downloaded. Robots.txt disallows only `/contact-us` and
 `/search` for general agents.
 
-**MPC.** Unchanged: download-only, never committed or redistributed, credit "the IAU Minor Planet
-Center" (ADR-0022 D-3, D-7).
+**MPC observations.** Fetched on 2026-12-24 from the Observations API (`get-obs`, one designation per
+request, ADES 2022 XML, a generic User-Agent and at least 3 s between requests) as 26 dated snapshots
+`mpc-obs-<designation>` (30,778,702 bytes in all, from 1,057,038 bytes for Icarus up to Phaethon's
+9,608 observations), each pending founder sign-off. Download-only, never committed or redistributed,
+credit "the IAU Minor Planet Center" (ADR-0022 D-3, D-7). Four objects already carry X05 (Rubin)
+observations: (747011) 2012 PG6 (37), (217837) 2001 LC (19), (247517) 2002 QY6 (2) and (437844)
+1999 MN (2); X05 ranks only (D-4).

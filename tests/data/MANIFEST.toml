@@ -224,3 +224,309 @@ sha256 = "8d88c6077e0c54e9fdf63e8a8d991b134b7771b267b5a9aeddd6461da8b6b8b9"
 first_retrieved = "2026-12-24"
 publisher = "IAU Minor Planet Center, observatory codes and parallax constants (ObsCodes API, https://data.minorplanetcenter.net/api/obscodes)"
 terms = "MPC data are freely available to the public; no explicit licence. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (ADR-0022 D-3, NEA-002)"
+
+# ADR-0022 B1/B2: the Eggl et al. 2020 star-catalogue debiasing table and the MPC observations of the
+# 26 NEAs of the approved list (docs/strategy/NEA-OBJECT-SELECTION-PROPOSAL.md; founder decisions
+# 2026-12-24). PENDING FOUNDER SIGN-OFF of every pin below (this manifest is human-owned). All are
+# dated snapshots of live services (SNAPSHOT_PRODUCTS): a later download that differs is refused
+# (FA-E0201). Bytes kept read-only on the host (PTPI/fa-data) with a Tower backup
+# (workflow_user ~/fa-data-snapshots), hashes matched.
+
+# 9852628 bytes; server Last-Modified: Wed, 01 Mar 2023 22:24:39 GMT. README: Eggl et al. 2020 (Icarus), BIAS_VERSION 3.0
+# (2018-09-21), position and proper-motion corrections for 26 star catalogues with respect to
+# Gaia-DR2 on a HEALPix NSIDE=64 grid; updated 2023-03-01 (UCAC-5 catalogue code W -> Y). The 2014
+# table (debias_2014.tgz, Farnocchia et al. 2015) is named for comparison only, not pinned.
+[[product]]
+name = "jpl-debias-2018"
+url = "https://ssd.jpl.nasa.gov/ftp/ssd/debias/debias_2018.tgz"
+file = "debias_2018.tgz"
+sha256 = "288132cefea7f1bdf0989782db1173948dd7dfef7da31910be90b16b73cfea6c"
+first_retrieved = "2026-12-24"
+publisher = "JPL Solar System Dynamics, star-catalogue debiasing table (Eggl et al. 2020, Icarus 339), https://ssd.jpl.nasa.gov/ftp/ssd/debias/"
+terms = "No terms stated by JPL (checked 2026-12-24); redistribution terms not yet confirmed; download-only, not committed (LIC-003, DEP-017)"
+
+# 1057038 bytes; no Last-Modified header. ADES 2022 XML inside the API's JSON answer.
+[[product]]
+name = "mpc-obs-1566"
+url = "https://data.minorplanetcenter.net/api/get-obs"
+request_body = '{"desigs": ["1566"], "output_format": ["XML"], "ades_version": "2022"}'
+file = "mpc-obs-1566.json"
+sha256 = "ca33e137e0d6a41a2714dcd99af44a2b3712d7284154d0b8bd55b3781c3b85fb"
+first_retrieved = "2026-12-24"
+publisher = "IAU Minor Planet Center, observations of (1566) (Observations API get-obs, ADES 2022 XML)"
+terms = "MPC data are freely available to the public; no explicit licence. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (ADR-0022 D-3, D-7, NEA-002)"
+
+# 1080361 bytes; no Last-Modified header. ADES 2022 XML inside the API's JSON answer.
+[[product]]
+name = "mpc-obs-162004"
+url = "https://data.minorplanetcenter.net/api/get-obs"
+request_body = '{"desigs": ["162004"], "output_format": ["XML"], "ades_version": "2022"}'
+file = "mpc-obs-162004.json"
+sha256 = "5525a4384581e2bf2a17512f7b03d8c5e633a5c33af636577b2fa0ef14e96266"
+first_retrieved = "2026-12-24"
+publisher = "IAU Minor Planet Center, observations of (162004) (Observations API get-obs, ADES 2022 XML)"
+terms = "MPC data are freely available to the public; no explicit licence. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (ADR-0022 D-3, D-7, NEA-002)"
+
+# 1168646 bytes; no Last-Modified header. ADES 2022 XML inside the API's JSON answer.
+[[product]]
+name = "mpc-obs-85953"
+url = "https://data.minorplanetcenter.net/api/get-obs"
+request_body = '{"desigs": ["85953"], "output_format": ["XML"], "ades_version": "2022"}'
+file = "mpc-obs-85953.json"
+sha256 = "1b8211fd9dd56b4fca2d23844f751f78f9ed7072c1ecca0d26625ecce1cf1c5e"
+first_retrieved = "2026-12-24"
+publisher = "IAU Minor Planet Center, observations of (85953) (Observations API get-obs, ADES 2022 XML)"
+terms = "MPC data are freely available to the public; no explicit licence. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (ADR-0022 D-3, D-7, NEA-002)"
+
+# 5311128 bytes; no Last-Modified header. ADES 2022 XML inside the API's JSON answer.
+[[product]]
+name = "mpc-obs-3200"
+url = "https://data.minorplanetcenter.net/api/get-obs"
+request_body = '{"desigs": ["3200"], "output_format": ["XML"], "ades_version": "2022"}'
+file = "mpc-obs-3200.json"
+sha256 = "57a0a324457e1dee9f41be0889fb08bbcf4bab00475441d3bda22d9a7132bee3"
+first_retrieved = "2026-12-24"
+publisher = "IAU Minor Planet Center, observations of (3200) (Observations API get-obs, ADES 2022 XML)"
+terms = "MPC data are freely available to the public; no explicit licence. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (ADR-0022 D-3, D-7, NEA-002)"
+
+# 2094469 bytes; no Last-Modified header. ADES 2022 XML inside the API's JSON answer.
+[[product]]
+name = "mpc-obs-85989"
+url = "https://data.minorplanetcenter.net/api/get-obs"
+request_body = '{"desigs": ["85989"], "output_format": ["XML"], "ades_version": "2022"}'
+file = "mpc-obs-85989.json"
+sha256 = "c4672a37d13cc933ba0b57478e1cc62d54d4fa2514a851f15e13f0753ed78d55"
+first_retrieved = "2026-12-24"
+publisher = "IAU Minor Planet Center, observations of (85989) (Observations API get-obs, ADES 2022 XML)"
+terms = "MPC data are freely available to the public; no explicit licence. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (ADR-0022 D-3, D-7, NEA-002)"
+
+# 368030 bytes; no Last-Modified header. ADES 2022 XML inside the API's JSON answer.
+[[product]]
+name = "mpc-obs-152742"
+url = "https://data.minorplanetcenter.net/api/get-obs"
+request_body = '{"desigs": ["152742"], "output_format": ["XML"], "ades_version": "2022"}'
+file = "mpc-obs-152742.json"
+sha256 = "e4deb0578e1e540395f939bcefd8769dccdea5d54db7a7a8b08e58cad001be31"
+first_retrieved = "2026-12-24"
+publisher = "IAU Minor Planet Center, observations of (152742) (Observations API get-obs, ADES 2022 XML)"
+terms = "MPC data are freely available to the public; no explicit licence. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (ADR-0022 D-3, D-7, NEA-002)"
+
+# 703393 bytes; no Last-Modified header. ADES 2022 XML inside the API's JSON answer.
+[[product]]
+name = "mpc-obs-137924"
+url = "https://data.minorplanetcenter.net/api/get-obs"
+request_body = '{"desigs": ["137924"], "output_format": ["XML"], "ades_version": "2022"}'
+file = "mpc-obs-137924.json"
+sha256 = "23e021c07d9cf32a403cc56578a8217bb4e66e47e8542f0c2a6597ab376c92cc"
+first_retrieved = "2026-12-24"
+publisher = "IAU Minor Planet Center, observations of (137924) (Observations API get-obs, ADES 2022 XML)"
+terms = "MPC data are freely available to the public; no explicit licence. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (ADR-0022 D-3, D-7, NEA-002)"
+
+# 950676 bytes; no Last-Modified header. ADES 2022 XML inside the API's JSON answer.
+[[product]]
+name = "mpc-obs-137052"
+url = "https://data.minorplanetcenter.net/api/get-obs"
+request_body = '{"desigs": ["137052"], "output_format": ["XML"], "ades_version": "2022"}'
+file = "mpc-obs-137052.json"
+sha256 = "6a053534bb63cd2f30fa16f16b8e831470875f5b08795169cd0f1f9e67548924"
+first_retrieved = "2026-12-24"
+publisher = "IAU Minor Planet Center, observations of (137052) (Observations API get-obs, ADES 2022 XML)"
+terms = "MPC data are freely available to the public; no explicit licence. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (ADR-0022 D-3, D-7, NEA-002)"
+
+# 711472 bytes; no Last-Modified header. ADES 2022 XML inside the API's JSON answer.
+[[product]]
+name = "mpc-obs-333889"
+url = "https://data.minorplanetcenter.net/api/get-obs"
+request_body = '{"desigs": ["333889"], "output_format": ["XML"], "ades_version": "2022"}'
+file = "mpc-obs-333889.json"
+sha256 = "6676b2764637fba599b473d310a310a769b7c7b24b97cdaa4444bc2fb719ff7c"
+first_retrieved = "2026-12-24"
+publisher = "IAU Minor Planet Center, observations of (333889) (Observations API get-obs, ADES 2022 XML)"
+terms = "MPC data are freely available to the public; no explicit licence. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (ADR-0022 D-3, D-7, NEA-002)"
+
+# 2280873 bytes; no Last-Modified header. ADES 2022 XML inside the API's JSON answer.
+[[product]]
+name = "mpc-obs-66391"
+url = "https://data.minorplanetcenter.net/api/get-obs"
+request_body = '{"desigs": ["66391"], "output_format": ["XML"], "ades_version": "2022"}'
+file = "mpc-obs-66391.json"
+sha256 = "f5564501d685ecc66227a7ea77ba7fa8cac33270c65f44b80a96dae891dbdced"
+first_retrieved = "2026-12-24"
+publisher = "IAU Minor Planet Center, observations of (66391) (Observations API get-obs, ADES 2022 XML)"
+terms = "MPC data are freely available to the public; no explicit licence. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (ADR-0022 D-3, D-7, NEA-002)"
+
+# 177752 bytes; no Last-Modified header. ADES 2022 XML inside the API's JSON answer.
+[[product]]
+name = "mpc-obs-437844"
+url = "https://data.minorplanetcenter.net/api/get-obs"
+request_body = '{"desigs": ["437844"], "output_format": ["XML"], "ades_version": "2022"}'
+file = "mpc-obs-437844.json"
+sha256 = "7f09c859541b37236da05688c96686e4cad6ec1ffb46db66e15ac97bdb0b4e42"
+first_retrieved = "2026-12-24"
+publisher = "IAU Minor Planet Center, observations of (437844) (Observations API get-obs, ADES 2022 XML)"
+terms = "MPC data are freely available to the public; no explicit licence. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (ADR-0022 D-3, D-7, NEA-002)"
+
+# 168074 bytes; no Last-Modified header. ADES 2022 XML inside the API's JSON answer.
+[[product]]
+name = "mpc-obs-369986"
+url = "https://data.minorplanetcenter.net/api/get-obs"
+request_body = '{"desigs": ["369986"], "output_format": ["XML"], "ades_version": "2022"}'
+file = "mpc-obs-369986.json"
+sha256 = "e9e1eac22c90ca0350e829fe0c7fe148caf4a5309f9470029e0cb71fdfc685cd"
+first_retrieved = "2026-12-24"
+publisher = "IAU Minor Planet Center, observations of (369986) (Observations API get-obs, ADES 2022 XML)"
+terms = "MPC data are freely available to the public; no explicit licence. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (ADR-0022 D-3, D-7, NEA-002)"
+
+# 134600 bytes; no Last-Modified header. ADES 2022 XML inside the API's JSON answer.
+[[product]]
+name = "mpc-obs-491007"
+url = "https://data.minorplanetcenter.net/api/get-obs"
+request_body = '{"desigs": ["491007"], "output_format": ["XML"], "ades_version": "2022"}'
+file = "mpc-obs-491007.json"
+sha256 = "ca543bb948ff8ae1ae1b82bd278bb3239c07634596381dd270f0a07859df2a52"
+first_retrieved = "2026-12-24"
+publisher = "IAU Minor Planet Center, observations of (491007) (Observations API get-obs, ADES 2022 XML)"
+terms = "MPC data are freely available to the public; no explicit licence. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (ADR-0022 D-3, D-7, NEA-002)"
+
+# 310469 bytes; no Last-Modified header. ADES 2022 XML inside the API's JSON answer.
+[[product]]
+name = "mpc-obs-455176"
+url = "https://data.minorplanetcenter.net/api/get-obs"
+request_body = '{"desigs": ["455176"], "output_format": ["XML"], "ades_version": "2022"}'
+file = "mpc-obs-455176.json"
+sha256 = "288685f6b072032a225e655e6e25309ec32ffe07479b7510a1009e20a346fd66"
+first_retrieved = "2026-12-24"
+publisher = "IAU Minor Planet Center, observations of (455176) (Observations API get-obs, ADES 2022 XML)"
+terms = "MPC data are freely available to the public; no explicit licence. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (ADR-0022 D-3, D-7, NEA-002)"
+
+# 175109 bytes; no Last-Modified header. ADES 2022 XML inside the API's JSON answer.
+[[product]]
+name = "mpc-obs-217837"
+url = "https://data.minorplanetcenter.net/api/get-obs"
+request_body = '{"desigs": ["217837"], "output_format": ["XML"], "ades_version": "2022"}'
+file = "mpc-obs-217837.json"
+sha256 = "563c927934ac01184f973e4df1827bc3f95552bf7ffcd44c73dba3d33b00d604"
+first_retrieved = "2026-12-24"
+publisher = "IAU Minor Planet Center, observations of (217837) (Observations API get-obs, ADES 2022 XML)"
+terms = "MPC data are freely available to the public; no explicit licence. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (ADR-0022 D-3, D-7, NEA-002)"
+
+# 185134 bytes; no Last-Modified header. ADES 2022 XML inside the API's JSON answer.
+[[product]]
+name = "mpc-obs-302169"
+url = "https://data.minorplanetcenter.net/api/get-obs"
+request_body = '{"desigs": ["302169"], "output_format": ["XML"], "ades_version": "2022"}'
+file = "mpc-obs-302169.json"
+sha256 = "2b5e9b218bff8d04e963061a0f596cac1fe0fc6cc42af788eb4d02b1ad19fdbf"
+first_retrieved = "2026-12-24"
+publisher = "IAU Minor Planet Center, observations of (302169) (Observations API get-obs, ADES 2022 XML)"
+terms = "MPC data are freely available to the public; no explicit licence. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (ADR-0022 D-3, D-7, NEA-002)"
+
+# 835434 bytes; no Last-Modified header. ADES 2022 XML inside the API's JSON answer.
+[[product]]
+name = "mpc-obs-141495"
+url = "https://data.minorplanetcenter.net/api/get-obs"
+request_body = '{"desigs": ["141495"], "output_format": ["XML"], "ades_version": "2022"}'
+file = "mpc-obs-141495.json"
+sha256 = "5d1b248d33b8028087dd0bdfe8250587d02406773a71b3dc89f730912ffa9839"
+first_retrieved = "2026-12-24"
+publisher = "IAU Minor Planet Center, observations of (141495) (Observations API get-obs, ADES 2022 XML)"
+terms = "MPC data are freely available to the public; no explicit licence. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (ADR-0022 D-3, D-7, NEA-002)"
+
+# 401296 bytes; no Last-Modified header. ADES 2022 XML inside the API's JSON answer.
+[[product]]
+name = "mpc-obs-276033"
+url = "https://data.minorplanetcenter.net/api/get-obs"
+request_body = '{"desigs": ["276033"], "output_format": ["XML"], "ades_version": "2022"}'
+file = "mpc-obs-276033.json"
+sha256 = "4e31747037230b505f17a512bbc5674446c94130a46d9950b464353e71a56fb7"
+first_retrieved = "2026-12-24"
+publisher = "IAU Minor Planet Center, observations of (276033) (Observations API get-obs, ADES 2022 XML)"
+terms = "MPC data are freely available to the public; no explicit licence. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (ADR-0022 D-3, D-7, NEA-002)"
+
+# 415114 bytes; no Last-Modified header. ADES 2022 XML inside the API's JSON answer.
+[[product]]
+name = "mpc-obs-139359"
+url = "https://data.minorplanetcenter.net/api/get-obs"
+request_body = '{"desigs": ["139359"], "output_format": ["XML"], "ades_version": "2022"}'
+file = "mpc-obs-139359.json"
+sha256 = "c20682dd5185625e6bdb136442116b6c14aedcf7202854f5748670b18b64d129"
+first_retrieved = "2026-12-24"
+publisher = "IAU Minor Planet Center, observations of (139359) (Observations API get-obs, ADES 2022 XML)"
+terms = "MPC data are freely available to the public; no explicit licence. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (ADR-0022 D-3, D-7, NEA-002)"
+
+# 665185 bytes; no Last-Modified header. ADES 2022 XML inside the API's JSON answer.
+[[product]]
+name = "mpc-obs-153201"
+url = "https://data.minorplanetcenter.net/api/get-obs"
+request_body = '{"desigs": ["153201"], "output_format": ["XML"], "ades_version": "2022"}'
+file = "mpc-obs-153201.json"
+sha256 = "fd78876398f510841d49b7af78ba16b0f6d29db6070533611fe1317f8a72b4a0"
+first_retrieved = "2026-12-24"
+publisher = "IAU Minor Planet Center, observations of (153201) (Observations API get-obs, ADES 2022 XML)"
+terms = "MPC data are freely available to the public; no explicit licence. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (ADR-0022 D-3, D-7, NEA-002)"
+
+# 376946 bytes; no Last-Modified header. ADES 2022 XML inside the API's JSON answer.
+[[product]]
+name = "mpc-obs-247517"
+url = "https://data.minorplanetcenter.net/api/get-obs"
+request_body = '{"desigs": ["247517"], "output_format": ["XML"], "ades_version": "2022"}'
+file = "mpc-obs-247517.json"
+sha256 = "a690650a77867a7c0450b70f9b6c0e06e8158ec4487e339d93ce8824b98bed8b"
+first_retrieved = "2026-12-24"
+publisher = "IAU Minor Planet Center, observations of (247517) (Observations API get-obs, ADES 2022 XML)"
+terms = "MPC data are freely available to the public; no explicit licence. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (ADR-0022 D-3, D-7, NEA-002)"
+
+# 286473 bytes; no Last-Modified header. ADES 2022 XML inside the API's JSON answer.
+[[product]]
+name = "mpc-obs-747011"
+url = "https://data.minorplanetcenter.net/api/get-obs"
+request_body = '{"desigs": ["747011"], "output_format": ["XML"], "ades_version": "2022"}'
+file = "mpc-obs-747011.json"
+sha256 = "0db1fdab9639d8ba5353b3a67cd5ad6f0642c583c0e926477e86b0c659814de4"
+first_retrieved = "2026-12-24"
+publisher = "IAU Minor Planet Center, observations of (747011) (Observations API get-obs, ADES 2022 XML)"
+terms = "MPC data are freely available to the public; no explicit licence. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (ADR-0022 D-3, D-7, NEA-002)"
+
+# 138339 bytes; no Last-Modified header. ADES 2022 XML inside the API's JSON answer.
+[[product]]
+name = "mpc-obs-452639"
+url = "https://data.minorplanetcenter.net/api/get-obs"
+request_body = '{"desigs": ["452639"], "output_format": ["XML"], "ades_version": "2022"}'
+file = "mpc-obs-452639.json"
+sha256 = "682b1afb396d7133f6c34af587df7b6471e1b581b1556eebb820e210440b305e"
+first_retrieved = "2026-12-24"
+publisher = "IAU Minor Planet Center, observations of (452639) (Observations API get-obs, ADES 2022 XML)"
+terms = "MPC data are freely available to the public; no explicit licence. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (ADR-0022 D-3, D-7, NEA-002)"
+
+# 319737 bytes; no Last-Modified header. ADES 2022 XML inside the API's JSON answer.
+[[product]]
+name = "mpc-obs-388188"
+url = "https://data.minorplanetcenter.net/api/get-obs"
+request_body = '{"desigs": ["388188"], "output_format": ["XML"], "ades_version": "2022"}'
+file = "mpc-obs-388188.json"
+sha256 = "e2075672e9660f40d697f1832664eab6aea4ef645c63f4f0fdf9cfe1bc26369f"
+first_retrieved = "2026-12-24"
+publisher = "IAU Minor Planet Center, observations of (388188) (Observations API get-obs, ADES 2022 XML)"
+terms = "MPC data are freely available to the public; no explicit licence. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (ADR-0022 D-3, D-7, NEA-002)"
+
+# 246927 bytes; no Last-Modified header. ADES 2022 XML inside the API's JSON answer.
+[[product]]
+name = "mpc-obs-468540"
+url = "https://data.minorplanetcenter.net/api/get-obs"
+request_body = '{"desigs": ["468540"], "output_format": ["XML"], "ades_version": "2022"}'
+file = "mpc-obs-468540.json"
+sha256 = "073926a3ab1d3ece560f693eca60293c3a8589a59c845284526f69395362495f"
+first_retrieved = "2026-12-24"
+publisher = "IAU Minor Planet Center, observations of (468540) (Observations API get-obs, ADES 2022 XML)"
+terms = "MPC data are freely available to the public; no explicit licence. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (ADR-0022 D-3, D-7, NEA-002)"
+
+# 363399 bytes; no Last-Modified header. ADES 2022 XML inside the API's JSON answer.
+[[product]]
+name = "mpc-obs-364136"
+url = "https://data.minorplanetcenter.net/api/get-obs"
+request_body = '{"desigs": ["364136"], "output_format": ["XML"], "ades_version": "2022"}'
+file = "mpc-obs-364136.json"
+sha256 = "8360ef3a9640693e5a8351a714720adfd9a1868a8a355ea45e6b3889baebebbb"
+first_retrieved = "2026-12-24"
+publisher = "IAU Minor Planet Center, observations of (364136) (Observations API get-obs, ADES 2022 XML)"
+terms = "MPC data are freely available to the public; no explicit licence. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (ADR-0022 D-3, D-7, NEA-002)"

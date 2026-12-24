@@ -23,7 +23,8 @@ Usage::
 
 ``SNAPSHOT_PRODUCTS`` are pins of a dated snapshot of a live file that the publisher rewrites
 (ADR-0018 section 3: the IERS C04 file; OREKIT-PORT-PLAN.md O0: the USNO tai-utc.dat and EOP
-finals files; ADR-0022 B1: the MPC API answers). Once the publisher has rewritten it, a fresh
+finals files; ADR-0022 B1: the MPC API answers and the JPL debiasing table, whose directory
+JPL may update). Once the publisher has rewritten it, a fresh
 download cannot match the pin, so ``--all`` leaves these out and a run on an empty cache stays
 green; they are fetched or verified only when named.
 
@@ -52,6 +53,36 @@ MANIFEST = ROOT / "tests" / "data" / "MANIFEST.toml"
 DATA_DIR_ENV = "FA_DATA_DIR"
 # The PR-fast cache of CI-005: products the non-ignored ephemeris tests read.
 DEFAULT_PRODUCTS = ("de440-header", "de440-bsp", "de440-testpo")
+# The 26 NEAs of the approved B2 list (NEA-OBJECT-SELECTION-PROPOSAL.md, founder 2026-12-24),
+# longest arc first; their MPC observations are the ``mpc-obs-<designation>`` snapshots.
+NEA_DESIGNATIONS = (
+    "1566",
+    "162004",
+    "85953",
+    "3200",
+    "85989",
+    "152742",
+    "137924",
+    "137052",
+    "333889",
+    "66391",
+    "437844",
+    "369986",
+    "491007",
+    "455176",
+    "217837",
+    "302169",
+    "141495",
+    "276033",
+    "139359",
+    "153201",
+    "247517",
+    "747011",
+    "452639",
+    "388188",
+    "468540",
+    "364136",
+)
 # Pins of a dated snapshot of a live upstream file (ADR-0018 section 3): never in ``--all``.
 SNAPSHOT_PRODUCTS = (
     "iers-eop-20-c04",
@@ -59,6 +90,8 @@ SNAPSHOT_PRODUCTS = (
     "usno-finals-all",
     "usno-finals2000a-all",
     "mpc-obscodes",
+    "jpl-debias-2018",
+    *(f"mpc-obs-{d}" for d in NEA_DESIGNATIONS),
 )
 RETRIES = 3
 TIMEOUT_S = 300

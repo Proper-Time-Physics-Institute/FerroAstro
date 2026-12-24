@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import hashlib
 import http.server
+import json
 import subprocess
 import threading
 from pathlib import Path
@@ -200,11 +201,55 @@ def test_mpc_products_are_snapshots_with_a_json_body() -> None:
     # `--all` or the PR-fast set, and carries the JSON body its API requires.
     products = fetch_jpl.load_manifest()
     mpc = [p for p in products.values() if "minorplanetcenter.net" in p.url]
-    assert [p.name for p in mpc] == ["mpc-obscodes"]
+    assert [p.name for p in mpc] == [
+        "mpc-obscodes",
+        *(f"mpc-obs-{d}" for d in fetch_jpl.NEA_DESIGNATIONS),
+    ]
     for p in mpc:
         assert p.name in fetch_jpl.SNAPSHOT_PRODUCTS
         assert p.name not in fetch_jpl.DEFAULT_PRODUCTS
         assert p.request_body is not None
+
+
+# Verifies: NEA-001
+def test_nea_observation_pins_match_the_approved_list() -> None:
+    # B2 (founder 2026-12-24): one get-obs snapshot per approved designation, each asking for
+    # exactly that object in ADES 2022 XML, and no other per-object MPC product.
+    products = fetch_jpl.load_manifest()
+    assert len(fetch_jpl.NEA_DESIGNATIONS) == len(set(fetch_jpl.NEA_DESIGNATIONS))
+    obs = {n: p for n, p in products.items() if n.startswith("mpc-obs-")}
+    assert sorted(obs) == sorted(f"mpc-obs-{d}" for d in fetch_jpl.NEA_DESIGNATIONS)
+    for d in fetch_jpl.NEA_DESIGNATIONS:
+        p = obs[f"mpc-obs-{d}"]
+        assert p.url == "https://data.minorplanetcenter.net/api/get-obs"
+        assert p.file == f"mpc-obs-{d}.json"
+        assert p.request_body is not None
+        assert json.loads(p.request_body) == {
+            "desigs": [d],
+            "output_format": ["XML"],
+            "ades_version": "2022",
+        }
+
+
+# Verifies: NEA-002
+def test_debias_table_is_a_snapshot_and_not_tracked() -> None:
+    # B1 (founder 2026-12-24, "2018 Gaia-era"): the JPL debiasing archive is a dated snapshot,
+    # never in `--all`, and neither it nor its members are under version control.
+    products = fetch_jpl.load_manifest()
+    debias = [n for n, p in products.items() if "/ftp/ssd/debias/" in p.url]
+    assert debias == ["jpl-debias-2018"]
+    assert "jpl-debias-2018" in fetch_jpl.SNAPSHOT_PRODUCTS
+    assert "jpl-debias-2018" not in fetch_jpl.DEFAULT_PRODUCTS
+    files = subprocess.run(
+        ["git", "ls-files"],  # noqa: S607
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.splitlines()
+    names = {Path(f).name.lower() for f in files}
+    assert not names & {"debias_2018.tgz", "debias_2014.tgz", "bias.dat", "tiles.dat"}
+    assert not [n for n in names if n.startswith("debias")]
 
 
 # Verifies: NEA-002
