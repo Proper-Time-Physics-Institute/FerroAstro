@@ -110,6 +110,10 @@ pub struct Product {
     pub publisher: String,
     /// Known redistribution terms.
     pub terms: String,
+    /// JSON text sent with the GET request, for APIs that require one (the MPC APIs,
+    /// ADR-0022 B1); `None` for a plain download.
+    #[serde(default)]
+    pub request_body: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -208,10 +212,22 @@ pub fn sha256_hex(bytes: &[u8]) -> String {
 /// Fetch a manifest product: reuse the cached copy when its SHA-256 matches the pin, otherwise
 /// download it and verify the pin.
 ///
+/// A product with a `request_body` (the MPC APIs, ADR-0022 B1) is refused before any cache or
+/// network access: this plain-GET downloader cannot send the body, and such products are dated
+/// snapshots fetched by `tools/fetch_jpl.py` and read with [`locate_product`].
+///
 /// # Errors
-/// [`DataError::Manifest`], [`DataError::Fetch`] or [`DataError::Checksum`].
+/// [`DataError::Manifest`] (also for a product with a `request_body`), [`DataError::Fetch`] or
+/// [`DataError::Checksum`].
 pub fn fetch_product(name: &str) -> Result<Fetched, DataError> {
     let p = product(name)?;
+    if p.request_body.is_some() {
+        return Err(DataError::Manifest(format!(
+            "product {name:?} needs a request body, which fetch_product cannot send; fetch it \
+             with `(cd tools && uv run python fetch_jpl.py {name})` and read it with \
+             locate_product"
+        )));
+    }
     fetch_url(&p.url, &p.file, Some(&p.sha256))
 }
 

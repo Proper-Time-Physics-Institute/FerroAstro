@@ -148,3 +148,79 @@ sha256 = "a7c18fc086e1a2078d08f14d69c0561abe1b22368a0b5021bd23a0972b8209be"
 first_retrieved = "2026-12-19"
 publisher = "IERS Earth Orientation Centre (Paris Observatory), EOP 20 C04 series consistent with ITRF 2020, daily at 0h UTC, 1962-now (readme: https://hpiers.obspm.fr/iers/eop/eopc04/readme)"
 terms = "Redistribution terms not yet confirmed; download-only, not committed (LIC-003, DEP-017)"
+
+# OREKIT-PORT-PLAN.md O0 (ADR-0021 §9): the leap-second and EOP pins the O-lane's first phases need
+# (O0 smoke family, O2 time scales, O3 EOP). Founder decision 2026-12-18 (OREKIT-PORT-PLAN.md section 7,
+# PR #93 comment 7857432425): USNO leap seconds and USNO EOP finals approved, "fetch and pin in CI,
+# SHA-256 pins, never vendored, each source cited". Pinned 2026-12-24 (UTC); the pins were signed
+# off by the founder 2026-12-23 (local time, "Sign off all three"; recorded on the PR). This
+# manifest is human-owned. Terms re-checked 2026-12-24 (UTC): the USNO IERS Rapid Service/Prediction
+# Center pages (https://maia.usno.navy.mil/, /ser7/, /ser7/readme, /information/eo-faq,
+# /products/leap-second) state no licence, restriction or citation request; US government work
+# (inferred). All three URLs are LIVE files that USNO rewrites (finals weekly, tai-utc.dat when a
+# leap second is announced), so each pin names the snapshot served on 2026-12-24 and a later
+# download is refused (FA-E0201); `fetch_jpl.py --all` leaves them out (SNAPSHOT_PRODUCTS). The
+# bytes are kept on the host (PTPI/fa-data) with a Tower backup (workflow_user:~/fa-data-snapshots),
+# as for C04.
+# No CI job fetches them yet; the O0 smoke family and the O-lane cache step come later.
+
+# 3321 bytes; retrieved 2026-12-24 (UTC); server Last-Modified: Thu, 03 Dec 2026 18:55:16 GMT. TAI-UTC table 1961 JAN 1 ..
+# 2017 JAN 1 (TAI-UTC = 37 s), 41 lines. Not in USNO's checksums files.
+[[product]]
+name = "usno-tai-utc"
+url = "https://maia.usno.navy.mil/ser7/tai-utc.dat"
+file = "usno-tai-utc.dat"
+sha256 = "3524e1ae34d67e858873a89e59983bbc5bd100221da898e796c1b36036a310c3"
+first_retrieved = "2026-12-24"
+publisher = "U.S. Naval Observatory, IERS Rapid Service/Prediction Center, TAI-UTC table (https://maia.usno.navy.mil/ser7/)"
+terms = "No terms stated by the publisher; US government work (inferred); download-only, not committed (LIC-003, DEP-017)"
+
+# 3784440 bytes; server Last-Modified: Thu, 17 Dec 2026 17:39:21 GMT. IAU 1980 nutation series,
+# 20130 daily rows MJD 41684 (1973-01-02) .. 61813 (2028-02-12); Bulletin A rows ("I") to
+# MJD 61391 (2026-12-17), predictions ("P") to MJD 61763 (2027-12-24). SHA-512 matches
+# USNO's ser7/checksums.sha512 listed 2026-12-23 17:11 (server time) (c0894054...b9e1ef).
+[[product]]
+name = "usno-finals-all"
+url = "https://maia.usno.navy.mil/ser7/finals.all"
+file = "usno-finals.all"
+sha256 = "c29c847b70c6c30021af03755127d8a2d1361e32b00bb0011f862c61ac9cba21"
+first_retrieved = "2026-12-24"
+publisher = "U.S. Naval Observatory, IERS Rapid Service/Prediction Center, EOP finals.all, IAU 1980 (readme: https://maia.usno.navy.mil/ser7/readme.finals)"
+terms = "No terms stated by the publisher; US government work (inferred); download-only, not committed (LIC-003, DEP-017)"
+
+# 3784440 bytes; server Last-Modified: Thu, 17 Dec 2026 17:39:21 GMT. IAU 2000A nutation series,
+# 20130 daily rows MJD 41684 (1973-01-02) .. 61813 (2028-02-12); "I" rows to MJD 61391
+# (2026-12-17), "P" rows to MJD 61763 (2027-12-24).
+# SHA-512 matches USNO's ser7/checksums.sha512 listed 2026-12-23 17:11 (server time)
+# (1ef01051...78d2d8).
+[[product]]
+name = "usno-finals2000a-all"
+url = "https://maia.usno.navy.mil/ser7/finals2000A.all"
+file = "usno-finals2000A.all"
+sha256 = "d5d82c50f00c07768116e124da0863c663d2eaaad82661a6950be1f19396d92c"
+first_retrieved = "2026-12-24"
+publisher = "U.S. Naval Observatory, IERS Rapid Service/Prediction Center, EOP finals2000A.all, IAU 2000A (readme: https://maia.usno.navy.mil/ser7/readme.finals2000A)"
+terms = "No terms stated by the publisher; US government work (inferred); download-only, not committed (LIC-003, DEP-017)"
+
+# ADR-0022 sub-step B1 (NEA-002; founder decisions D-3, D-4, D-7 of 2026-12-21). The MPC
+# observatory-code table with parallax constants (every observatory, X05 among them). Data:
+# the IAU Minor Planet Center. Pinned on first retrieval 2026-12-24 (UTC);
+# SIGNED OFF BY THE FOUNDER 2026-12-23, host local date ("Sign off"; this manifest is
+# human-owned, ORG-011, REF-001; the retrieval at 02:09 UTC on 2026-12-24 was still 2026-12-23
+# on the host clock). The URL is a LIVE API answer that the MPC updates
+# whenever an observatory entry changes (entries carry `updated_at` timestamps), so this pin
+# names the snapshot served on 2026-12-24 (2745 codes); a later download will not match and is
+# refused (FA-E0201), and `fetch_jpl.py --all` leaves it out (SNAPSHOT_PRODUCTS). The API
+# answers a GET request only with a JSON body (`request_body`). Download-only: never committed,
+# never redistributed (D-3). Snapshot copies: the host FA_DATA_DIR and the Tower backup, as for
+# the C04 snapshot.
+[[product]]
+name = "mpc-obscodes"
+url = "https://data.minorplanetcenter.net/api/obscodes"
+request_body = "{}"
+file = "mpc-obscodes.json"
+# 1597349 bytes; no Last-Modified header (server Date: Thu, 24 Dec 2026 02:09:38 GMT).
+sha256 = "8d88c6077e0c54e9fdf63e8a8d991b134b7771b267b5a9aeddd6461da8b6b8b9"
+first_retrieved = "2026-12-24"
+publisher = "IAU Minor Planet Center, observatory codes and parallax constants (ObsCodes API, https://data.minorplanetcenter.net/api/obscodes)"
+terms = "MPC data are freely available to the public; no explicit licence. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (ADR-0022 D-3, NEA-002)"
