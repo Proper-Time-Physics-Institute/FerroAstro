@@ -152,8 +152,9 @@ terms = "Redistribution terms not yet confirmed; download-only, not committed (L
 # ADR-0022 sub-step B1 (NEA-002; founder decisions D-3, D-4, D-7 of 2026-12-21). The MPC
 # observatory-code table with parallax constants (every observatory, X05 among them). Data:
 # the IAU Minor Planet Center. Pinned on first retrieval 2026-12-24 (UTC);
-# PENDING FOUNDER SIGN-OFF (this manifest is human-owned; ORG-011, REF-001): no test may rely
-# on this pin until the founder signs it off. The URL is a LIVE API answer that the MPC updates
+# SIGNED OFF BY THE FOUNDER 2026-12-23, host local date ("Sign off"; this manifest is
+# human-owned, ORG-011, REF-001; the retrieval at 02:09 UTC on 2026-12-24 was still 2026-12-23
+# on the host clock). The URL is a LIVE API answer that the MPC updates
 # whenever an observatory entry changes (entries carry `updated_at` timestamps), so this pin
 # names the snapshot served on 2026-12-24 (2745 codes); a later download will not match and is
 # refused (FA-E0201), and `fetch_jpl.py --all` leaves it out (SNAPSHOT_PRODUCTS). The API

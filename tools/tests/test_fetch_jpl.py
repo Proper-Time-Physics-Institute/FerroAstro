@@ -5,7 +5,9 @@
 from __future__ import annotations
 
 import hashlib
+import http.server
 import subprocess
+import threading
 from pathlib import Path
 
 import pytest
@@ -211,3 +213,40 @@ def test_no_mpc_data_file_is_tracked() -> None:
         or Path(f).name.lower().endswith((".ades", ".psv", ".obs80"))
     ]
     assert banned == []
+
+
+# Verifies: NEA-002
+def test_http_download_sends_get_with_the_json_body(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Loopback server: the request must be a GET carrying the body and Content-Type the MPC
+    # APIs require (ADR-0022 B1); a plain download sends neither.
+    seen: list[tuple[str, bytes, str | None]] = []
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            n = int(self.headers.get("Content-Length") or 0)
+            seen.append((self.command, self.rfile.read(n), self.headers.get("Content-Type")))
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(PAYLOAD)))
+            self.end_headers()
+            self.wfile.write(PAYLOAD)
+
+        def log_message(self, *args: object) -> None:
+            pass
+
+    server = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        url = f"http://127.0.0.1:{server.server_address[1]}/api/obscodes"
+        got = fetch_jpl.http_download(url, tmp_path / "a.json", '{"a": 1}')
+        assert got.path.read_bytes() == PAYLOAD
+        fetch_jpl.http_download(url, tmp_path / "b.json")
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert seen == [
+        ("GET", b'{"a": 1}', "application/json"),
+        ("GET", b"", None),
+    ]
