@@ -15,11 +15,21 @@
 // FA_ORACLE_RUNNER_SHA and FA_ORACLE_IMAGE_DIGEST (set by tools/oracles/run_oracles.sh), since an
 // image cannot know its own digest.
 //
-// Families in this skeleton:
+// Families:
 //   provenance  one row per jar on the class path: file name, Bundle-Version, SHA-256. It needs
 //               no data and no Orekit call, and proves that the image runs and that its output
-//               is reproducible. The smoke family of O0 (one date, one frame transform) follows
-//               with the leap-second and EOP pins.
+//               is reproducible.
+//   smoke       one date, one frame transform (OREKIT-PORT-PLAN.md O0). Inputs, in this order:
+//               the pinned USNO leap-second table (tests/data/MANIFEST.toml usno-tai-utc) and the
+//               pinned USNO EOP finals2000A.all (usno-finals2000a-all). The runner copies them
+//               under the file names Orekit's default loaders recognise into a private directory,
+//               builds an explicit LazyLoadedDataContext on that directory only (no orekit-data,
+//               no DataContext.getDefault()), and records, at 2020-01-01T00:00:00 UTC: the
+//               TAI-UTC, TT-TAI and UT1-UTC offsets, the EOP pole and nutation corrections, and
+//               the GCRF -> ITRF (IERS 2010, simple EOP) rotation as quaternion and matrix, plus
+//               one transformed position. Every value is written as Java's hex-float text, so
+//               the data rows are exact. The IERS 2010 precession-nutation tables come from the
+//               pinned Orekit jar (IERS Conventions tables, approved 2026-12-18, plan section 7).
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -34,6 +44,18 @@ import java.util.List;
 import java.util.jar.JarFile;
 import java.util.jar.Manifest;
 import java.util.stream.Stream;
+import org.hipparchus.geometry.euclidean.threed.Rotation;
+import org.hipparchus.geometry.euclidean.threed.Vector3D;
+import org.orekit.data.DirectoryCrawler;
+import org.orekit.data.LazyLoadedDataContext;
+import org.orekit.frames.EOPHistory;
+import org.orekit.frames.Frame;
+import org.orekit.frames.Frames;
+import org.orekit.frames.Transform;
+import org.orekit.time.AbsoluteDate;
+import org.orekit.time.TimeScale;
+import org.orekit.time.TimeScales;
+import org.orekit.utils.IERSConventions;
 
 public final class CorpusRunner {
   private static final Path LIB = Paths.get("/opt/orekit/lib");
@@ -56,6 +78,9 @@ public final class CorpusRunner {
       case "provenance":
         rows = provenanceRows();
         break;
+      case "smoke":
+        rows = smokeRows(inputs);
+        break;
       default:
         System.err.println("unknown family: " + family);
         System.exit(2);
@@ -75,6 +100,10 @@ public final class CorpusRunner {
   private static String header(String family, List<Path> inputs)
       throws IOException, NoSuchAlgorithmException {
     StringBuilder h = new StringBuilder();
+    // REUSE header of the generated file (FerroAstro output, Apache-2.0); split so that this
+    // source file itself carries only its own SPDX header.
+    h.append("# SPDX-" + "FileCopyrightText: 2026 Proper-Time Physics Institute\n");
+    h.append("# SPDX-" + "License-Identifier: Apache-2.0\n");
     h.append("# tool: FerroAstro orekit14 corpus runner (ci/oracles/orekit14)\n");
     h.append("# family: ").append(family).append('\n');
     h.append("# orekit: ").append(env("FA_OREKIT_VERSION")).append(" commit ")
@@ -111,6 +140,69 @@ public final class CorpusRunner {
       rows.add(jar.getFileName() + "," + (version == null ? "" : version) + "," + sha256(jar));
     }
     return rows;
+  }
+
+  /**
+   * Family `smoke`: one date and one frame transform from the pinned leap-second and EOP files.
+   * Rows are `quantity,value`, value as Java hex-float text (exact).
+   */
+  private static List<String> smokeRows(List<Path> inputs) throws IOException {
+    if (inputs.size() != 2) {
+      System.err.println("smoke needs 2 inputs: tai-utc.dat finals2000A.all");
+      System.exit(2);
+    }
+    Path dir = Files.createTempDirectory("orekit14-smoke-");
+    Files.copy(inputs.get(0), dir.resolve("tai-utc.dat"));
+    Files.copy(inputs.get(1), dir.resolve("finals2000A.all"));
+    LazyLoadedDataContext ctx = new LazyLoadedDataContext();
+    ctx.getDataProvidersManager().addProvider(new DirectoryCrawler(dir.toFile()));
+    TimeScales ts = ctx.getTimeScales();
+    TimeScale utc = ts.getUTC();
+    TimeScale tt = ts.getTT();
+    TimeScale ut1 = ts.getUT1(IERSConventions.IERS_2010, true);
+    AbsoluteDate date = new AbsoluteDate(2020, 1, 1, 0, 0, 0.0, utc);
+    Frames frames = ctx.getFrames();
+    Frame gcrf = frames.getGCRF();
+    Frame itrf = frames.getITRF(IERSConventions.IERS_2010, true);
+    EOPHistory eop = frames.getEOPHistory(IERSConventions.IERS_2010, true);
+    Transform t = gcrf.getTransformTo(itrf, date);
+    Rotation r = t.getRotation();
+    double[][] m = r.getMatrix();
+    Vector3D p = t.transformPosition(new Vector3D(7.0e6, 0.0, 0.0));
+
+    List<String> rows = new ArrayList<>();
+    rows.add("quantity,value");
+    rows.add(row("date_utc_iso", date.toString(utc)));
+    rows.add(row("utc_minus_tai_s", utc.offsetFromTAI(date).toDouble()));
+    rows.add(row("tt_minus_tai_s", tt.offsetFromTAI(date).toDouble()));
+    rows.add(row("ut1_minus_tai_s", ut1.offsetFromTAI(date).toDouble()));
+    rows.add(row("eop_ut1_minus_utc_s", eop.getUT1MinusUTC(date)));
+    rows.add(row("pole_xp_rad", eop.getPoleCorrection(date).getXp()));
+    rows.add(row("pole_yp_rad", eop.getPoleCorrection(date).getYp()));
+    double[] nut = eop.getNonRotatingOriginNutationCorrection(date);
+    rows.add(row("nro_dx_rad", nut[0]));
+    rows.add(row("nro_dy_rad", nut[1]));
+    rows.add(row("gcrf_to_itrf_q0", r.getQ0()));
+    rows.add(row("gcrf_to_itrf_q1", r.getQ1()));
+    rows.add(row("gcrf_to_itrf_q2", r.getQ2()));
+    rows.add(row("gcrf_to_itrf_q3", r.getQ3()));
+    for (int i = 0; i < 3; i++) {
+      for (int j = 0; j < 3; j++) {
+        rows.add(row("gcrf_to_itrf_m" + i + j, m[i][j]));
+      }
+    }
+    rows.add(row("itrf_of_gcrf_7e6_0_0_x_m", p.getX()));
+    rows.add(row("itrf_of_gcrf_7e6_0_0_y_m", p.getY()));
+    rows.add(row("itrf_of_gcrf_7e6_0_0_z_m", p.getZ()));
+    return rows;
+  }
+
+  private static String row(String name, double v) {
+    return name + "," + Double.toHexString(v);
+  }
+
+  private static String row(String name, String v) {
+    return name + "," + v;
   }
 
   private static String env(String name) {

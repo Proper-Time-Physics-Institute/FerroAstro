@@ -224,9 +224,11 @@ image (`ci/oracles/orekit14`, ADR-0021 §5, D-8).
   `provenance` family; no data, no workflow entry); the licence-grant check script
   `tools/licence_grant_check.py` with fixture tests (it reproduces ADR-0021 §8's run on all of
   `src/main/java` at the 14.0 tag: 0 files without the grant, 4 keyword files, 17 Hipparchus
-  files); and the name-mapping index [OREKIT-NAME-MAP.md](OREKIT-NAME-MAP.md). Remaining O0 PRs:
-  the leap-second and EOP pins (both families approved in section 7) in `tests/data/MANIFEST.toml`;
-  the smoke family (one date, one frame transform) in the runner; the `oracle: orekit14` entry of
+  files); and the name-mapping index [OREKIT-NAME-MAP.md](OREKIT-NAME-MAP.md). The leap-second and EOP pins
+  are in `tests/data/MANIFEST.toml` (`usno-tai-utc`, `usno-finals-all`, `usno-finals2000a-all`;
+  founder sign-off 2026-12-23). The smoke family (one date, one frame transform) is in the runner,
+  with its corpus `ci/corpus/orekit14/orekit14-smoke.csv`, whose data rows are pinned by
+  SHA-256 in `tools/tests/test_orekit14_smoke.py`. Remaining O0 PR: the `oracle: orekit14` entry of
   the manual `oracles` workflow with its `run_oracles.sh` subcommand and the byte-identical `check`
   job. The attribution-test template (ADR-0021 §8, ORK-002) is done: the checks are in
   `ferroastro_testdata::ork_attribution`, the per-crate test template is its

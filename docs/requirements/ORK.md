@@ -203,8 +203,12 @@ notes: >-
   Orekit, not that Orekit is right; physical correctness keeps coming from
   FerroAstro's independent oracles (ADR-0021 §5, "Independence"). A re-pin to a
   later Orekit release is a deliberate PR that regenerates every corpus and
-  records each changed output (ADR-0021 §2). The O0 skeleton of the image has
-  no data and no workflow entry yet; both follow in O0 (OREKIT-PORT-PLAN.md).
+  records each changed output (ADR-0021 §2). The image holds no data: the
+  smoke family reads the pinned USNO leap-second and EOP files, mounted
+  read-only. Its corpus is ci/corpus/orekit14/orekit14-smoke.csv, data rows
+  pinned by SHA-256 in tools/tests/test_orekit14_smoke.py; two runs and a
+  --no-cache rebuild gave byte-identical data rows (2026-12-24). The workflow
+  entry and its byte-identical check job follow in O0 (OREKIT-PORT-PLAN.md).
 ```
 
 ### ORK-005 — Data-family gate
