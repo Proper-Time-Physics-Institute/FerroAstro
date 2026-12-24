@@ -224,9 +224,11 @@ image (`ci/oracles/orekit14`, ADR-0021 §5, D-8).
   `provenance` family; no data, no workflow entry); the licence-grant check script
   `tools/licence_grant_check.py` with fixture tests (it reproduces ADR-0021 §8's run on all of
   `src/main/java` at the 14.0 tag: 0 files without the grant, 4 keyword files, 17 Hipparchus
-  files); and the name-mapping index [OREKIT-NAME-MAP.md](OREKIT-NAME-MAP.md). Remaining O0 PRs:
-  the leap-second and EOP pins (both families approved in section 7) in `tests/data/MANIFEST.toml`;
-  the smoke family (one date, one frame transform) in the runner; the `oracle: orekit14` entry of
+  files); and the name-mapping index [OREKIT-NAME-MAP.md](OREKIT-NAME-MAP.md). The leap-second and EOP pins
+  are in `tests/data/MANIFEST.toml` (`usno-tai-utc`, `usno-finals-all`, `usno-finals2000a-all`;
+  founder sign-off 2026-12-23). The smoke family (one date, one frame transform) is in the runner,
+  with its corpus `ci/corpus/orekit14/orekit14-smoke.csv`, whose data rows are pinned by
+  SHA-256 in `tools/tests/test_orekit14_smoke.py`. Remaining O0 PR: the `oracle: orekit14` entry of
   the manual `oracles` workflow with its `run_oracles.sh` subcommand and the byte-identical `check`
   job. The attribution-test template (ADR-0021 §8, ORK-002) is done: the checks are in
   `ferroastro_testdata::ork_attribution`, the per-crate test template is its
@@ -494,7 +496,7 @@ questions were based on.
 |---|---|---|---|---|
 | Leap seconds | IERS / USNO | O0, O2 | US government factual table, no restrictive terms found (inferred); https://maia.usno.navy.mil/ser7, read 2026-12-18 | approved (USNO leap seconds): fetch and pin in CI, SHA-256 pins, never vendored, each source cited (founder, 2026-12-18) |
 | IERS EOP (`finals.all`, `finals2000A.all`, C04) | IERS | O0, O3 | USNO finals: US government work; IERS C04 and Bulletins: free with citation in practice, no terms page found (inferred); https://maia.usno.navy.mil/ser7, https://datacenter.iers.org/data, read 2026-12-18 | approved (USNO EOP finals, IERS C04 and Bulletins): fetch and pin in CI, SHA-256 pins, never vendored, each source cited (founder, 2026-12-18) |
-| IERS-conventions jar tables (1996, 2003, 2010) | IERS Conventions Centre | O3 | Technical-note data for implementers, no licence stated (inferred); https://iers-conventions.obspm.fr, read 2026-12-18 | approved (IERS Conventions tables): fetch and pin in CI, SHA-256 pins, never vendored, each source cited (founder, 2026-12-18) |
+| IERS-conventions jar tables (1996, 2003, 2010) | IERS Conventions Centre | O3 | Technical-note data for implementers, no licence stated (inferred); https://iers-conventions.obspm.fr, read 2026-12-18 | approved (IERS Conventions tables): fetch and pin in CI, SHA-256 pins, never vendored, each source cited (founder, 2026-12-18); in-jar use inside the orekit14 oracle image only, pinned through the jar's SHA-256 and cited: "Allow in the oracle (Recommended)" (founder, 2026-12-24, for the O0 smoke family); the Rust port still fetches and pins them (O3) |
 | Gravity fields | ICGEM (per model) | O6 | EIGEN-6S4 and EIGEN-6C4: CC BY 4.0 with DOI at GFZ Data Services (verified); `eigen-6s` as shipped in orekit-data: no licence found; NGA EGM96/EGM2008: US government public release (inferred); https://icgem.gfz.de/home, read 2026-12-18 | approved: EIGEN-6S4/6C4 (CC BY 4.0), chosen over orekit-data's `eigen-6s.gfc`, fetched and pinned from GFZ Data Services with CC BY attribution, and parity with Orekit is checked by running the Orekit oracle on the same file; NGA EGM96/2008: fetch and pin in CI, SHA-256 pins, never vendored, each source cited (founder, 2026-12-18) |
 | MSAFE solar-flux tables | NASA | O7 | NASA (US government) work, no licence found (inferred); read 2026-12-18 | approved (NASA MSAFE): fetch and pin in CI, SHA-256 pins, never vendored, each source cited (founder, 2026-12-18) |
 | CSSI space weather | CelesTrak | O7 | Freely available; usage policy limits query rate (verified), redistribution not stated; https://celestrak.org/usage-policy.php, read 2026-12-18 | allowed with at most one cached fetch per CI run (founder, 2026-12-18) |

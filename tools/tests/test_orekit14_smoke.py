@@ -1,0 +1,150 @@
+# SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute
+# SPDX-License-Identifier: Apache-2.0
+"""Pins of the orekit14 smoke corpus (OREKIT-PORT-PLAN.md O0, ORK-004).
+
+The corpus is generated in the port oracle image ``ci/oracles/orekit14`` from the pinned USNO
+leap-second and EOP files. These tests pin its data rows by SHA-256 (ORK-004: "data rows SHALL be
+pinned by SHA-256"), check that its provenance header names exactly the pinned inputs, and check
+its shape and internal consistency, so a corpus produced from other data or by a changed runner
+cannot be committed unnoticed. No physical value is asserted here (AGENTS.md rule 1): the
+corpus is a parity record of what Orekit returns, not a physics oracle. Regenerating the corpus
+in the image is the manual ``oracles`` workflow's job (O0, next PR).
+
+The data-row pin is a Python constant, not a ``tests/vectors`` row, so the ratchet does not watch
+it; that is an O0 choice recorded in ORK-004's notes (port-crate corpora are pinned in vectors).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import math
+import re
+from pathlib import Path
+
+import fetch_jpl
+
+ROOT = Path(__file__).resolve().parents[2]
+CORPUS = ROOT / "ci" / "corpus" / "orekit14" / "orekit14-smoke.csv"
+
+# SHA-256 of the data rows' raw bytes (the column line and every row, each ending in b"\n"), as
+# produced by two runs and a --no-cache rebuild of the image on 2026-12-24.
+DATA_ROWS_SHA256 = "87c773648e23da94b4b46f67ee2c4618325c981f2d6cbf69bd88d9a0857d279c"
+
+COLUMNS = b"quantity,value"
+
+QUANTITIES = [
+    "date_utc_iso",
+    "utc_minus_tai_s",
+    "tt_minus_tai_s",
+    "ut1_minus_tai_s",
+    "eop_ut1_minus_utc_s",
+    "pole_xp_rad",
+    "pole_yp_rad",
+    "nro_dx_rad",
+    "nro_dy_rad",
+    "gcrf_to_itrf_q0",
+    "gcrf_to_itrf_q1",
+    "gcrf_to_itrf_q2",
+    "gcrf_to_itrf_q3",
+    *[f"gcrf_to_itrf_m{i}{j}" for i in range(3) for j in range(3)],
+    "itrf_of_gcrf_7e6_0_0_x_m",
+    "itrf_of_gcrf_7e6_0_0_y_m",
+    "itrf_of_gcrf_7e6_0_0_z_m",
+]
+
+# The exact forms of Java's Double.toHexString for a finite double: normal "0x1.<hex>p<exp>",
+# subnormal "0x0.<hex>p-1022", zero "0x0.0p0", each optionally negative; the exponent is decimal
+# without leading zeros or a plus sign.
+JAVA_HEX = re.compile(
+    r"-?0x(?:1\.[0-9a-f]+p(?:0|-?[1-9][0-9]*)|0\.[0-9a-f]*[1-9a-f][0-9a-f]*p-1022|0\.0p0)"
+)
+
+# The GCRF point whose ITRF image the runner records, from the quantity names above.
+POINT_X_M = 7.0e6  # lint: allow-literal(the runner's fixed input point, not a physical value)
+
+
+def split() -> tuple[list[bytes], list[bytes]]:
+    """Return the raw header lines and data lines (column line first), checking the layout."""
+    raw = CORPUS.read_bytes()
+    assert raw.endswith(b"\n")
+    lines = raw[:-1].split(b"\n")
+    start = lines.index(COLUMNS)
+    header, data = lines[:start], lines[start:]
+    assert header
+    assert all(h.startswith(b"#") for h in header)
+    assert not any(d.startswith(b"#") for d in data)
+    return header, data
+
+
+def rows() -> list[tuple[str, str]]:
+    """Return the data rows as ordered (quantity, value text) pairs."""
+    _, data = split()
+    out = []
+    for row in data[1:]:
+        name, sep, value = row.decode("ascii").partition(",")
+        assert sep, row
+        out.append((name, value))
+    return out
+
+
+def hex_value(text: str) -> float:
+    """Parse one value written by Java's Double.toHexString; reject any other spelling."""
+    assert JAVA_HEX.fullmatch(text), text
+    value = float.fromhex(text)
+    assert math.isfinite(value), text
+    return value
+
+
+def values() -> dict[str, float]:
+    """Return the numeric rows as quantity -> value."""
+    return {name: hex_value(text) for name, text in rows() if name != "date_utc_iso"}
+
+
+# Verifies: ORK-004
+def test_smoke_data_rows_are_pinned() -> None:
+    _, data = split()
+    text = b"".join(line + b"\n" for line in data)
+    assert hashlib.sha256(text).hexdigest() == DATA_ROWS_SHA256
+
+
+# Verifies: ORK-004, ORK-005
+def test_smoke_header_names_the_pinned_inputs() -> None:
+    header = [h.decode("utf-8") for h in split()[0]]
+    manifest = fetch_jpl.load_manifest()
+    expected = [
+        f"# input: {manifest['usno-tai-utc'].file} sha256 {manifest['usno-tai-utc'].sha256}",
+        f"# input: {manifest['usno-finals2000a-all'].file} "
+        f"sha256 {manifest['usno-finals2000a-all'].sha256}",
+    ]
+    assert [h for h in header if h.startswith("# input:")] == expected
+    assert "# family: smoke" in header
+    assert any(h.startswith("# orekit: 14.0 commit 884e7fdd") for h in header)
+    assert any(h.startswith("# hipparchus: 5.0 commit 3d745320") for h in header)
+    assert not any(h.endswith("unset") or h.endswith("-dirty") for h in header)
+
+
+# Verifies: ORK-004
+def test_smoke_rows_are_consistent() -> None:
+    assert [name for name, _ in rows()] == QUANTITIES
+    assert dict(rows())["date_utc_iso"] == "2020-01-01T00:00:00.000"
+    v = values()
+    # UT1-TAI = (UTC-TAI) + (UT1-UTC) exactly in doubles: the time scales and the EOP agree.
+    assert v["ut1_minus_tai_s"] == v["utc_minus_tai_s"] + v["eop_ut1_minus_utc_s"]
+    q0, q1, q2, q3 = (v[f"gcrf_to_itrf_q{k}"] for k in range(4))
+    m = [[v[f"gcrf_to_itrf_m{i}{j}"] for j in range(3)] for i in range(3)]
+    # A unit quaternion, to two ulps of 1.
+    assert abs(q0 * q0 + q1 * q1 + q2 * q2 + q3 * q3 - 1.0) <= 2 * math.ulp(1.0)
+    # The matrix is the quaternion's rotation, transposed (the layout Rotation.getMatrix uses
+    # here): m[i][j] = r[j][i] with r the matrix of (q0, q1, q2, q3), to two ulps of 1.
+    r = [
+        [2 * (q0 * q0 + q1 * q1) - 1, 2 * (q1 * q2 - q0 * q3), 2 * (q1 * q3 + q0 * q2)],
+        [2 * (q1 * q2 + q0 * q3), 2 * (q0 * q0 + q2 * q2) - 1, 2 * (q2 * q3 - q0 * q1)],
+        [2 * (q1 * q3 - q0 * q2), 2 * (q2 * q3 + q0 * q1), 2 * (q0 * q0 + q3 * q3) - 1],
+    ]
+    for i in range(3):
+        for j in range(3):
+            assert abs(m[i][j] - r[j][i]) <= 2 * math.ulp(1.0), (i, j)
+    # The transformed point (x, 0, 0) is x times the matrix's first column, to a few ulps of x.
+    for i, axis in enumerate("xyz"):
+        p = v[f"itrf_of_gcrf_7e6_0_0_{axis}_m"]
+        assert abs(p - POINT_X_M * m[i][0]) <= 4 * math.ulp(POINT_X_M), axis
