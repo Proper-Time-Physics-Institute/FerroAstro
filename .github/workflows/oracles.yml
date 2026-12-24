@@ -23,7 +23,7 @@ on:
       oracle:
         description: "Which oracle to run"
         type: choice
-        options: [all, rebound, erfa, jpl, header-constants]
+        options: [all, rebound, erfa, jpl, header-constants, orekit14]
         default: all
 
 permissions:
@@ -67,6 +67,15 @@ jobs:
       - name: Orekit header constants (SYSTEM-HEADER-LIVE-CROSSCHECK-MAX-ULP)
         if: env.ORACLE == 'all' || env.ORACLE == 'header-constants'
         run: tools/oracles/run_oracles.sh header-constants out/orekit/header440-constants
+      # Orekit port oracle corpus (ADR-0021, OREKIT-PORT-PLAN.md O0, ORK-004). Its inputs are the
+      # pinned USNO snapshots: fetched here by name, and refused (FA-E0201) once USNO has
+      # rewritten the live files, after which the corpus is regenerated on a host that holds the
+      # pinned copies (tools/oracles/run_oracles.sh orekit14, ci/oracles/orekit14/README.md).
+      - name: Orekit 14 corpus (ORK-004)
+        if: env.ORACLE == 'all' || env.ORACLE == 'orekit14'
+        run: |
+          (cd tools && uv run python fetch_jpl.py usno-tai-utc usno-finals2000a-all)
+          tools/oracles/run_oracles.sh orekit14 out/orekit14/corpus
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: oracle-goldens
@@ -111,6 +120,10 @@ jobs:
           if [ -d "../candidate/$d" ]; then
             uv run python -m oracles.compare_goldens "../candidate/$d" "../ci/golden/$d" \
               stage-a-sun-8planets-newton-100yr.rebound.states.csv || status=1
+          fi
+          if [ -d ../candidate/orekit14/corpus ]; then
+            uv run python -m oracles.compare_goldens ../candidate/orekit14/corpus \
+              ../ci/corpus/orekit14 orekit14-smoke.csv || status=1
           fi
           exit "$status"
 

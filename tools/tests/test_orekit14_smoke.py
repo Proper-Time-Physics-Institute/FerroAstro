@@ -7,8 +7,15 @@ leap-second and EOP files. These tests pin its data rows by SHA-256 (ORK-004: "d
 pinned by SHA-256"), check that its provenance header names exactly the pinned inputs, and check
 its shape and internal consistency, so a corpus produced from other data or by a changed runner
 cannot be committed unnoticed. No physical value is asserted here (AGENTS.md rule 1): the
-corpus is a parity record of what Orekit returns, not a physics oracle. Regenerating the corpus
-in the image is the manual ``oracles`` workflow's job (O0, next PR).
+corpus is a parity record of what Orekit returns, not a physics oracle. The corpus is regenerated
+in the image by ``tools/oracles/run_oracles.sh orekit14`` (run by hand or by the manual
+``oracles`` workflow, whose ``check`` job compares the data rows with this file).
+
+The consistency checks look redundant next to the pin while the pin is unchanged, and they are:
+they matter when the pin is legitimately moved. A regenerated corpus (new inputs, a new Orekit, a
+changed runner) comes with a new pin computed from the new file, and the pin then proves nothing
+about the new values; the exact UT1 identity, the unit quaternion and the matrix and point checks
+still test that the regenerated rows agree with each other.
 
 The data-row pin is a Python constant, not a ``tests/vectors`` row, so the ratchet does not watch
 it; that is an O0 choice recorded in ORK-004's notes (port-crate corpora are pinned in vectors).
@@ -95,6 +102,35 @@ def hex_value(text: str) -> float:
     return value
 
 
+# Spellings Java's Double.toHexString never writes for a finite double; each must be refused.
+NOT_JAVA_HEX = [
+    "abc",  # float.fromhex accepts it (2748.0)
+    "0.5",  # float.fromhex reads it as hex (0.3125)
+    "1e5",
+    "inf",
+    "-inf",
+    "nan",
+    "",
+    "0x1.8P1",  # upper-case exponent marker
+    "0X1.8p1",
+    "0x1.8p+1",  # Java writes no plus sign
+    "0x1.8p01",  # nor a leading zero
+    "0x1.8",  # no exponent
+    "0x1p1",  # no fraction point
+    "0x1.p1",
+    "0x2.0p1",  # leading digit is 0 or 1
+    "0x0.0p-1022",  # zero is written 0x0.0p0
+    "0x0.8p-1021",  # a subnormal always has exponent -1022
+    " 0x1.8p1",
+    "0x1.8p1 ",
+    "+0x1.8p1",
+    "0x1.8p1\n",
+]
+
+# Spellings Java does write; each must be accepted.
+JAVA_HEX_SAMPLES = ["0x1.8p1", "-0x1.0p-3", "0x1.0p0", "0x0.0p0", "-0x0.0p0", "0x0.8p-1022"]
+
+
 def values() -> dict[str, float]:
     """Return the numeric rows as quantity -> value."""
     return {name: hex_value(text) for name, text in rows() if name != "date_utc_iso"}
@@ -121,6 +157,18 @@ def test_smoke_header_names_the_pinned_inputs() -> None:
     assert any(h.startswith("# orekit: 14.0 commit 884e7fdd") for h in header)
     assert any(h.startswith("# hipparchus: 5.0 commit 3d745320") for h in header)
     assert not any(h.endswith("unset") or h.endswith("-dirty") for h in header)
+
+
+# Verifies: ORK-004
+def test_hex_validator_refuses_other_spellings() -> None:
+    for text in NOT_JAVA_HEX:
+        try:
+            hex_value(text)
+        except (AssertionError, ValueError):
+            continue
+        raise AssertionError(f"accepted {text!r}")
+    for text in JAVA_HEX_SAMPLES:
+        assert hex_value(text) == float.fromhex(text), text
 
 
 # Verifies: ORK-004
