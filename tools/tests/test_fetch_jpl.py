@@ -44,6 +44,8 @@ def test_manifest_pins_every_jpl_product() -> None:
                 "https://ssd.jpl.nasa.gov/",
                 "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/",
                 "https://hpiers.obspm.fr/iers/eop/eopc04/",
+                # ADR-0022 B1 (NEA-002): MPC APIs, download-only.
+                "https://data.minorplanetcenter.net/api/",
             )
         )
         assert len(p.sha256) == 64
@@ -151,3 +153,61 @@ def test_no_jpl_sofa_or_novas_file_is_tracked() -> None:
     # The data crate never ships: it is test infrastructure only (DEP-017).
     cargo = (ROOT / "crates" / "ferroastro-testdata" / "Cargo.toml").read_text()
     assert "publish = false" in cargo
+
+
+# Verifies: NEA-002
+def test_mpc_products_are_snapshots_with_a_json_body() -> None:
+    # The MPC answers are live (ADR-0022 B1): every MPC product is a dated snapshot, never in
+    # `--all` or the PR-fast set, and carries the JSON body its API requires.
+    products = fetch_jpl.load_manifest()
+    mpc = [p for p in products.values() if "minorplanetcenter.net" in p.url]
+    assert [p.name for p in mpc] == ["mpc-obscodes"]
+    for p in mpc:
+        assert p.name in fetch_jpl.SNAPSHOT_PRODUCTS
+        assert p.name not in fetch_jpl.DEFAULT_PRODUCTS
+        assert p.request_body is not None
+
+
+# Verifies: NEA-002
+def test_request_body_is_passed_to_the_downloader(tmp_path: Path) -> None:
+    seen: list[tuple[str, str | None]] = []
+
+    def download(url: str, dest: Path, body: str | None = None) -> fetch_jpl.Download:
+        seen.append((url, body))
+        dest.write_bytes(PAYLOAD)
+        return fetch_jpl.Download(dest, None)
+
+    with_body = fetch_jpl.Product(
+        "toy-api", "https://example.invalid/api", "toy.json", PAYLOAD_SHA, "{}"
+    )
+    assert fetch_jpl.fetch(with_body, tmp_path, download) == "downloaded"
+    assert fetch_jpl.fetch(_product(), tmp_path / "plain", download) == "downloaded"
+    assert seen == [
+        ("https://example.invalid/api", "{}"),
+        ("https://example.invalid/toy.bin", None),
+    ]
+    side = (tmp_path / "toy.json.provenance.toml").read_text()
+    assert "last_modified" not in side
+
+
+# Verifies: NEA-002
+def test_no_mpc_data_file_is_tracked() -> None:
+    # D-3: MPC files are download-only. No manifest MPC file name, and no MPC-style data file
+    # (ADES XML/PSV, obs80 text, the X05 dump), is under version control.
+    files = subprocess.run(
+        ["git", "ls-files"],  # noqa: S607
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.splitlines()
+    products = fetch_jpl.load_manifest()
+    mpc_files = {p.file for p in products.values() if "minorplanetcenter.net" in p.url}
+    banned = [
+        f
+        for f in files
+        if Path(f).name in mpc_files
+        or Path(f).name.lower().startswith(("mpc-", "obs_sbn"))
+        or Path(f).name.lower().endswith((".ades", ".psv", ".obs80"))
+    ]
+    assert banned == []

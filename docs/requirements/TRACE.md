@@ -8,8 +8,8 @@
 > workflow run; run URLs are not written here so that the file stays deterministic.
 
 - Requirements: **153** (draft 139, implemented 2, verified 12)
-- `verification: test` requirements cited by at least one test: **92 / 124**
-- Citing tests: **1213**; vectors referencing a requirement: **1606**
+- `verification: test` requirements cited by at least one test: **93 / 124**
+- Citing tests: **1216**; vectors referencing a requirement: **1606**
 - Gate evidence (ADR-0010): **15** requirements name a gate; **8** counted, **7** `gate (unpinned)`; `verification: test` requirements covered by a counted gate alone: **6**
 
 ## Test evidence
@@ -164,7 +164,7 @@
 | [ORK-005](ORK.md) | draft | high | inspection | — | — |
 | [ORK-006](ORK.md) | draft | low | inspection | — | — |
 | [NEA-001](NEA.md) | draft | high | test | — | — |
-| [NEA-002](NEA.md) | draft | high | test | — | — |
+| [NEA-002](NEA.md) | draft | high | test | `tools/tests/test_fetch_jpl.py::test_mpc_products_are_snapshots_with_a_json_body`<br>`tools/tests/test_fetch_jpl.py::test_no_mpc_data_file_is_tracked`<br>`tools/tests/test_fetch_jpl.py::test_request_body_is_passed_to_the_downloader` | — |
 | [NEA-003](NEA.md) | draft | high | test | — | — |
 | [NEA-004](NEA.md) | draft | high | test | — | — |
 | [NEA-005](NEA.md) | draft | medium | test | — | — |

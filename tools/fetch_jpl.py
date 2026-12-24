@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute
 # SPDX-License-Identifier: Apache-2.0
-"""Fetch pinned JPL data products into the FerroAstro data cache (REF-001, LIC-003, DEP-017).
+"""Fetch pinned external data products into the FerroAstro data cache (REF-001, LIC-003, DEP-017).
 
 The products, their URLs and their pinned SHA-256 digests are listed in
 ``tests/data/MANIFEST.toml`` (human-owned). Files are written to ``$FA_DATA_DIR``, else
@@ -25,6 +25,10 @@ Usage::
 (ADR-0018 section 3: the IERS C04 file). Once the publisher has rewritten it, a fresh download
 cannot match the pin, so ``--all`` leaves these out and a run on an empty cache stays green; they
 are fetched or verified only when named.
+
+A product may carry a ``request_body`` (a JSON text): the MPC APIs answer a GET request only when
+it carries a JSON body (ADR-0022, NEA-002), so the body is sent with ``Content-Type:
+application/json``. Products without it are plain GET downloads.
 """
 
 from __future__ import annotations
@@ -48,7 +52,7 @@ DATA_DIR_ENV = "FA_DATA_DIR"
 # The PR-fast cache of CI-005: products the non-ignored ephemeris tests read.
 DEFAULT_PRODUCTS = ("de440-header", "de440-bsp", "de440-testpo")
 # Pins of a dated snapshot of a live upstream file (ADR-0018 section 3): never in ``--all``.
-SNAPSHOT_PRODUCTS = ("iers-eop-20-c04",)
+SNAPSHOT_PRODUCTS = ("iers-eop-20-c04", "mpc-obscodes")
 RETRIES = 3
 TIMEOUT_S = 300
 CHUNK = 1 << 20
@@ -62,6 +66,7 @@ class Product:
     url: str
     file: str
     sha256: str
+    request_body: str | None = None
 
 
 @dataclass(frozen=True)
@@ -72,7 +77,8 @@ class Download:
     last_modified: str | None
 
 
-Downloader = Callable[[str, Path], Download]
+# ``(url, dest)``, or ``(url, dest, request_body)`` for a product with a request body.
+Downloader = Callable[..., Download]
 
 
 class FetchError(Exception):
@@ -87,7 +93,7 @@ def load_manifest(path: Path = MANIFEST) -> dict[str, Product]:
         raise FetchError(msg)
     products: dict[str, Product] = {}
     for raw in data.get("product", []):
-        p = Product(raw["name"], raw["url"], raw["file"], raw["sha256"])
+        p = Product(raw["name"], raw["url"], raw["file"], raw["sha256"], raw.get("request_body"))
         if not p.url.startswith("https://"):
             msg = f"{p.name}: only https URLs are fetched, got {p.url!r}"
             raise FetchError(msg)
@@ -119,13 +125,20 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def http_download(url: str, dest: Path) -> Download:
-    """Download ``url`` to ``dest`` with retries on network errors (never on a checksum)."""
+def http_download(url: str, dest: Path, body: str | None = None) -> Download:
+    """Download ``url`` to ``dest`` with retries on network errors (never on a checksum).
+
+    With ``body``, the request is a GET carrying that JSON text (the MPC API form).
+    """
     last: Exception | None = None
     for attempt in range(1, RETRIES + 2):
         try:
+            req = urllib.request.Request(url, method="GET")  # noqa: S310
+            if body is not None:
+                req.data = body.encode("utf-8")
+                req.add_header("Content-Type", "application/json")
             # The scheme is restricted to https in load_manifest.
-            with urllib.request.urlopen(url, timeout=TIMEOUT_S) as r, dest.open("wb") as f:  # noqa: S310
+            with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r, dest.open("wb") as f:  # noqa: S310
                 while chunk := r.read(CHUNK):
                     f.write(chunk)
                 return Download(dest, r.headers.get("Last-Modified"))
@@ -162,7 +175,11 @@ def fetch(p: Product, directory: Path, download: Downloader = http_download) -> 
         return "hit"
     part = directory / f"{p.file}.{os.getpid()}.part"
     try:
-        got = download(p.url, part)
+        got = (
+            download(p.url, part)
+            if p.request_body is None
+            else download(p.url, part, p.request_body)
+        )
         sha = sha256_file(part)
         if sha != p.sha256:
             msg = (

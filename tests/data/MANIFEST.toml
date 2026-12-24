@@ -148,3 +148,25 @@ sha256 = "a7c18fc086e1a2078d08f14d69c0561abe1b22368a0b5021bd23a0972b8209be"
 first_retrieved = "2026-12-19"
 publisher = "IERS Earth Orientation Centre (Paris Observatory), EOP 20 C04 series consistent with ITRF 2020, daily at 0h UTC, 1962-now (readme: https://hpiers.obspm.fr/iers/eop/eopc04/readme)"
 terms = "Redistribution terms not yet confirmed; download-only, not committed (LIC-003, DEP-017)"
+
+# ADR-0022 sub-step B1 (NEA-002; founder decisions D-3, D-4, D-7 of 2026-12-21). The MPC
+# observatory-code table with parallax constants (every observatory, X05 among them). Data:
+# the IAU Minor Planet Center. Pinned on first retrieval 2026-12-24 (UTC);
+# PENDING FOUNDER SIGN-OFF (this manifest is human-owned; ORG-011, REF-001): no test may rely
+# on this pin until the founder signs it off. The URL is a LIVE API answer that the MPC updates
+# whenever an observatory entry changes (entries carry `updated_at` timestamps), so this pin
+# names the snapshot served on 2026-12-24 (2745 codes); a later download will not match and is
+# refused (FA-E0201), and `fetch_jpl.py --all` leaves it out (SNAPSHOT_PRODUCTS). The API
+# answers a GET request only with a JSON body (`request_body`). Download-only: never committed,
+# never redistributed (D-3). Snapshot copies: the host FA_DATA_DIR and the Tower backup, as for
+# the C04 snapshot.
+[[product]]
+name = "mpc-obscodes"
+url = "https://data.minorplanetcenter.net/api/obscodes"
+request_body = "{}"
+file = "mpc-obscodes.json"
+# 1597349 bytes; no Last-Modified header (server Date: Thu, 24 Dec 2026 02:09:38 GMT).
+sha256 = "8d88c6077e0c54e9fdf63e8a8d991b134b7771b267b5a9aeddd6461da8b6b8b9"
+first_retrieved = "2026-12-24"
+publisher = "IAU Minor Planet Center, observatory codes and parallax constants (ObsCodes API, https://data.minorplanetcenter.net/api/obscodes)"
+terms = "MPC data are freely available to the public; no explicit licence. Download-only, never committed or redistributed, credit the IAU Minor Planet Center (ADR-0022 D-3, NEA-002)"

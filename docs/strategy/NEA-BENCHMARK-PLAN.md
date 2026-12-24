@@ -95,7 +95,8 @@ at about 30 by arc length.
 
 ## 4. Data and pinning
 
-No data are fetched or pinned by this design. Each product below would get a
+This design fetched and pinned no data. Sub-step B1 pins them one product at a time; the first pin,
+`mpc-obscodes` (snapshot of 2026-12-24), awaits the founder's sign-off. Each product below gets a
 `tests/data/MANIFEST.toml` entry, fetched on demand and never committed, like the JPL products; the
 MANIFEST is part of the human-owned meta surface (ORG-011), and agent-taken pins await human
 confirmation (REF-001 notes), so each entry needs the founder's sign-off. Downloaded files are never

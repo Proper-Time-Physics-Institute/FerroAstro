@@ -109,6 +109,10 @@ pub struct Product {
     pub publisher: String,
     /// Known redistribution terms.
     pub terms: String,
+    /// JSON text sent with the GET request, for APIs that require one (the MPC APIs,
+    /// ADR-0022 B1); `None` for a plain download.
+    #[serde(default)]
+    pub request_body: Option<String>,
 }
 
 #[derive(Deserialize)]
