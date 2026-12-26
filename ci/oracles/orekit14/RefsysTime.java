@@ -151,7 +151,15 @@ final class RefsysTime {
         "NAN", "Infinity", "-0", "-0.0", "3.14159265358979323846264338327950288",
         "1e-2147483648", "1e99999999999", "86400.000000000000000001", "5e-1", "5E-0",
         // 20 digits whose 64-bit accumulation wraps to a non-negative value (2^64, 2^64 + 7)
-        "18446744073709551616", "18446744073709551623", "1844674407370955161.6");
+        "18446744073709551616", "18446744073709551623", "1844674407370955161.6",
+        // edges at the 19-digit limit and the exponent (refuting check of 2026-12-26)
+        "9.223372036854775808e18", "9.223372036854775807e18", "0.1234567890123456789e19",
+        "12345678901234567890e-1", "00000000000000000000001", "0000000000000000001",
+        "-1e-18", "-1e-19", "-0.0000000000000000009", "1e-36", "1e-37", "1e-38",
+        "1e+-1", "+NaN", "+-1",
+        // non-ASCII Unicode decimal digits: Orekit decodes them as code point minus '0'; the port
+        // refuses them (accepted divergence, founder decision 2026-12-26)
+        "\u0661", "\u0663", "\uff11", "1e\u0663", "1.\u0663");
   }
 
   static final TimeUnit[] UNITS = {
@@ -200,7 +208,9 @@ final class RefsysTime {
     // constructor from a count and a unit
     long[] counts = {0L, 1L, -1L, 999L, -999L, 1000L, -1001L, 123456789L, -123456789L,
                      Long.MAX_VALUE, Long.MIN_VALUE, 106751991167300L, 106751991167301L,
-                     -106751991167301L, 2562047788015215L, 153722867280912930L};
+                     -106751991167301L, -106751991167300L, 2562047788015215L, 2562047788015216L,
+                     -2562047788015215L, -2562047788015216L, 153722867280912929L,
+                     153722867280912930L, -153722867280912929L, -153722867280912930L};
     for (TimeUnit u : UNITS) {
       for (long c : counts) {
         rows.add(row("from_unit", join(c, u.name()), () -> enc(new TimeOffset(c, u))));
@@ -276,6 +286,14 @@ final class RefsysTime {
     // terms the attosecond accumulator would overflow
     TimeOffset nearOne = new TimeOffset(0L, ATTOS - 1);
     TimeOffset half = new TimeOffset(3L, ATTOS / 2 + 7);
+    // n copies of the same near-one-second term: the accumulator overflows after ten of them
+    // unless the sum is normalized every nine terms
+    for (int n : new int[] {9, 10, 11, 19, 20}) {
+      TimeOffset[] same = new TimeOffset[n];
+      java.util.Arrays.fill(same, nearOne);
+      rows.add(row("sum", String.join(";", java.util.Collections.nCopies(n, enc(nearOne))),
+          () -> enc(new TimeOffset(same))));
+    }
     for (int n : new int[] {9, 10, 11, 12, 17, 18, 19, 25, 40}) {
       TimeOffset[] terms = new TimeOffset[n];
       StringBuilder args = new StringBuilder();
@@ -329,7 +347,8 @@ final class RefsysTime {
   // ---------------------------------------------------------------- date-components
 
   static String encDate(DateComponents d) {
-    return join(d.getYear(), d.getMonth(), d.getDay(), field(d::getJ2000Day), field(d::getMJD),
+    return join(d.getYear(), d.getMonth(), d.getDay(), field(() -> d.getMonthEnum().name()),
+        field(d::getJ2000Day), field(d::getMJD),
         field(d::getDayOfWeek), field(d::getDayOfYear), field(d::getCalendarWeek),
         field(() -> enc(d.toString())));
   }
@@ -421,13 +440,33 @@ final class RefsysTime {
         "2021-W53-1", "12345-06-07", "123-06-07", "2000-1-1", "2000-13-01", "2000-00-10",
         "2000-W54-1", "2000-W01-8", "", "2000", "2000-01", "2000/01/01", "x2000-01-01",
         "2000-01-01 ", "99999999999-01-01", "-99999999999-01-01", "２０００-01-01",
-        "2147483647-01-01", "-2147483648-01-01"));
+        "2147483647-01-01", "-2147483648-01-01", "+2000-01-01", "2147483648-01-01",
+        "-2147483649-01-01", "12345-001", "-1-001", "-0001-001", "12345-W01-1", "2000-W1-1",
+        "\u0662000-01-01"));
     for (int i = 0; i < 60; i++) {
       DateComponents d = new DateComponents(rnd.nextInt(800000) - 400000);
       strings.add(d.toString());
     }
     for (String s : strings) {
       rows.add(row("parse", enc(s), () -> encDate(DateComponents.parseDate(s))));
+    }
+
+    // offsets from an epoch, including Java int wrap-around past MAX_EPOCH and MIN_EPOCH
+    int[] epochOffsets = {0, 1, -1, 365, -365, 2147483647, -2147483648, 1000000, -1000000};
+    for (int i = 0; i < names.length; i++) {
+      DateComponents e = epochs[i];
+      for (int o : epochOffsets) {
+        rows.add(row("offset_from", join(names[i], o), () -> encDate(new DateComponents(e, o))));
+      }
+    }
+
+    // year, Month enum and day
+    for (int y : new int[] {-1, 0, 1582, 1900, 2000, 2023, 2024}) {
+      for (Month m : Month.values()) {
+        for (int d : new int[] {0, 1, 5, 15, 28, 29, 30, 31, 32}) {
+          rows.add(row("ymd_enum", join(y, m.name(), d), () -> encDate(new DateComponents(y, m, d))));
+        }
+      }
     }
 
     // comparison and equality
@@ -452,7 +491,7 @@ final class RefsysTime {
     List<String> monthStrings = new ArrayList<>(List.of(
         "january", "JANUARY", "January", "jan", "JAN", "Jan", " feb ", "\tmar\n", "1", "01", "12",
         "13", "0", "-1", "+5", " 7 ", "sept", "sep", "september", "", "ja", "décembre", "dec.",
-        "99999999999", "x"));
+        "99999999999", "x", "\u0663", "\u0661\u0662", "\uff15"));
     for (String s : monthStrings) {
       rows.add(row("month_parse", enc(s), () -> Month.parseMonth(s).name()));
     }
