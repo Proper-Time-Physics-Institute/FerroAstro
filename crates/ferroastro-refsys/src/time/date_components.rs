@@ -228,8 +228,8 @@ impl DateComponents {
     /// The date `offset` days after 2000-01-01 (Orekit `DateComponents(int)`).
     ///
     /// # Errors
-    /// [`RefsysError::IndexOutOfBounds`] where Java's wrapped day count indexes outside its
-    /// month table.
+    /// Never in practice: [`RefsysError::IndexOutOfBounds`] mirrors Java's array bound check, and
+    /// an exhaustive scan of every `i32` offset found that it never occurs.
     pub fn from_j2000_day(offset: i32) -> Result<Self, RefsysError> {
         let y_factory = if offset < -152_384 {
             if offset > -730_122 {

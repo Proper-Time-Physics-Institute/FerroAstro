@@ -77,11 +77,15 @@ Orekit exceptions become `RefsysError` with codes FA-E1700–FA-E1712 (the range
 in `ferroastro-core`'s table). `RefsysError::java_kind` names the Orekit message (or Java exception)
 so that the corpus compares error kinds.
 
-`DateComponents(int)` cannot throw an Orekit exception, but Java's wrapped 32-bit day counts can
-index outside the month tables. Java would then throw `ArrayIndexOutOfBoundsException`, so the
-port returns `IndexOutOfBounds` instead of panicking. No corpus input reaches it. The getters that
-build neighbouring dates (`calendar_week`, `day_of_year`) return the errors Orekit throws at
-`MIN_EPOCH`.
+**Unreachable variants, kept so that no index or format can panic:**
+- `IndexOutOfBounds` (FA-E1712) mirrors Java's array bound check in the month tables. The refuting
+  check of 2026-12-26 ran `from_j2000_day` on all 2³² `i32` offsets, and every result was a valid
+  date that formats and converts back. So this error never occurs, and the `Result` of
+  `j2000_day`, `mjd`, `day_of_week`, `to_text` and `compare` is always `Ok` for a constructed date.
+- `WidthExceeded` (FA-E1711) cannot be reached from the public API either.
+
+The getters that build neighbouring dates (`calendar_week`, `day_of_year`) return the errors Orekit
+throws at `MIN_EPOCH`.
 
 ## Java semantics kept on purpose (ADR-0021 §10)
 
@@ -92,45 +96,45 @@ build neighbouring dates (`calendar_week`, `day_of_year`) return the errors Orek
   saturating double-to-long casts.
 - **Parsing:** `TimeOffset.parse` walks UTF-16 code units as Java does.
 
-## Known domain difference (pending triage)
+## Accepted divergence: non-ASCII Unicode digits (Triage T-1)
+
+**Founder decision, 2026-12-26, quoted:** "Reject, record divergence (Recommended)".
 
 Java's `Character.isDigit` (in `TimeOffset.parse`) and `Integer.parseInt` (in `Month.parseMonth`)
-accept non-ASCII Unicode decimal digits. The port accepts ASCII digits only, so such inputs give
-`CANNOT_PARSE_DATA` or `UNKNOWN_MONTH` where Orekit returns a value. This is a narrowed input
-domain (an unacceptable difference under the contract, §3) that no corpus row exercises.
-`DateComponents.parseDate` is not affected, because its regular expressions use ASCII `\d`.
-Triage outcome (2) or (3) is the contract owner's decision; it is not yet taken.
+accept non-ASCII Unicode decimal digits. `TimeOffset.parse` then decodes them as their code point
+minus '0', so U+0661 reads as 1 585 s.
+
+The port keeps ASCII-only parsing, a deliberate fix of that defect. It returns
+`CANNOT_PARSE_DATA` or `UNKNOWN_MONTH` on those inputs.
+
+The corpus pins Orekit's behaviour on 5 `time-offset` and 3 `date-components` rows, and
+`tests/ork007_corpus.rs` expects the port's error on exactly those rows (`DIVERGENCES`). The
+counts are registered as `ORK-REFSYS-TIME-OFFSET-DIVERGENCES` and
+`ORK-REFSYS-DATE-COMPONENTS-DIVERGENCES`. `PARITY-CONTRACT.md` has the full record.
+
+`DateComponents.parseDate` is not affected: its regular expressions use ASCII `\d`, and both
+sides refuse Unicode digits there.
 
 ## Measurement
 
-`tests/ork007_corpus.rs` runs every row of both families and records zero mismatching rows:
+`tests/ork007_corpus.rs` runs every row of both families:
 
-| Family | Rows | Mismatches |
-|---|---:|---:|
-| time-offset | 6 679 | 0 |
-| date-components | 6 201 | 0 |
+| Family | Rows | Mismatches | Accepted divergences (T-1) |
+|---|---:|---:|---:|
+| time-offset | 6 753 | 0 | 5 |
+| date-components | 7 095 | 0 | 3 |
 
-Mutants of the port checked against the corpus on 2026-12-26:
+The same test checks that `Display` gives the text of `to_text` for every `TimeOffset` and every
+date in the corpus.
 
-- **Killed:**
-  - the leap-year month formula constant;
-  - `Math.round` ties;
-  - the 19-digit parse guard;
-  - running-sum normalization;
-  - the multiplication overflow check;
-  - the division remainder;
-  - `toDouble`'s half-second branch;
-  - the comparison of infinities;
-  - the rounded-offset clamp;
-  - the unit overflow limit;
-  - attosecond digit dropping;
-  - the week-1 Monday offset;
-  - the 363-day week guard;
-  - the Julian/proleptic switch;
-  - the year sign in `parseDate`;
-  - `Month.parseMonth`'s error mapping;
-  - zero padding of negative years.
-- **Equivalent:**
-  - `rint` replaced by `round`: both give the same pair, the half is carried either way.
-  - The `day < 5` test of `getJ2000Day` raised to `day < 6`: 1582-10-05 is not a valid date, so it
-    never reaches that test.
+**Mutants.** `tools/refsys_mutants.py` holds the mutant list, one exact text replacement each.
+Running `uv run python refsys_mutants.py` from `tools/` reproduces it. On 2026-12-26, 28 of 30
+were killed. The two that survived are equivalent:
+
+- **`rint` replaced by `round` in `TimeOffset(double)`.** Both give the same seconds and
+  attoseconds pair, because the half second is carried either way.
+- **`day < 5` raised to `day < 6` in `getJ2000Day`.** 1582-10-05 is not a valid date, so no valid
+  date reaches that test.
+
+The refuting check of 2026-12-26 also compared the port with the oracle on about 180 000 random
+inputs outside the corpus and found no difference other than T-1.

@@ -34,10 +34,12 @@ pub enum RefsysError {
     UnknownMonth,
     /// `FA-E1710`: a decimal integer field does not fit (Java `NumberFormatException`).
     NumberFormat,
-    /// `FA-E1711`: a formatted value exceeds its field width (Orekit `WIDTH_EXCEEDED`).
+    /// `FA-E1711`: a formatted value exceeds its field width (Orekit `WIDTH_EXCEEDED`). Not reachable
+    /// from the public API: every formatted field fits its width.
     WidthExceeded,
     /// `FA-E1712`: an index out of its table, where Java throws
-    /// `ArrayIndexOutOfBoundsException` (reachable only with wrapped 32-bit day counts).
+    /// `ArrayIndexOutOfBoundsException`. Kept so that no table index can panic; an exhaustive
+    /// scan of every `i32` J2000 day (2026-12-26) found that it never occurs.
     IndexOutOfBounds,
 }
 

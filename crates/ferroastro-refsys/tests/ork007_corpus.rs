@@ -41,6 +41,8 @@ fn rows(text: &str) -> Vec<&str> {
 // ------------------------------------------------------------------ encoding (Java side's)
 
 fn enc_offset(t: TimeOffset) -> String {
+    // Display must give the same text as to_text (Orekit's toString)
+    assert_eq!(t.to_string(), t.to_text());
     format!("{}:{}", t.seconds(), t.atto_seconds())
 }
 
@@ -226,11 +228,16 @@ fn time_offset_result(op: &str, args: &[&str]) -> String {
 // ------------------------------------------------------------------ date-components
 
 fn enc_date(d: DateComponents) -> String {
+    // Display must give the same text as to_text (Orekit's toString)
+    if let Ok(t) = d.to_text() {
+        assert_eq!(d.to_string(), t);
+    }
     format!(
-        "{};{};{};{};{};{};{};{};{}",
+        "{};{};{};{};{};{};{};{};{};{}",
         d.year(),
         d.month(),
         d.day(),
+        field(d.month_enum().map(month_name)),
         field(d.j2000_day()),
         field(d.mjd()),
         field(d.day_of_week()),
@@ -264,11 +271,24 @@ fn month_name(m: Month) -> &'static str {
     m.upper_case_name()
 }
 
+fn month_from_name(name: &str) -> Month {
+    (1..=12)
+        .filter_map(|n| Month::from_number(n).ok())
+        .find(|m| m.upper_case_name() == name)
+        .unwrap_or_else(|| panic!("unknown month {name}"))
+}
+
 fn date_components_result(op: &str, args: &[&str]) -> String {
     let int = |k: usize| -> i32 { args[k].parse().expect("i32") };
     match op {
         "epoch" => result(Ok(enc_date(epoch(args[0])))),
         "ymd" => result(DateComponents::new(int(0), int(1), int(2)).map(enc_date)),
+        "ymd_enum" => result(
+            DateComponents::from_month(int(0), month_from_name(args[1]), int(2)).map(enc_date),
+        ),
+        "offset_from" => {
+            result(DateComponents::from_epoch_offset(epoch(args[0]), int(1)).map(enc_date))
+        }
         "offset" => result(DateComponents::from_j2000_day(int(0)).map(enc_date)),
         "year_day" => result(DateComponents::from_year_day(int(0), int(1)).map(enc_date)),
         "week" => {
@@ -300,11 +320,66 @@ fn date_components_result(op: &str, args: &[&str]) -> String {
 
 // ------------------------------------------------------------------ the checks
 
+/// The accepted divergences of the parity contract (Triage T-1, founder decision 2026-12-26,
+/// "Reject, record divergence (Recommended)"): on these inputs Orekit accepts non-ASCII Unicode
+/// digits and the port returns its documented error. Keyed by family, operation and decoded input.
+const DIVERGENCES: [(&str, &str, &str, &str); 8] = [
+    ("time-offset", "parse", "\u{0661}", "err:CANNOT_PARSE_DATA"),
+    ("time-offset", "parse", "\u{0663}", "err:CANNOT_PARSE_DATA"),
+    ("time-offset", "parse", "\u{ff11}", "err:CANNOT_PARSE_DATA"),
+    (
+        "time-offset",
+        "parse",
+        "1e\u{0663}",
+        "err:CANNOT_PARSE_DATA",
+    ),
+    (
+        "time-offset",
+        "parse",
+        "1.\u{0663}",
+        "err:CANNOT_PARSE_DATA",
+    ),
+    (
+        "date-components",
+        "month_parse",
+        "\u{0663}",
+        "err:UNKNOWN_MONTH",
+    ),
+    (
+        "date-components",
+        "month_parse",
+        "\u{0661}\u{0662}",
+        "err:UNKNOWN_MONTH",
+    ),
+    (
+        "date-components",
+        "month_parse",
+        "\u{ff15}",
+        "err:UNKNOWN_MONTH",
+    ),
+];
+
+/// The port's documented result for a row of an accepted divergence, if it is one.
+fn divergence(family: &str, op: &str, args: &[&str]) -> Option<&'static str> {
+    if !DIVERGENCES
+        .iter()
+        .any(|(f, o, _, _)| *f == family && *o == op)
+    {
+        return None;
+    }
+    let input = dec_str(args.first()?);
+    DIVERGENCES
+        .iter()
+        .find(|(f, o, i, _)| *f == family && *o == op && *i == input)
+        .map(|(_, _, _, want)| *want)
+}
+
 fn check_family(family: &str, prefix: &str, eval: fn(&str, &[&str]) -> String) {
     let text = corpus(family);
     let rows = rows(&text);
     let vectors = VectorSet::load_canonical().expect("vectors");
     let mut mismatches = 0_u32;
+    let mut divergences = 0_u32;
     let mut shown = 0;
     for row in &rows {
         let mut parts = row.splitn(3, ',');
@@ -315,6 +390,18 @@ fn check_family(family: &str, prefix: &str, eval: fn(&str, &[&str]) -> String) {
         );
         let args: Vec<&str> = args.split(';').collect();
         let got = eval(op, &args);
+        if let Some(documented) = divergence(family, op, &args) {
+            // Orekit's value differs, and the port must give exactly its documented error
+            if want != documented && got == documented {
+                divergences += 1;
+            } else {
+                mismatches += 1;
+                eprintln!(
+                    "{family}: divergence row {op} want {documented} got {got} (oracle {want})"
+                );
+            }
+            continue;
+        }
         if got != want {
             mismatches += 1;
             if shown < 20 {
@@ -327,6 +414,11 @@ fn check_family(family: &str, prefix: &str, eval: fn(&str, &[&str]) -> String) {
     rows_vector
         .check(f64::from(u32::try_from(rows.len()).expect("row count")))
         .expect("row count matches the pinned corpus");
+    vectors
+        .get(&format!("{prefix}-DIVERGENCES"))
+        .expect("divergence vector")
+        .check(f64::from(divergences))
+        .unwrap_or_else(|e| panic!("{family}: {divergences} divergence rows: {e}"));
     vectors
         .get(&format!("{prefix}-MISMATCHES"))
         .expect("mismatch vector")
