@@ -2,9 +2,11 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # The meta surface (ORG-011, ADR-0015): the files that define the evidence. A PR touching any of
-# them needs a maintainer's approval (ruleset: "Require review from Code Owners", 0 required
-# approvals otherwise). Everything not listed merges on the required evidence checks alone
-# (ORG-009). There is deliberately no `*` default owner.
+# them needs a maintainer's approval. This is a governance convention followed by the reviewer and
+# maintainer sessions, not a GitHub gate: the "Protect Main" ruleset requires the status checks
+# (ratchet among them) and 0 approvals, with Code Owner review off (founder decision 2026-12-26,
+# "Keep convention, fix docs (Recommended)"). Everything not listed merges on the required
+# evidence checks alone (ORG-009). There is deliberately no `*` default owner.
 #
 # Field-level rules that CODEOWNERS cannot express (requirement `status` and `verified_by_gate`
 # anywhere; `statement`/`acceptance`, where values and tolerances live, in PHY.md and NUM.md) are

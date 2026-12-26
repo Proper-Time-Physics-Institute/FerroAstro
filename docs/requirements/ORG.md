@@ -373,7 +373,9 @@ status: draft
 criticality: high
 verification: test
 statement: >-
-  CODEOWNERS SHALL require maintainer review for: `tests/vectors/` (including
+  A maintainer review SHALL be obtained, by the governance convention that
+  CODEOWNERS records (not a GitHub gate; the ruleset requires the status
+  checks only), for: `tests/vectors/` (including
   `tests/vectors/schema.json`), `tests/goldens/`,
   `ci/` (except `/ci/corpus/` and `/ci/**/README.md`, below), `.github/`, `tools/trace.py`, the lint scripts `tools/lint_*.py`,
   `tools/check_layers.py`, `tools/validate_scenarios.py`, the governance
@@ -400,8 +402,9 @@ statement: >-
   ratchet (`approval_paths` in `ci/ratchet.toml`) instead of a Code Owner
   review; CODEOWNERS leaves them unowned.
 acceptance: >-
-  A canary PR that edits each listed path cannot merge without a maintainer
-  approval. A canary PR that changes a requirement status, or a PHY.md or
+  A PR that edits a listed path is not merged without a maintainer approval;
+  the reviewer and maintainer sessions enforce this by convention, since the
+  "Protect Main" ruleset has Code Owner review off. A canary PR that changes a requirement status, or a PHY.md or
   NUM.md statement, fails `ratchet` until a maintainer approves its head. A
   canary PR outside the surface merges on checks alone. A canary PR that
   edits `tests/data/MANIFEST.toml`, a file under `ci/corpus/` or a README under
@@ -431,5 +434,9 @@ notes: >-
   so the data pins and the ci/ corpus and READMEs left CODEOWNERS for the
   ratchet's `approval_paths`, which a ptpi-reviewer[bot] approval of the head
   clears. Oracle scripts, Dockerfiles, runners, scenarios and goldens under
-  ci/, and all of .github/, stay owned by the human maintainers.
+  ci/, and all of .github/, stay owned by the human maintainers. Founder
+  decision 2026-12-26, "Keep convention, fix docs (Recommended)": Code Owner
+  review stays a written rule, followed by the reviewer and maintainer
+  sessions, not a GitHub gate; the "Protect Main" ruleset requires the status
+  checks, ratchet among them, so the approval_paths are enforced by CI.
 ```
