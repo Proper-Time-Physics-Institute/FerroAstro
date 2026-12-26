@@ -11,14 +11,15 @@
 # enforced by the ratchet check (tools/ratchet.py, TST-006) instead.
 #
 # Owners must match .github/governance/maintainers.txt (tools/tests/test_governance.py).
-# Order does not matter here: every pattern has the same owners.
+# Order matters only for the three owner-less lines at the end of this file: GitHub uses the last
+# matching pattern, and a pattern with no owner leaves its files unowned. Every other pattern has
+# the same owners.
 
 # Evidence: vectors, schema, goldens, data pins
 /tests/vectors/                 @temoTxt @Zorns-Lemmon
 # The harness that loads vectors and applies their tolerances (TST-002/003)
 /crates/ferroastro-vectors/     @temoTxt @Zorns-Lemmon
 /tests/goldens/                 @temoTxt @Zorns-Lemmon
-/tests/data/MANIFEST.toml       @temoTxt @Zorns-Lemmon
 /ci/                            @temoTxt @Zorns-Lemmon
 
 # CI definition, rules, this file, the governance registry
@@ -69,3 +70,12 @@
 AGENTS.md                       @temoTxt @Zorns-Lemmon
 /CLAUDE.md                      @temoTxt @Zorns-Lemmon
 /docs/adr/                      @temoTxt @Zorns-Lemmon
+
+# Left CODEOWNERS for the ratchet (founder decision 2026-12-26, "Move to ratchet (Recommended)";
+# ORG-011, ADR-0015). GitHub CODEOWNERS cannot name a GitHub App, so these lines carry no owner
+# and the ratchet's `approval_paths` (ci/ratchet.toml) require a maintainer approval of the head
+# instead, which ptpi-reviewer[bot] can give. They must stay last, so they override `/ci/` above.
+# The data pins (tests/data/MANIFEST.toml) are simply not listed. Oracle scripts, Dockerfiles,
+# runners, scenarios and goldens under ci/ stay owned.
+/ci/corpus/
+/ci/**/README.md

@@ -1168,3 +1168,91 @@ def test_known_gap_rs_doctest(tmp_path: Path, head: str) -> None:
     """
     lib = "crates/c/src/lib.rs"
     assert rs_gap(tmp_path, {lib: DOCTEST + "pub fn f() {}\n"}, {lib: head}) == []
+
+
+# ---------------------------------------------------------------------------------------------
+# approval_paths: the data pins and the ci/ corpus and READMEs, which left CODEOWNERS for the
+# ratchet (founder decision 2026-12-26, "Move to ratchet (Recommended)"; ORG-011, ADR-0015).
+
+APPROVAL_PATHS = ("tests/data/MANIFEST.toml", "ci/corpus/**/*", "ci/**/README.md")
+
+
+def _tree(root: Path, files: dict[str, str]) -> Path:
+    for rel, text in files.items():
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    return root
+
+
+# Verifies: ORG-011
+def test_approval_paths_are_exactly_the_delegated_paths() -> None:
+    assert CFG.approval_paths == APPROVAL_PATHS
+
+
+# Verifies: ORG-011, TST-006
+@pytest.mark.parametrize(
+    ("rel", "what"),
+    [
+        ("tests/data/MANIFEST.toml", "changed"),
+        ("ci/corpus/orekit14/orekit14-smoke.csv", "changed"),
+        ("ci/oracles/orekit14/README.md", "changed"),
+        ("ci/corpus/new/new.csv", "added"),
+        ("ci/README.md", "added"),
+    ],
+)
+def test_approval_path_edit_is_an_approval_finding(tmp_path: Path, rel: str, what: str) -> None:
+    files = {
+        "tests/data/MANIFEST.toml": "a",
+        "ci/corpus/orekit14/orekit14-smoke.csv": "a",
+        "ci/oracles/orekit14/README.md": "a",
+    }
+    base = _tree(tmp_path / "base", files)
+    head = _tree(tmp_path / "head", {**files, rel: "b"})
+    found = ratchet.path_findings(base, head, CFG)
+    assert found == [ratchet.Finding("approval", rel, f"maintainer-reviewed path {what}")]
+    assert ratchet.verdict(found, approved=False, golden_change=False) == 1
+    assert ratchet.verdict(found, approved=True, golden_change=False) == 0
+
+
+# Verifies: ORG-011, TST-006
+def test_approval_path_removal_is_an_approval_finding(tmp_path: Path) -> None:
+    base = _tree(tmp_path / "base", {"ci/corpus/x/y.csv": "a"})
+    head = _tree(tmp_path / "head", {"other.txt": "a"})
+    found = ratchet.path_findings(base, head, CFG)
+    gone = ratchet.Finding("approval", "ci/corpus/x/y.csv", "maintainer-reviewed path removed")
+    assert found == [gone]
+
+
+# Verifies: ORG-011
+@pytest.mark.parametrize(
+    "rel",
+    [
+        "ci/oracles/orekit14/Dockerfile",
+        "ci/oracles/orekit14/CorpusRunner.java",
+        "ci/golden/erfa/x.csv",
+        "ci/scenarios/s.toml",
+        "ci/ratchet.toml",
+        "ci/oracles/orekit14/AGENTS.md",
+        "tests/data/other.toml",
+    ],
+)
+def test_owned_paths_are_not_approval_paths(tmp_path: Path, rel: str) -> None:
+    # These stay on CODEOWNERS (a Code Owner review), so the ratchet does not double-flag them.
+    base = _tree(tmp_path / "base", {rel: "a"})
+    head = _tree(tmp_path / "head", {rel: "b"})
+    assert ratchet.path_findings(base, head, CFG) == []
+
+
+# Verifies: ORG-011
+def test_unchanged_approval_paths_have_no_finding(tmp_path: Path) -> None:
+    files = {"tests/data/MANIFEST.toml": "a", "ci/corpus/x/y.csv": "a"}
+    base = _tree(tmp_path / "base", files)
+    head = _tree(tmp_path / "head", files)
+    assert ratchet.path_findings(base, head, CFG) == []
+
+
+# Verifies: ORG-011
+def test_missing_approval_paths_key_means_none() -> None:
+    cfg = ratchet.Config(k=CFG.k, kind_rank=CFG.kind_rank, gate_allow=CFG.gate_allow)
+    assert cfg.approval_paths == ()

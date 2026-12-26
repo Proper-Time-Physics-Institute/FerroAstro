@@ -374,8 +374,8 @@ criticality: high
 verification: test
 statement: >-
   CODEOWNERS SHALL require maintainer review for: `tests/vectors/` (including
-  `tests/vectors/schema.json`), `tests/goldens/`, `tests/data/MANIFEST.toml`,
-  `ci/`, `.github/`, `tools/trace.py`, the lint scripts `tools/lint_*.py`,
+  `tests/vectors/schema.json`), `tests/goldens/`,
+  `ci/` (except `/ci/corpus/` and `/ci/**/README.md`, below), `.github/`, `tools/trace.py`, the lint scripts `tools/lint_*.py`,
   `tools/check_layers.py`, `tools/validate_scenarios.py`, the governance
   checkers `tools/ratchet.py`, `tools/governance.py` and
   `tools/verify_signatures.py`, the pytest files of these checkers
@@ -394,14 +394,21 @@ statement: >-
   to the `status` or `verified_by_gate` field of any requirement, and to the
   `statement` or `acceptance` (where values and tolerances live) of a PHY or
   NUM requirement, SHALL need a maintainer approval through the ratchet
-  (TST-006), because CODEOWNERS cannot see fields.
+  (TST-006), because CODEOWNERS cannot see fields. The data pins
+  `tests/data/MANIFEST.toml`, the oracle corpus `/ci/corpus/` and the READMEs
+  `/ci/**/README.md` SHALL need a maintainer approval of the head through the
+  ratchet (`approval_paths` in `ci/ratchet.toml`) instead of a Code Owner
+  review; CODEOWNERS leaves them unowned.
 acceptance: >-
   A canary PR that edits each listed path cannot merge without a maintainer
   approval. A canary PR that changes a requirement status, or a PHY.md or
   NUM.md statement, fails `ratchet` until a maintainer approves its head. A
-  canary PR outside the surface merges on checks alone. pytest checks that
-  .github/CODEOWNERS covers this list and names exactly the logins in
-  .github/governance/maintainers.txt.
+  canary PR outside the surface merges on checks alone. A canary PR that
+  edits `tests/data/MANIFEST.toml`, a file under `ci/corpus/` or a README under
+  `ci/` fails `ratchet` until a maintainer (ptpi-reviewer[bot] included)
+  approves its head. pytest checks that .github/CODEOWNERS covers this list,
+  names exactly the logins in .github/governance/maintainers.txt, and leaves
+  only `/ci/corpus/` and `/ci/**/README.md` owner-less, as its last lines.
 source: >-
   GitHub issue #12 §2; red-team review, Journal #9; ADR-0015.
 parent: ORG-009
@@ -419,5 +426,10 @@ notes: >-
   one is a ratchet finding (TST-006). The root Cargo.toml (workspace lints) is
   not on the surface because every dependency change touches it; the lint
   canary (STD-003) guards its lint keys. The canary PRs are run by a
-  maintainer after the rulesets are applied.
+  maintainer after the rulesets are applied. Founder decision 2026-12-26,
+  "Move to ratchet (Recommended)": GitHub CODEOWNERS cannot name a GitHub App,
+  so the data pins and the ci/ corpus and READMEs left CODEOWNERS for the
+  ratchet's `approval_paths`, which a ptpi-reviewer[bot] approval of the head
+  clears. Oracle scripts, Dockerfiles, runners, scenarios and goldens under
+  ci/, and all of .github/, stay owned by the human maintainers.
 ```
