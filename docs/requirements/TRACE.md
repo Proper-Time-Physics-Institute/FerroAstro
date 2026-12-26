@@ -7,8 +7,8 @@
 > `(cd tools && uv run python trace.py)`. CI evidence for a commit is its `ci`
 > workflow run; run URLs are not written here so that the file stays deterministic.
 
-- Requirements: **159** (draft 145, implemented 2, verified 12)
-- `verification: test` requirements cited by at least one test: **95 / 130**
+- Requirements: **160** (draft 146, implemented 2, verified 12)
+- `verification: test` requirements cited by at least one test: **95 / 131**
 - Citing tests: **1253**; vectors referencing a requirement: **1606**
 - Gate evidence (ADR-0010): **15** requirements name a gate; **8** counted, **7** `gate (unpinned)`; `verification: test` requirements covered by a counted gate alone: **6**
 
@@ -175,6 +175,7 @@
 | [CLK-004](CLK.md) | draft | medium | test | — | — |
 | [CLK-005](CLK.md) | draft | medium | test | — | — |
 | [CLK-006](CLK.md) | draft | medium | test | — | — |
+| [CLK-007](CLK.md) | draft | high | test | — | — |
 
 ## Gate evidence
 
