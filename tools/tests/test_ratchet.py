@@ -1256,3 +1256,27 @@ def test_unchanged_approval_paths_have_no_finding(tmp_path: Path) -> None:
 def test_missing_approval_paths_key_means_none() -> None:
     cfg = ratchet.Config(k=CFG.k, kind_rank=CFG.kind_rank, gate_allow=CFG.gate_allow)
     assert cfg.approval_paths == ()
+
+
+# Verifies: ORG-011, TST-006
+@pytest.mark.parametrize(
+    "rel", ["tests/data/MANIFEST.toml", "ci/corpus/orekit14/x.csv", "ci/oracles/o/README.md"]
+)
+def test_approval_path_change_fails_the_static_cli_until_approved(tmp_path: Path, rel: str) -> None:
+    """Through the real entry point (``ratchet.main`` -> ``static_verdict``)."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    git(repo, "init", "-q", "-b", "main")
+    write(repo, "ci/ratchet.toml", (ROOT / "ci" / "ratchet.toml").read_text(encoding="utf-8"))
+    write(repo, rel, "old\n")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "root")
+    base_sha = git(repo, "rev-parse", "HEAD")
+    base = tmp_path / "base"
+    ratchet.export_tree(repo, base_sha, base)
+    write(repo, rel, "new\n")
+    git(repo, "commit", "-q", "-am", "edit")
+    head_sha = git(repo, "rev-parse", "HEAD")
+    args = ["static", "--base", str(base), "--head", str(repo), "--base-sha", base_sha]
+    assert ratchet.main([*args, "--head-sha", head_sha]) == 1
+    assert ratchet.main([*args, "--head-sha", head_sha, "--maintainer-approved"]) == 0

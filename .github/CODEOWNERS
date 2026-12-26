@@ -11,7 +11,7 @@
 # enforced by the ratchet check (tools/ratchet.py, TST-006) instead.
 #
 # Owners must match .github/governance/maintainers.txt (tools/tests/test_governance.py).
-# Order matters only for the three owner-less lines at the end of this file: GitHub uses the last
+# Order matters only for the two owner-less lines at the end of this file: GitHub uses the last
 # matching pattern, and a pattern with no owner leaves its files unowned. Every other pattern has
 # the same owners.
 
