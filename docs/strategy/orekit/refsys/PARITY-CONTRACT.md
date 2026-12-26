@@ -47,7 +47,11 @@ Java plumbing and are not ported.
 ## The four questions
 
 1. **Unit of parity.** Each public Rust item above is fed the recorded input of one corpus row and
-   compared with the recorded output of the matching Orekit call. The families are
+   compared with the recorded output of the matching Orekit call. Every public constructor and
+   method has rows, including `DateComponents(DateComponents, int)` (`offset_from`, with Java's
+   wrap-around past the extreme epochs) and `DateComponents(int, Month, int)` (`ymd_enum`), and every
+   date row also records the `Month` enum. The oracle image pins Java's default locale to `en_US`,
+   because `Month`'s lower-case and capitalized names follow it. The families are
    `ci/corpus/orekit14/orekit14-time-offset.csv` and `orekit14-date-components.csv`. Each row is
    `op,args,result`, and the grammar is in `ci/oracles/orekit14/RefsysTime.java`.
 2. **Acceptable differences (closed list).**
@@ -69,19 +73,40 @@ Java plumbing and are not ported.
    Java's 32- and 64-bit two's-complement wrap-around is part of the observable behaviour at the
    extreme epochs (the MJD of `MAX_EPOCH`, for example), so the port reproduces it.
 4. **Measurement.**
-   - **Corpus.** The two families above have 6 679 and 6 201 rows. Their data rows are pinned by
+   - **Corpus.** The two families above have 6 753 and 7 095 rows. Their data rows are pinned by
      SHA-256 and row count in `tests/vectors/orekit14-refsys.toml`.
    - **Denominator.** Every row is compared.
    - **Reported quantity.** The number of mismatching rows, registered as 0 with no tolerance
      (exact class, ADR-0021 §5) in `ORK-REFSYS-TIME-OFFSET-MISMATCHES` and
-     `ORK-REFSYS-DATE-COMPONENTS-MISMATCHES`.
+     `ORK-REFSYS-DATE-COMPONENTS-MISMATCHES`, apart from the accepted divergences of Triage T-1,
+     whose counts are registered separately.
    - **Where it is reported.** `PORTING.md` reports the measured count when the crate lands.
 
 ## Triage
 
 Outcomes (2) "Orekit is wrong" and (3) "out of scope" of ADR-0021 §5 are decisions of the contract
 owner, the maintainer through the reviewer route. Each is recorded here with a date and a reason.
-None has been taken yet.
+
+### T-1 (2026-12-26): non-ASCII Unicode digits, outcome (2), accepted divergence
+
+- **Founder decision, quoted:** "Reject, record divergence (Recommended)".
+- **What Orekit does.**
+  - `TimeOffset.parse` uses `Character.isDigit` and then `c - '0'`, so a Unicode decimal digit
+    reads as its code point minus 48: U+0661 is 1 585 s, U+FF11 is 65 249 s, `1e٣` is +∞.
+  - `Month.parseMonth` uses `Integer.parseInt`, which reads Unicode digits correctly: `٣` is March.
+- **What the port does.** It keeps ASCII-only parsing, a deliberate fix of the `TimeOffset` defect,
+  and returns its documented error:
+  - `CANNOT_PARSE_DATA` from `TimeOffset::parse`;
+  - `UNKNOWN_MONTH` from `Month::parse`.
+- **Rows.** The corpus pins Orekit's result for each such input:
+  - `time-offset` `parse`: U+0661, U+0663, U+FF11, `1e` U+0663, `1.` U+0663 (5 rows);
+  - `date-components` `month_parse`: U+0663, U+0661 U+0662, U+FF15 (3 rows).
+
+  The vectors `ORK-REFSYS-TIME-OFFSET-DIVERGENCES` (5) and `ORK-REFSYS-DATE-COMPONENTS-DIVERGENCES`
+  (3) register the count. On these rows the corpus test expects the port's error, not Orekit's
+  value. Any other difference is a mismatch.
+- **Unaffected.** `DateComponents.parseDate`: its regular expressions use ASCII `\d`, so both sides
+  refuse Unicode digits, and the corpus has rows that show it.
 
 ## Independence
 

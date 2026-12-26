@@ -40,8 +40,8 @@ FAMILIES = {
     "date-components": (
         "ORK-REFSYS-DATE-COMPONENTS",
         {
-            "epoch", "ymd", "offset", "year_day", "week", "parse", "compare", "month_get",
-            "month_parse",
+            "epoch", "ymd", "ymd_enum", "offset", "offset_from", "year_day", "week", "parse",
+            "compare", "month_get", "month_parse",
         },
     ),
 }  # fmt: skip
@@ -50,6 +50,8 @@ FAMILIES = {
 # Hipparchus message name in upper snake case, or a Java exception class name).
 RESULT = re.compile(r"ok:[^,\n]*|err:(?:[A-Z][A-Z0-9_]*|[A-Z][A-Za-z]*Exception)")
 SHA_IN_SOURCE = re.compile(r"data rows SHA-256 ([0-9a-f]{64})")
+RUNNER_IN_SOURCE = re.compile(r"runner commit ([0-9a-f]{40})")
+IMAGE_IN_SOURCE = re.compile(r"image (sha256:[0-9a-f]{64})")
 
 
 def vectors() -> dict[str, dict[str, object]]:
@@ -83,6 +85,26 @@ def test_refsys_corpus_matches_its_vector_pins(family: str) -> None:
     assert len(lines) - 1 == rows["value"]
     mismatches = v[f"{prefix}-MISMATCHES"]
     assert SHA_IN_SOURCE.search(str(mismatches["source"])).group(1) == m.group(1)  # type: ignore[union-attr]
+    divergences = v[f"{prefix}-DIVERGENCES"]
+    assert SHA_IN_SOURCE.search(str(divergences["source"])).group(1) == m.group(1)  # type: ignore[union-attr]
+
+
+# Verifies: ORK-004
+@pytest.mark.parametrize("family", sorted(FAMILIES))
+def test_refsys_corpus_header_names_the_pinned_run(family: str) -> None:
+    prefix, _ = FAMILIES[family]
+    rows = vectors()[f"{prefix}-ROWS"]
+    fields, _ = orekit14_manifest.header_fields(CORPUS_DIR / f"orekit14-{family}.csv")
+    runner = RUNNER_IN_SOURCE.search(str(rows["source"]))
+    image = IMAGE_IN_SOURCE.search(str(rows["source"]))
+    assert runner is not None
+    assert image is not None
+    assert fields["runner-commit"] == runner.group(1)
+    assert fields["image-digest"] == image.group(1)
+    engine = rows["engine"]
+    assert isinstance(engine, dict)
+    assert image.group(1) in str(engine["settings"])
+    assert str(rows["generated_by"]).endswith("@" + runner.group(1)[:7])
 
 
 # Verifies: ORK-007
@@ -129,4 +151,15 @@ def test_input_free_family_needs_input_none(tmp_path: Path) -> None:
     path = tmp_path / "orekit14-date-components.csv"
     path.write_text(src.replace("# input: none\n", ""), encoding="utf-8")
     with pytest.raises(common.SetupError, match="needs 'input: none'"):
+        orekit14_manifest.header_fields(path)
+
+
+# Verifies: ORK-004
+def test_input_none_cannot_be_repeated(tmp_path: Path) -> None:
+    src = (CORPUS_DIR / "orekit14-time-offset.csv").read_text(encoding="utf-8")
+    path = tmp_path / "orekit14-time-offset.csv"
+    path.write_text(
+        src.replace("# input: none\n", "# input: none\n# input: none\n"), encoding="utf-8"
+    )
+    with pytest.raises(common.SetupError, match="'input: none' repeated"):
         orekit14_manifest.header_fields(path)
