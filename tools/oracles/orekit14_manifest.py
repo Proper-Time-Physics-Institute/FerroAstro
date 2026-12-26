@@ -18,6 +18,7 @@ Usage (host side)::
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -32,41 +33,86 @@ FAMILIES: dict[str, tuple[str, str, str]] = {
     "smoke": ("s, rad, m", "GCRF, ITRF (IERS 2010, simple EOP)", "UTC, TAI, TT, UT1"),
 }
 
+#: Per corpus family: the exact set of input file names its header must name.
+FAMILY_INPUTS: dict[str, frozenset[str]] = {
+    "smoke": frozenset({"usno-tai-utc.dat", "usno-finals2000A.all"}),
+}
+
+#: The REUSE lines every corpus file starts with, exactly.
+SPDX_LINES = (
+    "# SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute",
+    "# SPDX-License-Identifier: Apache-2.0",
+)
+
+#: The exact form of each identity field the runner writes.
+FIELD_FORMS: dict[str, re.Pattern[str]] = {
+    "tool": re.compile(re.escape("FerroAstro orekit14 corpus runner (ci/oracles/orekit14)")),
+    "family": re.compile(r"[a-z][a-z0-9-]*"),
+    "orekit": re.compile(r"[0-9]+\.[0-9]+(?:\.[0-9]+)? commit [0-9a-f]{40}"),
+    "hipparchus": re.compile(r"[0-9]+\.[0-9]+(?:\.[0-9]+)? commit [0-9a-f]{40}"),
+    "java": re.compile(r"[0-9]+(?:\.[0-9]+)*\+[0-9]+(?:-LTS)?"),
+    "runner-commit": re.compile(r"[0-9a-f]{40}"),
+    "image-digest": re.compile(r"sha256:[0-9a-f]{64}"),
+}
+
+_INPUT = re.compile(r"([A-Za-z0-9][A-Za-z0-9._-]*) sha256 ([0-9a-f]{64})")
+
+
+def _read_line(path: Path, raw: str, fields: dict[str, str], inputs: dict[str, str]) -> None:
+    """Add one ``# key: value`` header line to ``fields`` or ``inputs``, or refuse it."""
+    key, sep, value = raw[1:].strip().partition(":")
+    key, value = key.strip(), value.strip()
+    if not sep:
+        raise common.SetupError(f"{path.name}: header line without a key {raw!r}")
+    if key == "input":
+        m = _INPUT.fullmatch(value)
+        if m is None:
+            raise common.SetupError(f"{path.name}: malformed input line {raw!r}")
+        if m.group(1) in inputs:
+            raise common.SetupError(f"{path.name}: input {m.group(1)!r} named twice")
+        inputs[m.group(1)] = m.group(2)
+        return
+    form = FIELD_FORMS.get(key)
+    if form is None:
+        raise common.SetupError(f"{path.name}: unknown header key {key!r}")
+    if key in fields:
+        raise common.SetupError(f"{path.name}: header key {key!r} repeated")
+    if not form.fullmatch(value):
+        raise common.SetupError(f"{path.name}: header {key} is {value!r}")
+    fields[key] = value
+
 
 def header_fields(path: Path) -> tuple[dict[str, str], dict[str, str]]:
     """Return ``(fields, inputs)`` from the ``#`` header of one corpus file.
 
-    ``fields`` maps each ``# key: value`` line's key to its value (the REUSE lines excluded);
-    ``inputs`` maps each ``# input: NAME sha256 HEX`` line's file name to its hash. A repeated
-    key, a malformed input line, an ``unset`` value or a ``-dirty`` runner commit is a
-    :class:`common.SetupError`: such a run cannot produce a valid manifest.
+    ``fields`` maps each identity line's key (the keys of :data:`FIELD_FORMS`) to its value;
+    ``inputs`` maps each ``# input: NAME sha256 HEX`` line's file name to its hash. Anything
+    else is a :class:`common.SetupError`, because such a run cannot produce a valid manifest:
+    REUSE lines other than :data:`SPDX_LINES`, an unknown, repeated, missing or malformed
+    identity line (so an ``unset`` or ``-dirty`` value in any case), a malformed or repeated
+    input line, or an input set other than the family's :data:`FAMILY_INPUTS`.
     """
-    fields: dict[str, str] = {}
-    inputs: dict[str, str] = {}
+    header = []
     for raw in path.read_text(encoding="utf-8").splitlines():
         if not raw.startswith("#"):
             break
-        key, sep, value = raw[1:].strip().partition(":")
-        if not sep or key.startswith("SPDX-"):
-            continue
-        key, value = key.strip(), value.strip()
-        if key == "input":
-            parts = value.split()
-            if len(parts) != 3 or parts[1] != "sha256" or len(parts[2]) != 64:
-                raise common.SetupError(f"{path.name}: malformed input line {raw!r}")
-            name, _, digest = parts
-            inputs[name] = digest
-            continue
-        if key in fields:
-            raise common.SetupError(f"{path.name}: header key {key!r} repeated")
-        if not value or value == "unset" or value.endswith("-dirty"):
-            raise common.SetupError(f"{path.name}: header {key} is {value!r}")
-        fields[key] = value
-    for need in ("family", "orekit", "hipparchus", "java", "runner-commit", "image-digest"):
-        if need not in fields:
-            raise common.SetupError(f"{path.name}: header has no {need!r} line")
-    if not inputs:
-        raise common.SetupError(f"{path.name}: header names no input")
+        header.append(raw)
+    if tuple(header[: len(SPDX_LINES)]) != SPDX_LINES:
+        raise common.SetupError(f"{path.name}: header does not start with the REUSE lines")
+    fields: dict[str, str] = {}
+    inputs: dict[str, str] = {}
+    for raw in header[len(SPDX_LINES) :]:
+        _read_line(path, raw, fields, inputs)
+    missing = [k for k in FIELD_FORMS if k not in fields]
+    if missing:
+        raise common.SetupError(f"{path.name}: header has no {', '.join(missing)} line")
+    want = FAMILY_INPUTS.get(fields["family"])
+    if want is None:
+        raise common.SetupError(f"{path.name}: unknown corpus family {fields['family']!r}")
+    if set(inputs) != want:
+        raise common.SetupError(
+            f"{path.name}: inputs {sorted(inputs)} are not the family's {sorted(want)}"
+        )
     return fields, inputs
 
 
@@ -74,8 +120,6 @@ def entry(path: Path, wall_clock_s: float, command: str) -> common.ManifestEntry
     """Build the manifest entry of one corpus file from its header."""
     fields, inputs = header_fields(path)
     family = fields["family"]
-    if family not in FAMILIES:
-        raise common.SetupError(f"{path.name}: unknown corpus family {family!r}")
     if path.name != f"orekit14-{family}.csv":
         raise common.SetupError(f"{path.name}: file name does not match family {family!r}")
     units, frame, time_scale = FAMILIES[family]

@@ -59,12 +59,14 @@ QUANTITIES = [
     "itrf_of_gcrf_7e6_0_0_z_m",
 ]
 
-# The exact forms of Java's Double.toHexString for a finite double: normal "0x1.<hex>p<exp>",
-# subnormal "0x0.<hex>p-1022", zero "0x0.0p0", each optionally negative; the exponent is decimal
-# without leading zeros or a plus sign.
-JAVA_HEX = re.compile(
-    r"-?0x(?:1\.[0-9a-f]+p(?:0|-?[1-9][0-9]*)|0\.[0-9a-f]*[1-9a-f][0-9a-f]*p-1022|0\.0p0)"
-)
+# The exact forms of Java's Double.toHexString for a finite double: normal "0x1.<frac>p<exp>"
+# with exp in -1022..1023, subnormal "0x0.<frac>p-1022", zero "0x0.0p0", each optionally
+# negative. <frac> is at most 13 hex digits with trailing zeros removed (a single "0" when the
+# fraction is zero, normal numbers only); the exponent is decimal without leading zeros or a plus.
+_FRAC = r"(?:0|[0-9a-f]{0,12}[1-9a-f])"
+_SUBFRAC = r"[0-9a-f]{0,12}[1-9a-f]"
+_EXP = r"(?:0|[1-9][0-9]{0,2}|10[01][0-9]|102[0-3]|-(?:[1-9][0-9]{0,2}|10[01][0-9]|102[0-2]))"
+JAVA_HEX = re.compile(rf"-?0x(?:1\.{_FRAC}p{_EXP}|0\.{_SUBFRAC}p-1022|0\.0p0)")
 
 # The GCRF point whose ITRF image the runner records, from the quantity names above.
 POINT_X_M = 7.0e6  # lint: allow-literal(the runner's fixed input point, not a physical value)
@@ -125,10 +127,28 @@ NOT_JAVA_HEX = [
     "0x1.8p1 ",
     "+0x1.8p1",
     "0x1.8p1\n",
+    "0x1.80p1",  # Java drops trailing zeros
+    "0x1.00p0",
+    "0x0.80p-1022",
+    "0x1.0p-1023",  # below the normal exponent range
+    "0x1.0p1024",
+    "0x1.0p-2000",
+    "0x1.12345678901234p0",  # more than 13 fraction digits
 ]
 
 # Spellings Java does write; each must be accepted.
-JAVA_HEX_SAMPLES = ["0x1.8p1", "-0x1.0p-3", "0x1.0p0", "0x0.0p0", "-0x0.0p0", "0x0.8p-1022"]
+JAVA_HEX_SAMPLES = [
+    "0x1.8p1",
+    "-0x1.0p-3",
+    "0x1.0p0",
+    "0x0.0p0",
+    "-0x0.0p0",
+    "0x0.8p-1022",
+    "0x0.0000000000001p-1022",
+    "0x1.0p-1022",
+    "0x1.fffffffffffffp1023",
+    "-0x1.296ac34a6d0bap5",
+]
 
 
 def values() -> dict[str, float]:

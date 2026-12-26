@@ -169,7 +169,7 @@ case "$cmd" in
     (cd tools && FA_DATA_DIR="$(realpath "$data")" uv run python fetch_jpl.py --verify-only \
       usno-tai-utc usno-finals2000a-all) >&2
     started="$(date +%s%N)"
-    run_container orekit14 --network none \
+    run_container orekit14 --network none --read-only --tmpfs /tmp \
       -v "$(realpath "$tai"):/in/usno-tai-utc.dat:ro" \
       -v "$(realpath "$finals"):/in/usno-finals2000A.all:ro" \
       -v "$out:/out" \

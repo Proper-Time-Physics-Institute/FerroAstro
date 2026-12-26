@@ -67,12 +67,13 @@ jobs:
       - name: Orekit header constants (SYSTEM-HEADER-LIVE-CROSSCHECK-MAX-ULP)
         if: env.ORACLE == 'all' || env.ORACLE == 'header-constants'
         run: tools/oracles/run_oracles.sh header-constants out/orekit/header440-constants
-      # Orekit port oracle corpus (ADR-0021, OREKIT-PORT-PLAN.md O0, ORK-004). Its inputs are the
-      # pinned USNO snapshots: fetched here by name, and refused (FA-E0201) once USNO has
-      # rewritten the live files, after which the corpus is regenerated on a host that holds the
-      # pinned copies (tools/oracles/run_oracles.sh orekit14, ci/oracles/orekit14/README.md).
+      # Orekit port oracle corpus (ADR-0021, OREKIT-PORT-PLAN.md O0, ORK-004). Opt-in only, never
+      # part of `all`: its inputs are the pinned USNO snapshots, fetched here by name and refused
+      # (FA-E0201) once USNO has rewritten the live files, which would stop every other oracle's
+      # upload and check. The local run on the host that keeps the pinned copies is the evidence
+      # of record (founder decision 2026-12-24; ci/oracles/orekit14/README.md).
       - name: Orekit 14 corpus (ORK-004)
-        if: env.ORACLE == 'all' || env.ORACLE == 'orekit14'
+        if: env.ORACLE == 'orekit14'
         run: |
           (cd tools && uv run python fetch_jpl.py usno-tai-utc usno-finals2000a-all)
           tools/oracles/run_oracles.sh orekit14 out/orekit14/corpus
