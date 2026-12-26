@@ -144,7 +144,9 @@ final class RefsysTime {
         "12345678901234567890", "1234567890123456789.5", "", "-", "+", ".", "e5", "1e", "1e-",
         "--1", "1-", "1+2", "1.2.3", "1e2e3", "abc", " 1", "1 ", "+∞", "-∞", "∞", "NaN", "nan",
         "NAN", "Infinity", "-0", "-0.0", "3.14159265358979323846264338327950288",
-        "1e-2147483648", "1e99999999999", "86400.000000000000000001", "5e-1", "5E-0");
+        "1e-2147483648", "1e99999999999", "86400.000000000000000001", "5e-1", "5E-0",
+        // 20 digits whose 64-bit accumulation wraps to a non-negative value (2^64, 2^64 + 7)
+        "18446744073709551616", "18446744073709551623", "1844674407370955161.6");
   }
 
   static final TimeUnit[] UNITS = {
@@ -257,6 +259,23 @@ final class RefsysTime {
       for (int k = 0; k < n; k++) {
         terms[k] = i < 50 ? pool.get(13 + rnd.nextInt(pool.size() - 13))
                           : pool.get(rnd.nextInt(pool.size()));
+        if (k > 0) {
+          args.append(';');
+        }
+        args.append(enc(terms[k]));
+      }
+      rows.add(row("sum", args.toString(), () -> enc(new TimeOffset(terms))));
+    }
+
+    // long sums of near-one-second attosecond parts: without the normalization every nine
+    // terms the attosecond accumulator would overflow
+    TimeOffset nearOne = new TimeOffset(0L, ATTOS - 1);
+    TimeOffset half = new TimeOffset(3L, ATTOS / 2 + 7);
+    for (int n : new int[] {9, 10, 11, 12, 17, 18, 19, 25, 40}) {
+      TimeOffset[] terms = new TimeOffset[n];
+      StringBuilder args = new StringBuilder();
+      for (int k = 0; k < n; k++) {
+        terms[k] = k % 3 == 2 ? half : nearOne;
         if (k > 0) {
           args.append(';');
         }
