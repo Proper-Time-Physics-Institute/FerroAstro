@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "ferroastro-refsys"
+description = "FerroAstro port of Orekit 14.0's reference systems: dates and durations (O2), EOP and frames (O3), bodies (O4)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+# Derived from Orekit 14.0 (Apache-2.0, CS GROUP and contributors); FerroAstro's own code is
+# Apache-2.0 too. Each derived file keeps its Java header's copyright lines (ADR-0021 §8).
+license = "Apache-2.0"
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+
+[dev-dependencies]
+ferroastro-vectors.workspace = true
+ferroastro-testdata.workspace = true
+
+[lints]
+workspace = true

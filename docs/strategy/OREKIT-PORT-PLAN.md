@@ -274,6 +274,11 @@ image (`ci/oracles/orekit14`, ADR-0021 §5, D-8).
 
 ### O2 Data-context core and time
 
+* **Status (2026-12-26):** first unit in review: the crate `ferroastro-refsys` with `TimeOffset`,
+  `DateComponents` and `Month`, checked row by row against the `time-offset` and `date-components`
+  corpora (ORK-007, zero mismatches). Next units: `TimeComponents`, `DateTimeComponents`, the
+  time scales without EOP, then the leap-second loaders.
+
 * **Scope:** the explicit data context's core (data providers, the loader trait, gzip and the other
   generic filters; the model, force and file loaders are not here, each later crate registers its
   own, which inverts the `data` cycle edges); the leap-second file loaders (pinned in O0);
