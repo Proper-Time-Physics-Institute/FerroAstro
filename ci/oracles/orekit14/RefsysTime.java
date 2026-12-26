@@ -105,6 +105,11 @@ final class RefsysTime {
     l.add(new TimeOffset(Long.MIN_VALUE + 1, 1L));
     l.add(new TimeOffset(123456789L, 987654321987654321L));
     l.add(new TimeOffset(-123456789L, 12345678901234567L));
+    // exactly half a second past seconds beyond 2^53, where counting from the next second
+    // (toDouble) rounds differently from adding one half
+    l.add(new TimeOffset(9007199254740993L, ATTOS / 2));
+    l.add(new TimeOffset(9007199254740994L, ATTOS / 2));
+    l.add(new TimeOffset(8355814255236055552L, ATTOS / 2));
     return l;
   }
 
