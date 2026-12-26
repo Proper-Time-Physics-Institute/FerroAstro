@@ -63,6 +63,7 @@ PREFIXES = (
     "LIC",
     "ORK",
     "NEA",
+    "CLK",
 )
 ID_RE = re.compile(r"^(" + "|".join(PREFIXES) + r")-\d{3}$")
 REQUIRED_KEYS = (

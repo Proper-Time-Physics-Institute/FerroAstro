@@ -93,6 +93,11 @@ No milestone has exited yet.
   ([ADR-0022](../adr/0022-relativistic-nea-benchmark.md), proposed 2026-12-21; founder decisions D-1…D-7;
   requirements NEA-001…NEA-006; sub-steps B0–B9 in [NEA-BENCHMARK-PLAN.md](NEA-BENCHMARK-PLAN.md)). It runs
   in parallel with ferro-fidelity's remaining steps at lower priority, and no milestone above waits on it.
+- **ISS clock-comparison viewer**: a separately scoped program outside the Mercury ladder
+  ([ADR-0023](../adr/0023-iss-clock-comparison-viewer.md), proposed 2026-12-25 on the founder's request of
+  that day; decisions V-1…V-4, V-5…V-9 open; requirements CLK-001…CLK-006; sub-steps C0–C6 in the ADR). It shows
+  the proper time of a clock on the ISS against a ground clock over the ACES/ELT laser link in a 3D web page.
+  No milestone above waits on it.
 - **ferro-fidelity crates**: `ferro-fidelity-real` since ADR-0017 and, since 2026-12-23, `ferro-fidelity-fft` for the
   Park-2017 frequency search (ferro-fidelity ROADMAP 8.5; founder decision 2026-12-21), both pinned at one
   ferro-fidelity commit (ADR-0017 amendment). `ferro-fidelity-ode`, `-lsq` and `-dual` are not yet used
