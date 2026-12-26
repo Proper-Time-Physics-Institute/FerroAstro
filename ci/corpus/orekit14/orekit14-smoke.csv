@@ -5,7 +5,7 @@
 # orekit: 14.0 commit 884e7fdd3d818bbc119f72964bc22e58d46bd685
 # hipparchus: 5.0 commit 3d7453207292e93c81fe737abb3a47491fa5a773
 # java: 21.0.13.1+2-LTS
-# runner-commit: f795261a89ee70b64a5dbefe0f8b0f5d837b32ab
+# runner-commit: afffc4c66e867724d721665e0771ed0914a3903a
 # image-digest: sha256:ee8137ffa5bd5470152a51fed30b327bf567b2b63268d4ee11a8c5e8a13c1609
 # input: usno-tai-utc.dat sha256 3524e1ae34d67e858873a89e59983bbc5bd100221da898e796c1b36036a310c3
 # input: usno-finals2000A.all sha256 d5d82c50f00c07768116e124da0863c663d2eaaad82661a6950be1f19396d92c

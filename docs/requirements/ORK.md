@@ -215,11 +215,20 @@ notes: >-
   (tools/oracles/orekit14_manifest.py); the manual oracles workflow's
   oracle: orekit14 entry runs it and its check job compares the data rows with
   ci/corpus/orekit14 (oracles.compare_goldens, text lines without the header).
-  The USNO inputs are dated snapshots, so a hosted run can fetch them only while
-  USNO serves the pinned bytes; after that the corpus is regenerated on a host
-  that keeps the pinned copies. On 2026-12-24 two runs of run_oracles.sh
-  orekit14 at commit f795261 gave data rows identical to the committed corpus
-  and valid manifests; the corpus header was refreshed from that run.
+  The USNO inputs are dated snapshots, so the oracle: orekit14 dispatch is
+  opt-in (never in all) and works only while USNO serves the pinned bytes.
+  Founder decision, 2026-12-24: asked what counts as O0's exit evidence, the
+  founder answered "Local host run (Recommended)": the recorded local run on the
+  host with the pinned USNO copies is the exit evidence, and the GitHub oracle:
+  orekit14 dispatch stays opt-in (not in the default all) and is used while USNO
+  serves the pinned bytes. O0's exit evidence is the run of
+  tools/oracles/run_oracles.sh orekit14 on the host that keeps the pinned USNO
+  copies (PTPI/fa-data), at commit afffc4c66e867724d721665e0771ed0914a3903a,
+  image sha256:ee8137ffa5bd5470152a51fed30b327bf567b2b63268d4ee11a8c5e8a13c1609,
+  run twice on 2026-12-25 with identical results: data-row SHA-256
+  87c773648e23da94b4b46f67ee2c4618325c981f2d6cbf69bd88d9a0857d279c, the same as
+  the committed corpus (compare_goldens: IDENTICAL), with valid CI-003
+  manifests.
 ```
 
 ### ORK-005 — Data-family gate

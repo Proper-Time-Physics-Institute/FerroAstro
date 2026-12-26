@@ -99,12 +99,18 @@ FA_DATA_DIR=/path/to/pinned/data tools/oracles/run_oracles.sh orekit14 target/or
 `run_oracles.sh orekit14` checks the two USNO inputs against their MANIFEST pins
 (`fetch_jpl.py --verify-only`), builds the image, runs every corpus family with the inputs mounted
 read-only and no network, and writes `MANIFEST.json` on the host from each output's provenance
-header (`tools/oracles/orekit14_manifest.py`, CI-003). The manual `oracles` workflow
-(`oracle: orekit14`) does the same on a GitHub-hosted runner and its `check` job compares the
-data rows. The two USNO files are dated snapshots of files USNO rewrites (`finals2000A.all`
-weekly), so the workflow can fetch them only while USNO still serves the pinned bytes; afterwards
-`fetch_jpl.py` refuses the new bytes (FA-E0201), the workflow step fails, and the corpus is
-regenerated on a host that keeps the pinned copies (`PTPI/fa-data`, with a Tower backup).
+header (`tools/oracles/orekit14_manifest.py`, CI-003). The container runs with `--read-only`, a
+tmpfs `/tmp` and no network.
+
+The manual `oracles` workflow does the same on a GitHub-hosted runner when dispatched with `oracle:
+orekit14`, and its `check` job compares the data rows. That choice is opt-in and never part of
+`all`: the two USNO files are dated snapshots of files USNO rewrites (`finals2000A.all` weekly), so
+the workflow can fetch them only while USNO still serves the pinned bytes; afterwards `fetch_jpl.py`
+refuses the new bytes (FA-E0201). Founder decision, 2026-12-24: asked what counts as O0's exit
+evidence, the founder answered "Local host run (Recommended)": the recorded local run on the host
+with the pinned USNO copies is the exit evidence, and the GitHub `oracle: orekit14` dispatch stays
+opt-in (not in the default `all`) and is used while USNO serves the pinned bytes. The run of record
+is on the host that keeps the pinned copies (`PTPI/fa-data`, with a Tower backup).
 
 The committed corpus lives in `ci/corpus/orekit14/`. It is not in `ci/golden/`, because every
 `ci/golden/<tool>/` directory is an output of the nightly run that `tools/oracles/drift.py` compares
@@ -118,9 +124,14 @@ On 2026-12-24 the smoke family ran twice in one image and once in an image rebui
 `--no-cache` (a different image digest); all three gave byte-identical data rows (SHA-256
 `87c77364…d279c`).
 
-On 2026-12-24 two runs of `tools/oracles/run_oracles.sh orekit14` at commit f795261 (image
-`sha256:ee8137ff…c1609`) gave data rows identical to the committed corpus and valid manifests; the
-committed corpus header comes from the first of them.
+O0 exit evidence (run of record): the run of `tools/oracles/run_oracles.sh orekit14` on the host
+that keeps the pinned USNO copies (`PTPI/fa-data`), at commit
+afffc4c66e867724d721665e0771ed0914a3903a, image
+`sha256:ee8137ffa5bd5470152a51fed30b327bf567b2b63268d4ee11a8c5e8a13c1609`, run twice on 2026-12-25
+with identical results: data-row SHA-256
+`87c773648e23da94b4b46f67ee2c4618325c981f2d6cbf69bd88d9a0857d279c`, the same as the committed corpus
+(`compare_goldens`: IDENTICAL), with valid CI-003 manifests. The committed corpus header comes from
+that run.
 
 On 2026-12-18 two runs of `provenance` in a locally built image gave byte-identical files, and its
 eight SHA-256 values equal the `Dockerfile` pins.
