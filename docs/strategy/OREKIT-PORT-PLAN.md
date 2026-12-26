@@ -216,7 +216,7 @@ image (`ci/oracles/orekit14`, ADR-0021 §5, D-8).
 * **Exit:** the image builds reproducibly twice with the same digests of outputs; the smoke
   corpus regenerates byte-identically.
 * **Rough size:** 5–8 PRs. **Prerequisite:** founder sign-off (given 2026-12-18, ADR-0021 D-9).
-* **Status (2026-12-25): exits on merge of the PR that adds the `oracle: orekit14` entry.** First PR (lane scaffolding, no ported code): the `ORK`
+* **Status: exited 2026-12-25** on the merge of FA #108, the PR that adds the `oracle: orekit14` entry. First PR (lane scaffolding, no ported code): the `ORK`
   family ORK-001…ORK-006 in [`docs/requirements/ORK.md`](../requirements/ORK.md), registered in
   `tools/trace.py` and the vector schema; the image skeleton
   [`ci/oracles/orekit14`](../../ci/oracles/orekit14/README.md) (base image by digest, JDK 21 build
