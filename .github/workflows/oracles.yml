@@ -23,7 +23,7 @@ on:
       oracle:
         description: "Which oracle to run"
         type: choice
-        options: [all, rebound, erfa, jpl, header-constants, orekit14]
+        options: [all, rebound, erfa, jpl, header-constants, orekit14, orekit14-refsys]
         default: all
 
 permissions:
@@ -77,6 +77,11 @@ jobs:
         run: |
           (cd tools && uv run python fetch_jpl.py usno-tai-utc usno-finals2000a-all)
           tools/oracles/run_oracles.sh orekit14 out/orekit14/corpus
+      # The input-free port corpora (ferroastro-refsys, ORK-007): no data, no network, so they run
+      # under `all` too and do not wait on the USNO snapshots of the step above.
+      - name: Orekit 14 refsys corpora (ORK-007)
+        if: env.ORACLE == 'all' || env.ORACLE == 'orekit14-refsys'
+        run: tools/oracles/run_oracles.sh orekit14-refsys out/orekit14-refsys/corpus
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: oracle-goldens
@@ -125,6 +130,10 @@ jobs:
           if [ -d ../candidate/orekit14/corpus ]; then
             uv run python -m oracles.compare_goldens ../candidate/orekit14/corpus \
               ../ci/corpus/orekit14 orekit14-date-components.csv orekit14-smoke.csv orekit14-time-offset.csv || status=1
+          fi
+          if [ -d ../candidate/orekit14-refsys/corpus ]; then
+            uv run python -m oracles.compare_goldens ../candidate/orekit14-refsys/corpus \
+              ../ci/corpus/orekit14 orekit14-date-components.csv orekit14-time-offset.csv || status=1
           fi
           exit "$status"
 

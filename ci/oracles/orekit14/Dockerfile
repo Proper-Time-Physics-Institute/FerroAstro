@@ -54,4 +54,6 @@ ENV FA_OREKIT_VERSION=14.0 \
     LC_ALL=C.UTF-8 TZ=UTC
 WORKDIR /opt/fa
 USER nobody
-ENTRYPOINT ["java", "-cp", "/opt/orekit/lib/*:/opt/orekit/classes", "CorpusRunner"]
+# The default locale is pinned: Month's lower-case and capitalized names follow it (a Turkish
+# locale gives "aprıl"), so the corpus must not depend on the host's settings.
+ENTRYPOINT ["java", "-Duser.language=en", "-Duser.country=US", "-cp", "/opt/orekit/lib/*:/opt/orekit/classes", "CorpusRunner"]
