@@ -70,11 +70,13 @@ def test_manifest_from_the_committed_corpus_is_valid(tmp_path: Path) -> None:
             "# input: usno-tai-utc.dat",
             "# input: usno-tai-utc.dat sha256 " + "0" * 64 + "\n# input: usno-tai-utc.dat",
         ),
+        # REUSE-IgnoreStart
         (
             "# SPDX-License-Identifier: Apache-2.0",
             "# SPDX-License-Identifier: Apache-2.0\n# SPDX-License-Identifier: GPL-3.0-only",
         ),
         ("# SPDX-License-Identifier: Apache-2.0", "# SPDX-License-Identifier: MIT"),
+        # REUSE-IgnoreEnd
         ("# orekit: 14.0 commit 884e7fdd", "# orekit: 14.0-dirty commit 884e7fdd"),
     ],
 )

@@ -39,10 +39,12 @@ FAMILY_INPUTS: dict[str, frozenset[str]] = {
 }
 
 #: The REUSE lines every corpus file starts with, exactly.
+# REUSE-IgnoreStart
 SPDX_LINES = (
     "# SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute",
     "# SPDX-License-Identifier: Apache-2.0",
 )
+# REUSE-IgnoreEnd
 
 #: The exact form of each identity field the runner writes.
 FIELD_FORMS: dict[str, re.Pattern[str]] = {
