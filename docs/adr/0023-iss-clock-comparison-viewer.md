@@ -104,12 +104,19 @@ where U_E is the Earth's potential as a positive depth, including J₂ (and J₃
 | Term | Expression | Size for the ISS |
 |---|---|---|
 | One-way light time | ρ/c ≈ (two-way range)/(2c), with ρ = 420 km (zenith) to about 2 000 km (low elevation) | 1.4 to 7 ms; taken from the measured two-way range, so it is not a model output in the time transfer |
-| Motion during the round trip | about (ρ̇/c)(ρ/c), from the asymmetry between the up leg and the return | up to about 0.1 µs; must be modelled |
+| Motion during the round trip | about (ρ̇/c)(ρ/c) = ρρ̇/c², from the asymmetry between the up leg and the return | about 0.11 to 0.16 µs at ρ = 2 000 km and ρ̇ = 5 to 7 km/s; must be modelled |
 | Sagnac (Earth rotation during transit) | ω · (x_g × x_s) / c², with ω the Earth's angular velocity | 0 at zenith, up to about 10 ns at low elevation |
 | Shapiro delay in the Earth's field | (2GM/c³) ln[(r_g + r_s + ρ)/(r_g + r_s − ρ)] | about 2 to 9 ps |
 | Troposphere (optical, not relativistic) | mapped zenith delay [5, ch. 9] | about 8 ns at zenith. Its asymmetry between the legs cancels to first order; the residual is modelled. |
 
-**Accuracy statement.** Every term carries an accuracy. That accuracy is the larger of two numbers: the model truncation, stated from the cited paper's next order, and the propagation of the input errors (orbit, station, Earth orientation) through the term's partial derivatives. A position error δr of 1 km changes GM/(rc²) by about 1 × 10⁻¹³ (8 ns/day). The page shows this budget next to each term.
+**Accuracy statement.** Every term carries an accuracy. That accuracy is the larger of two numbers: the model truncation, stated from the cited paper's next order, and the propagation of the input errors (orbit, station, Earth orientation) through the term's partial derivatives. For the rate terms, the sensitivity to an orbit error has a potential part and a velocity part:
+* **Potential part:** a radial error δr changes GM/(rc²) by GM δr/(r²c²) ≈ 9.6 × 10⁻¹⁴ per km (8 ns/day per km).
+* **Velocity part:**
+  - At fixed orbital energy, v² = 2GM/r − GM/a changes by −2GM δr/r², so v²/(2c²) changes by the same GM δr/(r²c²) again. A periodic radial error at fixed energy therefore changes the total rate by 2GM δr/(r²c²) ≈ 1.9 × 10⁻¹³ per km.
+  - For a change δa of the semi-major axis on a near-circular orbit, the total rate (3/2)GM/(ac²) changes by (3/2)GM δa/(a²c²) ≈ 1.4 × 10⁻¹³ per km. This error is secular.
+* **Direct velocity errors:** an error δv enters directly as v δv/c² ≈ 8.5 × 10⁻¹⁴ per m/s.
+
+The page shows this budget next to each term.
 
 **What exists, and what is missing.**
 
@@ -131,7 +138,7 @@ where U_E is the Earth's potential as a positive depth, including J₂ (and J₃
 * F. R. Hoots and R. L. Roehrich, *Spacetrack Report No. 3: Models for Propagation of NORAD Element Sets*, 1980 [10];
 * D. A. Vallado, P. Crawford, R. Hujsak and T. S. Kelso, "Revisiting Spacetrack Report #3", AIAA 2006-6753 [11], which corrects and completes the 1980 report and defines the TEME frame of the output.
 
-No SGP4 source code is read. The authors of [11] place no licence on their accompanying code and ask only for citation ([11], FAQ); "no licence" is not a permissive licence, so under the founder's rule the code is not read. **Readable parts of [11]:** the text, the equations, Appendix D (the test TLEs) and Appendix E (the `TCPPVER.OUT` results). **Excluded:** "Appendix F – Computer Code Listing", the C++ SGP4 listing of about 3 000 lines that the PDF contains (its table of contents labels it D). Whoever reads the PDF for this work stops before that appendix; the reading note of C2 records the page range read.
+**No SGP4 source code in any language is read.** This covers Appendix F of [11], every port derived from it (including permissively licensed ports such as the Vallado-derived MIT ports), Orekit's SGP4/SDP4, and any other implementation. It holds until an ADR-0021-style licence check (licence grant, provenance and derivation chain) has cleared a named source. The founder has not decided to clear any, so for this ADR none is cleared. The authors of [11] place no licence on their accompanying code and ask only for citation ([11], FAQ). "No licence" is not a permissive licence, and a permissive licence on a port does not clear the code it was derived from. **Readable parts of [11]:** the text, the equations, Appendix D (the test TLEs) and Appendix E (the `TCPPVER.OUT` results). **Excluded:** "Appendix F – Computer Code Listing", the C++ SGP4 listing of about 3 000 lines that the PDF contains (its table of contents labels it D). Whoever reads the PDF for this work stops before that appendix; the reading note of C2 records the page range read.
 
 **The pinned publication.** [11] is the PDF as distributed at celestrak.org/publications/AIAA/2006-6753/, pinned by SHA-256 at C2 with its retrieval date and the revision line printed on it. The constants are WGS-72, as used for the paper's verification results, and the operating mode is the one stated in Appendix E for `TCPPVER.OUT`, including its Lyddane choice. These choices are written into `tests/vectors/sgp4.toml`.
 
@@ -147,15 +154,33 @@ No SGP4 source code is read. The authors of [11] place no licence on their accom
 * **Solver:** ferro-fidelity's weighted least squares (ff-lsq, step 7) with the state-transition matrix from the variational equations (ff-ode), through the ADR-0020 adapter, or FerroAstro's own estimator if the adapter is not yet built. The fit reports its residual RMS, its covariance and its condition estimate.
 
 **Error budget of the fitted orbit (derived; C1 pre-registers each figure from the cited sources).**
-* **SGP4 against the true orbit.** SGP4 is an analytic theory with first-order short-period terms; its error for the ISS is about 1 km at the TLE epoch and grows by a few km per day (to be cited at C1 from published TLE-accuracy studies). Its short-period truncation shows up as residuals at the orbital period and twice it, at the hundreds-of-metres level.
+* **SGP4 against the true orbit (ε_S).** SGP4 is an analytic theory with first-order short-period terms. For the ISS its error is about 1 km at the TLE epoch and grows by a few km per day, to be cited at C1 from published TLE-accuracy studies. So ε_S(t) ≈ 1 km + g·t, with g of a few km/day, mostly along track: about 1 km at the start of the arc and up to about 3 to 4 km at its end. Its short-period truncation shows up as residuals at the orbital period and twice it, at the level of hundreds of metres.
 * **What the fit removes.** Over 15.5 orbits the periodic part of SGP4's error averages out of the fitted semi-major axis. What remains in a is the error of SGP4's mean motion against the truth: if SGP4 drifts by ΔL ≈ 3 km along track over the day, the fitted δa ≈ ΔL/(3πN) ≈ 3 km/(3π × 15.5) ≈ 20 m.
-* **Drag inside the arc.** The drag-free model cannot follow the decay within the day; at typical solar activity the along-track signature is about 7 km over the day (larger near solar maximum). The fit absorbs its mean into a, leaving a residual that grows towards the ends of the arc. The fit residual RMS is reported and enters the budget.
-* **Resulting error.** Inside the displayed day, the position error is about the larger of SGP4's own error (1 to 3 km) and the fit residual, mostly along track; radial errors are about ten times smaller. A 1 m/s velocity error of the unfitted epoch state (δa ≈ 1.8 km, about 17 km per orbit) does not arise.
+* **Drag inside the arc (ε_f).** A decay rate ȧ changes the mean motion by ṅ = −(3/2)(n/a)ȧ, so over time t the decaying orbit runs ahead of a constant-a orbit by Δs(t) = a·½ṅt² = −(3/4)·n·ȧ·t² along track. With n = 1.13 × 10⁻³ rad/s and T = 1 day this gives:
+
+  | Decay ȧ | Solar activity | Along-track Δs(T) |
+  |---|---|---|
+  | 50 m/day | typical | 3.7 km |
+  | 100 m/day | — | 7.3 km |
+  | 300 m/day | near solar maximum | 22 km |
+
+  The fit, at constant a, absorbs the best linear part of this quadratic. The least-squares linear fit to t² over [0, T] is T·t − T²/6, so the residual t² − T·t + T²/6 is largest at the arc ends, at Δs(T)/6, and its RMS is Δs(T)/(6√5). That gives a residual at the arc ends of 0.6 km at 50 m/day, 1.2 km at 100 m/day and 3.7 km at 300 m/day. Each run reports its fit residual RMS, and the decay rate is not assumed: the residual measures it.
+* **Resulting error.** ε_S and ε_f are independent, so they add in quadrature: ε(t) = √(ε_S(t)² + ε_f(t)²), mostly along track, with radial errors about ten times smaller.
+  - At typical activity (50 m/day, g ≈ 3 km/day): about 1.2 km at the start of the arc, 2.5 km mid-arc and 4 km at the end.
+  - Near solar maximum (300 m/day): up to about 5.4 km at the end of the arc.
+
+  Each run computes ε(t) from its own fit residual and SGP4's cited growth. A 1 m/s velocity error of the unfitted epoch state (δa ≈ 1.8 km, about 17 km per orbit) does not arise.
 
 **Effect on the outputs.**
-* **Link windows:** an along-track error of δs ≈ 3 km shifts a window edge by δs/v ≈ 0.4 s; window edges are stated as ±0.5 s.
-* **Clock rate terms:** a radial error of a few hundred metres changes GM/(rc²) by a few × 10⁻¹⁴, under 3 ns/day.
-* **Link terms:** the Sagnac term changes by about 0.02 ns and the asymmetry term by less than 1 ps. The predicted one-way light time shifts by up to 10 µs, but in the time transfer the light time comes from the measured two-way range, not from this orbit.
+* **Link windows:** an along-track error δs shifts the whole pass, and so each edge, by δs/v at v = 7.66 km/s. A radial or cross-track error δh changes the elevation at the mask by about δh/ρ; with ρ ≈ 2 000 km and an elevation rate near the mask of about 3 × 10⁻³ rad/s, a δh of 0.3 km gives about 0.05 s. The two add in quadrature: δt ≈ √((δs/v)² + (δh/(ρĖ))²). For δs up to 3.8 km this is at most 0.5 s, the stated ±0.5 s; that covers the whole day at typical activity except the last hours, where ε ≈ 4 km gives about 0.55 s. Each run computes its own δt(t) from ε(t) and shows it; near solar maximum it reaches about 0.7 s at the arc ends. Station-coordinate errors (centimetres) and M7 rotation errors (milliarcseconds) are negligible here.
+* **Clock rate terms:** the secular error comes from δa ≈ 20 m: 1.4 × 10⁻¹³ per km × 0.02 km ≈ 3 × 10⁻¹⁵, or 0.25 ns/day. The periodic errors (a radial error of about 0.3 km at fixed energy, about 6 × 10⁻¹⁴, and a velocity error δv ≈ n·δs ≈ 3.4 m/s at the orbital period, v δv/c² ≈ 2.9 × 10⁻¹³) integrate to amplitudes of about (P/2π) × rate ≈ 885 s × rate, at most about 0.3 ns. Both are pre-registered at C1.
+* **Link terms:** each is the partial derivatives of the term times the orbit errors δρ and δρ̇. Here δρ ≈ 3 km and δρ̇ ≈ n·δρ ≈ 3.4 m/s, with n = 2π/5 560 s.
+  - **Motion asymmetry ρρ̇/c²:** δ = (ρ̇·δρ + ρ·δρ̇)/c². At ρ = 2 000 km and ρ̇ = 5 to 7 km/s this is 0.24 to 0.31 ns, a fractional 1.5 × 10⁻³ of the 111 to 156 ns term. If ρ is taken from the measured two-way range, the ρ·δρ̇ part remains: about 0.075 ns.
+  - **Sagnac ω·(x_g × x_s)/c²:** δ ≤ ω·|x_g|·|δx_s|/c² ≈ 0.016 ns.
+  - **Shapiro:** δ = (2GM/c³)·2(r_g + r_s)δρ/[(r_g + r_s)² − ρ²] ≈ 1 × 10⁻¹⁴ s, negligible.
+  - **Tropospheric asymmetry:** the term itself is about (ρ̇/c)·τ_trop ≈ 1 ps at 10° elevation; its orbit-error change is far below that.
+
+  Only the asymmetry budget was wrong in the previous draft, which gave less than 1 ps; the Sagnac and Shapiro figures are unchanged. The predicted one-way light time shifts by up to 10 µs, but in the time transfer the light time comes from the measured two-way range, not from this orbit.
 
 **Age (W-2).** Each run uses a TLE no older than 24 hours when the run starts, and shows only its own fitted day. The 24 h limit was first chosen on a drag argument. It now protects against two things: the growth of SGP4's own error with time from the TLE epoch, and the fit arc becoming longer than the period over which a drag-free model can follow the decay. The page shows the TLE epoch, the time of the run and the data age.
 
@@ -250,7 +275,7 @@ relativistic-dynamics/
   - the ISS track over the fitted day, and its position at a chosen time;
   - the six stations, with Grasse labelled "T2L2 station, not ELT", once the C3 terms check allows their coordinates (Z-3);
   - the detector cone;
-  - highlighted link windows, with their ±0.5 s edge statement;
+  - highlighted link windows, with each run's computed edge error (about ±0.5 s at typical activity);
   - a clock panel with the per-term curves and the two sums (CLK-002), each with its accuracy band and its provenance (requirement ID and vector ID);
   - the data age, the TLE epoch and the TLE hash prefix. No TLE line is shown.
 * **Labels.** Values that are maintainer estimates (this ADR's tables) are never shown as results. The page shows only computed outputs, and labels every assumption, such as an uncited mask.
