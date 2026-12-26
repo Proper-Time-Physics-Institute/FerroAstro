@@ -69,7 +69,7 @@ Java plumbing and are not ported.
    Java's 32- and 64-bit two's-complement wrap-around is part of the observable behaviour at the
    extreme epochs (the MJD of `MAX_EPOCH`, for example), so the port reproduces it.
 4. **Measurement.**
-   - **Corpus.** The two families above have 5 971 and 6 201 rows. Their data rows are pinned by
+   - **Corpus.** The two families above have 6 679 and 6 201 rows. Their data rows are pinned by
      SHA-256 and row count in `tests/vectors/orekit14-refsys.toml`.
    - **Denominator.** Every row is compared.
    - **Reported quantity.** The number of mismatching rows, registered as 0 with no tolerance
