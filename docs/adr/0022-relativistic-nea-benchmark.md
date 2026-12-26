@@ -42,7 +42,7 @@ Chosen option 1. The benchmark is a separately scoped program outside the ladder
 
 ### Goal and scope
 1. **Benchmark.** Fit about 30 low-perihelion, high-eccentricity NEAs from MPC optical observations of every observatory (D-4), in three dynamical models: Newtonian; 1PN (PPN β = γ = 1, with solar Lense–Thirring); 1PN plus the solar quadrupole J₂. Every model also fits the Yarkovsky transverse parameter A₂. Every model declares its gauge (AGENTS.md rule 4) (NEA-003).
-2. **Validation.** Reproduce the orbits and A₂ of JPL SBDB and ESA NEOCC within k·σ_published, k fixed before any fit (NEA-004); report the relativistic signal as the χ² difference between the Newtonian and 1PN fits and as the shift in ω̇ against the analytic 1PN advance.
+2. **Validation.** Reproduce the orbits and A₂ of JPL SBDB within k·σ_published (SBDB only, founder decision 2026-12-24; ESA NEOCC terms do not allow publishing its values), k fixed before any fit (NEA-004); report the relativistic signal as the χ² difference between the Newtonian and 1PN fits and as the shift in ω̇ against the analytic 1PN advance.
 3. **Pipeline check.** A joint fit of β and J₂ over all objects, framed as validation of the pipeline against published bounds, not as a competitive bound.
 4. **X05.** Every result is reported with and without the X05 observations, and the X05 residual statistics separately (NEA-005; statistics only, D-7).
 
@@ -52,7 +52,7 @@ Out of scope: discovery and linking; Rubin data other than what reaches the MPC;
 A pre-registered vector file holds the designations and the rule, with SBDB values at a stated retrieval date, before any fit (NEA-001). Proposed rule (fixed in that file): perihelion distance q < 0.35 au; eccentricity e > 0.6; a numbered object with an arc of at least 20 years and at least 200 optical observations; at least one X05 observation at the retrieval date (used for ranking only, since D-4 uses every observatory; this ranking criterion is a maintainer design choice, not a founder decision); an A₂ value listed by SBDB. Capped at about 30 objects by arc length.
 
 ### Data policy (D-3, D-7)
-* Each product (MPC observations per object as ADES 2022 XML; the MPC observatory-code table; the X05 dump only if needed; SBDB and NEOCC values; the Farnocchia et al. 2015 debiasing table) is a dated snapshot pinned by SHA-256 in `tests/data/MANIFEST.toml`. Each entry needs the founder's sign-off: the MANIFEST is part of the human-owned meta surface (ORG-011), and agent-taken pins await human confirmation (REF-001 notes).
+* Each product (MPC observations per object as ADES 2022 XML; the MPC observatory-code table; the X05 dump only if needed; SBDB values; the star-catalogue debiasing table `debias_2018`, Eggl et al. 2020, with the Farnocchia et al. 2015 table named for comparison only; no NEOCC values, founder decision 2026-12-24) is a dated snapshot pinned by SHA-256 in `tests/data/MANIFEST.toml`. Each entry needs the founder's sign-off: the MANIFEST is part of the human-owned meta surface (ORG-011), and agent-taken pins await human confirmation (REF-001 notes).
 * Files are fetched on demand, never committed (LIC-003), never redistributed, and never bundled in released artifacts (as DEP-017 requires for the JPL products).
 * Published outputs (the report, vector rows, digests, the repository) contain only what D-7 allows: fitted parameters, uncertainties, covariances, residual statistics and digests; never the observations or per-observation residual tables (NEA-002).
 * Every report, output and data-loading module that uses MPC data credits "the IAU Minor Planet Center" (NEA-002).
@@ -63,14 +63,14 @@ A pre-registered vector file holds the designations and the rule, with SBDB valu
 * **Observation model end to end:** predicted astrometric RA/Dec from SBDB's orbit against Horizons' astrometric RA/Dec for the same solution at pinned epochs; tolerance a few mas, calibrated on a pinned pilot set (NEA-006).
 * **Fits:** the validation rows of NEA-004; the number of observations kept after outlier rejection as an exact count; χ² per model.
 * **Reproducibility:** a digest of the fit outputs per object, in the style of ferro-fidelity's digest sets (NEA-006).
-* **Oracle independence:** Horizons, SBDB and NEOCC are external truth; pyerfa is the existing ERFA oracle; Orekit is not an oracle here unless the port lane reaches O10.
+* **Oracle independence:** Horizons and SBDB are external truth (NEOCC dropped, founder decision 2026-12-24); pyerfa is the existing ERFA oracle; Orekit is not an oracle here unless the port lane reaches O10.
 
 ### Sub-steps
 | Sub-step | Content |
 |---|---|
 | B0 | This ADR and the `NEA` family (this PR); founder decisions D-1…D-7 |
-| B1 | Data pins (section "Data policy"), founder sign-off on each MANIFEST entry. Status: in progress. First pin `mpc-obscodes` (the MPC observatory-code table, snapshot of 2026-12-24), signed off by the founder 2026-12-23; `tools/fetch_jpl.py` sends the JSON body the MPC APIs require. The per-object products (ADES observations, SBDB and NEOCC values) wait for the object list of B2; the debiasing table waits for its source and terms check |
-| B2 | Object selection as a pre-registered vector file (NEA-001) |
+| B1 | Data pins (section "Data policy"), founder sign-off on each MANIFEST entry. Status: in progress. First pin `mpc-obscodes` (the MPC observatory-code table, snapshot of 2026-12-24), signed off by the founder 2026-12-23; `tools/fetch_jpl.py` sends the JSON body the MPC APIs require. The 26 per-object MPC observation snapshots (`mpc-obs-<designation>`, ADES 2022 XML) and the debiasing table `jpl-debias-2018` (Eggl et al. 2020) were taken on 2026-12-24 after the founder's B2 decisions, all 27 signed off by the founder 2026-12-24; SBDB values go into the NEA-001 vector file; no NEOCC values are used (founder decision 2026-12-24) |
+| B2 | Object selection as a pre-registered vector file (NEA-001). Status: list approved by the founder 2026-12-24 ("Approve all 26 (Recommended)"; Phaethon, 2001 ME1 and 2005 UY6 flagged in the report) ([NEA-OBJECT-SELECTION-PROPOSAL.md](../strategy/NEA-OBJECT-SELECTION-PROPOSAL.md)): the rule applied to an SBDB query of 2026-12-24 yields 26 objects (`tools/nea_select.py`); the NEA-001 vector file is next. Validation uses SBDB only ("SBDB only (Recommended)", 2026-12-24); no NEOCC values are published. Debiasing: `debias_2018` ("2018 Gaia-era (Recommended)"), with the 2014 table named for comparison |
 | B3 | Earth-orientation subset and observatory positions (from M7, ADR-0018, or the subset the benchmark needs) |
 | B4 | Observation model: light time, aberration, deflection (vectors, then code) |
 | B5 | ADES reader, weighting (Vereš et al. 2017; X05 `rms*`/`rmscorr` with a fitted inflation factor), debiasing, outlier rejection |
