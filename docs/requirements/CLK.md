@@ -3,7 +3,7 @@
 
 # CLK — ISS clock-comparison viewer
 
-**Scope.** The proper-time comparison between a clock on the ISS and a ground clock over a laser link (ACES/ELT), together with its 3D viewer. The program is decided by [ADR-0023](../adr/0023-iss-clock-comparison-viewer.md) (proposed 2026-12-25; founder decisions V-1…V-4 of 2026-12-25 and V-5…V-9 of 2026-12-26). It sits outside the Mercury ladder: no ladder milestone waits on it, and these requirements change no existing requirement. Every status starts as `draft`. Expected values are pre-registered with provenance before the code they test (ADR-0004, ADR-0015).
+**Scope.** The proper-time comparison between a clock on the ISS and a ground clock over a laser link (ACES/ELT), together with its 3D viewer. The program is decided by [ADR-0023](../adr/0023-iss-clock-comparison-viewer.md) (proposed 2026-12-25; founder decisions V-1…V-4 of 2026-12-25 and V-5…V-9, W-1…W-3, X-1 and X-2 of 2026-12-26). It sits outside the Mercury ladder: no ladder milestone waits on it, and these requirements change no existing requirement. Every status starts as `draft`. Expected values are pre-registered with provenance before the code they test (ADR-0004, ADR-0015).
 
 ---
 
@@ -56,13 +56,20 @@ statement: >-
   - the station height term;
   - the tidal term;
   - the link terms: one-way light time, motion asymmetry, Sagnac, Shapiro
-    and the tropospheric asymmetry;
-  - their sum.
+    and the tropospheric asymmetry.
+  It SHALL output two sums, defined as follows. The clock-offset sum is the
+  integral of the rate terms (velocity, monopole, J2, station height,
+  tidal) from the start of the displayed day to each sample time, as the
+  ISS-minus-ground proper-time offset. The link-correction sum, at each link
+  event, is the motion asymmetry plus Sagnac, Shapiro and the tropospheric
+  asymmetry. The one-way light time is output but is in neither sum, since
+  the time transfer takes it from the measured two-way range.
   Each term SHALL carry a stated accuracy, the larger of its model truncation
   and its propagated input error, and the vector ID of its pre-registered
   check.
 acceptance: >-
-  A test checks that the terms sum to the total within the rounding bound.
+  A test checks that each sum equals its defined terms within the rounding
+  bound, and that the light time is in neither.
   The Sagnac and Shapiro terms match their closed forms on synthetic
   geometry (clk.toml). Each term's accuracy field is present and positive,
   and a term whose inputs are perturbed by their stated errors changes by no
@@ -77,41 +84,52 @@ notes: >-
   asymmetry between the up and return legs enters the time transfer.
 ```
 
-### CLK-003 — ISS orbit from a pinned initial state, with an age budget
+### CLK-003 — Daily job: TLE pin, SGP4 arc, fit and age stamp
 
 ```yaml
 id: CLK-003
-title: "The ISS orbit is propagated by FerroAstro from a pinned, dated TLE converted at its epoch"
+title: "A daily job fits FerroAstro's orbit to a one-day SGP4 arc of a pinned CelesTrak TLE and stamps the page with the data age"
 status: draft
 criticality: high
 verification: test
 statement: >-
-  The ISS orbit SHALL be propagated with FerroAstro's integrators and a
-  geocentric force set (Earth monopole, J2-J4, Sun and Moon from DE440; no
-  drag in the first release). Its initial state SHALL be the TEME state of a
-  TLE evaluated by the CLK-007 SGP4 at the TLE epoch and rotated to GCRS by
-  the M7 chain. The TLE file SHALL be pinned by SHA-256 under
-  tests/data/MANIFEST.toml, signed off by the founder, and never committed
-  unless its source's terms allow it. The output SHALL include the TLE epoch,
-  the propagation age and an orbit error budget that grows with that age,
-  and the page SHALL re-initialise from a fresh TLE once the TLE is older
-  than 24 hours, labelling any older state. TLEs SHALL come from CelesTrak,
-  download-only.
+  A job on the host SHALL run once a day and SHALL:
+  - fetch the latest ISS TLE from CelesTrak, download-only, recording its
+    SHA-256 and retrieval time in the host's dated provenance log, and never
+    commit it;
+  - refuse a TLE older than 24 hours at the run's start;
+  - evaluate the CLK-007 SGP4 every 60 s over the 24 hours from the TLE
+    epoch, rotate the positions TEME to GCRS with the M7 chain, and fit the
+    six components of FerroAstro's GCRS state at the TLE epoch to them by
+    weighted least squares, with the geocentric force set (Earth monopole,
+    J2-J4, Sun and Moon from DE440; no drag);
+  - report the fit's residual RMS, covariance and condition estimate, and
+    the orbit error budget of ADR-0023 section 2;
+  - write the page with derived results only, never the TLE lines, stamped
+    with the TLE epoch, the run time, the data age and the TLE's SHA-256
+    prefix.
+  Daily TLE pins are automatic and need no per-TLE founder sign-off; the
+  source, CelesTrak, is signed off (W-1).
 acceptance: >-
-  A test checks the TLE-to-GCRS initial state against a pre-registered
-  reference within its stated error. A test compares the drag-free
-  propagation with the SGP4 orbit of the same TLE over the age limit, within
-  the pre-registered age budget. A test refuses an unpinned or
-  hash-mismatched TLE with a stable FA-E code.
+  A test runs the job on a pinned test TLE (a near-Earth case of Appendix D
+  of AIAA 2006-6753, registered in sgp4.toml) with a fixed run time, and
+  checks: the fit residual RMS and the fitted state against the values
+  pre-registered in clk.toml; the page's age stamp, TLE epoch and hash
+  prefix; and that no TLE line appears in the page. A test refuses a TLE
+  older than 24 hours, and a hash that does not match the provenance log,
+  each with a stable FA-E code.
 source: >-
   ADR-0023 (Decision Outcome 2); founder decisions V-2 (2026-12-25), V-5
   "TLE at epoch", V-7 "Full model later", W-1 "CelesTrak, download-only
-  (Recommended)" and W-2 "24 h (Recommended)" (2026-12-26).
+  (Recommended)", W-2 "24 h (Recommended)", X-1 "Fit to an SGP4 arc
+  (Recommended)" and X-2 "Republish results daily (Recommended)"
+  (2026-12-26).
 parent: null
-related: [CLK-002, CLK-005, CLK-007, DEP-017]
+related: [CLK-002, CLK-005, CLK-006, CLK-007, DEP-017]
 notes: >-
-  A full atmosphere model is a later step with its own ADR. Space-Track
-  is not used.
+  The fit replaces the state taken at the TLE epoch, whose velocity error of
+  about 1 m/s gives about 260 km/day along track. A full atmosphere model is
+  a later step with its own ADR. Space-Track is not used.
 ```
 
 ### CLK-004 — Stations, detector cone and link windows
@@ -130,8 +148,10 @@ statement: >-
   SHALL come from a pinned public source (ILRS site logs or ITRF2020 SLR
   solutions) whose terms have been checked. The detector cone
   half-angle and the elevation masks SHALL each be cited. A station SHALL be
-  in the link exactly when the ISS is above its mask, the station is inside
-  the cone, and the line of sight is clear of the Earth. The pass and link
+  in the link exactly when four conditions hold together, as in ADR-0023
+  section 3: the ISS is above the station's elevation mask; the station is
+  inside the detector cone; the station's own tracking limits allow it; and
+  the line of sight clears the Earth. The pass and link
   window edges SHALL be located by root finding with a stated time
   tolerance.
 acceptance: >-
@@ -161,7 +181,10 @@ verification: test
 statement: >-
   The rotations between GCRS, ITRS and TEME used by CLK SHALL be the M7
   chain (ADR-0018, PHY-024 to PHY-027) with the pinned EOP; no interim chain
-  is used. The error of the chain SHALL be stated, from M7's registered
+  is used. TEME SHALL be built with GMST 1982 as AIAA 2006-6753 defines it,
+  through a gmst82 routine added to ferroastro-erfa by the ERFA 2.0.1 route
+  with its own pre-registered t_erfa_c values; GMST06 SHALL NOT be
+  substituted. The error of the chain SHALL be stated, from M7's registered
   bounds, as an angle and as its effect on station position, on the initial
   state, on link window times and on each link term.
 acceptance: >-
@@ -174,38 +197,44 @@ source: >-
 parent: null
 related: [CLK-004, PHY-024, PHY-025, PHY-026, PHY-027]
 notes: >-
-  TEME is defined as in Vallado et al. 2006 (AIAA 2006-6753), through the
-  equation of the equinoxes.
+  TEME follows Vallado et al. 2006 (AIAA 2006-6753), which defines it
+  through GMST82; M7 itself has GMST06 only.
 ```
 
-### CLK-006 — Viewer ABI, labels and provenance
+### CLK-006 — The page: derived results only, labels, provenance and data age
 
 ```yaml
 id: CLK-006
-title: "The clock viewer is a no-import wasm module whose page shows only engine outputs, labelled"
+title: "The daily page shows only engine outputs, labelled, with provenance and data age, and no source data"
 status: draft
 criticality: medium
 verification: test
 statement: >-
-  The CLK engine SHALL build for wasm32-unknown-unknown with no imports and a
-  documented extern "C" ABI prefixed fcv_. The page SHALL show only engine
-  outputs: the ISS track, stations, cone, link windows and the per-term clock
-  curves with their accuracy bands. It SHALL label any assumption, and SHALL
-  give each curve's requirement and vector ID. No maintainer estimate SHALL be
-  shown as a result.
+  The page SHALL be one HTML file generated by the daily job, with the
+  engine's outputs embedded as one JSON document. It SHALL show only engine
+  outputs: the ISS track, the stations, the cone, the link windows and the
+  per-term clock curves with their accuracy bands. It SHALL label every
+  assumption and Grasse, SHALL give each curve's requirement and vector ID,
+  and SHALL show the data age. No maintainer estimate SHALL be shown as a
+  result, and no TLE line or other source data SHALL appear. The globe
+  SHALL be three.js (MIT), imported as the module build at an exact pinned
+  cdnjs version, with hand-written camera controls.
 acceptance: >-
-  A test checks that the wasm module has an empty import section and that
-  every exported symbol is in the ABI table. The native build's digest of a
-  fixed scenario equals the wasm build's digest. The page is checked by
-  inspection against the digest outputs.
+  A test generates the page for a fixed scenario and parses it. It checks
+  that every number in the JSON equals the engine's output for that
+  scenario (by its digest), that every assumption and Grasse carry their
+  labels, that each curve names its requirement and vector ID, that the
+  data age is present, that no TLE line appears, and that the only external
+  script is the pinned three.js module URL.
 source: >-
-  ADR-0023 (Decision Outcome 4); founder decision V-1 (2026-12-25);
-  docs/viewer/DESIGN.md (ABI pattern of API-004).
+  ADR-0023 (Decision Outcome 4); founder decisions V-1 (2026-12-25), V-8
+  "three.js; all ELT stations" and X-2 "Republish results daily
+  (Recommended)" (2026-12-26).
 parent: null
-related: [CLK-002, API-004]
+related: [CLK-002, CLK-003, API-004]
 notes: >-
-  The globe is three.js (MIT), pinned from cdnjs (founder decision V-8,
-  2026-12-26).
+  A wasm build for interactive what-if runs is a later option, following
+  the ferroastro-viewer ABI pattern (API-004); the first release needs none.
 ```
 
 ### CLK-007 — Clean-room SGP4 against the published verification cases
@@ -220,13 +249,21 @@ statement: >-
   FerroAstro SHALL provide an SGP4 propagator written from Hoots and Roehrich
   1980 (Spacetrack Report No. 3) and Vallado, Crawford, Hujsak and Kelso
   2006 (AIAA 2006-6753) only, without reading any SGP4 source code whose
-  licence has not been checked and found permissive. It SHALL output TEME
+  licence has not been checked and found permissive. Of AIAA 2006-6753
+  only the text, the equations, Appendix D (test TLEs) and Appendix E
+  (TCPPVER.OUT results) SHALL be read; "Appendix F - Computer Code Listing"
+  SHALL NOT be read. The publication SHALL be the PDF distributed at
+  celestrak.org/publications/AIAA/2006-6753/, pinned by SHA-256 with its
+  retrieval date and revision line; the constants SHALL be WGS-72 and the
+  operating mode the one Appendix E states, including its Lyddane choice.
+  It SHALL output TEME
   position and velocity, and SHALL report the published error conditions
   as typed errors with stable FA-E codes.
 acceptance: >-
-  The near-Earth verification cases published with AIAA 2006-6753 are
-  registered in tests/vectors/sgp4.toml before any SGP4 code, read as data
-  from the published results. The implementation reproduces each case's
+  The near-Earth test TLEs of Appendix D, with their Appendix E results, are
+  registered in tests/vectors/sgp4.toml before any SGP4 code, as data, with
+  the publication's hash, WGS-72 and the mode recorded. A reading note
+  records the page range read, which stops before Appendix F. The implementation reproduces each case's
   positions and velocities within the paper's comparison precision, and
   each published error case with its error code. The deep-space cases are
   registered as out of scope until a later step.
