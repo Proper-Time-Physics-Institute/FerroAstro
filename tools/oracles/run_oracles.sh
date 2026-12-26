@@ -174,10 +174,14 @@ case "$cmd" in
       -v "$(realpath "$finals"):/in/usno-finals2000A.all:ro" \
       -v "$out:/out" \
       "$(image_tag orekit14)" smoke /out /in/usno-tai-utc.dat /in/usno-finals2000A.all
+    for family in time-offset date-components; do
+      run_container orekit14 --network none --read-only --tmpfs /tmp -v "$out:/out" \
+        "$(image_tag orekit14)" "$family" /out
+    done
     ms=$(( ($(date +%s%N) - started) / 1000000 ))
     (cd tools && uv run python -m oracles.orekit14_manifest "$out" \
       --wall-clock-s "$((ms / 1000)).$(printf '%03d' $((ms % 1000)))" \
-      --command "tools/oracles/run_oracles.sh orekit14 (family smoke)")
+      --command "tools/oracles/run_oracles.sh orekit14 (families smoke, time-offset, date-components)")
     ;;
   *) usage ;;
 esac
