@@ -95,7 +95,7 @@ No milestone has exited yet.
   in parallel with ferro-fidelity's remaining steps at lower priority, and no milestone above waits on it.
 - **ISS clock-comparison viewer**: a separately scoped program outside the Mercury ladder
   ([ADR-0023](../adr/0023-iss-clock-comparison-viewer.md), proposed 2026-12-25 on the founder's request of
-  that day; decisions V-1…V-9 of 2026-12-25 and 2026-12-26; requirements CLK-001…CLK-007; sub-steps C0–C8 in the
+  that day; decisions V-1…V-9 and W-1…W-3 of 2026-12-25 and 2026-12-26; requirements CLK-001…CLK-007; sub-steps C0–C8 in the
   ADR). It shows the proper time of a clock on the ISS against a ground clock over the ACES/ELT laser link in a
   three.js page, from a TLE through a clean-room SGP4. It **depends on M7** (founder decision V-6 "Port M7 first",
   2026-12-26): CLK work that uses Earth orientation waits for M7's exit. No ladder milestone waits on it.

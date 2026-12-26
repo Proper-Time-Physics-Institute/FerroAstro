@@ -94,7 +94,9 @@ statement: >-
   tests/data/MANIFEST.toml, signed off by the founder, and never committed
   unless its source's terms allow it. The output SHALL include the TLE epoch,
   the propagation age and an orbit error budget that grows with that age,
-  and the page SHALL re-initialise from a fresh TLE past a stated age limit.
+  and the page SHALL re-initialise from a fresh TLE once the TLE is older
+  than 24 hours, labelling any older state. TLEs SHALL come from CelesTrak,
+  download-only.
 acceptance: >-
   A test checks the TLE-to-GCRS initial state against a pre-registered
   reference within its stated error. A test compares the drag-free
@@ -103,13 +105,13 @@ acceptance: >-
   hash-mismatched TLE with a stable FA-E code.
 source: >-
   ADR-0023 (Decision Outcome 2); founder decisions V-2 (2026-12-25), V-5
-  "TLE at epoch" and V-7 "Full model later" (2026-12-26).
+  "TLE at epoch", V-7 "Full model later", W-1 "CelesTrak, download-only
+  (Recommended)" and W-2 "24 h (Recommended)" (2026-12-26).
 parent: null
 related: [CLK-002, CLK-005, CLK-007, DEP-017]
 notes: >-
-  The TLE source (CelesTrak or Space-Track) and the age limit are open
-  (ADR-0023 W-1, W-2). A full atmosphere model is a later step with its own
-  ADR.
+  A full atmosphere model is a later step with its own ADR. Space-Track
+  is not used.
 ```
 
 ### CLK-004 — Stations, detector cone and link windows
@@ -122,7 +124,9 @@ criticality: medium
 verification: test
 statement: >-
   The stations SHALL be every ELT ground station named in ADR-0023 §3
-  (Wettzell, Graz, Herstmonceux, Potsdam, Zimmerwald). Their coordinates
+  (Wettzell, Graz, Herstmonceux, Potsdam, Zimmerwald), plus Grasse (MeO),
+  which SHALL be labelled "T2L2 station, not ELT" wherever it is shown. Their
+  coordinates
   SHALL come from a pinned public source (ILRS site logs or ITRF2020 SLR
   solutions) whose terms have been checked. The detector cone
   half-angle and the elevation masks SHALL each be cited. A station SHALL be
@@ -133,10 +137,12 @@ statement: >-
 acceptance: >-
   On synthetic overhead and low-elevation passes, the window edges match
   independently computed geometry within the stated tolerance. A station
-  just outside the cone or below the mask is excluded.
+  just outside the cone or below the mask is excluded. Every output that
+  names Grasse carries its label.
 source: >-
   ADR-0023 (Decision Outcome 3); founder decisions V-4 (2026-12-25) and
-  V-9 "all ELT stations" (2026-12-26); ELT papers cited in ADR-0023.
+  V-9 "all ELT stations" and W-3 "Add, labelled" (2026-12-26); ELT papers
+  cited in ADR-0023.
 parent: null
 related: [CLK-003, CLK-005]
 notes: >-

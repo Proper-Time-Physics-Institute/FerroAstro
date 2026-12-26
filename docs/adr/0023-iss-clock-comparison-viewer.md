@@ -1,7 +1,7 @@
 ---
 status: proposed
 date: 2026-12-25
-decision-makers: founder (request and V-1 to V-4, 2026-12-25; V-5 to V-9, 2026-12-26; questionnaire answers to the maintainer session); questions W-1 to W-3 open
+decision-makers: founder (request and V-1 to V-4, 2026-12-25; V-5 to V-9 and W-1 to W-3, 2026-12-26; questionnaire answers to the maintainer session)
 ---
 <!-- SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
@@ -116,12 +116,12 @@ No SGP4 source code is read. The authors of [12] place no licence on their accom
 
 **TLE → osculating state at epoch.** SGP4 at t = epoch returns a TEME position and velocity. That is the TLE's best state at its epoch, not a mean-element conversion. The state is rotated TEME → GCRS with the M7 chain ([12] defines TEME through the equation of the equinoxes). The stated error of the initial state is the TLE/SGP4 accuracy at epoch, about 1 km in position and 1 m/s in velocity for the ISS (to be cited at C1 from published TLE-accuracy studies), plus the TEME → GCRS rotation error from M7's stated bounds. This error is shown on the page.
 
-**Age budget (V-7, no drag).** At 420 km, drag lowers the ISS by tens to about a hundred metres per day depending on solar activity, and its along-track error grows roughly quadratically with time. The FerroAstro orbit without drag and the SGP4 orbit both diverge from the true orbit. The engine reports, at every sample, the age since the TLE epoch and an error budget that grows with it, pre-registered at C1 from a drag-free versus published-decay comparison. The page re-initialises from a fresh TLE (a new dated pin) when the age exceeds a stated limit, and never shows a state older than that limit without a warning label.
+**Age budget (V-7, no drag).** At 420 km, drag lowers the ISS by tens to about a hundred metres per day depending on solar activity, and its along-track error grows roughly quadratically with time. The FerroAstro orbit without drag and the SGP4 orbit both diverge from the true orbit. The engine reports, at every sample, the age since the TLE epoch and an error budget that grows with it, pre-registered at C1 from a drag-free versus published-decay comparison. The page re-initialises from a fresh TLE (a new dated pin) once the age exceeds **24 hours** (W-2), and never shows an older state without a warning label.
 
-**TLE sources and their terms.**
+**TLE sources and their terms (W-1: CelesTrak, download-only).**
 * **Space-Track.org** (US Space Force) requires an account and acceptance of its user agreement. The agreement restricts redistribution of the data to third parties. Secondary sources say basic element sets carry blanket approval for redistribution with citation, but that is not confirmed against the agreement text, which is an entry check at C3. **Consequence for pins:** a TLE fetched from Space-Track is never committed. It is pinned by SHA-256 only, kept on the host and the Tower backup like the MPC and USNO snapshots, and refetched by each user under their own account.
 * **CelesTrak** (T. S. Kelso) republishes the same GP element sets without an account. Its usage policy (updated 2026-11-16) governs download load and asks for compressed and rate-limited requests; the search did not find an explicit redistribution licence, so its redistribution terms are also an entry check at C3. **Consequence for pins:** until the terms are confirmed, a CelesTrak TLE is likewise download-only: pinned by SHA-256, never committed, credited to CelesTrak and its source.
-* A TLE is two lines of 69 characters, so a committed copy would be tempting. It is not committed unless the founder decides so after the terms check (W-1).
+* A TLE is two lines of 69 characters, so a committed copy would be tempting. The founder chose CelesTrak, download-only (W-1): no TLE is committed, and Space-Track is not used.
 
 ### 3. Ground stations and the link cone (V-4, V-9)
 * **Stations (all ELT stations, V-9).** The ELT ground segment's calibrated SLR stations, from the ELT project's workshop papers and calibration reports [3], [4], [13]:
@@ -133,8 +133,9 @@ No SGP4 source code is read. The authors of [12] place no licence on their accom
   | Herstmonceux | East Sussex, UK | calibrated 2016 (calibration report [13]) | ILRS site log, ITRF2020 |
   | Potsdam | Telegrafenberg, Germany | calibration planned 2019, listed as calibrated in 2024 | ILRS site log, ITRF2020 |
   | Zimmerwald | Bern, Switzerland | calibrated (planned 2017) | ILRS site log, ITRF2020 |
+  | Grasse (MéO) | Calern plateau, Caussols, France | **"T2L2 station, not ELT"** (W-3): the station of the earlier T2L2 optical time transfer on Jason-2; no source names it as an ELT station | ILRS site log of the MéO station (ILRS station 7845, Observatoire de la Côte d'Azur), ITRF2020 SLR solution |
 
-  Grasse (MéO, Calern) took part in the earlier T2L2 experiment, but no source found names it as an ELT station, so it is left out unless the founder decides otherwise (W-3). The list is checked against an official ESA or ILRS participant list at C3 if one is published; the search found none.
+  Grasse is shown with its label wherever it appears: station list, globe and link windows. The list is checked against an official ESA or ILRS participant list at C3 if one is published; the search found none.
 * **Coordinate terms.** The ILRS site logs are archived at NASA CDDIS and on the ILRS website. The ILRS asks users to acknowledge its resources and to cite CDDIS/EDC when its data or products are used; no explicit licence text was found, so the site logs are used download-only and cited until a terms check at C3 says otherwise. ITRF2020 station solutions are published by IGN; their terms are also checked at C3. Station positions derived from them (a few numbers per station, with epoch and velocity) are committed only if those terms allow it.
 * **The cone.** The ELT detector has a wide field of view: a receiver configuration with uniform sensitivity over 120° is reported [3]. The cone is drawn from the ISS at the detector's half-angle, along its pointing direction (nadir unless the source states otherwise). A ground station is in the link when four conditions hold together:
   - the ISS is above the station's elevation mask;
@@ -178,10 +179,10 @@ The vector plan: `tests/vectors/clk.toml` pre-registers the magnitudes above fro
 * **M7 (prerequisite, ADR-0018).** The Earth-orientation milestone: its entry vector PRs (#88 and #89 in M7's row), then the ERFA port of nutation, the Earth rotation angle, polar motion and the CIO-based GCRS ↔ ITRS chain with EOP ingestion from the pinned USNO files. CLK work that needs the chain (C3 onward) waits for M7's exit. C1 and C2 can run in parallel with M7 because they add no code that uses it.
 * **C1.** The error-model note and `clk.toml`: every term's closed form, magnitude and accuracy from the papers; the GPS and circular-orbit cross-checks; station heights; the TLE-accuracy and drag-free age budget. Pre-registered before any code.
 * **C2.** Clean-room SGP4: `tests/vectors/sgp4.toml` from [12]'s published test cases first, then the near-Earth SGP4 crate from [11] and [12] only, checked against them.
-* **C3.** Data pins, each signed off by the founder, after the terms checks: the TLE source (W-1), the five ELT stations' coordinates (ILRS site logs, ITRF2020), and the cited elevation masks and cone half-angle.
+* **C3.** Data pins, each signed off by the founder, after the terms checks: CelesTrak TLEs, download-only (W-1); the coordinates of the five ELT stations and Grasse (ILRS site logs, ITRF2020); and the cited elevation masks and cone half-angle.
 * **C4.** The geocentric LEO force set (J₂–J₄, Sun and Moon; no drag) and the TLE → GCRS initial state through M7, each with stated accuracy.
 * **C5.** The CLK engine: the per-term proper-time accumulator (extending PHY-022's `s` clock with the J₂ potential and per-term outputs), the link geometry, the windows, the light-time, Sagnac and Shapiro terms; native vectors and a digest.
-* **C6.** The wasm ABI (`fcv_`) and the three.js page with all five stations, published privately (V-1).
+* **C6.** The wasm ABI (`fcv_`) and the three.js page with all six stations (Grasse labelled), published privately (V-1).
 * **C7 (later, own ADR).** A full atmosphere model (NRLMSISE-class) for drag (V-7), with its own data terms.
 * **C8.** An optional comparison with published ACES/ELT results, if any are public by then, as a separate study.
 
@@ -196,20 +197,11 @@ The vector plan: `tests/vectors/clk.toml` pre-registers the magnitudes above fro
 ## Validation
 Each CLK requirement has a test that reads its expected value by ID from `tests/vectors/clk.toml`. The per-term clock outputs are checked against closed forms on circular and eccentric two-body orbits, and against PHY-022's GPS values. The windows are checked against independently computed geometry on synthetic passes. The page itself is checked by inspection against the engine's digest outputs.
 
-## Founder questions (open)
-V-5 to V-9 were decided on 2026-12-26. These remain, to be asked as a questionnaire:
-
-* **W-1 TLE source.**
-  - (a) **CelesTrak**, download-only: each TLE pinned by SHA-256, never committed, credited; no account needed. *Recommended.*
-  - (b) Space-Track under an institute account, download-only; each user refetches under their own account.
-  - (c) Commit the TLEs, only if the C3 terms check finds redistribution allowed.
-* **W-2 Initial-state age limit.**
-  - (a) Re-initialise when the TLE is older than 24 h, and label anything older. *Recommended:* drag-free error stays near the km level within a day.
-  - (b) 72 h, with a larger stated error.
-  - (c) No limit, with the age and error budget shown only.
-* **W-3 Grasse.**
-  - (a) Leave Grasse (MéO) out: no source names it as an ELT station. *Recommended.*
-  - (b) Add it as a sixth station, labelled "T2L2 station, not ELT".
+## Founder decisions (2026-12-26, second questionnaire)
+The questions W-1 to W-3 were answered on 2026-12-26 and are recorded verbatim. No question of this ADR is open.
+* **W-1 TLE source.** "CelesTrak, download-only (Recommended)". Each TLE comes from CelesTrak, is pinned by SHA-256, is never committed, and is credited to CelesTrak and its source. No account is used.
+* **W-2 Initial-state age limit.** "24 h (Recommended)". The page re-initialises from a fresh TLE once the TLE is older than 24 hours, and labels any older state.
+* **W-3 Grasse.** "Add, labelled". Grasse (MéO, Calern) is a sixth station, labelled "T2L2 station, not ELT" wherever it is shown.
 
 ## Sources
 1. L. Cacciapuoti et al., "Atomic Clock Ensemble in Space", arXiv:2411.02912 (2024); and L. Cacciapuoti, C. Salomon, "Space clocks and fundamental tests: the ACES experiment", Eur. Phys. J. Spec. Top. 172, 57–68 (2009).
@@ -220,7 +212,7 @@ V-5 to V-9 were decided on 2026-12-26. These remain, to be asked as a questionna
 6. E. Savalle et al., arXiv:1907.12320 (2019), on the ACES gravitational-redshift test; and the ACES time-transfer modelling papers of the SYRTE group (P. Wolf, P. Delva and co-workers). Exact references are an entry check at C1.
 7. N. Ashby, "Relativity in the Global Positioning System", Living Rev. Relativ. 6, 1 (2003).
 8. NASA, ISS trajectory data (CCSDS OEM, J2000), data.nasa.gov datasets `iss-coords-*`, licence us-pd.
-9. ILRS, station site logs (ilrs.gsfc.nasa.gov).
+9. ILRS, station site logs (ilrs.gsfc.nasa.gov), including the MéO/Grasse site log (station 7845).
 10. Z. Altamimi et al., ITRF2020 (IGN, itrf.ign.fr), SLR station solutions.
 11. F. R. Hoots, R. L. Roehrich, "Spacetrack Report No. 3: Models for Propagation of NORAD Element Sets", 1980 (distributed by CelesTrak).
 12. D. A. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, "Revisiting Spacetrack Report #3", AIAA 2006-6753, AIAA/AAS Astrodynamics Specialist Conference, Keystone CO, 2006 (celestrak.org/publications/AIAA/2006-6753/, with FAQ).
