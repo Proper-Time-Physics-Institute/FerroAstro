@@ -351,3 +351,59 @@ def test_http_download_sends_get_with_the_json_body(
         ("GET", b'{"a": 1}', "application/json"),
         ("GET", b"", None),
     ]
+
+
+def _serve(handler: type[http.server.BaseHTTPRequestHandler]) -> http.server.HTTPServer:
+    server = http.server.HTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
+
+
+# Verifies: REF-001
+def test_redirect_off_the_allowlist_is_refused(tmp_path: Path) -> None:
+    # A redirect to a host that is not a manifest publisher is refused before it is followed.
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            self.send_response(302)
+            self.send_header("Location", "https://example.invalid/elsewhere.bin")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def log_message(self, *args: object) -> None:
+            pass
+
+    server = _serve(Handler)
+    try:
+        url = f"http://127.0.0.1:{server.server_address[1]}/toy.bin"
+        with pytest.raises(fetch_jpl.FetchError, match="refused redirect"):
+            fetch_jpl.http_download(url, tmp_path / "toy.bin")
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+# Verifies: REF-001
+def test_truncated_body_is_a_fetch_error(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # A body shorter than its Content-Length (http.client.IncompleteRead) is retried and then
+    # reported as a FetchError, not an uncaught traceback.
+    monkeypatch.setattr("fetch_jpl.time.sleep", lambda _s: None)
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(PAYLOAD) + 100))
+            self.end_headers()
+            self.wfile.write(PAYLOAD)
+            self.close_connection = True
+
+        def log_message(self, *args: object) -> None:
+            pass
+
+    server = _serve(Handler)
+    try:
+        url = f"http://127.0.0.1:{server.server_address[1]}/toy.bin"
+        with pytest.raises(fetch_jpl.FetchError, match="failed after"):
+            fetch_jpl.http_download(url, tmp_path / "toy.bin")
+    finally:
+        server.shutdown()
+        server.server_close()

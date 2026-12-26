@@ -55,7 +55,7 @@ criticality: high
 verification: test
 statement: >-
   Every data product the benchmark reads from the MPC (observations, the
-  observatory-code table, the X05 dump) and from JPL SBDB and ESA NEOCC SHALL
+  observatory-code table, the X05 dump) and from JPL (SBDB, the debiasing table) SHALL
   be a dated snapshot listed in tests/data/MANIFEST.toml with its URL, file
   name, size, SHA-256 and retrieval date, fetched on demand and verified
   against that pin. No such file, and no catalogue derived from MPC data,
@@ -126,34 +126,36 @@ notes: >-
   the technical report (D-6); it has no acceptance band here.
 ```
 
-### NEA-004 — Validation against SBDB and NEOCC
+### NEA-004 — Validation against SBDB
 
 ```yaml
 id: NEA-004
-title: "Fitted orbits and A2 agree with JPL SBDB and ESA NEOCC within k sigma, k fixed before fitting"
+title: "Fitted orbits and A2 agree with JPL SBDB within k sigma, k fixed before fitting"
 status: draft
 criticality: high
 verification: test
 statement: >-
   For each selected object, the 1PN fit's elements and A2 SHALL agree with the
-  published JPL SBDB solution, and A2 with the ESA NEOCC value where one is
-  published, within k times the published 1-sigma uncertainty, with k fixed in
-  a vector row registered before any fit.
+  published JPL SBDB solution within k times the published 1-sigma
+  uncertainty, with k fixed in a vector row registered before any fit.
 acceptance: >-
-  Vector rows hold, per object, the SBDB elements, A2 and their sigmas and the
-  NEOCC A2 (with retrieval dates), and the factor k; a test compares the fit
+  Vector rows hold, per object, the SBDB elements, A2 and their sigmas (with
+  retrieval dates), and the factor k; a test compares the fit
   output with them and fails on any excess. The Newtonian-1PN chi-squared
   difference and the shift in the perihelion rate are reported against the
   analytic 1PN advance within a band registered with the rows.
 source: >-
-  ADR-0022 (Validation; Evidence plan); JPL SBDB and ESA NEOCC (pinned per
-  NEA-002).
+  ADR-0022 (Validation; Evidence plan); JPL SBDB (pinned per NEA-002).
 parent: null
 related: [NEA-001, NEA-002, NEA-003]
 notes: >-
   The published solutions use their own data selection, weighting and force
   models, so k allows for those differences; it is a validation band, not a
-  claim of identity.
+  claim of identity. Validation is against SBDB only (founder decision
+  2026-12-24, "SBDB only (Recommended)"): ESA's general terms allow personal
+  non-commercial use only and require prior written authorisation to publish
+  or derive from NEOCC content, so no NEOCC values are used or published. This
+  edit changes a SHALL, so the ratchet's approval finding applies.
 ```
 
 ### NEA-005 — X05 reported separately

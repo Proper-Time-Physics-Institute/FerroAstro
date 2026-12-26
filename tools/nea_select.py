@@ -8,8 +8,9 @@ committed: JPL redistribution terms are an open item (tests/data/MANIFEST.toml),
 outside the repository and is passed by path.
 
 The rule and its 26-object list were approved by the founder on 2026-12-24. The designations and
-the SBDB values the rule reads (from a ``full-prec=true`` query) become the pre-registered vector
-file of NEA-001, and a test re-applies this function to those recorded values.
+the SBDB values the rule reads (from a ``full-prec=true`` query) are to become the pre-registered
+vector file of NEA-001, with a test that re-applies this function to them; until then the rule is
+tested on synthetic rows only (tools/tests/test_nea_select.py).
 
 Usage: ``uv run python nea_select.py <sbdb_query_response.json>``
 """

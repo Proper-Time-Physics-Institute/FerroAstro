@@ -42,7 +42,7 @@ Chosen option 1. The benchmark is a separately scoped program outside the ladder
 
 ### Goal and scope
 1. **Benchmark.** Fit about 30 low-perihelion, high-eccentricity NEAs from MPC optical observations of every observatory (D-4), in three dynamical models: Newtonian; 1PN (PPN β = γ = 1, with solar Lense–Thirring); 1PN plus the solar quadrupole J₂. Every model also fits the Yarkovsky transverse parameter A₂. Every model declares its gauge (AGENTS.md rule 4) (NEA-003).
-2. **Validation.** Reproduce the orbits and A₂ of JPL SBDB and ESA NEOCC within k·σ_published, k fixed before any fit (NEA-004); report the relativistic signal as the χ² difference between the Newtonian and 1PN fits and as the shift in ω̇ against the analytic 1PN advance.
+2. **Validation.** Reproduce the orbits and A₂ of JPL SBDB within k·σ_published (SBDB only, founder decision 2026-12-24; ESA NEOCC terms do not allow publishing its values), k fixed before any fit (NEA-004); report the relativistic signal as the χ² difference between the Newtonian and 1PN fits and as the shift in ω̇ against the analytic 1PN advance.
 3. **Pipeline check.** A joint fit of β and J₂ over all objects, framed as validation of the pipeline against published bounds, not as a competitive bound.
 4. **X05.** Every result is reported with and without the X05 observations, and the X05 residual statistics separately (NEA-005; statistics only, D-7).
 
@@ -63,7 +63,7 @@ A pre-registered vector file holds the designations and the rule, with SBDB valu
 * **Observation model end to end:** predicted astrometric RA/Dec from SBDB's orbit against Horizons' astrometric RA/Dec for the same solution at pinned epochs; tolerance a few mas, calibrated on a pinned pilot set (NEA-006).
 * **Fits:** the validation rows of NEA-004; the number of observations kept after outlier rejection as an exact count; χ² per model.
 * **Reproducibility:** a digest of the fit outputs per object, in the style of ferro-fidelity's digest sets (NEA-006).
-* **Oracle independence:** Horizons, SBDB and NEOCC are external truth; pyerfa is the existing ERFA oracle; Orekit is not an oracle here unless the port lane reaches O10.
+* **Oracle independence:** Horizons and SBDB are external truth (NEOCC dropped, founder decision 2026-12-24); pyerfa is the existing ERFA oracle; Orekit is not an oracle here unless the port lane reaches O10.
 
 ### Sub-steps
 | Sub-step | Content |

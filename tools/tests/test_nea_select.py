@@ -56,6 +56,8 @@ def test_each_threshold_excludes() -> None:
     assert _select(_row("1", arc=str(ns.ARC_MIN_DAYS - 1))) == []
     assert _select(_row("1", arc=str(ns.ARC_MIN_DAYS))) == ["1"]  # arc >= 20 y
     assert _select(_row("1", arc=None)) == []
+    assert _select(_row("1", a2=None)) == []  # A2 not listed (JSON null)
+    assert _select(_row("1", a2="")) == []  # A2 not listed (empty field, as SBDB may return it)
     # The 20-year threshold pinned literally, independent of the constant (365.25-day years).
     assert ns.ARC_MIN_DAYS == ARC_20_YEARS_DAYS
     assert _select(_row("1", arc=ARC_JUST_BELOW)) == []
@@ -96,3 +98,10 @@ def test_equal_arcs_tie_break_on_designation_text() -> None:
         _row("5", arc="9000", name="M"),
     ]
     assert _select(*rows) == ["12", "34", "5"]
+
+
+# Verifies: NEA-001
+def test_short_row_fails_closed() -> None:
+    # A ragged SBDB row (fewer values than fields) is an error, not a silently truncated row.
+    with pytest.raises(ValueError, match=r"shorter|longer|argument"):
+        ns.parse({"fields": FIELDS, "data": [_row("1")[:-1]]})

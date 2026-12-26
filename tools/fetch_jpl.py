@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import os
 import sys
 import time
@@ -92,6 +93,15 @@ SNAPSHOT_PRODUCTS = (
     "mpc-obscodes",
     "jpl-debias-2018",
     *(f"mpc-obs-{d}" for d in NEA_DESIGNATIONS),
+)
+# Hosts a download may be redirected to: the manifest's publishers (as the manifest allowlist test
+# in tools/tests/test_fetch_jpl.py). A redirect anywhere else is refused before it is followed.
+REDIRECT_ALLOWED = (
+    "https://ssd.jpl.nasa.gov/",
+    "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/",
+    "https://hpiers.obspm.fr/iers/eop/eopc04/",
+    "https://maia.usno.navy.mil/ser7/",
+    "https://data.minorplanetcenter.net/api/",
 )
 RETRIES = 3
 TIMEOUT_S = 300
@@ -165,6 +175,27 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+class _AllowlistRedirects(urllib.request.HTTPRedirectHandler):
+    """Follow a redirect only to a host on ``REDIRECT_ALLOWED``."""
+
+    def redirect_request(  # noqa: PLR0913, PLR0917
+        self,
+        req: urllib.request.Request,
+        fp: object,
+        code: int,
+        msg: str,
+        headers: object,
+        newurl: str,
+    ) -> urllib.request.Request | None:
+        if not newurl.startswith(REDIRECT_ALLOWED):
+            text = f"refused redirect from {req.full_url} to {newurl}: host not on the allowlist"
+            raise FetchError(text)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)  # type: ignore[arg-type]
+
+
+_OPENER = urllib.request.build_opener(_AllowlistRedirects)
+
+
 def http_download(url: str, dest: Path, body: str | None = None) -> Download:
     """Download ``url`` to ``dest`` with retries on network errors (never on a checksum).
 
@@ -178,11 +209,22 @@ def http_download(url: str, dest: Path, body: str | None = None) -> Download:
                 req.data = body.encode("utf-8")
                 req.add_header("Content-Type", "application/json")
             # The scheme is restricted to https in load_manifest.
-            with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r, dest.open("wb") as f:  # noqa: S310
+            with _OPENER.open(req, timeout=TIMEOUT_S) as r, dest.open("wb") as f:
+                got = 0
                 while chunk := r.read(CHUNK):
                     f.write(chunk)
+                    got += len(chunk)
+                want = r.headers.get("Content-Length")
+                if want is not None and want.isdigit() and got < int(want):
+                    # A body cut short (the server closed early): retried like a network error.
+                    raise http.client.IncompleteRead(b"", int(want) - got)
                 return Download(dest, r.headers.get("Last-Modified"))
-        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+        except (
+            urllib.error.URLError,
+            TimeoutError,
+            ConnectionError,
+            http.client.IncompleteRead,
+        ) as e:
             last = e
             print(f"  attempt {attempt} failed: {e}", file=sys.stderr)
             time.sleep(min(2.0**attempt, 30.0))
