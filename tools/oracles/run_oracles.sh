@@ -4,11 +4,12 @@
 #
 # Host driver for the oracle containers (CI-001, CI-003, REF-005, REF-009, REF-001; LIC-001/002).
 #
-#   tools/oracles/run_oracles.sh build   <rebound|swiftest|mercury6|orekit|erfa|jpl>
+#   tools/oracles/run_oracles.sh build   <rebound|swiftest|mercury6|orekit|orekit14|erfa|jpl>
 #   tools/oracles/run_oracles.sh <rebound|swiftest|mercury6> <scenario.toml> <out-dir>
 #   tools/oracles/run_oracles.sh orekit  <scenario.toml> <out-dir>
 #   tools/oracles/run_oracles.sh erfa    <out-dir>
 #   tools/oracles/run_oracles.sh jpl     <out-dir>
+#   tools/oracles/run_oracles.sh orekit14 <out-dir>
 #   tools/oracles/run_oracles.sh header-constants  <out-dir>
 #   tools/oracles/run_oracles.sh header-crosscheck <out-dir>
 #
@@ -16,6 +17,12 @@
 # the orekit-data DE440 binary; header-crosscheck also builds FerroAstro on the HOST (never in a
 # container), prints its run-time header.440 parse and that of tools/oracles/header440.py, and
 # compares all three bit for bit (SYSTEM-HEADER-LIVE-CROSSCHECK-MAX-ULP, #22). Nothing is committed.
+#
+# orekit14 runs every corpus family of the Orekit port oracle (ci/oracles/orekit14, ADR-0021,
+# OREKIT-PORT-PLAN.md O0) into <out-dir>, from the pinned USNO snapshots in FA_DATA_DIR, then writes
+# <out-dir>/MANIFEST.json on the host from each output's provenance header
+# (tools/oracles/orekit14_manifest.py). Compare the data rows with ci/corpus/orekit14 using
+# oracles.compare_goldens; the corpus is committed only through a reviewed PR.
 #
 # Rules this script enforces:
 # * Images are built locally from a staged context that holds ONLY ci/oracles/<tool>/ and
@@ -35,7 +42,7 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$root"
 data="${FA_DATA_DIR:-$root/target/fa-data}"
 
-usage() { sed -n '6,13p' "${BASH_SOURCE[0]}" | sed 's/^# *//' >&2; exit 2; }
+usage() { sed -n '6,14p' "${BASH_SOURCE[0]}" | sed 's/^# *//' >&2; exit 2; }
 
 runner_sha() {
   local sha
@@ -146,6 +153,31 @@ case "$cmd" in
       -v "$(realpath "$data"):/cache" \
       -v "$out:/out" \
       "$(image_tag jpl)" --manifest /in/MANIFEST.toml --cache /cache --out-dir /out
+    ;;
+  orekit14)
+    [[ $# == 1 ]] || usage
+    out="$1"; mkdir -p "$out"; out="$(realpath "$out")"
+    tai="$data/usno-tai-utc.dat"; finals="$data/usno-finals2000A.all"
+    for f in "$tai" "$finals"; do
+      [[ -f "$f" ]] || {
+        echo "missing $f: fetch the pinned USNO snapshots by name" \
+          "(cd tools && uv run python fetch_jpl.py usno-tai-utc usno-finals2000a-all)" \
+          "or set FA_DATA_DIR to a directory that holds them" >&2
+        exit 2
+      }
+    done
+    (cd tools && FA_DATA_DIR="$(realpath "$data")" uv run python fetch_jpl.py --verify-only \
+      usno-tai-utc usno-finals2000a-all) >&2
+    started="$(date +%s%N)"
+    run_container orekit14 --network none --read-only --tmpfs /tmp \
+      -v "$(realpath "$tai"):/in/usno-tai-utc.dat:ro" \
+      -v "$(realpath "$finals"):/in/usno-finals2000A.all:ro" \
+      -v "$out:/out" \
+      "$(image_tag orekit14)" smoke /out /in/usno-tai-utc.dat /in/usno-finals2000A.all
+    ms=$(( ($(date +%s%N) - started) / 1000000 ))
+    (cd tools && uv run python -m oracles.orekit14_manifest "$out" \
+      --wall-clock-s "$((ms / 1000)).$(printf '%03d' $((ms % 1000)))" \
+      --command "tools/oracles/run_oracles.sh orekit14 (family smoke)")
     ;;
   *) usage ;;
 esac

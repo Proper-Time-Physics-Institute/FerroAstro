@@ -14,7 +14,7 @@ This image is separate from [`ci/oracles/orekit`](../orekit/), which stays at Or
 Hipparchus 4.0.3 as the REF-006 oracle for the ladder. A re-pin of this image never moves ladder
 evidence.
 
-## State: O0, smoke family
+## State: O0, smoke family and workflow entry
 
 | Part | State |
 |---|---|
@@ -23,10 +23,10 @@ evidence.
 | Runner | `CorpusRunner.java`, two families (`provenance`, `smoke`) |
 | Data (leap seconds, EOP) | Pinned in `tests/data/MANIFEST.toml` (`usno-tai-utc`, `usno-finals2000a-all`; founder sign-off 2026-12-23), mounted read-only at run time, never in the image |
 | Smoke family (one date, one frame transform) | Done: corpus `ci/corpus/orekit14/orekit14-smoke.csv`, data rows pinned by SHA-256 in `tools/tests/test_orekit14_smoke.py` |
-| `oracle: orekit14` in the manual `oracles` workflow, with the byte-identical `check` job | Not yet |
+| `oracle: orekit14` in the manual `oracles` workflow, with the byte-identical `check` job | Done: `tools/oracles/run_oracles.sh orekit14`, the workflow's `orekit14` choice, and the `check` job's comparison with `ci/corpus/orekit14` |
 
-No workflow builds or runs this image. Like every oracle image it is built only by hand or by the
-manual `oracles` workflow, never on a pull request.
+Like every oracle image it is built only by hand or by the manual `oracles` workflow, never on a
+pull request.
 
 ## Pins
 
@@ -88,21 +88,34 @@ test use the IERS 2010 tables inside the pinned Orekit jar?", answer "Allow in t
 SHA-256 and cited; anything the Rust port uses (O3) still fetches the tables from the IERS and pins
 them by SHA-256 (the 2026-12-18 approval of the IERS Conventions tables, OREKIT-PORT-PLAN.md §7).
 
-Run it (until `run_oracles.sh orekit14` comes with the workflow entry):
+Run it and compare the data rows with the committed corpus:
 
 ```sh
-docker run --rm --network none --user "$(id -u):$(id -g)" \
-  -e FA_ORACLE_IMAGE_DIGEST=<digest> -e FA_ORACLE_RUNNER_SHA="$(git rev-parse HEAD)" \
-  -v "$FA_DATA_DIR/usno-tai-utc.dat:/in/usno-tai-utc.dat:ro" \
-  -v "$FA_DATA_DIR/usno-finals2000A.all:/in/usno-finals2000A.all:ro" \
-  -v "$(realpath "$out"):/out" fa-oracle-orekit14:local-<yyyymmdd> \
-  smoke /out /in/usno-tai-utc.dat /in/usno-finals2000A.all
+FA_DATA_DIR=/path/to/pinned/data tools/oracles/run_oracles.sh orekit14 target/orekit14-out
+(cd tools && uv run python -m oracles.compare_goldens ../target/orekit14-out ../ci/corpus/orekit14 \
+  orekit14-smoke.csv)
 ```
+
+`run_oracles.sh orekit14` checks the two USNO inputs against their MANIFEST pins
+(`fetch_jpl.py --verify-only`), builds the image, runs every corpus family with the inputs mounted
+read-only and no network, and writes `MANIFEST.json` on the host from each output's provenance
+header (`tools/oracles/orekit14_manifest.py`, CI-003). The container runs with `--read-only`, a
+tmpfs `/tmp` and no network.
+
+The manual `oracles` workflow does the same on a GitHub-hosted runner when dispatched with `oracle:
+orekit14`, and its `check` job compares the data rows. That choice is opt-in and never part of
+`all`: the two USNO files are dated snapshots of files USNO rewrites (`finals2000A.all` weekly), so
+the workflow can fetch them only while USNO still serves the pinned bytes; afterwards `fetch_jpl.py`
+refuses the new bytes (FA-E0201). Founder decision, 2026-12-24: asked what counts as O0's exit
+evidence, the founder answered "Local host run (Recommended)": the recorded local run on the host
+with the pinned USNO copies is the exit evidence, and the GitHub `oracle: orekit14` dispatch stays
+opt-in (not in the default `all`) and is used while USNO serves the pinned bytes. The run of record
+is on the host that keeps the pinned copies (`PTPI/fa-data`, with a Tower backup).
 
 The committed corpus lives in `ci/corpus/orekit14/`. It is not in `ci/golden/`, because every
 `ci/golden/<tool>/` directory is an output of the nightly run that `tools/oracles/drift.py` compares
 every night (and `test_oracles.py` requires a nightly step for each), while this corpus is
-regenerated only by the manual `oracles` workflow (O0, next PR). It is not in `tests/goldens/` or
+regenerated only by `run_oracles.sh orekit14`, by hand or from the manual `oracles` workflow. It is not in `tests/goldens/` or
 `tests/vectors/` either: those hold values FerroAstro's own tests load as physics oracles with
 provenance (ADR-0004), and the corpus is a parity record of what Orekit returns. Port crates will
 read their corpora from here (ADR-0021 §5).
@@ -110,6 +123,15 @@ read their corpora from here (ADR-0021 §5).
 On 2026-12-24 the smoke family ran twice in one image and once in an image rebuilt with
 `--no-cache` (a different image digest); all three gave byte-identical data rows (SHA-256
 `87c77364…d279c`).
+
+O0 exit evidence (run of record): the run of `tools/oracles/run_oracles.sh orekit14` on the host
+that keeps the pinned USNO copies (`PTPI/fa-data`), at commit
+afffc4c66e867724d721665e0771ed0914a3903a, image
+`sha256:ee8137ffa5bd5470152a51fed30b327bf567b2b63268d4ee11a8c5e8a13c1609`, run twice on 2026-12-25
+with identical results: data-row SHA-256
+`87c773648e23da94b4b46f67ee2c4618325c981f2d6cbf69bd88d9a0857d279c`, the same as the committed corpus
+(`compare_goldens`: IDENTICAL), with valid CI-003 manifests. The committed corpus header comes from
+that run.
 
 On 2026-12-18 two runs of `provenance` in a locally built image gave byte-identical files, and its
 eight SHA-256 values equal the `Dockerfile` pins.

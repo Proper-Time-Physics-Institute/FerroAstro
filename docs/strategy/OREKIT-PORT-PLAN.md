@@ -216,7 +216,7 @@ image (`ci/oracles/orekit14`, ADR-0021 §5, D-8).
 * **Exit:** the image builds reproducibly twice with the same digests of outputs; the smoke
   corpus regenerates byte-identically.
 * **Rough size:** 5–8 PRs. **Prerequisite:** founder sign-off (given 2026-12-18, ADR-0021 D-9).
-* **Status (2026-12-18): in progress.** First PR (lane scaffolding, no ported code): the `ORK`
+* **Status (2026-12-25): exits on merge of the PR that adds the `oracle: orekit14` entry.** First PR (lane scaffolding, no ported code): the `ORK`
   family ORK-001…ORK-006 in [`docs/requirements/ORK.md`](../requirements/ORK.md), registered in
   `tools/trace.py` and the vector schema; the image skeleton
   [`ci/oracles/orekit14`](../../ci/oracles/orekit14/README.md) (base image by digest, JDK 21 build
@@ -228,13 +228,27 @@ image (`ci/oracles/orekit14`, ADR-0021 §5, D-8).
   are in `tests/data/MANIFEST.toml` (`usno-tai-utc`, `usno-finals-all`, `usno-finals2000a-all`;
   founder sign-off 2026-12-23). The smoke family (one date, one frame transform) is in the runner,
   with its corpus `ci/corpus/orekit14/orekit14-smoke.csv`, whose data rows are pinned by
-  SHA-256 in `tools/tests/test_orekit14_smoke.py`. Remaining O0 PR: the `oracle: orekit14` entry of
-  the manual `oracles` workflow with its `run_oracles.sh` subcommand and the byte-identical `check`
-  job. The attribution-test template (ADR-0021 §8, ORK-002) is done: the checks are in
+  SHA-256 in `tools/tests/test_orekit14_smoke.py`. The `oracle: orekit14` entry of the manual
+  `oracles` workflow, its `tools/oracles/run_oracles.sh orekit14` subcommand (with the host-side
+  CI-003 manifest, `tools/oracles/orekit14_manifest.py`) and the `check` job's comparison with
+  `ci/corpus/orekit14` are done (2026-12-24). The attribution-test template (ADR-0021 §8, ORK-002) is done: the checks are in
   `ferroastro_testdata::ork_attribution`, the per-crate test template is its
   `PORT_CRATE_TEST_TEMPLATE`, and `crates/ferroastro-testdata/tests/ork002_workspace.rs` runs the
-  workspace check. The exit (two builds, same output digests;
-  smoke corpus byte-identical) is checked after those.
+  workspace check.
+* **Exit evidence.** Founder decision, 2026-12-24: asked what counts as O0's exit evidence, the
+  founder answered "Local host run (Recommended)": the recorded local run on the host with the
+  pinned USNO copies is the exit evidence, and the GitHub `oracle: orekit14` dispatch stays opt-in
+  (not in the default `all`) and is used while USNO serves the pinned bytes. The exit condition is
+  therefore that local run: the run of `tools/oracles/run_oracles.sh orekit14` on the host that
+  keeps the pinned USNO copies (`PTPI/fa-data`), at commit afffc4c66e867724d721665e0771ed0914a3903a,
+  image `sha256:ee8137ffa5bd5470152a51fed30b327bf567b2b63268d4ee11a8c5e8a13c1609`, run twice on
+  2026-12-25 with identical results: data-row SHA-256
+  `87c773648e23da94b4b46f67ee2c4618325c981f2d6cbf69bd88d9a0857d279c`, the same as the committed
+  corpus (`compare_goldens`: IDENTICAL), with valid CI-003 manifests. Exit criterion 1 ("the image
+  builds reproducibly twice with the same digests of outputs") is also shown by FA #106's two runs
+  and `--no-cache` rebuild with a different image digest, all with byte-identical data rows;
+  criterion 2 ("the smoke corpus regenerates byte-identically") is the run above. The workflow
+  dispatch is optional and not part of the exit.
 
 ### O1 Generic numerics in ferro-fidelity
 
