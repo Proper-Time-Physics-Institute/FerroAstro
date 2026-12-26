@@ -35,7 +35,7 @@ item with its `double` twin (ADR-0021 §10). Phases follow the plan.
 | `frames` (EOP: `EOPHistory`, `EOPEntry`, `PoleCorrection`, `PredictedEOPHistory`, the fitters, every EOP loader and parser, `EopDataType`, `EOPOrigin`, `ITRFVersion`, `ITRFVersionLoader`, `ItrfVersionProvider`) | about 22 | `refsys::eop` | O3 | `FieldPoleCorrection` |
 | `frames` (frame tree, transforms, providers: GCRF/CIRF/TIRF/ITRF, MOD/TOD/GTOD/TEME/Veis, EME2000, ecliptic, Helmert, versioned ITRF, caching and interpolating providers, `FramesFactory`, `Predefined`) | about 44 | `refsys::frames` | O3 | `FieldTransform`, `FieldStaticTransform`, `FieldKinematicTransform`, `FieldTransformGenerator`, `FieldCachedTransformProvider`, `FieldBasedTransformProvider` |
 | `frames` (topocentric, local orbital, `LOF`, `LOFType`, `LocalMagneticFieldFrame`) | 6 | `refsys::frames::local` | O3 | — |
-| `frames` (Lagrange and CR3BP: `L1Frame`, `L2Frame`, their providers, `CR3BPRotatingFrame`, its provider, `TwoBodiesBaryFrame` and its provider) | 8 | `refsys::frames::cr3bp` | O4 (needs bodies) | — |
+| `frames` (Lagrange and CR3BP: `L1Frame`, `L2Frame`, their providers, `CR3BPRotatingFrame`, its provider, `TwoBodiesBaryFrame` and its provider) | 8 | `refsys::frames::cr3bp` | O4 (founder decision 2026-12-26) | — |
 | `frames.encounter` | 6 | — | O13 (SSA), not this crate | — |
 | `utils` (coordinates: `PVCoordinates`, `AngularCoordinates`, their time-stamped and absolute forms, their Hermite interpolators, `CartesianDerivativesFilter`, `AngularDerivativesFilter`, the PV providers) | about 25 | `refsys::coords` | O3 | 11 `Field*` twins |
 | `utils` (`IERSConventions`, `Constants`, `TimeSpanMap`, the time-stamped caches, `SortedListTrimmer`, `ImmutableTimeStampedCache`, `InterpolationTableLoader`, `LoveNumbers`, `OrekitConfiguration`, `ExpungePolicy`, `DoubleArrayDictionary`, `DataDictionary`) | about 21 | `refsys::iers`, `refsys::util` | O2 (caches, `TimeSpanMap`), O3 (IERS conventions) | `FieldTimeSpanMap`, `FieldTimeStampedCache`, `ImmutableFieldTimeStampedCache`, `FieldSortedListTrimmer`, `FieldDataDictionary`, `FieldArrayDictionary` |
@@ -138,3 +138,9 @@ These are recorded for the maintainer's questionnaire; this note does not decide
    when the ADR-0013 amendment lands.
 3. Whether the Lagrange and CR3BP frames move from O3 to O4, as section 1 proposes, since they need
    bodies.
+
+**Founder answers (2026-12-26), quoted:**
+1. O2 start: "Start no-interp parts (Recommended)". O2's first unit is `TimeOffset`, the date and
+   time components and the time scales that need no EOP, with no ferro-fidelity dependency.
+2. O3 duals: "Position/velocity first (Recommended)".
+3. CR3BP: "Move to O4 (Recommended)".

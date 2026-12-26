@@ -278,6 +278,12 @@ image (`ci/oracles/orekit14`, ADR-0021 §5, D-8).
   the parity-contract draft, the requirement drafts and the ferro-fidelity dependency map for
   `ferroastro-refsys` (O2, O3) are in [orekit/REFSYS-PREP.md](orekit/REFSYS-PREP.md). Docs only;
   the crate, its `PORTING.md` and its code come with its first PR.
+* **Founder decisions (2026-12-26, recorded in [orekit/REFSYS-PREP.md](orekit/REFSYS-PREP.md) §5):**
+  O2 start "Start no-interp parts (Recommended)", so O2's first unit is `TimeOffset`, date and time
+  components and the time scales that need no EOP, with no ferro-fidelity dependency; the
+  interpolators and clocks follow ferro-fidelity step 13. O3 duals "Position/velocity first
+  (Recommended)": position and velocity land first, acceleration when the ADR-0013 higher-order
+  amendment lands. CR3BP "Move to O4 (Recommended)": the Lagrange and CR3BP frames move to O4.
 
 * **Scope:** the explicit data context's core (data providers, the loader trait, gzip and the other
   generic filters; the model, force and file loaders are not here, each later crate registers its
@@ -313,7 +319,9 @@ image (`ci/oracles/orekit14`, ADR-0021 §5, D-8).
 ### O4 Bodies and Earth shape
 
 * **Scope:** celestial bodies over `ferroastro-ephem`, one-axis ellipsoid, geodetic points,
-  reference ellipsoid, geomagnetic models, field-of-view geometry. The geoid imports the gravity
+  reference ellipsoid, geomagnetic models, field-of-view geometry, and the Lagrange (L1, L2), CR3BP
+  rotating and two-body barycentric frames with their providers (moved from O3, founder decision
+  2026-12-26). The geoid imports the gravity
   potential and is ported in O6.
 * **Crates:** `ferroastro-refsys` (bodies).
 * **Oracle families:** `bodies-ephem` (DE440 positions through Orekit's loader), `geodesy`,
