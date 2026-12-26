@@ -274,6 +274,11 @@ image (`ci/oracles/orekit14`, ADR-0021 §5, D-8).
 
 ### O2 Data-context core and time
 
+* **Preparation (2026-12-25, founder decision "Orekit O1 prep in FA"):** the class inventory,
+  the parity-contract draft, the requirement drafts and the ferro-fidelity dependency map for
+  `ferroastro-refsys` (O2, O3) are in [orekit/REFSYS-PREP.md](orekit/REFSYS-PREP.md). Docs only;
+  the crate, its `PORTING.md` and its code come with its first PR.
+
 * **Scope:** the explicit data context's core (data providers, the loader trait, gzip and the other
   generic filters; the model, force and file loaders are not here, each later crate registers its
   own, which inverts the `data` cycle edges); the leap-second file loaders (pinned in O0);
