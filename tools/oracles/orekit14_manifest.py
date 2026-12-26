@@ -155,9 +155,7 @@ def entry(path: Path, wall_clock_s: float, command: str) -> common.ManifestEntry
         runner_sha=fields["runner-commit"],
         runner_sha256=common.sha256_files(sorted(RUNNER_DIR.glob("*.java"))),
         input_sha256=inputs
-        or {
-            GENERATED_INPUTS[family]: common.sha256_file(RUNNER_DIR / GENERATED_INPUTS[family])
-        },
+        or {GENERATED_INPUTS[family]: common.sha256_file(RUNNER_DIR / GENERATED_INPUTS[family])},
         cpu=common.cpu_model(),
         wall_clock_s=wall_clock_s,
         output_sha256=common.sha256_file(path),

@@ -124,7 +124,7 @@ jobs:
           fi
           if [ -d ../candidate/orekit14/corpus ]; then
             uv run python -m oracles.compare_goldens ../candidate/orekit14/corpus \
-              ../ci/corpus/orekit14 orekit14-smoke.csv || status=1
+              ../ci/corpus/orekit14 orekit14-date-components.csv orekit14-smoke.csv orekit14-time-offset.csv || status=1
           fi
           exit "$status"
 
