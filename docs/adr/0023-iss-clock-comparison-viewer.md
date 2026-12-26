@@ -1,7 +1,7 @@
 ---
 status: proposed
 date: 2026-12-25
-decision-makers: founder (request and V-1 to V-4, 2026-12-25; V-5 to V-9, W-1 to W-3, X-1, X-2 and Y-1 to Y-4, 2026-12-26; questionnaire answers to the maintainer session)
+decision-makers: founder (request and V-1 to V-4, 2026-12-25; V-5 to V-9, W-1 to W-3, X-1, X-2, Y-1 to Y-4 and Z-1 to Z-3, 2026-12-26; questionnaire answers to the maintainer session)
 ---
 <!-- SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
@@ -57,6 +57,12 @@ On the follow-up questions about publishing, the founder answered on 2026-12-26,
 * **Y-4 Host.** "This host (Recommended)": any scheduled job runs on the maintainer's host. With Y-3, the app itself needs no scheduled job.
 
 X-1 (fit to an SGP4 arc) stands. X-2's "republish results daily" is replaced by Y-1 to Y-3: each user runs the app and gets results for the latest TLE.
+
+## Founder decisions (2026-12-26, fifth questionnaire)
+The founder answered the three questions left open by Y-1 to Y-4 on 2026-12-26. They are recorded verbatim.
+* **Z-1 App licence.** "Apache-2.0 (Recommended)". The app is licensed Apache-2.0, like FerroAstro, with SPDX headers and a LICENSE file in `apps/iss-clock-viewer/`. The vendored three.js keeps its MIT licence, with its notice.
+* **Z-2 App CI.** "Small workflow (Recommended)". One small workflow in relativistic-dynamics runs fmt, clippy, the tests and cargo-deny for `apps/iss-clock-viewer` on push and pull request. The repository is private, so the workflow may use the self-hosted Tower runners.
+* **Z-3 Station coordinates.** "Commit if allowed". The derived station coordinates are committed only after the C3 ILRS terms check finds that allowed. Until then the app ships no coordinates, and the C3 check gates the station feature.
 
 ## Decision Drivers
 * Every number shown comes from a FerroAstro computation and is pre-registered with provenance before the code that produces it (ADR-0004, ADR-0015). The page shows each term's stated accuracy next to its value.
@@ -179,7 +185,7 @@ There is no per-TLE founder sign-off: the founder signed off the source, CelesTr
   | Grasse (MéO) | Calern plateau, Caussols, France | **"T2L2 station, not ELT"** (W-3): the station of the earlier T2L2 optical time transfer on Jason-2; no source names it as an ELT station | ILRS site log of the MéO station (ILRS station 7845, Observatoire de la Côte d'Azur), ITRF2020 SLR solution |
 
   Grasse is shown with its label wherever it appears: station list, globe and link windows. The list is checked against an official ESA or ILRS participant list at C3 if one is published; the search found none.
-* **Coordinate terms.** The ILRS site logs are archived at NASA CDDIS and on the ILRS website. The ILRS asks users to acknowledge its resources and to cite CDDIS/EDC when its data or products are used; no explicit licence text was found, so the site logs are used download-only and cited until a terms check at C3 says otherwise. ITRF2020 station solutions are published by IGN; their terms are also checked at C3. Station positions derived from them (a few numbers per station, with epoch and velocity) are committed to FerroAstro's vectors and the app only if those terms allow it; otherwise the app fetches and caches them like the TLE (question Z-3).
+* **Coordinate terms.** The ILRS site logs are archived at NASA CDDIS and on the ILRS website. The ILRS asks users to acknowledge its resources and to cite CDDIS/EDC when its data or products are used; no explicit licence text was found, so the site logs are used download-only and cited until a terms check at C3 says otherwise. ITRF2020 station solutions are published by IGN; their terms are also checked at C3. Under Z-3, the station positions derived from them (a few numbers per station, with epoch and velocity) are committed, to FerroAstro's vectors and to the app, only after the C3 terms check finds this allowed. **Until then the app ships no station coordinates, and the station feature (the stations, the cone footprints, the link windows and the link terms) is off. The page shows the orbit and the clock-rate terms only, with a label saying the stations wait on the terms check.** If C3 finds committing not allowed, the station feature stays off, and a new founder question is asked.
 * **The cone.** The ELT detector has a wide field of view: a receiver configuration with uniform sensitivity over 120° is reported by Procházka and co-workers in the IEEE Frequency Control Symposium proceedings [13]. Whether that means a ±60° half-angle about nadir is checked against the ELT documents at C2. The cone is drawn from the ISS at the detector's half-angle, along its pointing direction (nadir unless the source states otherwise). A ground station is in the link when four conditions hold together:
   - the ISS is above the station's elevation mask;
   - the station lies inside the detector cone;
@@ -208,6 +214,7 @@ ferro-fidelity crates (`-real`, `-lsq`, `-ode`, `-roots`) enter only through Fer
 ```
 relativistic-dynamics/
 └── apps/iss-clock-viewer/
+    ├── LICENSE           # Apache-2.0 (Z-1); SPDX headers in every file
     ├── Cargo.toml        # one binary; FerroAstro crates pinned by git rev (full SHA)
     ├── Cargo.lock        # committed, for reproducible builds
     ├── rust-toolchain.toml
@@ -227,6 +234,7 @@ relativistic-dynamics/
     │   ├── controls.js   # hand-written camera controls
     │   └── vendor/       # three.js module build and Natural Earth, pinned, with licences
     └── tests/            # fetch, cache, age refusal, server bind, page parse
+.github/workflows/iss-clock-viewer.yml   # Z-2: fmt, clippy, tests, cargo-deny for apps/iss-clock-viewer, on push and PR; self-hosted Tower runner (private repo)
 ```
 
 * **Pinning.** `Cargo.toml` names each FerroAstro crate as `{ git = "https://github.com/Proper-Time-Physics-Institute/FerroAstro", rev = "<full SHA>" }`, all at one commit, the way FerroAstro pins ferro-fidelity (ADR-0017). `Cargo.lock` is committed. A FerroAstro bump is its own app commit that names the new SHA.
@@ -240,7 +248,7 @@ relativistic-dynamics/
 * **What the page shows:**
   - the globe;
   - the ISS track over the fitted day, and its position at a chosen time;
-  - the six stations, with Grasse labelled "T2L2 station, not ELT";
+  - the six stations, with Grasse labelled "T2L2 station, not ELT", once the C3 terms check allows their coordinates (Z-3);
   - the detector cone;
   - highlighted link windows, with their ±0.5 s edge statement;
   - a clock panel with the per-term curves and the two sums (CLK-002), each with its accuracy band and its provenance (requirement ID and vector ID);
@@ -263,13 +271,13 @@ Requirements CLK-001 to CLK-008 ([CLK.md](../requirements/CLK.md)), all `draft`:
 The vector plan: `tests/vectors/clk.toml` pre-registers the magnitudes above from the papers ([1], [5], [6], [7]), each with the paper's precision and a tolerance justified from it. Before any CLK code, it adds the GPS-style cross-check already derived in PHY-022 (a) and closed-form circular-orbit values.
 
 **Plan (sub-steps; each is one PR, reviewed as usual). M7 comes first (V-6):**
-* **C0.** This ADR, CLK.md and the founder's decisions V-1 to V-9, W-1 to W-3, X-1, X-2 and Y-1 to Y-4.
+* **C0.** This ADR, CLK.md and the founder's decisions V-1 to V-9, W-1 to W-3, X-1, X-2, Y-1 to Y-4 and Z-1 to Z-3.
 * **M7 (prerequisite, ADR-0018).** The Earth-orientation milestone: its entry vector PRs (#88 and #89 in M7's row), then the ERFA port of nutation, the Earth rotation angle, polar motion and the CIO-based GCRS ↔ ITRS chain with EOP ingestion from the pinned USNO files. CLK work that needs the chain (C3 onward) waits for M7's exit. C1 and C2 can run in parallel with M7 because they add no code that uses it.
 * **C1.** The error-model note and `clk.toml`: every term's closed form, magnitude and accuracy from the papers; the GPS and circular-orbit cross-checks; station heights; SGP4's published accuracy; the fit error budget and the window-edge statement.
 * **C2.** Clean-room SGP4: [11] pinned by hash with its reading note (text, equations, Appendices D and E; Appendix F excluded); `tests/vectors/sgp4.toml` from Appendices D and E first; `gmst82` added to `ferroastro-erfa` with its `t_erfa_c` values; then the near-Earth SGP4 crate, checked against the vectors.
 * **C3.** Terms checks and FerroAstro pins:
   - the CelesTrak usage policy text (fetch interval, TTL);
-  - the station coordinate sources (ILRS site logs, ITRF2020) for the five ELT stations and Grasse;
+  - the station coordinate sources (ILRS site logs, ITRF2020) for the five ELT stations and Grasse. This check gates the station feature (Z-3): only if it finds committing allowed are the derived coordinates committed, to `clk.toml` and the app;
   - the cited elevation masks and cone half-angle.
 
   Each is signed off by the founder. TLEs are never pinned in FerroAstro; its vectors use the Appendix D test TLEs.
@@ -279,7 +287,7 @@ The vector plan: `tests/vectors/clk.toml` pre-registers the magnitudes above fro
   - the link geometry and the windows;
   - the light-time, Sagnac and Shapiro terms;
   - native vectors and a digest.
-* **C6.** In relativistic-dynamics: the app (Y-1 to Y-3), pinned to the FerroAstro commit that completes C5, with its own tests for CLK-003 and CLK-006.
+* **C6.** In relativistic-dynamics: the app (Y-1 to Y-3), Apache-2.0 (Z-1), pinned to the FerroAstro commit that completes C5, with its own tests for CLK-003 and CLK-006 and the small CI workflow (Z-2). Its station feature is enabled only if C3 has allowed committing the coordinates (Z-3); otherwise the first release shows the orbit and the clock-rate terms only.
 * **C7 (later, own ADR).** A full atmosphere model (NRLMSISE-class) for drag (V-7), with its own data terms.
 * **C8.** An optional comparison with published ACES/ELT results, if any are public by then, as a separate study.
 

@@ -3,7 +3,7 @@
 
 # CLK — ISS clock-comparison viewer
 
-**Scope.** The proper-time comparison between a clock on the ISS and a ground clock over a laser link (ACES/ELT), together with its 3D viewer. The program is decided by [ADR-0023](../adr/0023-iss-clock-comparison-viewer.md) (proposed 2026-12-25; founder decisions V-1…V-4 of 2026-12-25 and V-5…V-9, W-1…W-3, X-1, X-2 and Y-1…Y-4 of 2026-12-26). It sits outside the Mercury ladder: no ladder milestone waits on it, and these requirements change no existing requirement. Every status starts as `draft`. Expected values are pre-registered with provenance before the code they test (ADR-0004, ADR-0015). CLK-001, CLK-002, CLK-004, CLK-005, CLK-007 and CLK-008 are physics and stay in FerroAstro. CLK-003 and CLK-006 describe the app in the private repository relativistic-dynamics (Y-2): they move there with the app, whose tests cite them, and are then marked `retired` here with a pointer.
+**Scope.** The proper-time comparison between a clock on the ISS and a ground clock over a laser link (ACES/ELT), together with its 3D viewer. The program is decided by [ADR-0023](../adr/0023-iss-clock-comparison-viewer.md) (proposed 2026-12-25; founder decisions V-1…V-4 of 2026-12-25 and V-5…V-9, W-1…W-3, X-1, X-2, Y-1…Y-4 and Z-1…Z-3 of 2026-12-26). It sits outside the Mercury ladder: no ladder milestone waits on it, and these requirements change no existing requirement. Every status starts as `draft`. Expected values are pre-registered with provenance before the code they test (ADR-0004, ADR-0015). CLK-001, CLK-002, CLK-004, CLK-005, CLK-007 and CLK-008 are physics and stay in FerroAstro. CLK-003 and CLK-006 describe the app in the private repository relativistic-dynamics (Y-2): they move there with the app, whose tests cite them, and are then marked `retired` here with a pointer.
 
 ---
 
@@ -137,9 +137,12 @@ statement: >-
   The stations SHALL be every ELT ground station named in ADR-0023 §3
   (Wettzell, Graz, Herstmonceux, Potsdam, Zimmerwald), plus Grasse (MeO),
   which SHALL be labelled "T2L2 station, not ELT" wherever it is shown. Their
-  coordinates
-  SHALL come from a pinned public source (ILRS site logs or ITRF2020 SLR
-  solutions) whose terms have been checked. The detector cone
+  coordinates SHALL come from a public source (ILRS site logs or ITRF2020
+  SLR solutions), and the derived coordinates SHALL be committed, to
+  clk.toml and to the app, only after the C3 terms check has found this
+  allowed. Until then no station coordinates SHALL be shipped, and the
+  station outputs (stations, cone footprints, link windows and link terms)
+  SHALL be off and labelled as waiting on the terms check. The detector cone
   half-angle and the elevation masks SHALL each be cited. A station SHALL be
   in the link exactly when four conditions hold together, as in ADR-0023
   section 3: the ISS is above the station's elevation mask; the station is
@@ -151,11 +154,13 @@ acceptance: >-
   On synthetic overhead and low-elevation passes, the window edges match
   independently computed geometry within the stated tolerance. A station
   just outside the cone or below the mask is excluded. Every output that
-  names Grasse carries its label.
+  names Grasse carries its label. A test checks that, with no committed
+  coordinates, the station outputs are off and labelled, and that no
+  coordinate value is present.
 source: >-
   ADR-0023 (Decision Outcome 3); founder decisions V-4 (2026-12-25) and
-  V-9 "all ELT stations" and W-3 "Add, labelled" (2026-12-26); ELT papers
-  cited in ADR-0023.
+  V-9 "all ELT stations", W-3 "Add, labelled" and Z-3 "Commit if allowed"
+  (2026-12-26); ELT papers cited in ADR-0023.
 parent: null
 related: [CLK-003, CLK-005]
 notes: >-
@@ -214,7 +219,11 @@ statement: >-
   and SHALL show the data age. No maintainer estimate SHALL be shown as a
   result. three.js (MIT) SHALL be vendored as the module build at an exact
   pinned version, with its licence text and recorded SHA-256 values; camera
-  controls are hand-written.
+  controls are hand-written. The app SHALL be licensed Apache-2.0, with a
+  LICENSE file and SPDX headers, and SHALL be checked by a CI workflow
+  (fmt, clippy, tests, cargo-deny) on push and pull request. Until the C3
+  terms check allows station coordinates (CLK-004), the page SHALL show no
+  station feature and SHALL say why.
 acceptance: >-
   The app's tests check that:
   - the server's default listener is 127.0.0.1, and no other interface is
@@ -225,10 +234,17 @@ acceptance: >-
   - the page carries the labels, the provenance IDs and the data age;
   - the vendored three.js files match their recorded SHA-256 values, and
     their MIT licence text is present;
-  - Cargo.toml pins every FerroAstro dependency by full rev.
+  - Cargo.toml pins every FerroAstro dependency by full rev;
+  - every app file carries an Apache-2.0 SPDX header (reuse lint), and
+    cargo-deny passes;
+  - with no committed station coordinates, the page has no station layer
+    and shows the waiting label.
+  The CI workflow runs these tests.
 source: >-
   ADR-0023 (Decision Outcome 4); founder decisions V-1 (2026-12-25), V-8
-  "three.js; all ELT stations", Y-1, Y-2 and Y-3 (2026-12-26).
+  "three.js; all ELT stations", Y-1, Y-2, Y-3, Z-1 "Apache-2.0
+  (Recommended)", Z-2 "Small workflow (Recommended)" and Z-3 "Commit if
+  allowed" (2026-12-26).
 parent: null
 related: [CLK-002, CLK-003, API-004]
 notes: >-

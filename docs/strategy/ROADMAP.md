@@ -95,9 +95,9 @@ No milestone has exited yet.
   in parallel with ferro-fidelity's remaining steps at lower priority, and no milestone above waits on it.
 - **ISS clock-comparison viewer**: a separately scoped program outside the Mercury ladder
   ([ADR-0023](../adr/0023-iss-clock-comparison-viewer.md), proposed 2026-12-25 on the founder's request of
-  that day; decisions V-1…V-9, W-1…W-3, X-1, X-2 and Y-1…Y-4 of 2026-12-25 and 2026-12-26; requirements CLK-001…CLK-008; sub-steps C0–C8 in the
+  that day; decisions V-1…V-9, W-1…W-3, X-1, X-2, Y-1…Y-4 and Z-1…Z-3 of 2026-12-25 and 2026-12-26; requirements CLK-001…CLK-008; sub-steps C0–C8 in the
   ADR). It shows the proper time of a clock on the ISS against a ground clock over the ACES/ELT laser link in a
-  local three.js page served by a Rust app in the private relativistic-dynamics repository (founder decisions Y-1…Y-3). FerroAstro supplies the physics (a clean-room SGP4, gmst82, the M7 chain, the fit to a one-day SGP4 arc, and the clock and link terms); each run of the app fetches its own CelesTrak TLE. It **depends on M7** (founder decision V-6 "Port M7 first",
+  local three.js page served by a Rust app in the private relativistic-dynamics repository (founder decisions Y-1…Y-3). FerroAstro supplies the physics (a clean-room SGP4, gmst82, the M7 chain, the fit to a one-day SGP4 arc, and the clock and link terms); each run of the app fetches its own CelesTrak TLE. The app is Apache-2.0 with a small CI workflow; its station feature waits on the C3 ILRS terms check. It **depends on M7** (founder decision V-6 "Port M7 first",
   2026-12-26): CLK work that uses Earth orientation waits for M7's exit. No ladder milestone waits on it.
 - **ferro-fidelity crates**: `ferro-fidelity-real` since ADR-0017 and, since 2026-12-23, `ferro-fidelity-fft` for the
   Park-2017 frequency search (ferro-fidelity ROADMAP 8.5; founder decision 2026-12-21), both pinned at one
