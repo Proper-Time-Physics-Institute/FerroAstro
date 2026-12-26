@@ -3,7 +3,7 @@
 
 # CLK — ISS clock-comparison viewer
 
-**Scope.** The proper-time comparison between a clock on the ISS and a ground clock over a laser link (ACES/ELT), together with its 3D viewer. The program is decided by [ADR-0023](../adr/0023-iss-clock-comparison-viewer.md) (proposed 2026-12-25; founder decisions V-1…V-4 of 2026-12-25 and V-5…V-9, W-1…W-3, X-1 and X-2 of 2026-12-26). It sits outside the Mercury ladder: no ladder milestone waits on it, and these requirements change no existing requirement. Every status starts as `draft`. Expected values are pre-registered with provenance before the code they test (ADR-0004, ADR-0015).
+**Scope.** The proper-time comparison between a clock on the ISS and a ground clock over a laser link (ACES/ELT), together with its 3D viewer. The program is decided by [ADR-0023](../adr/0023-iss-clock-comparison-viewer.md) (proposed 2026-12-25; founder decisions V-1…V-4 of 2026-12-25 and V-5…V-9, W-1…W-3, X-1, X-2 and Y-1…Y-4 of 2026-12-26). It sits outside the Mercury ladder: no ladder milestone waits on it, and these requirements change no existing requirement. Every status starts as `draft`. Expected values are pre-registered with provenance before the code they test (ADR-0004, ADR-0015). CLK-001, CLK-002, CLK-004, CLK-005, CLK-007 and CLK-008 are physics and stay in FerroAstro. CLK-003 and CLK-006 describe the app in the private repository relativistic-dynamics (Y-2): they move there with the app, whose tests cite them, and are then marked `retired` here with a pointer.
 
 ---
 
@@ -84,52 +84,45 @@ notes: >-
   asymmetry between the up and return legs enters the time transfer.
 ```
 
-### CLK-003 — Daily job: TLE pin, SGP4 arc, fit and age stamp
+### CLK-003 — App: TLE fetch, cache, 24 h refusal and age stamp
 
 ```yaml
 id: CLK-003
-title: "A daily job fits FerroAstro's orbit to a one-day SGP4 arc of a pinned CelesTrak TLE and stamps the page with the data age"
+title: "Each run of the app fetches its own CelesTrak TLE within the usage policy, refuses one older than 24 h and shows the data age"
 status: draft
 criticality: high
 verification: test
 statement: >-
-  A job on the host SHALL run once a day and SHALL:
-  - fetch the latest ISS TLE from CelesTrak, download-only, recording its
-    SHA-256 and retrieval time in the host's dated provenance log, and never
-    commit it;
-  - refuse a TLE older than 24 hours at the run's start;
-  - evaluate the CLK-007 SGP4 every 60 s over the 24 hours from the TLE
-    epoch, rotate the positions TEME to GCRS with the M7 chain, and fit the
-    six components of FerroAstro's GCRS state at the TLE epoch to them by
-    weighted least squares, with the geocentric force set (Earth monopole,
-    J2-J4, Sun and Moon from DE440; no drag);
-  - report the fit's residual RMS, covariance and condition estimate, and
-    the orbit error budget of ADR-0023 section 2;
-  - write the page with derived results only, never the TLE lines, stamped
-    with the TLE epoch, the run time, the data age and the TLE's SHA-256
-    prefix.
-  Daily TLE pins are automatic and need no per-TLE founder sign-off; the
-  source, CelesTrak, is signed off (W-1).
+  The app SHALL fetch the ISS TLE from CelesTrak on each run, requesting the
+  single ISS element set, at most once per CelesTrak update. It SHALL keep a
+  local cache with a two-hour time-to-live in the user's cache directory,
+  outside the repository, and its .gitignore SHALL exclude any in-tree
+  cache, so that no TLE is committed or redistributed. It SHALL refuse a TLE
+  whose epoch is more than 24 hours before the run starts, with a stated
+  error. It SHALL record the TLE's SHA-256 and retrieval time in its log, and
+  SHALL show the TLE epoch, the run time, the data age and the hash prefix
+  on the page, never the TLE lines.
 acceptance: >-
-  A test runs the job on a pinned test TLE (a near-Earth case of Appendix D
-  of AIAA 2006-6753, registered in sgp4.toml) with a fixed run time, and
-  checks: the fit residual RMS and the fitted state against the values
-  pre-registered in clk.toml; the page's age stamp, TLE epoch and hash
-  prefix; and that no TLE line appears in the page. A test refuses a TLE
-  older than 24 hours, and a hash that does not match the provenance log,
-  each with a stable FA-E code.
+  The app's tests use a local stub server in place of CelesTrak. They check
+  that:
+  - a first run fetches once;
+  - a second run within the TTL uses the cache without a request;
+  - a run after the TTL fetches again;
+  - a TLE 24 h + 1 s old is refused with the stated error;
+  - the cache path is outside the repository and matched by .gitignore;
+  - the page's age stamp, TLE epoch and hash prefix equal the run's values;
+  - no TLE line appears in the page or the result JSON.
 source: >-
-  ADR-0023 (Decision Outcome 2); founder decisions V-2 (2026-12-25), V-5
-  "TLE at epoch", V-7 "Full model later", W-1 "CelesTrak, download-only
-  (Recommended)", W-2 "24 h (Recommended)", X-1 "Fit to an SGP4 arc
-  (Recommended)" and X-2 "Republish results daily (Recommended)"
-  (2026-12-26).
+  ADR-0023 (Decision Outcome 2, TLE handling); founder decisions W-1
+  "CelesTrak, download-only (Recommended)", W-2 "24 h (Recommended)", Y-1,
+  Y-2 and Y-3 "Rust server + browser UI (Recommended)" (2026-12-26);
+  CelesTrak usage policy.
 parent: null
-related: [CLK-002, CLK-005, CLK-006, CLK-007, DEP-017]
+related: [CLK-006, CLK-007, CLK-008, DEP-017]
 notes: >-
-  The fit replaces the state taken at the TLE epoch, whose velocity error of
-  about 1 m/s gives about 260 km/day along track. A full atmosphere model is
-  a later step with its own ADR. Space-Track is not used.
+  This requirement moves with the app to relativistic-dynamics, and is
+  verified there. The two-hour TTL is checked against the usage policy text
+  at C3. Space-Track is not used.
 ```
 
 ### CLK-004 — Stations, detector cone and link windows
@@ -201,40 +194,47 @@ notes: >-
   through GMST82; M7 itself has GMST06 only.
 ```
 
-### CLK-006 — The page: derived results only, labels, provenance and data age
+### CLK-006 — App: localhost server and page
 
 ```yaml
 id: CLK-006
-title: "The daily page shows only engine outputs, labelled, with provenance and data age, and no source data"
+title: "The app serves its page on 127.0.0.1 by default and shows only computed results, labelled, with provenance and data age"
 status: draft
 criticality: medium
 verification: test
 statement: >-
-  The page SHALL be one HTML file generated by the daily job, with the
-  engine's outputs embedded as one JSON document. It SHALL show only engine
-  outputs: the ISS track, the stations, the cone, the link windows and the
+  The app SHALL be one Rust binary, run with cargo run. It SHALL depend on
+  the FerroAstro crates pinned by git rev to one full commit SHA, with its
+  Cargo.lock committed. Its server SHALL bind to 127.0.0.1 only unless
+  another address is given by an explicit flag, and SHALL have no write
+  endpoint. The page SHALL show only results computed by FerroAstro for the
+  run: the ISS track, the stations, the cone, the link windows, and the
   per-term clock curves with their accuracy bands. It SHALL label every
   assumption and Grasse, SHALL give each curve's requirement and vector ID,
   and SHALL show the data age. No maintainer estimate SHALL be shown as a
-  result, and no TLE line or other source data SHALL appear. The globe
-  SHALL be three.js (MIT), imported as the module build at an exact pinned
-  cdnjs version, with hand-written camera controls.
+  result. three.js (MIT) SHALL be vendored as the module build at an exact
+  pinned version, with its licence text and recorded SHA-256 values; camera
+  controls are hand-written.
 acceptance: >-
-  A test generates the page for a fixed scenario and parses it. It checks
-  that every number in the JSON equals the engine's output for that
-  scenario (by its digest), that every assumption and Grasse carry their
-  labels, that each curve names its requirement and vector ID, that the
-  data age is present, that no TLE line appears, and that the only external
-  script is the pinned three.js module URL.
+  The app's tests check that:
+  - the server's default listener is 127.0.0.1, and no other interface is
+    used without the flag;
+  - no route accepts a write;
+  - for a fixed run, every number in the result JSON equals the FerroAstro
+    output (by digest);
+  - the page carries the labels, the provenance IDs and the data age;
+  - the vendored three.js files match their recorded SHA-256 values, and
+    their MIT licence text is present;
+  - Cargo.toml pins every FerroAstro dependency by full rev.
 source: >-
   ADR-0023 (Decision Outcome 4); founder decisions V-1 (2026-12-25), V-8
-  "three.js; all ELT stations" and X-2 "Republish results daily
-  (Recommended)" (2026-12-26).
+  "three.js; all ELT stations", Y-1, Y-2 and Y-3 (2026-12-26).
 parent: null
 related: [CLK-002, CLK-003, API-004]
 notes: >-
-  A wasm build for interactive what-if runs is a later option, following
-  the ferroastro-viewer ABI pattern (API-004); the first release needs none.
+  This requirement moves with the app to relativistic-dynamics, and is
+  verified there. Vendoring was chosen over cdnjs so that the page renders
+  offline and its bytes cannot change (ADR-0023 section 4).
 ```
 
 ### CLK-007 — Clean-room SGP4 against the published verification cases
@@ -276,4 +276,42 @@ notes: >-
   The 2006 authors place no licence on their code and ask only for citation;
   without a licence it is not read (founder rule, 2026-12-26). SGP4 is
   astrodynamics, so it lives in FerroAstro, not ferro-fidelity.
+```
+
+### CLK-008 — Fit to a one-day SGP4 arc, with its error budget
+
+```yaml
+id: CLK-008
+title: "FerroAstro's orbit is fitted to a one-day SGP4 arc, with a stated error budget"
+status: draft
+criticality: high
+verification: test
+statement: >-
+  ferroastro-clk SHALL fit the six components of the GCRS state at the TLE
+  epoch to CLK-007 SGP4 positions, sampled every 60 s over the 24 hours from
+  the epoch and rotated TEME to GCRS by the M7 chain. The fit SHALL use
+  weighted least squares, with the geocentric force set (Earth monopole,
+  J2-J4, Sun and Moon from DE440; no drag). It SHALL report the residual RMS,
+  the covariance and the condition estimate. It SHALL state the error budget
+  of ADR-0023 section 2: SGP4 error against truth, the fitted
+  semi-major-axis error, the drag residual within the arc, the position
+  error inside the day, the window-edge error, and the effect on the clock
+  and link terms. Results SHALL be given only inside the fitted arc.
+acceptance: >-
+  For a near-Earth test TLE of Appendix D of AIAA 2006-6753 (registered in
+  sgp4.toml), a test runs the fit and checks the fitted state, the residual
+  RMS and the condition estimate against values pre-registered in clk.toml.
+  A synthetic test fits to positions generated by FerroAstro itself from a
+  known state, plus a known periodic perturbation, and recovers the state
+  within the pre-registered tolerance. A request for a time outside the arc
+  is refused with a stable FA-E code.
+source: >-
+  ADR-0023 (Decision Outcome 2, the fit); founder decision X-1 "Fit to an
+  SGP4 arc (Recommended)" (2026-12-26).
+parent: null
+related: [CLK-003, CLK-005, CLK-007, NUM-026]
+notes: >-
+  The fit uses ferro-fidelity's weighted least squares and variational
+  equations through the ADR-0020 adapter, or FerroAstro's own estimator if
+  the adapter is not yet built.
 ```
