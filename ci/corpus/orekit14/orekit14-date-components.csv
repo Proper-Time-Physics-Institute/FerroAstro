@@ -5,8 +5,8 @@
 # orekit: 14.0 commit 884e7fdd3d818bbc119f72964bc22e58d46bd685
 # hipparchus: 5.0 commit 3d7453207292e93c81fe737abb3a47491fa5a773
 # java: 21.0.13.1+2-LTS
-# runner-commit: b92dc71091b709273af790fe70fa9fc5e408eaf9
-# image-digest: sha256:93442ce18bd83c1e71ff7c752ebea8821306325643cf275ddabfa9d3877b8b71
+# runner-commit: 5e31ed73f79402b9b9169a85d7009901c487df88
+# image-digest: sha256:b30e89b83232cdefb71f1e772d90ea1dd72b01b416fbf6ae479e8286b591209d
 # input: none
 op,args,result
 epoch,JULIAN_EPOCH,ok:-4712;1;1;-2451545;-2400001;1;1;1;s2d343731322d30312d3031
