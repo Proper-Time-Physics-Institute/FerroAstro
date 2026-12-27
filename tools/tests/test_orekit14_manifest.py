@@ -99,20 +99,57 @@ def test_manifest_refuses_a_malformed_header(tmp_path: Path, edit: tuple[str, st
         ("image-digest", "UNSET"),
         ("image-digest", "latest"),
         ("java", ""),
+        ("runner-commit", "{}0"),  # 41 hex digits
+        ("runner-commit", "<drop-last>"),  # 39 hex digits
+        ("image-digest", "{}0"),  # 65 hex digits
+        ("tool", "FerroAstro orekit14 corpus runner"),
+        ("tool", "{} (fork)"),
+        ("family", "Smoke"),
     ],
 )
 def test_manifest_refuses_a_bad_identity(tmp_path: Path, key: str, value: str) -> None:
     fields, _ = orekit14_manifest.header_fields(CORPUS)
     old = f"# {key}: {fields[key]}"
-    new = f"# {key}: {value.format(fields[key])}"
+    if value == "<drop-last>":
+        new = f"# {key}: {fields[key][:-1]}"
+    else:
+        new = f"# {key}: {value.format(fields[key])}"
     out = copy_corpus(tmp_path, (old, new))
+    assert orekit14_manifest.main([str(out), "--wall-clock-s", "1", "--command", "t"]) == 1
+
+
+# Verifies: CI-003
+def test_manifest_refuses_a_file_name_that_does_not_match_its_family(tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    out.mkdir()
+    shutil.copyfile(CORPUS, out / "orekit14-other.csv")
+    assert orekit14_manifest.main([str(out), "--wall-clock-s", "1", "--command", "t"]) == 1
+    assert not (out / common.MANIFEST_NAME).exists()
+
+
+# Verifies: CI-003
+def test_family_value_is_checked_before_the_family_table(tmp_path: Path) -> None:
+    out = copy_corpus(tmp_path, ("# family: smoke", "# family: Smoke"))
+    with pytest.raises(common.SetupError, match="header family is 'Smoke'"):
+        orekit14_manifest.header_fields(out / CORPUS.name)
+
+
+# Verifies: CI-003
+def test_manifest_refuses_a_short_image_digest(tmp_path: Path) -> None:
+    fields, _ = orekit14_manifest.header_fields(CORPUS)
+    old = f"# image-digest: {fields['image-digest']}"
+    out = copy_corpus(tmp_path, (old, old[:-1]))
     assert orekit14_manifest.main([str(out), "--wall-clock-s", "1", "--command", "t"]) == 1
 
 
 # Verifies: ORK-004
 def test_every_corpus_family_has_manifest_metadata() -> None:
+    # every family has a committed corpus and every committed corpus has metadata
     families = {p.stem.removeprefix("orekit14-") for p in CORPUS.parent.glob("orekit14-*.csv")}
-    assert families == set(orekit14_manifest.FAMILIES) == set(orekit14_manifest.FAMILY_INPUTS)
+    assert families == set(orekit14_manifest.FAMILIES)
+    assert set(orekit14_manifest.FAMILIES) == set(orekit14_manifest.FAMILY_INPUTS)
+    input_free = {f for f, inputs in orekit14_manifest.FAMILY_INPUTS.items() if not inputs}
+    assert input_free == set(orekit14_manifest.GENERATED_INPUTS)
 
 
 # Verifies: ORK-004, CI-004
@@ -130,7 +167,10 @@ def test_oracles_workflow_regenerates_and_compares_the_corpus() -> None:
     # never break `all` for every other oracle (founder decision 2026-12-24).
     assert steps[0]["if"] == "env.ORACLE == 'orekit14'"
     check = "\n".join(s.get("run", "") for s in doc["jobs"]["check"]["steps"])
-    families = sorted(p.name for p in CORPUS.parent.glob("orekit14-*.csv"))
+    # this step generates the families that read the USNO inputs, and only those
+    families = sorted(
+        f"orekit14-{f}.csv" for f, inputs in orekit14_manifest.FAMILY_INPUTS.items() if inputs
+    )
     compare = re.search(r"compare_goldens ../candidate/orekit14/corpus \\\s+(\S+) ([^|]+)", check)
     assert compare is not None
     assert compare.group(1) == "../ci/corpus/orekit14"
@@ -138,7 +178,7 @@ def test_oracles_workflow_regenerates_and_compares_the_corpus() -> None:
     assert "orekit14)" in DRIVER.read_text(encoding="utf-8")
 
 
-# Verifies: ORK-004, ORK-007
+# Verifies: ORK-004, CI-004
 def test_input_free_refsys_corpora_run_under_all_and_are_compared() -> None:
     doc = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
     on = doc.get("on", doc.get(True))
@@ -163,3 +203,50 @@ def test_input_free_refsys_corpora_run_under_all_and_are_compared() -> None:
     )
     assert compare.group(2).split() == want
     assert "orekit14-refsys)" in DRIVER.read_text(encoding="utf-8")
+
+
+def input_free_header(tmp_path: Path, family: str, input_lines: str) -> Path:
+    """A copy of the smoke corpus relabelled as an input-free family, with ``input_lines``."""
+    text = CORPUS.read_text(encoding="utf-8")
+    text = text.replace("# family: smoke\n", f"# family: {family}\n", 1)
+    text = re.sub(r"(# input: [^\n]*\n)+", lambda _: input_lines, text, count=1)
+    path = tmp_path / f"orekit14-{family}.csv"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+# Verifies: ORK-004
+def test_input_free_family_header_builds_its_entry(tmp_path: Path) -> None:
+    path = input_free_header(tmp_path, "time-offset", "# input: none\n")
+    fields, inputs = orekit14_manifest.header_fields(path)
+    assert fields["family"] == "time-offset"
+    assert inputs == {}
+    entry = orekit14_manifest.entry(path, 1.0, "test")
+    assert entry.input_sha256 == {
+        "RefsysTime.java": common.sha256_file(orekit14_manifest.RUNNER_DIR / "RefsysTime.java")
+    }
+
+
+# Verifies: ORK-004
+@pytest.mark.parametrize(
+    ("input_lines", "message"),
+    [
+        ("# input: none\n# input: x.dat sha256 " + "0" * 64 + "\n", "together with input lines"),
+        ("", "needs 'input: none'"),
+        ("# input: none\n# input: none\n", "'input: none' repeated"),
+    ],
+)
+def test_input_free_family_header_is_strict(tmp_path: Path, input_lines: str, message: str) -> None:
+    path = input_free_header(tmp_path, "date-components", input_lines)
+    with pytest.raises(common.SetupError, match=message):
+        orekit14_manifest.header_fields(path)
+
+
+# Verifies: ORK-004
+def test_a_family_with_inputs_cannot_claim_input_none(tmp_path: Path) -> None:
+    text = CORPUS.read_text(encoding="utf-8")
+    text = re.sub(r"(# input: [^\n]*\n)+", lambda _: "# input: none\n", text, count=1)
+    path = tmp_path / CORPUS.name
+    path.write_text(text, encoding="utf-8")
+    with pytest.raises(common.SetupError, match="are not the family's"):
+        orekit14_manifest.header_fields(path)

@@ -1168,3 +1168,237 @@ def test_known_gap_rs_doctest(tmp_path: Path, head: str) -> None:
     """
     lib = "crates/c/src/lib.rs"
     assert rs_gap(tmp_path, {lib: DOCTEST + "pub fn f() {}\n"}, {lib: head}) == []
+
+
+# ---------------------------------------------------------------------------------------------
+# approval_paths: the data pins and the ci/ corpus and READMEs, which left CODEOWNERS for the
+# ratchet (founder decision 2026-12-26, "Move to ratchet (Recommended)"; ORG-011, ADR-0015).
+
+APPROVAL_PATHS = (
+    "tests/data/MANIFEST.toml",
+    "ci/corpus/**/*",
+    "ci/**/README.md",
+    "docs/adr/**/*",
+    "tests/vectors/**/*",
+    "crates/ferroastro-vectors/**/*",
+)
+
+
+def _tree(root: Path, files: dict[str, str]) -> Path:
+    for rel, text in files.items():
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    return root
+
+
+# Verifies: ORG-011
+def test_approval_paths_are_exactly_the_delegated_paths() -> None:
+    assert CFG.approval_paths == APPROVAL_PATHS
+
+
+# Verifies: ORG-011, TST-006
+@pytest.mark.parametrize(
+    ("rel", "what"),
+    [
+        ("tests/data/MANIFEST.toml", "changed"),
+        ("ci/corpus/orekit14/orekit14-smoke.csv", "changed"),
+        ("ci/oracles/orekit14/README.md", "changed"),
+        ("ci/corpus/new/new.csv", "added"),
+        ("ci/README.md", "added"),
+    ],
+)
+def test_approval_path_edit_is_an_approval_finding(tmp_path: Path, rel: str, what: str) -> None:
+    files = {
+        "tests/data/MANIFEST.toml": "a",
+        "ci/corpus/orekit14/orekit14-smoke.csv": "a",
+        "ci/oracles/orekit14/README.md": "a",
+    }
+    base = _tree(tmp_path / "base", files)
+    head = _tree(tmp_path / "head", {**files, rel: "b"})
+    found = ratchet.path_findings(base, head, CFG)
+    assert found == [ratchet.Finding("approval", rel, f"maintainer-reviewed path {what}")]
+    assert ratchet.verdict(found, approved=False, golden_change=False) == 1
+    assert ratchet.verdict(found, approved=True, golden_change=False) == 0
+
+
+# Verifies: ORG-011, TST-006
+def test_approval_path_removal_is_an_approval_finding(tmp_path: Path) -> None:
+    base = _tree(tmp_path / "base", {"ci/corpus/x/y.csv": "a"})
+    head = _tree(tmp_path / "head", {"other.txt": "a"})
+    found = ratchet.path_findings(base, head, CFG)
+    gone = ratchet.Finding("approval", "ci/corpus/x/y.csv", "maintainer-reviewed path removed")
+    assert found == [gone]
+
+
+# Verifies: ORG-011
+@pytest.mark.parametrize(
+    "rel",
+    [
+        "ci/oracles/orekit14/Dockerfile",
+        "ci/oracles/orekit14/CorpusRunner.java",
+        "ci/golden/erfa/x.csv",
+        "ci/scenarios/s.toml",
+        "ci/ratchet.toml",
+        "ci/oracles/orekit14/AGENTS.md",
+        "tests/data/other.toml",
+        "tests/goldens/x.csv",
+        "tools/trace.py",
+        "tools/ratchet.py",
+        ".github/CODEOWNERS",
+        "docs/requirements/ORG.md",
+        "crates/ferroastro-core/src/lib.rs",
+    ],
+)
+def test_owned_paths_are_not_approval_paths(tmp_path: Path, rel: str) -> None:
+    # These stay on CODEOWNERS (a Code Owner review), so the ratchet does not double-flag them.
+    base = _tree(tmp_path / "base", {rel: "a"})
+    head = _tree(tmp_path / "head", {rel: "b"})
+    assert ratchet.path_findings(base, head, CFG) == []
+
+
+# Verifies: ORG-011
+def test_unchanged_approval_paths_have_no_finding(tmp_path: Path) -> None:
+    files = {"tests/data/MANIFEST.toml": "a", "ci/corpus/x/y.csv": "a"}
+    base = _tree(tmp_path / "base", files)
+    head = _tree(tmp_path / "head", files)
+    assert ratchet.path_findings(base, head, CFG) == []
+
+
+# Verifies: ORG-011
+def test_missing_approval_paths_key_means_none() -> None:
+    cfg = ratchet.Config(k=CFG.k, kind_rank=CFG.kind_rank, gate_allow=CFG.gate_allow)
+    assert cfg.approval_paths == ()
+
+
+# Verifies: ORG-011, TST-006
+@pytest.mark.parametrize(
+    "rel", ["tests/data/MANIFEST.toml", "ci/corpus/orekit14/x.csv", "ci/oracles/o/README.md"]
+)
+def test_approval_path_change_fails_the_static_cli_until_approved(tmp_path: Path, rel: str) -> None:
+    """Through the real entry point (``ratchet.main`` -> ``static_verdict``)."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    git(repo, "init", "-q", "-b", "main")
+    write(repo, "ci/ratchet.toml", (ROOT / "ci" / "ratchet.toml").read_text(encoding="utf-8"))
+    write(repo, rel, "old\n")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "root")
+    base_sha = git(repo, "rev-parse", "HEAD")
+    base = tmp_path / "base"
+    ratchet.export_tree(repo, base_sha, base)
+    write(repo, rel, "new\n")
+    git(repo, "commit", "-q", "-am", "edit")
+    head_sha = git(repo, "rev-parse", "HEAD")
+    args = ["static", "--base", str(base), "--head", str(repo), "--base-sha", base_sha]
+    assert ratchet.main([*args, "--head-sha", head_sha]) == 1
+    assert ratchet.main([*args, "--head-sha", head_sha, "--maintainer-approved"]) == 0
+
+
+# ---------------------------------------------------------------------------------------------
+# The decisions, the test vectors and the vector harness left CODEOWNERS for approval_paths
+# (founder decision 2026-12-27, "Move ADRs + vectors (Recommended)"; ORG-011, ADR-0015).
+
+MOVED_2026_12_27 = {
+    "docs/adr/0015-evidence-gated-merges.md": "a",
+    "docs/adr/README.md": "a",
+    "tests/vectors/schema.json": "a",
+    "tests/vectors/ephem.toml": "a",
+    "crates/ferroastro-vectors/Cargo.toml": "a",
+    "crates/ferroastro-vectors/src/schema.rs": "a",
+}
+
+
+# Verifies: ORG-011, TST-006
+@pytest.mark.parametrize("rel", sorted(MOVED_2026_12_27))
+@pytest.mark.parametrize("what", ["added", "changed", "removed"])
+def test_moved_paths_are_approval_findings(tmp_path: Path, rel: str, what: str) -> None:
+    others = {k: v for k, v in MOVED_2026_12_27.items() if k != rel}
+    base_files = others if what == "added" else MOVED_2026_12_27
+    head_files = others if what == "removed" else {**MOVED_2026_12_27, rel: "b"}
+    base = _tree(tmp_path / "base", base_files)
+    head = _tree(tmp_path / "head", head_files)
+    found = ratchet.path_findings(base, head, CFG)
+    assert found == [ratchet.Finding("approval", rel, f"maintainer-reviewed path {what}")]
+    assert ratchet.verdict(found, approved=False, golden_change=False) == 1
+    assert ratchet.verdict(found, approved=True, golden_change=False) == 0
+
+
+# Verifies: ORG-011, TST-006
+def test_new_files_under_moved_subdirectories_are_approval_findings(tmp_path: Path) -> None:
+    base = _tree(tmp_path / "base", {"README.md": "a"})
+    new = ("docs/adr/sub/x.md", "tests/vectors/sub/x.toml", "crates/ferroastro-vectors/tests/n.rs")
+    head = _tree(tmp_path / "head", {"README.md": "a", **dict.fromkeys(new, "b")})
+    found = ratchet.path_findings(base, head, CFG)
+    added = "maintainer-reviewed path added"
+    assert found == [
+        ratchet.Finding("approval", "crates/ferroastro-vectors/tests/n.rs", added),
+        ratchet.Finding("approval", "docs/adr/sub/x.md", added),
+        ratchet.Finding("approval", "tests/vectors/sub/x.toml", added),
+    ]
+
+
+VECTOR = """[[vector]]
+id = "X"
+kind = "measured"
+value = "{value}"
+tolerance = {{ abs = "0.1" }}
+source = "s"
+verified_by = "{verified_by}"
+"""
+
+
+# Verifies: TST-004, TST-006
+def test_golden_change_label_is_still_needed_on_top_of_the_approval(tmp_path: Path) -> None:
+    # A golden value edit in tests/vectors/ is both a golden finding (unchanged: label plus new
+    # evidence) and, since 2026-12-27, an approval finding. Neither clears the other.
+    rel = "tests/vectors/x.toml"
+    base = _tree(tmp_path / "base", {rel: VECTOR.format(value="1.0", verified_by="v")})
+    head = _tree(tmp_path / "head", {rel: VECTOR.format(value="1.05", verified_by="new")})
+    found = ratchet.vector_findings(
+        ratchet.load_vectors(base), ratchet.load_vectors(head), CFG, []
+    ) + ratchet.path_findings(base, head, CFG)
+    assert classes(found) == ["approval", "golden"]
+    assert ratchet.verdict(found, approved=True, golden_change=False) == 1
+    assert ratchet.verdict(found, approved=False, golden_change=True) == 1
+    assert ratchet.verdict(found, approved=True, golden_change=True) == 0
+
+
+# Verifies: TST-004, TST-006
+def test_generated_by_in_the_pr_is_still_rejected_with_an_approval(tmp_path: Path) -> None:
+    rel = "tests/vectors/x.toml"
+    text = VECTOR.format(value="1.0", verified_by="v").replace('"measured"', '"computed-reference"')
+    text += 'generated_by = "tools/g.py@abc1234"\n'
+    base = _tree(tmp_path / "base", {"README.md": "a"})
+    head = _tree(tmp_path / "head", {"README.md": "a", rel: text})
+    found = ratchet.vector_findings(
+        ratchet.load_vectors(base), ratchet.load_vectors(head), CFG, ["abc1234deadbeef"]
+    ) + ratchet.path_findings(base, head, CFG)
+    assert classes(found) == ["approval", "reject"]
+    assert found[-1] == ratchet.Finding("approval", rel, "maintainer-reviewed path added")
+    assert ratchet.verdict(found, approved=True, golden_change=True) == 1
+
+
+# Verifies: ORG-011, TST-006
+@pytest.mark.parametrize(
+    "rel",
+    ["docs/adr/0099-x.md", "tests/vectors/schema.json", "crates/ferroastro-vectors/src/lib.rs"],
+)
+def test_moved_path_change_fails_the_static_cli_until_approved(tmp_path: Path, rel: str) -> None:
+    """Through the real entry point (``ratchet.main`` -> ``static_verdict``)."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    git(repo, "init", "-q", "-b", "main")
+    write(repo, "ci/ratchet.toml", (ROOT / "ci" / "ratchet.toml").read_text(encoding="utf-8"))
+    write(repo, rel, "old\n")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "root")
+    base_sha = git(repo, "rev-parse", "HEAD")
+    base = tmp_path / "base"
+    ratchet.export_tree(repo, base_sha, base)
+    write(repo, rel, "new\n")
+    git(repo, "commit", "-q", "-am", "edit")
+    head_sha = git(repo, "rev-parse", "HEAD")
+    args = ["static", "--base", str(base), "--head", str(repo), "--base-sha", base_sha]
+    assert ratchet.main([*args, "--head-sha", head_sha]) == 1
+    assert ratchet.main([*args, "--head-sha", head_sha, "--maintainer-approved"]) == 0

@@ -135,31 +135,92 @@ def test_refsys_corpus_header_builds_a_valid_manifest_entry(family: str, tmp_pat
     }
 
 
-# Verifies: ORK-004
-def test_input_none_cannot_be_combined_with_inputs(tmp_path: Path) -> None:
-    src = (CORPUS_DIR / "orekit14-time-offset.csv").read_text(encoding="utf-8")
-    bad = src.replace("# input: none\n", "# input: none\n# input: x.dat sha256 " + "0" * 64 + "\n")
-    path = tmp_path / "orekit14-time-offset.csv"
-    path.write_text(bad, encoding="utf-8")
-    with pytest.raises(common.SetupError, match="together with input lines"):
-        orekit14_manifest.header_fields(path)
+def decoded_rows(family: str) -> list[tuple[str, list[str], str]]:
+    """The rows of one family as (op, args, result), with string arguments decoded."""
+    out = []
+    for line in data_lines(family)[1:]:
+        op, args, result = line.decode("utf-8").split(",", 2)
+        fields = [
+            bytes.fromhex(a[1:]).decode("utf-8") if a.startswith("s") else a
+            for a in args.split(";")
+        ]
+        out.append((op, fields, result))
+    return out
 
 
-# Verifies: ORK-004
-def test_input_free_family_needs_input_none(tmp_path: Path) -> None:
-    src = (CORPUS_DIR / "orekit14-date-components.csv").read_text(encoding="utf-8")
-    path = tmp_path / "orekit14-date-components.csv"
-    path.write_text(src.replace("# input: none\n", ""), encoding="utf-8")
-    with pytest.raises(common.SetupError, match="needs 'input: none'"):
-        orekit14_manifest.header_fields(path)
+def has_non_ascii_digit(text: str) -> bool:
+    """Whether ``text`` holds a decimal digit outside ASCII (Unicode category Nd)."""
+    return any(c.isdecimal() and not c.isascii() for c in text)
 
 
-# Verifies: ORK-004
-def test_input_none_cannot_be_repeated(tmp_path: Path) -> None:
-    src = (CORPUS_DIR / "orekit14-time-offset.csv").read_text(encoding="utf-8")
-    path = tmp_path / "orekit14-time-offset.csv"
-    path.write_text(
-        src.replace("# input: none\n", "# input: none\n# input: none\n"), encoding="utf-8"
-    )
-    with pytest.raises(common.SetupError, match="'input: none' repeated"):
-        orekit14_manifest.header_fields(path)
+# Edge rows the refuting checks asked for: each must stay in the corpus (deleting one fails here,
+# even if the pins are moved with it). Values are the parse inputs, not expected results.
+REQUIRED_PARSE_INPUTS = {
+    "time-offset": [
+        "9.223372036854775808e18",  # 19-digit significand that wraps to Long.MIN_VALUE
+        "9.223372036854775807e18",
+        "0.1234567890123456789e19",
+        "12345678901234567890e-1",  # 20 significant digits, refused
+        "00000000000000000000001",  # leading zeros count toward the 19-digit limit
+        "18446744073709551616",  # 2^64: the accumulation wraps to a non-negative value
+        "-1e-18",
+        "-1e-19",
+        "-0.0000000000000000009",
+        "1e-37",
+        "1e+-1",
+        "+NaN",
+        "+-1",
+        chr(0x0661),
+        chr(0x0663),
+        chr(0xFF11),
+        "1e" + chr(0x0663),
+        "1." + chr(0x0663),
+    ],
+    "date-components": [
+        "+2000-01-01",
+        "2147483648-01-01",
+        "12345-001",
+        "-1-001",
+        chr(0x0662) + "000-01-01",
+    ],
+}
+
+
+# Verifies: ORK-007
+@pytest.mark.parametrize("family", sorted(FAMILIES))
+def test_refsys_corpus_keeps_the_required_edge_rows(family: str) -> None:
+    rows = decoded_rows(family)
+    parsed = {args[0] for op, args, _ in rows if op == "parse"}
+    missing = [s for s in REQUIRED_PARSE_INPUTS[family] if s not in parsed]
+    assert not missing, missing
+    if family == "date-components":
+        ops = {op for op, _, _ in rows}
+        # both public constructors that take a reference epoch or a Month enum
+        assert {"offset_from", "ymd_enum"} <= ops
+        wrap = [r for op, args, r in rows if op == "offset_from" and args == ["MAX_EPOCH", "1"]]
+        assert len(wrap) == 1
+        assert wrap[0].startswith("ok:-5877490;3;3;"), wrap  # MAX_EPOCH + 1 wraps to MIN_EPOCH
+        months = {chr(0x0663), chr(0x0661) + chr(0x0662), chr(0xFF15)}
+        assert months <= {args[0] for op, args, _ in rows if op == "month_parse"}
+
+
+# The operations whose string input the accepted divergence (Triage T-1) covers, per family.
+DIVERGENT_OPS = {"time-offset": "parse", "date-components": "month_parse"}
+
+
+# Verifies: ORK-007
+@pytest.mark.parametrize("family", sorted(FAMILIES))
+def test_refsys_divergence_and_mismatch_vectors_match_the_corpus(family: str) -> None:
+    prefix, _ = FAMILIES[family]
+    v = vectors()
+    # Triage T-1: the rows where Orekit accepts a non-ASCII digit and returns a value
+    divergent = [
+        (args[0], result)
+        for op, args, result in decoded_rows(family)
+        if op == DIVERGENT_OPS[family] and has_non_ascii_digit(args[0]) and result.startswith("ok:")
+    ]
+    assert len(divergent) == v[f"{prefix}-DIVERGENCES"]["value"], divergent
+    # the registered mismatch count is exactly zero, with no tolerance
+    assert v[f"{prefix}-MISMATCHES"]["value"] == 0
+    assert v[f"{prefix}-MISMATCHES"]["tolerance"] == {"abs": 0}
+    assert v[f"{prefix}-DIVERGENCES"]["tolerance"] == {"abs": 0}

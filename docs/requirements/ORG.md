@@ -373,9 +373,11 @@ status: draft
 criticality: high
 verification: test
 statement: >-
-  CODEOWNERS SHALL require maintainer review for: `tests/vectors/` (including
-  `tests/vectors/schema.json`), `tests/goldens/`, `tests/data/MANIFEST.toml`,
-  `ci/`, `.github/`, `tools/trace.py`, the lint scripts `tools/lint_*.py`,
+  A maintainer review SHALL be obtained, by the governance convention that
+  CODEOWNERS records (not a GitHub gate; the ruleset requires the status
+  checks only), for: `tests/goldens/`,
+  `ci/` (except `/ci/corpus/` and `/ci/**/README.md`, below), `.github/`,
+  `tools/trace.py`, the lint scripts `tools/lint_*.py`,
   `tools/check_layers.py`, `tools/validate_scenarios.py`, the governance
   checkers `tools/ratchet.py`, `tools/governance.py` and
   `tools/verify_signatures.py`, the pytest files of these checkers
@@ -383,25 +385,39 @@ statement: >-
   `tools/tests/test_lints.py`, `tools/tests/test_lint_canary.py`,
   `tools/tests/test_check_layers.py`, `tools/tests/test_validate_scenarios.py`,
   `tools/tests/test_ratchet.py`, `tools/tests/test_governance.py`,
-  `tools/tests/test_verify_signatures.py`), the vector harness
-  `crates/ferroastro-vectors/`, `tools/canary/`, `tools/pyproject.toml`,
+  `tools/tests/test_verify_signatures.py`), `tools/canary/`, `tools/pyproject.toml`,
   `tools/uv.lock`, the pytest configuration files at any depth under tools/
   (`tools/**/pytest.toml`, `tools/**/.pytest.toml`, `tools/**/pytest.ini`,
   `tools/**/.pytest.ini`, `tools/**/tox.ini`, `tools/**/setup.cfg`,
   `tools/**/pyproject.toml`), `.config/nextest.toml`, `clippy.toml`, `rustfmt.toml`, `deny.toml`,
   `rust-toolchain.toml`, `REUSE.toml`, `LICENSE*`, `LICENSES/`, `NOTICE`,
-  `CONTRIBUTING.md`, every `AGENTS.md`, `CLAUDE.md` and `docs/adr/`. Changes
+  `CONTRIBUTING.md`, every `AGENTS.md` and `CLAUDE.md`. Changes
   to the `status` or `verified_by_gate` field of any requirement, and to the
   `statement` or `acceptance` (where values and tolerances live) of a PHY or
   NUM requirement, SHALL need a maintainer approval through the ratchet
-  (TST-006), because CODEOWNERS cannot see fields.
+  (TST-006), because CODEOWNERS cannot see fields. The data pins
+  `tests/data/MANIFEST.toml`, the oracle corpus `/ci/corpus/` and the READMEs
+  `/ci/**/README.md`, the test vectors `tests/vectors/` (including
+  `tests/vectors/schema.json`), the vector harness
+  `crates/ferroastro-vectors/` and the decisions `docs/adr/` SHALL need a
+  maintainer approval of the head through the ratchet (`approval_paths` in
+  `ci/ratchet.toml`) instead of a Code Owner review; CODEOWNERS leaves them
+  unowned. Editing a golden value or tolerance in `tests/vectors/` also
+  needs the `golden-change` label (TST-004), independently of this
+  approval.
 acceptance: >-
-  A canary PR that edits each listed path cannot merge without a maintainer
-  approval. A canary PR that changes a requirement status, or a PHY.md or
+  A PR that edits a listed path is not merged without a maintainer approval;
+  the reviewer and maintainer sessions enforce this by convention, since the
+  "Protect Main" ruleset has Code Owner review off. A canary PR that changes a requirement status, or a PHY.md or
   NUM.md statement, fails `ratchet` until a maintainer approves its head. A
-  canary PR outside the surface merges on checks alone. pytest checks that
-  .github/CODEOWNERS covers this list and names exactly the logins in
-  .github/governance/maintainers.txt.
+  canary PR outside the surface merges on checks alone. A canary PR that
+  edits `tests/data/MANIFEST.toml`, a file under `ci/corpus/`, a README under
+  `ci/`, a file under `tests/vectors/`, a file under
+  `crates/ferroastro-vectors/` or a file under `docs/adr/` fails `ratchet`
+  until a maintainer (ptpi-reviewer[bot] included) approves its head. pytest
+  checks that .github/CODEOWNERS covers this list,
+  names exactly the logins in .github/governance/maintainers.txt, and leaves
+  only `/ci/corpus/` and `/ci/**/README.md` owner-less, as its last lines.
 source: >-
   GitHub issue #12 §2; red-team review, Journal #9; ADR-0015.
 parent: ORG-009
@@ -419,5 +435,33 @@ notes: >-
   one is a ratchet finding (TST-006). The root Cargo.toml (workspace lints) is
   not on the surface because every dependency change touches it; the lint
   canary (STD-003) guards its lint keys. The canary PRs are run by a
-  maintainer after the rulesets are applied.
+  maintainer after the rulesets are applied. Founder decision 2026-12-26,
+  "Move to ratchet (Recommended)": GitHub CODEOWNERS cannot name a GitHub App,
+  so the data pins and the ci/ corpus and READMEs left CODEOWNERS for the
+  ratchet's `approval_paths`, which a ptpi-reviewer[bot] approval of the head
+  clears. Oracle scripts, Dockerfiles, runners, scenarios and goldens under
+  ci/, and all of .github/, stay owned by the human maintainers. Founder
+  decision 2026-12-26, "Keep convention, fix docs (Recommended)": Code Owner
+  review stays a written rule, followed by the reviewer and maintainer
+  sessions, not a GitHub gate; the "Protect Main" ruleset requires the status
+  checks, ratchet among them, so the approval_paths are enforced by CI.
+  Founder decision 2026-12-27, "Move ADRs + vectors (Recommended)": the
+  decisions (docs/adr/), the test vectors (tests/vectors/) and their harness
+  (crates/ferroastro-vectors/) left CODEOWNERS for the same `approval_paths`.
+  The golden-change label rule for a golden value or tolerance in
+  tests/vectors/ (AGENTS.md rule 1; ADR-0015, "Who applies golden-change")
+  and the ratchet's existing vector checks (downgrade, widening, value jump,
+  deletion, a generated_by SHA in the PR rejected) are unchanged. All
+  checkers, .github/, the ci/ oracle scripts, Dockerfiles, runners,
+  scenarios and goldens, and tests/goldens/ stay owned by the human
+  maintainers. Known gap (predates the 2026-12-27 move): the ratchet's
+  approval_paths check (`_approval_files` in tools/ratchet.py) compares
+  only the bytes of paths that resolve to regular files. Checked on scratch
+  trees with Python 3.12, it misses an added dangling symlink and a change
+  to the executable bit alone; it also misses a file, or a glob's top
+  directory (such as `docs/adr`), replaced by a symlink to identical
+  content. A subdirectory under `**` replaced by such a symlink is caught,
+  as a removal. A reviewer must check for the missed cases. Future fix:
+  list the changed paths from git (`git ls-tree` of both trees or `git diff
+  --name-status`), so mode and type changes count.
 ```

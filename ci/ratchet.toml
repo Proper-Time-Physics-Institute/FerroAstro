@@ -58,6 +58,24 @@ gate_allowlist = [
     '^ignore = "(?:data|network)\b',
 ]
 
+# Paths that left CODEOWNERS and need a maintainer approval through the ratchet instead (founder
+# decision 2026-12-26, "Move to ratchet (Recommended)"; ORG-011, ADR-0015): the data pins and the
+# ci/ corpus and READMEs. Any file matching one of these globs that a PR adds, changes or removes is
+# an `approval` finding, which a review approving the head by a login in
+# .github/governance/maintainers.txt (ptpi-reviewer[bot] included) clears. Oracle scripts,
+# Dockerfiles, runners, scenarios and goldens under ci/ stay on CODEOWNERS. The decisions, the test
+# vectors and the vector harness followed (founder decision 2026-12-27, "Move ADRs + vectors
+# (Recommended)"); the golden-change label and the vector checks above and below still apply to
+# tests/vectors/ on top of this approval.
+approval_paths = [
+    "tests/data/MANIFEST.toml",
+    "ci/corpus/**/*",
+    "ci/**/README.md",
+    "docs/adr/**/*",
+    "tests/vectors/**/*",
+    "crates/ferroastro-vectors/**/*",
+]
+
 # Oracle strength, after docs/standards/testing.md item 4 (analytic formula > published value >
 # independent code). Lowering a vector's rank is a downgrade.
 [kind_rank]

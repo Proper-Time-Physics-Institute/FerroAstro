@@ -23,7 +23,8 @@ Usage::
 
 ``SNAPSHOT_PRODUCTS`` are pins of a dated snapshot of a live file that the publisher rewrites
 (ADR-0018 section 3: the IERS C04 file; OREKIT-PORT-PLAN.md O0: the USNO tai-utc.dat and EOP
-finals files; ADR-0022 B1: the MPC API answers). Once the publisher has rewritten it, a fresh
+finals files; ADR-0022 B1: the MPC API answers and the JPL debiasing table, whose directory
+JPL may update). Once the publisher has rewritten it, a fresh
 download cannot match the pin, so ``--all`` leaves these out and a run on an empty cache stays
 green; they are fetched or verified only when named.
 
@@ -36,6 +37,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import os
 import sys
 import time
@@ -52,6 +54,36 @@ MANIFEST = ROOT / "tests" / "data" / "MANIFEST.toml"
 DATA_DIR_ENV = "FA_DATA_DIR"
 # The PR-fast cache of CI-005: products the non-ignored ephemeris tests read.
 DEFAULT_PRODUCTS = ("de440-header", "de440-bsp", "de440-testpo")
+# The 26 NEAs of the approved B2 list (NEA-OBJECT-SELECTION-PROPOSAL.md, founder 2026-12-24),
+# longest arc first; their MPC observations are the ``mpc-obs-<designation>`` snapshots.
+NEA_DESIGNATIONS = (
+    "1566",
+    "162004",
+    "85953",
+    "3200",
+    "85989",
+    "152742",
+    "137924",
+    "137052",
+    "333889",
+    "66391",
+    "437844",
+    "369986",
+    "491007",
+    "455176",
+    "217837",
+    "302169",
+    "141495",
+    "276033",
+    "139359",
+    "153201",
+    "247517",
+    "747011",
+    "452639",
+    "388188",
+    "468540",
+    "364136",
+)
 # Pins of a dated snapshot of a live upstream file (ADR-0018 section 3): never in ``--all``.
 SNAPSHOT_PRODUCTS = (
     "iers-eop-20-c04",
@@ -59,6 +91,17 @@ SNAPSHOT_PRODUCTS = (
     "usno-finals-all",
     "usno-finals2000a-all",
     "mpc-obscodes",
+    "jpl-debias-2018",
+    *(f"mpc-obs-{d}" for d in NEA_DESIGNATIONS),
+)
+# Hosts a download may be redirected to: the manifest's publishers (as the manifest allowlist test
+# in tools/tests/test_fetch_jpl.py). A redirect anywhere else is refused before it is followed.
+REDIRECT_ALLOWED = (
+    "https://ssd.jpl.nasa.gov/",
+    "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/",
+    "https://hpiers.obspm.fr/iers/eop/eopc04/",
+    "https://maia.usno.navy.mil/ser7/",
+    "https://data.minorplanetcenter.net/api/",
 )
 RETRIES = 3
 TIMEOUT_S = 300
@@ -132,6 +175,27 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+class _AllowlistRedirects(urllib.request.HTTPRedirectHandler):
+    """Follow a redirect only to a host on ``REDIRECT_ALLOWED``."""
+
+    def redirect_request(  # noqa: PLR0913, PLR0917
+        self,
+        req: urllib.request.Request,
+        fp: object,
+        code: int,
+        msg: str,
+        headers: object,
+        newurl: str,
+    ) -> urllib.request.Request | None:
+        if not newurl.startswith(REDIRECT_ALLOWED):
+            text = f"refused redirect from {req.full_url} to {newurl}: host not on the allowlist"
+            raise FetchError(text)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)  # type: ignore[arg-type]
+
+
+_OPENER = urllib.request.build_opener(_AllowlistRedirects)
+
+
 def http_download(url: str, dest: Path, body: str | None = None) -> Download:
     """Download ``url`` to ``dest`` with retries on network errors (never on a checksum).
 
@@ -145,11 +209,22 @@ def http_download(url: str, dest: Path, body: str | None = None) -> Download:
                 req.data = body.encode("utf-8")
                 req.add_header("Content-Type", "application/json")
             # The scheme is restricted to https in load_manifest.
-            with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r, dest.open("wb") as f:  # noqa: S310
+            with _OPENER.open(req, timeout=TIMEOUT_S) as r, dest.open("wb") as f:
+                got = 0
                 while chunk := r.read(CHUNK):
                     f.write(chunk)
+                    got += len(chunk)
+                want = r.headers.get("Content-Length")
+                if want is not None and want.isdigit() and got < int(want):
+                    # A body cut short (the server closed early): retried like a network error.
+                    raise http.client.IncompleteRead(b"", int(want) - got)
                 return Download(dest, r.headers.get("Last-Modified"))
-        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+        except (
+            urllib.error.URLError,
+            TimeoutError,
+            ConnectionError,
+            http.client.IncompleteRead,
+        ) as e:
             last = e
             print(f"  attempt {attempt} failed: {e}", file=sys.stderr)
             time.sleep(min(2.0**attempt, 30.0))
