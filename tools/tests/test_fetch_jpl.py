@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import hashlib
 import http.server
+import json
 import subprocess
 import threading
 from pathlib import Path
@@ -200,11 +201,69 @@ def test_mpc_products_are_snapshots_with_a_json_body() -> None:
     # `--all` or the PR-fast set, and carries the JSON body its API requires.
     products = fetch_jpl.load_manifest()
     mpc = [p for p in products.values() if "minorplanetcenter.net" in p.url]
-    assert [p.name for p in mpc] == ["mpc-obscodes"]
+    assert [p.name for p in mpc] == [
+        "mpc-obscodes",
+        *(f"mpc-obs-{d}" for d in fetch_jpl.NEA_DESIGNATIONS),
+    ]
     for p in mpc:
         assert p.name in fetch_jpl.SNAPSHOT_PRODUCTS
         assert p.name not in fetch_jpl.DEFAULT_PRODUCTS
         assert p.request_body is not None
+
+
+# Verifies: NEA-001
+def test_nea_observation_pins_match_the_approved_list() -> None:
+    # B2 (founder 2026-12-24): one get-obs snapshot per approved designation, each asking for
+    # exactly that object in ADES 2022 XML, and no other per-object MPC product.
+    products = fetch_jpl.load_manifest()
+    assert len(fetch_jpl.NEA_DESIGNATIONS) == len(set(fetch_jpl.NEA_DESIGNATIONS))
+    obs = {n: p for n, p in products.items() if n.startswith("mpc-obs-")}
+    assert sorted(obs) == sorted(f"mpc-obs-{d}" for d in fetch_jpl.NEA_DESIGNATIONS)
+    for d in fetch_jpl.NEA_DESIGNATIONS:
+        p = obs[f"mpc-obs-{d}"]
+        assert p.url == "https://data.minorplanetcenter.net/api/get-obs"
+        assert p.file == f"mpc-obs-{d}.json"
+        assert p.request_body is not None
+        assert json.loads(p.request_body) == {
+            "desigs": [d],
+            "output_format": ["XML"],
+            "ades_version": "2022",
+        }
+
+
+# Verifies: NEA-001
+def test_nea_designations_match_the_approved_proposal_table() -> None:
+    # The designation tuple is tied to the approved list in the proposal (founder 2026-12-24),
+    # parsed from its table independently of fetch_jpl.py and the MANIFEST.
+    text = (ROOT / "docs" / "strategy" / "NEA-OBJECT-SELECTION-PROPOSAL.md").read_text()
+    section = text.split("## Approved list (26 objects)", 1)[1].split("\n## ", 1)[0]
+    rows = [line.split("|") for line in section.splitlines() if line.startswith("| ")]
+    listed = [cells[2].split()[0] for cells in rows if cells[1].strip().isdigit()]
+    assert [int(cells[1]) for cells in rows if cells[1].strip().isdigit()] == list(
+        range(1, len(listed) + 1)
+    )
+    assert tuple(listed) == fetch_jpl.NEA_DESIGNATIONS
+
+
+# Verifies: NEA-002
+def test_debias_table_is_a_snapshot_and_not_tracked() -> None:
+    # B1 (founder 2026-12-24, "2018 Gaia-era"): the JPL debiasing archive is a dated snapshot,
+    # never in `--all`, and neither it nor its members are under version control.
+    products = fetch_jpl.load_manifest()
+    debias = [n for n, p in products.items() if "/ftp/ssd/debias/" in p.url]
+    assert debias == ["jpl-debias-2018"]
+    assert "jpl-debias-2018" in fetch_jpl.SNAPSHOT_PRODUCTS
+    assert "jpl-debias-2018" not in fetch_jpl.DEFAULT_PRODUCTS
+    files = subprocess.run(
+        ["git", "ls-files"],  # noqa: S607
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.splitlines()
+    names = {Path(f).name.lower() for f in files}
+    assert not names & {"debias_2018.tgz", "debias_2014.tgz", "bias.dat", "tiles.dat"}
+    assert not [n for n in names if n.startswith("debias")]
 
 
 # Verifies: NEA-002
@@ -248,6 +307,11 @@ def test_no_mpc_data_file_is_tracked() -> None:
         if Path(f).name in mpc_files
         or Path(f).name.lower().startswith(("mpc-", "obs_sbn"))
         or Path(f).name.lower().endswith((".ades", ".psv", ".obs80"))
+        # No ADES XML or SBDB answer under tests/ either (ADR-0022 D-3; JPL terms open).
+        or (
+            f.startswith("tests/")
+            and (f.lower().endswith(".xml") or Path(f).name.lower().startswith("sbdb"))
+        )
     ]
     assert banned == []
 
@@ -287,3 +351,59 @@ def test_http_download_sends_get_with_the_json_body(
         ("GET", b'{"a": 1}', "application/json"),
         ("GET", b"", None),
     ]
+
+
+def _serve(handler: type[http.server.BaseHTTPRequestHandler]) -> http.server.HTTPServer:
+    server = http.server.HTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
+
+
+# Verifies: REF-001
+def test_redirect_off_the_allowlist_is_refused(tmp_path: Path) -> None:
+    # A redirect to a host that is not a manifest publisher is refused before it is followed.
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            self.send_response(302)
+            self.send_header("Location", "https://example.invalid/elsewhere.bin")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def log_message(self, *args: object) -> None:
+            pass
+
+    server = _serve(Handler)
+    try:
+        url = f"http://127.0.0.1:{server.server_address[1]}/toy.bin"
+        with pytest.raises(fetch_jpl.FetchError, match="refused redirect"):
+            fetch_jpl.http_download(url, tmp_path / "toy.bin")
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+# Verifies: REF-001
+def test_truncated_body_is_a_fetch_error(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # A body shorter than its Content-Length (http.client.IncompleteRead) is retried and then
+    # reported as a FetchError, not an uncaught traceback.
+    monkeypatch.setattr("fetch_jpl.time.sleep", lambda _s: None)
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(PAYLOAD) + 100))
+            self.end_headers()
+            self.wfile.write(PAYLOAD)
+            self.close_connection = True
+
+        def log_message(self, *args: object) -> None:
+            pass
+
+    server = _serve(Handler)
+    try:
+        url = f"http://127.0.0.1:{server.server_address[1]}/toy.bin"
+        with pytest.raises(fetch_jpl.FetchError, match="failed after"):
+            fetch_jpl.http_download(url, tmp_path / "toy.bin")
+    finally:
+        server.shutdown()
+        server.server_close()
