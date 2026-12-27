@@ -41,10 +41,10 @@ ADD --checksum=sha256:5a6200d0e578cf4deb886acb5ecf24fbd8ad845775fc1efc16ce3aa2a8
 ADD --checksum=sha256:cd42245ecc91e581d5b7d770930d08b75ff1d91e70f14a0193b2712c0a68dc93 \
     https://repo1.maven.org/maven2/org/hipparchus/hipparchus-stat/5.0/hipparchus-stat-5.0.jar /opt/orekit/lib/
 
-COPY CorpusRunner.java /opt/fa/
+COPY CorpusRunner.java RefsysTime.java /opt/fa/
 RUN mkdir -p /opt/orekit/classes \
  && javac -encoding UTF-8 --release 21 -Xlint:all -Werror -cp '/opt/orekit/lib/*' \
-      -d /opt/orekit/classes /opt/fa/CorpusRunner.java \
+      -d /opt/orekit/classes /opt/fa/CorpusRunner.java /opt/fa/RefsysTime.java \
  && chmod -R a+rX /opt/orekit /opt/fa
 
 ENV FA_OREKIT_VERSION=14.0 \
@@ -54,4 +54,6 @@ ENV FA_OREKIT_VERSION=14.0 \
     LC_ALL=C.UTF-8 TZ=UTC
 WORKDIR /opt/fa
 USER nobody
-ENTRYPOINT ["java", "-cp", "/opt/orekit/lib/*:/opt/orekit/classes", "CorpusRunner"]
+# The default locale is pinned: Month's lower-case and capitalized names follow it (a Turkish
+# locale gives "aprıl"), so the corpus must not depend on the host's settings.
+ENTRYPOINT ["java", "-Duser.language=en", "-Duser.country=US", "-cp", "/opt/orekit/lib/*:/opt/orekit/classes", "CorpusRunner"]
