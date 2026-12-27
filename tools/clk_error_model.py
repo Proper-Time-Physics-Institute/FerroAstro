@@ -88,6 +88,12 @@ def _j2_scale(i: Inputs) -> Mpf:
     return _x(i, r) * i["CLK-IN-J2"] * (i["CLK-IN-AE"] / r) ** 2
 
 
+def _ashby89(i: Inputs) -> Mpf:
+    """Ashby 2003 eq. (89) amplitude sqrt(GM/a^3) J2 a_E^2 sin^2 i/(2c^2), in s."""
+    s2 = mpmath.sin(mpmath.radians(i["CLK-IN-ISS-INC"])) ** 2
+    return _n(i) * i["CLK-IN-J2"] * i["CLK-IN-AE"] ** 2 * s2 / (2 * i["CLK-IN-C"] ** 2)
+
+
 def _per_day(i: Inputs, rate: Mpf, unit: Mpf) -> Mpf:
     return rate * i["CLK-IN-DAY"] / unit
 
@@ -97,16 +103,16 @@ NS = mpmath.mpf("1e-9")
 PS = mpmath.mpf("1e-12")
 
 
-def _theta(i: Inputs, elev_deg: Mpf) -> Mpf:
+def _theta(i: Inputs, elev_deg: Mpf, r: Mpf | None = None) -> Mpf:
     """Geocentric angle between a station on a sphere of radius a_E and the ISS at elevation E."""
-    r, re = i["CLK-IN-ISS-R"], i["CLK-IN-AE"]
+    r, re = (i["CLK-IN-ISS-R"] if r is None else r), i["CLK-IN-AE"]
     e = mpmath.radians(elev_deg)
     return mpmath.acos(re * mpmath.cos(e) / r) - e
 
 
-def _rho(i: Inputs, elev_deg: Mpf) -> Mpf:
+def _rho(i: Inputs, elev_deg: Mpf, r: Mpf | None = None) -> Mpf:
     """Slant range from the station to the ISS at elevation E (spherical Earth, radius a_E)."""
-    r, re = i["CLK-IN-ISS-R"], i["CLK-IN-AE"]
+    r, re = (i["CLK-IN-ISS-R"] if r is None else r), i["CLK-IN-AE"]
     e = mpmath.radians(elev_deg)
     return mpmath.sqrt(r**2 - (re * mpmath.cos(e)) ** 2) - re * mpmath.sin(e)
 
@@ -123,21 +129,35 @@ def _sagnac(i: Inputs, elev_deg: Mpf) -> Mpf:
     )
 
 
-def _shapiro(i: Inputs, elev_deg: Mpf) -> Mpf:
+def _shapiro(i: Inputs, elev_deg: Mpf, r: Mpf | None = None) -> Mpf:
     """(2GM/c^3) ln[(r_g + r_s + rho)/(r_g + r_s - rho)]."""
-    s = i["CLK-IN-AE"] + i["CLK-IN-ISS-R"]
-    rho = _rho(i, elev_deg)
+    r = i["CLK-IN-ISS-R"] if r is None else r
+    s = i["CLK-IN-AE"] + r
+    rho = _rho(i, elev_deg, r)
     return 2 * i["CLK-IN-GM-E"] / i["CLK-IN-C"] ** 3 * mpmath.log((s + rho) / (s - rho))
 
 
-def _elev_rate(i: Inputs, elev_deg: Mpf) -> Mpf:
-    """|dE/dt| of an overhead equatorial pass, the geocentric angle moving at n - omega."""
+def _elev_rate(i: Inputs, elev_deg: Mpf, culm_deg: Mpf | None = None) -> Mpf:
+    """|dE/dt| at elevation E of a pass culminating at ``culm_deg`` (90 deg: overhead).
+
+    The sub-satellite point moves along a great circle at the angular rate n - omega (an
+    equatorial pass). The station is a cross-track angle beta = theta(E_culm) from it, so the
+    geocentric angle obeys cos theta = cos beta cos alpha with alpha = (n - omega) t, and
+    d theta/dt = (n - omega) sin alpha cos beta / sin theta. The overhead pass (beta = 0) gives
+    the largest rate at a given E; lower culminations give smaller rates.
+    """
     r, re = i["CLK-IN-ISS-R"], i["CLK-IN-AE"]
+    culm = mpmath.mpf(90) if culm_deg is None else culm_deg
 
     def elev(th: Mpf) -> Mpf:
         return mpmath.atan2(r * mpmath.cos(th) - re, r * mpmath.sin(th))
 
-    return abs(mpmath.diff(elev, _theta(i, elev_deg))) * (_n(i) - i["CLK-IN-OMEGA-E"])
+    th = _theta(i, elev_deg)
+    beta = _theta(i, culm)
+    cos_alpha = mpmath.cos(th) / mpmath.cos(beta)
+    sin_alpha = mpmath.sqrt(1 - cos_alpha**2)
+    dth = (_n(i) - i["CLK-IN-OMEGA-E"]) * sin_alpha * mpmath.cos(beta) / mpmath.sin(th)
+    return abs(mpmath.diff(elev, th)) * dth
 
 
 def _drag_ds(i: Inputs, decay_id: str) -> Mpf:
@@ -167,13 +187,33 @@ def _eps_end(i: Inputs, decay_id: str) -> Mpf:
     return mpmath.sqrt(eps_s**2 + eps_f**2)
 
 
-def _window_edge(i: Inputs, decay_id: str) -> Mpf:
-    """Edge-time error sqrt((ds/v)^2 + (dh/(rho Edot))^2) at the mask elevation, arc end."""
-    v = mpmath.sqrt(i["CLK-IN-GM-E"] / i["CLK-IN-ISS-R"])
-    e = i["CLK-IN-ELEV-LOW"]
-    ds = _eps_end(i, decay_id)
-    dh = ds * _radial_fraction(i)
-    return mpmath.sqrt((ds / v) ** 2 + (dh / (_rho(i, e) * _elev_rate(i, e))) ** 2)
+def _edge_along(i: Inputs, decay_id: str) -> Mpf:
+    """Along-track part ds/v of the window-edge error at the arc end, in s."""
+    return _eps_end(i, decay_id) / mpmath.sqrt(i["CLK-IN-GM-E"] / i["CLK-IN-ISS-R"])
+
+
+def _edge_radial(i: Inputs, decay_id: str) -> Mpf:
+    """Radial part dh/rho at the low elevation, in rad; divided by E-dot it is a time."""
+    dh = _eps_end(i, decay_id) * _radial_fraction(i)
+    return dh / _rho(i, i["CLK-IN-ELEV-LOW"])
+
+
+def _window_edge(i: Inputs, decay_id: str, culm_deg: Mpf | None = None) -> Mpf:
+    """Edge-time error sqrt((ds/v)^2 + (dh/(rho Edot))^2) at the low elevation, arc end."""
+    edot = _elev_rate(i, i["CLK-IN-ELEV-LOW"], culm_deg)
+    return mpmath.sqrt(_edge_along(i, decay_id) ** 2 + (_edge_radial(i, decay_id) / edot) ** 2)
+
+
+def _culm_for_edge(i: Inputs, decay_id: str, edge_s: Mpf) -> Mpf:
+    """Lowest culmination elevation (deg) whose window-edge error is at most ``edge_s``."""
+    lo, hi = i["CLK-IN-ELEV-LOW"] + mpmath.mpf("1e-6"), mpmath.mpf(90)
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        if _window_edge(i, decay_id, mid) > edge_s:
+            lo = mid
+        else:
+            hi = mid
+    return hi
 
 
 def _periodic_amp(i: Inputs, decay_id: str) -> Mpf:
@@ -243,6 +283,30 @@ def _ecc_amp(gm: Mpf, a: Mpf, e: Mpf, c: Mpf) -> Mpf:
     return 2 * mpmath.sqrt(gm * a) * e / c**2
 
 
+def _tidal_sum(i: Inputs, r: Mpf) -> Mpf:
+    """Sum over the Moon and the Sun of GM_b r^2/d_b^3 at their least distances, in m^2/s^2."""
+    gm_moon = i["CLK-IN-GM-E"] * i["CLK-IN-MOON-EARTH-RATIO"]
+    moon = gm_moon * r**2 / i["CLK-IN-D-MOON-MIN"] ** 3
+    return moon + i["CLK-IN-GM-SUN"] * r**2 / i["CLK-IN-D-SUN-MIN"] ** 3
+
+
+def _tidal_ground_semidiurnal(i: Inputs) -> Mpf:
+    """Bound on the ground clock's semidiurnal tidal offset amplitude, in s.
+
+    The semidiurnal part of P2(cos psi) at the ground has amplitude at most 3/4; the rate
+    amplitude (3/4) sum GM_b R^2/d_b^3 / c^2 integrates at the M2 frequency, the lower of the
+    two bodies' semidiurnal frequencies, to rate/omega_M2.
+    """
+    omega_m2 = 2 * mpmath.pi / (i["CLK-IN-PERIOD-M2"] * i["CLK-IN-DAY"])
+    rate = mpmath.mpf(3) / 4 * _tidal_sum(i, i["CLK-IN-AE"]) / i["CLK-IN-C"] ** 2
+    return rate / omega_m2
+
+
+def _tidal_iss_mean(i: Inputs) -> Mpf:
+    """Bound the ISS's orbit-mean tidal potential over c^2, using |<P2>| <= 1/2."""
+    return _tidal_sum(i, i["CLK-IN-ISS-R"]) / 2 / i["CLK-IN-C"] ** 2
+
+
 def _tidal_bound(i: Inputs) -> Mpf:
     """Bound |U_tidal(ISS) - U_tidal(ground)|/c^2 for the Sun and the Moon.
 
@@ -293,14 +357,9 @@ FORMS: dict[str, Form] = {
         / (2 * _n(i))
         / NS
     ),
-    "CLK-J2-PERIODIC-TOTAL-AMP": lambda i: (
-        _n(i)
-        * i["CLK-IN-J2"]
-        * i["CLK-IN-AE"] ** 2
-        * mpmath.sin(mpmath.radians(i["CLK-IN-ISS-INC"])) ** 2
-        / (2 * i["CLK-IN-C"] ** 2)
-        / NS
-    ),
+    "CLK-J2-PERIODIC-TOTAL-AMP": lambda i: _ashby89(i) / NS,
+    "CLK-J2-RV-TERM-AMP": lambda i: 2 * _ashby89(i) / NS,
+    "CLK-J2-RESID-AFTER-RV-AMP": lambda i: 3 * _ashby89(i) / NS,
     "CLK-J2-SECULAR-ASHBY85-RATE": lambda i: (
         -mpmath.mpf(7)
         / 2
@@ -321,7 +380,7 @@ FORMS: dict[str, Form] = {
         / NS
     ),
     "CLK-GPS-ECC-COEFF": lambda i: 2 * mpmath.sqrt(i["CLK-IN-GM-E"]) / i["CLK-IN-C"] ** 2,
-    "CLK-GPS-RATE-VS-TT": lambda i: 3 * _x(i, i["PHY022-A-GPS"] * 1000) / 2 - i["CLK-IN-LG"],
+    "CLK-GPS-RATE-VS-TT": lambda i: i["CLK-IN-LG"] - 3 * _x(i, i["PHY022-A-GPS"] * 1000) / 2,
     "CLK-GPS-ROT-FIRST-ORDER": lambda i: _gps_first_order(i, rotating=True),
     "CLK-GPS-REST-FIRST-ORDER": lambda i: _gps_first_order(i, rotating=False),
     # Station height and tides (CLK-001).
@@ -332,6 +391,9 @@ FORMS: dict[str, Form] = {
         i, (i["CLK-IN-GAMMA-EQ"] + i["CLK-IN-GAMMA-POLE"]) / 2 * 1000 / i["CLK-IN-C"] ** 2, NS
     ),
     "CLK-TIDAL-RATE-BOUND": _tidal_bound,
+    "CLK-TIDAL-GROUND-SEMIDIURNAL-AMP": lambda i: _tidal_ground_semidiurnal(i) / PS,
+    "CLK-TIDAL-ISS-MEAN-RATE-BOUND": _tidal_iss_mean,
+    "CLK-TIDAL-ISS-MEAN-DAY-BOUND": lambda i: _per_day(i, _tidal_iss_mean(i), PS),
     # Link terms on synthetic geometry (CLK-002).
     "CLK-LINK-RHO-ZENITH": lambda i: _rho(i, mpmath.mpf(90)) / 1000,
     "CLK-LINK-RHO-LOW": lambda i: _rho(i, i["CLK-IN-ELEV-LOW"]) / 1000,
@@ -353,7 +415,21 @@ FORMS: dict[str, Form] = {
     "CLK-LINK-TROPO-ZENITH": lambda i: _tropo_zenith(i) / NS,
     "CLK-LINK-TROPO-ASYM-LOW": lambda i: _tropo_asym(i) / PS,
     "CLK-FIT-RADIAL-FRACTION": _radial_fraction,
+    "CLK-LINK-ELEV-RATE-CULMMIN": lambda i: _elev_rate(
+        i, i["CLK-IN-ELEV-LOW"], i["CLK-IN-CULM-MIN"]
+    ),
     "CLK-LINK-ELEV-RATE-LOW": lambda i: _elev_rate(i, i["CLK-IN-ELEV-LOW"]),
+    # Closed forms at the literature's own altitudes (for the published-value rows).
+    "CLK-ISS-POT-GEOID-RATE-AT-BLANCHET": lambda i: (
+        i["CLK-IN-LG"] - _x(i, i["CLK-IN-AE"] + i["CLK-IN-H-BLANCHET"])
+    ),
+    "CLK-ISS-VEL-RATE-AT-SAVALLE": lambda i: -_x(i, i["CLK-IN-AE"] + i["CLK-IN-H-SAVALLE"]) / 2,
+    "CLK-LINK-SHAPIRO-ZENITH-AT-BLANCHET": lambda i: (
+        _shapiro(i, mpmath.mpf(90), i["CLK-IN-AE"] + i["CLK-IN-H-BLANCHET"]) / PS
+    ),
+    "CLK-LINK-SHAPIRO-HORIZON-AT-BLANCHET": lambda i: (
+        _shapiro(i, mpmath.mpf(0), i["CLK-IN-AE"] + i["CLK-IN-H-BLANCHET"]) / PS
+    ),
     # Sensitivities of the rate terms to orbit errors (CLK-002 accuracy statement).
     "CLK-SENS-RADIAL-POT": lambda i: _x(i, i["CLK-IN-ISS-R"]) / i["CLK-IN-ISS-R"] * 1000,
     "CLK-SENS-RADIAL-FIXED-ENERGY": lambda i: (
@@ -377,23 +453,45 @@ FORMS: dict[str, Form] = {
     "CLK-FIT-DRAG-END-HIGH": lambda i: _drag_ds(i, "CLK-IN-DECAY-HIGH") / 6000,
     "CLK-FIT-EPS-END-TYPICAL": lambda i: _eps_end(i, "CLK-IN-DECAY-TYPICAL") / 1000,
     "CLK-FIT-EPS-END-HIGH": lambda i: _eps_end(i, "CLK-IN-DECAY-HIGH") / 1000,
+    "CLK-WINDOW-EDGE-ALONG-TYPICAL": lambda i: _edge_along(i, "CLK-IN-DECAY-TYPICAL"),
+    "CLK-WINDOW-EDGE-RADIAL-TYPICAL": lambda i: _edge_radial(i, "CLK-IN-DECAY-TYPICAL"),
+    "CLK-WINDOW-EDGE-ALONG-HIGH": lambda i: _edge_along(i, "CLK-IN-DECAY-HIGH"),
+    "CLK-WINDOW-EDGE-RADIAL-HIGH": lambda i: _edge_radial(i, "CLK-IN-DECAY-HIGH"),
     "CLK-WINDOW-EDGE-TYPICAL": lambda i: _window_edge(i, "CLK-IN-DECAY-TYPICAL"),
+    "CLK-WINDOW-EDGE-TYPICAL-CULMMIN": lambda i: _window_edge(
+        i, "CLK-IN-DECAY-TYPICAL", i["CLK-IN-CULM-MIN"]
+    ),
+    "CLK-WINDOW-EDGE-HIGH-CULMMIN": lambda i: _window_edge(
+        i, "CLK-IN-DECAY-HIGH", i["CLK-IN-CULM-MIN"]
+    ),
+    "CLK-WINDOW-CULM-HALF-SECOND-TYPICAL": lambda i: _culm_for_edge(
+        i, "CLK-IN-DECAY-TYPICAL", mpmath.mpf("0.5")
+    ),
     "CLK-WINDOW-EDGE-HIGH": lambda i: _window_edge(i, "CLK-IN-DECAY-HIGH"),
     "CLK-ACC-PERIODIC-AMP": lambda i: _periodic_amp(i, "CLK-IN-DECAY-TYPICAL") / NS,
 }
 
 CROSS_CHECKS: dict[str, str] = {
-    "CLK-ISS-POT-GEOID-RATE": "CLK-LIT-BLANCHET-EINSTEIN",
-    "CLK-ISS-VEL-RATE": "CLK-LIT-SAVALLE-DOPPLER",
-    "CLK-LINK-SHAPIRO-ZENITH": "CLK-LIT-BLANCHET-SHAPIRO-ZENITH",
-    "CLK-LINK-SHAPIRO-HORIZON": "CLK-LIT-BLANCHET-SHAPIRO-HORIZON",
-    "CLK-GPS-ECC-COEFF": "CLK-LIT-ASHBY-ECC-COEFF",
-    "CLK-GPS-RATE-VS-TT": "CLK-LIT-ASHBY-GPS-RATE",
     "CLK-GPS-ROT-FIRST-ORDER": "PHY022-GPS-ROT-S",
     "CLK-GPS-REST-FIRST-ORDER": "PHY022-GPS-REST-S",
     "CLK-GALILEO56-ECC-AMP": "PHY022-GALILEO56-PERIODIC-S",
 }
-"""Closed form -> the PHY-022 or literature row it must reproduce within that row's tolerance."""
+"""Closed form -> the PHY-022 row it must reproduce within that row's tolerance."""
+
+LITERATURE: dict[str, str] = {
+    "CLK-LIT-BLANCHET-EINSTEIN": "CLK-ISS-POT-GEOID-RATE-AT-BLANCHET",
+    "CLK-LIT-SAVALLE-DOPPLER": "CLK-ISS-VEL-RATE-AT-SAVALLE",
+    "CLK-LIT-BLANCHET-SHAPIRO-ZENITH": "CLK-LINK-SHAPIRO-ZENITH-AT-BLANCHET",
+    "CLK-LIT-BLANCHET-SHAPIRO-HORIZON": "CLK-LINK-SHAPIRO-HORIZON-AT-BLANCHET",
+    "CLK-LIT-ASHBY-ECC-COEFF": "CLK-GPS-ECC-COEFF",
+    "CLK-LIT-ASHBY-GPS-RATE": "CLK-GPS-RATE-VS-TT",
+}
+"""Published value -> the closed form, at the paper's own inputs, that must fall inside it.
+
+These are the only analytic rows of clk.toml that are not closed forms of the file. They are
+quoted from papers (ADR-0004 has no published-value kind; see the clk.toml header) and are
+selected by this registry, not by their id.
+"""
 
 
 def tolerance(row: Mapping[str, Any]) -> Mpf:
@@ -409,7 +507,7 @@ def check(rows: Mapping[str, Mapping[str, Any]]) -> list[str]:
     analytic = {
         k
         for k, v in rows.items()
-        if v.get("kind") == "analytic" and k.startswith("CLK-") and not k.startswith("CLK-LIT-")
+        if v.get("kind") == "analytic" and k.startswith("CLK-") and k not in LITERATURE
     }
     for vid in sorted(analytic - set(FORMS)):
         problems.append(f"{vid}: analytic row without a closed form here")
@@ -420,6 +518,13 @@ def check(rows: Mapping[str, Mapping[str, Any]]) -> list[str]:
         diff = abs(got - _f(rows[vid]["value"]))
         if diff > CHECK_FRACTION * tolerance(rows[vid]):
             problems.append(f"{vid}: committed {rows[vid]['value']}, closed form {nstr(got)}")
+    for lit, form in sorted(LITERATURE.items()):
+        if lit not in rows:
+            problems.append(f"{lit}: published row missing from clk.toml")
+            continue
+        diff = abs(FORMS[form](i) - _f(rows[lit]["value"]))
+        if diff > tolerance(rows[lit]):
+            problems.append(f"{form}: {nstr(FORMS[form](i))} misses {lit} by {nstr(diff)}")
     for vid, ref in CROSS_CHECKS.items():
         if vid in rows and ref in rows:
             diff = abs(FORMS[vid](i) - _f(rows[ref]["value"]))

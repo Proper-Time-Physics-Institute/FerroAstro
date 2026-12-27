@@ -71,7 +71,7 @@ On a circular orbit, sin φ = sin i sin u. The orbit mean of P2(sin φ) is (3/4)
   - The J2 potential energy V_J2 = GM J2 a_E² P2/r³ scales as r⁻³, so ⟨v²⟩ = ⟨GM/r⟩ − 3⟨V_J2⟩.
   - The mean rate is therefore −(3/2)⟨GM/r⟩/c² + (5/2)⟨V_J2⟩/c². The J2 speed part is −3.62412×10⁻¹⁴, and the total is −6.04021×10⁻¹⁴ (−5.219 ns/day).
   - The relation holds exactly at c⁻², with ⟨GM/r⟩ as the reference.
-  - The engine can test it directly from its per-term outputs on a J2 orbit.
+  - **How C5 uses it.** The secular rows are closed forms at the reference circular orbit, at 10⁻⁹ relative. On an integrated J2 orbit the secular rates differ from them by about 1–3 %: an independent check found +1.3 % and +2.8 %, from the J2 change of the mean radius and from averaging. So C5 does not compare its integrated orbit with these rows. It checks the virial identity ⟨v²⟩ = ⟨GM/r⟩ − 3⟨V_J2⟩ on its own per-term outputs instead.
 - **Ashby's form (`CLK-J2-SECULAR-ASHBY85-RATE`).**
   - Ashby 2003 eq. (85) gives −(7/2)(GM/(a c²)) J2 (a_E/a)² (1 − (3/2) sin² i) = −1.69126×10⁻¹³.
   - Its reference is the perturbation-theory a0, not ⟨GM/r⟩. The two rows are the same physics with different reference quantities and are not interchangeable.
@@ -79,13 +79,14 @@ On a circular orbit, sin φ = sin i sin u. The orbit mean of P2(sin φ) is (3/4)
   - P2 = ⟨P2⟩ − (3/4) sin² i cos 2u.
   - The rate amplitude is 2.86719×10⁻¹³.
   - Integrated at frequency 2n, the amplitude is 0.127271 ns.
-- **Whole J2 periodic clock term (`CLK-J2-PERIODIC-TOTAL-AMP`).**
-  - This is the potential term plus the J2 short-period change of r and v.
-  - Ashby 2003 eq. (89) gives √(GM/a³) J2 a_E² sin² i/(2c²). At the reference orbit this is 0.169695 ns.
-  - Kouba 2004 and Formichella et al. 2021 eq. (6) give **three times** this amplitude.
-  - Check: a scratch RK4 integration (J2 field, 5 s step, two days, from a circular osculating start; not committed and not evidence) fitted 0.1686 ns at 2u. That supports Ashby eq. (89).
-  - The row carries a 5 % tolerance. C5's test integrates a J2 orbit and checks against this row.
-  - The same scratch run gave −6.197×10⁻¹⁴ against the virial −6.212×10⁻¹⁴. The difference of 0.25 % comes from averaging over a finite arc.
+- **The J2 periodic clock term: three quantities.** All three are twice-per-orbit (2u) amplitudes of an integrated offset. Each row carries a 5 % tolerance.
+  - **A, the whole J2 clock term (`CLK-J2-PERIODIC-TOTAL-AMP`).** This is τ − t itself: the potential term plus the J2 short-period change of r and v. Ashby 2003 eq. (89) gives √(GM/a³) J2 a_E² sin² i/(2c²), which is 0.169695 ns at the reference orbit.
+  - **B, the conventional correction on the perturbed orbit (`CLK-J2-RV-TERM-AMP`).** The −2r·v/c² term of IERS eq. (10.11), evaluated on the J2-perturbed orbit, has a 2u part of 2A = 0.339390 ns, in antiphase with A. The factor 2 is taken from the numerical check below. It is not derived in closed form here.
+  - **C, what a receiver applying only (10.11) still needs (`CLK-J2-RESID-AFTER-RV-AMP`).** This is the clock offset minus −2r·v/c², so C = A + B = 3A = 0.509084 ns. It is the quantity of Kouba 2004, as given by Formichella et al. 2021 eq. (6).
+  - **No conflict.** Kouba/Formichella and Ashby describe different quantities (C and A). The first draft of this note called them conflicting; that was wrong.
+  - **Numerical check.** A scratch RK4 integration (J2 field, 5 s step, two days, from a circular osculating start; not committed and not evidence) fitted A = 0.1686 ns, B = 0.3404 ns and C = 0.5089 ns at 2u. An independent check gave the same three numbers.
+  - **What C5 compares.** C5 compares like with like: A against the J2 2u part of its own clock offset, and C against that offset minus −2r·v/c².
+  - The same scratch run gave −6.197×10⁻¹⁴ against the virial −6.212×10⁻¹⁴, a difference of 0.25 %. That is consistent with the orbit-level differences above.
   - IERS 2010 §10.2 (p. 155) warns that for LEO the J2 term is important. It says eq. (10.11) "may be significantly in error", and that Eq. (10.9) must be integrated numerically with J2. That is what CLK-001 requires.
 
 ### 2.4 Eccentricity
@@ -99,7 +100,15 @@ IERS 2010 eq. (10.10) gives Δτ = −(2/c²)√(a GM) e sin E. The amplitude at
 ### 2.6 Sun and Moon tides
 - **The bound.** The tidal potential of body b is GM_b r² P2(cos ψ)/d³, the leading term of eq. (10.6). P2 lies between −1/2 and 1, so |U_tidal(ISS) − U_tidal(ground)| ≤ Σ GM_b (r_s² + r_g²/2)/d_b³.
 - **Value (`CLK-TIDAL-RATE-BOUND`).** With the Moon at no closer than 356 000 km and the Sun at no closer than 1.47×10¹¹ m, the bound is 1.114×10⁻¹⁶.
-- **Integrated.** The term is periodic at the orbital period, so its integrated amplitude is below 10⁻¹⁶ × 885 s ≈ 0.1 ps.
+- **Integrated.** The ISS part varies at the orbital period, so its periodic part integrates to below 10⁻¹⁶ × 885 s ≈ 0.1 ps.
+- **The ground clock's semidiurnal term (`CLK-TIDAL-GROUND-SEMIDIURNAL-AMP`).**
+  - The semidiurnal part of P2 at the ground has amplitude at most 3/4.
+  - It is integrated at the M2 frequency: period 0.5175251 d (IERS Table 5.1b), the lower of the M2 and S2 frequencies.
+  - The bound on the offset amplitude is 0.363 ps.
+- **The ISS's orbit-mean tidal potential (`CLK-TIDAL-ISS-MEAN-RATE-BOUND`, `-DAY-BOUND`).** Over a circular orbit, ⟨P2(cos ψ)⟩ = (3/4) sin² γ − 1/2, with γ the angle between the body and the orbit normal.
+  - That mean is not zero, so the ISS term has a secular part while the geometry holds.
+  - The bound is |⟨P2⟩| ≤ 1/2, giving 3.87×10⁻¹⁷, or 3.34 ps/day. An independent check with mean distances found about 2.8×10⁻¹⁷ (2.4 ps/day).
+- **Against the ELT level.** Both terms are below the 5 ps single-pass ELT level and go into the neglected-terms table. The secular one accumulates over a day, so the table states it per day.
 
 ## 3. Cross-checks
 | Closed form | Checked against | Result |
@@ -108,12 +117,21 @@ IERS 2010 eq. (10.10) gives Δτ = −(2/c²)√(a GM) e sin E. The amplitude at
 | `CLK-GPS-REST-FIRST-ORDER` = 38.4373115 | `PHY022-GPS-REST-S` = 38.43731 ± 1×10⁻⁵ | inside |
 | `CLK-GALILEO56-ECC-AMP` = 380.691398 ns | `PHY022-GALILEO56-PERIODIC-S` = 380.6914 | inside |
 | `CLK-GPS-ECC-COEFF` = 4.442807×10⁻¹⁰ s/m^½ | Ashby eq. (39): 4.4428×10⁻¹⁰ | inside |
-| `CLK-GPS-RATE-VS-TT` = −4.46457×10⁻¹⁰ | Ashby eq. (35): −4.4647×10⁻¹⁰ (a = 26 561.6 km implied) | inside 3×10⁻¹⁴ |
-| `CLK-ISS-POT-GEOID-RATE` | Blanchet et al. eq. (18): 4.6×10⁻¹¹ at 400 km | inside 2.5×10⁻¹² |
-| `CLK-ISS-VEL-RATE` | Savalle et al. eq. (5): −3.3×10⁻¹⁰ at about 350 km | inside 8.5×10⁻¹² |
-| `CLK-LINK-SHAPIRO-ZENITH`, `-HORIZON` | Blanchet et al. p. 3: 2 ps and 11 ps | inside 0.6 ps |
+| `CLK-GPS-RATE-VS-TT` = +4.46457×10⁻¹⁰ (dτ/dTT − 1: the GPS clock runs fast) | the negative of Ashby eq. (35), +4.4647×10⁻¹⁰ (a = 26 561.6 km implied) | inside 3×10⁻¹⁴ |
+| `CLK-ISS-VEL-RATE-AT-SAVALLE` = −3.29588×10⁻¹⁰ (350 km) | Savalle et al. eq. (5): −3.3×10⁻¹⁰ | inside 7×10⁻¹² |
+| `CLK-LINK-SHAPIRO-ZENITH-AT-BLANCHET` = 1.800 ps (400 km) | Blanchet et al. p. 3: 2 ps | inside 0.5 ps |
+| `CLK-LINK-SHAPIRO-HORIZON-AT-BLANCHET` = 10.42 ps (400 km) | Blanchet et al. p. 3: 11 ps | inside 1 ps (5 % low) |
+| `CLK-ISS-POT-GEOID-RATE-AT-BLANCHET` = 4.2615×10⁻¹¹ (400 km) | Blanchet et al. eq. (18): 4.6×10⁻¹¹ | **order of magnitude only**, inside 1×10⁻¹¹ (8 % low) |
 
-The six literature values are the `CLK-LIT-*` rows. Each tolerance is the printed precision plus the altitude difference to the reference orbit.
+**How the published values are held.**
+- The six `CLK-LIT-*` rows quote printed values. ADR-0004 has no kind for a published value, so they carry `kind = "analytic"`; the `clk.toml` header documents the convention.
+- The generator selects them through its `LITERATURE` registry, not by their id. It evaluates each matching closed form at the paper's own inputs (`CLK-IN-H-BLANCHET` = 400 km, `CLK-IN-H-SAVALLE` = 350 km, both taken above a_E).
+
+**Blanchet's Einstein term is not a confirmation.**
+- At the paper's 400 km, L_G − GM/(rc²) = 4.26×10⁻¹¹. That is 8 % below the printed 4.6×10⁻¹¹.
+- The paper's convention could not be identified. U_E without the rotation term, at the equator or the pole, gives 4.1–4.3×10⁻¹¹, and the paper's own U_B/c² = 6.9×10⁻¹⁰ and U_A/c² = 6.5×10⁻¹⁰ give 4×10⁻¹¹ at its two-digit rounding.
+- The row is therefore an order-of-magnitude check with a tolerance of 10⁻¹¹ (22 %).
+- **Correction to the first draft.** It compared Blanchet's value at the 420 km reference orbit and called it a confirmation. The agreement came from the altitude difference.
 
 ## 4. Link terms
 
@@ -155,7 +173,7 @@ The six literature values are the `CLK-LIT-*` rows. Each tolerance is the printe
 
 ### 4.4 Troposphere
 - **Zenith delay (`CLK-LINK-TROPO-ZENITH`).** The Mendes–Pavlis zenith hydrostatic delay at 532 nm (IERS eqs. (9.3)–(9.5)), at standard pressure, latitude 45° and sea level, is 2.449 m, that is 8.16765 ns.
-- **Asymmetry between the legs (`CLK-LINK-TROPO-ASYM-LOW`).** With a 1/sin E mapping, the slant delay changes by d/dt[τ_z/sin E] over the 2ρ/c between the legs. Half of that, at 10° and with the elevation rate of §6, is 2.437 ps.
+- **Asymmetry between the legs (`CLK-LINK-TROPO-ASYM-LOW`).** With a 1/sin E mapping, the slant delay changes by d/dt[τ_z/sin E] over the 2ρ/c between the legs. Half of that, at 10°, is 2.437 ps. It uses the elevation rate of the overhead pass, the largest rate at that elevation, so it is the largest asymmetry of any pass.
 - **Against the ADR.** The ADR's ≈ 1 ps used (ρ̇/c)τ_trop. Its order was right; its value was a factor 2.4 low.
 - **The engine's mapping.** The engine will use the IERS mapping function, not 1/sin E.
 
@@ -196,11 +214,27 @@ Over the one-day arc there are N = T n/2π = 15.4893 orbits (`CLK-FIT-N-ORBITS`)
   - The end residuals are therefore 0.608 km and 3.650 km.
 - **Position error at the arc end (`CLK-FIT-EPS-END-*`).** ε = √((ε0 + gT)² + (Δs/6)²) is 2.573 km at typical activity and 4.424 km near solar maximum.
 - **Radial share (`CLK-FIT-RADIAL-FRACTION`).** The radial share is σ_U/σ_V = 0.2166 from Flohrer et al. The ADR's "about ten times smaller" becomes about 4.6 times.
-- **Window edge (`CLK-WINDOW-EDGE-*`).**
-  - δt = √((δs/v)² + (δh/(ρĖ))²) at 10°, with Ė = 1.835×10⁻³ rad/s (`CLK-LINK-ELEV-RATE-LOW`).
-  - The pass is overhead and equatorial, with the geocentric angle moving at n − ω. That is the slowest relative rate, and so the conservative one.
-  - This gives **0.393 s** at typical activity and **0.675 s** near solar maximum, at the end of the arc.
-  - The ADR's "±0.5 s at typical activity" holds over the whole day with the cited SGP4 figures. If SGP4's growth for the ISS is at the top of its band (3 km/day), the arc-end value returns to about 0.55 s, as the ADR said. Each run computes its own δt from its residual (CLK-008).
+- **Window edge, as a function of Ė (`CLK-WINDOW-EDGE-*`).**
+  - **Form.** At the low elevation, δt(Ė) = √(A² + (B/Ė)²), with A = δs/v and B = δh/ρ.
+    - At the arc end, typical activity: A = 0.3360 s and B = 3.734×10⁻⁴ rad (`-ALONG-TYPICAL`, `-RADIAL-TYPICAL`).
+    - Near solar maximum: A = 0.5777 s and B = 6.420×10⁻⁴ rad.
+  - **Ė depends on the pass.** The sub-satellite point moves at n − ω, and the station is a cross-track angle β = θ(E_culm) from the track, so cos θ = cos β cos α.
+    - The **overhead** pass (β = 0) gives the **largest** Ė at a given elevation: 1.835×10⁻³ rad/s at 10° (`CLK-LINK-ELEV-RATE-LOW`). It is therefore the **smallest** edge error, not a conservative one.
+    - Lower culminations give smaller Ė, tending to 0 as the culmination approaches 10°.
+    - At the stated minimum culmination `CLK-IN-CULM-MIN` = 20°, Ė = 1.385×10⁻³ rad/s (`CLK-LINK-ELEV-RATE-CULMMIN`).
+  - **Registered values at the arc end:**
+
+    | Pass | Typical activity | Near solar maximum |
+    |---|---|---|
+    | Overhead (`-TYPICAL`, `-HIGH`) | 0.393 s | 0.675 s |
+    | Culminating at 20° (`-TYPICAL-CULMMIN`, `-HIGH-CULMMIN`) | 0.431 s | 0.741 s |
+
+    An independent check found 0.605 s for a 12° culmination and 0.771 s for 11° (typical activity).
+  - **What the ADR's ±0.5 s covers.** It holds at typical activity, at the arc end, for passes culminating above 14.08° (`CLK-WINDOW-CULM-HALF-SECOND-TYPICAL`). It does **not** hold:
+    - for lower passes, whose edge error grows without bound as the culmination approaches the low elevation;
+    - near solar maximum, where even the overhead pass gives 0.675 s.
+  - **What the runs and the page do.** Each run computes its own δt per pass from its residual and its pass geometry (CLK-008, CLK-004). The page shows that per-pass value, not a single ±0.5 s.
+  - **Correction to the first draft.** It called the overhead pass "the conservative one" and said ±0.5 s "holds over the whole day". Both were wrong for low passes. ADR-0023 itself is left unchanged; this note records the correction.
 - **Periodic clock error (`CLK-ACC-PERIODIC-AMP`).** At the arc end, typical activity, (v δs + 2GM δr/(r² n))/c² = 0.314 ns.
 - **Sensitivities (`CLK-SENS-*`).** These are the ADR's partial derivatives: 9.597×10⁻¹⁴/km, 1.919×10⁻¹³/km, 1.440×10⁻¹³/km and 8.520×10⁻¹⁴ per m/s.
 
@@ -214,10 +248,10 @@ Over the one-day arc there are N = T n/2π = 15.4893 orbits (`CLK-FIT-N-ORBITS`)
 | Net vs TT | −2.82×10⁻¹⁰, −24.3 µs/d | −2.81674×10⁻¹⁰, −24.3366 µs/d | IERS (10.9) | 1e-9 rel | |
 | J2 potential, secular | ≈ −2.5×10⁻¹⁴ (≈ 2 ns/d) | −2.41608×10⁻¹⁴ | IERS (10.7) | 1e-9 rel | |
 | J2 speed, secular | ≈ 3×10⁻¹³ (≈ 25 ns/d) | −3.62412×10⁻¹⁴ (virial); total −6.04×10⁻¹⁴ (−5.22 ns/d); Ashby (85) form −1.69×10⁻¹³ | virial; Ashby (85) | 1e-9 rel | **off** (×8 against the virial form, ×1.8 against Ashby's total) |
-| J2 periodic | ±3×10⁻¹³; 0.1–0.5 ns | 2.86719×10⁻¹³; 0.127 ns (potential), 0.170 ns (total) | Ashby (89) | 1e-9 rel; 5 % | |
+| J2 periodic | ±3×10⁻¹³; 0.1–0.5 ns | 2.86719×10⁻¹³; 0.127 ns (potential); A = 0.170 ns (whole term), C = 0.509 ns (after −2r·v/c²) | Ashby (89); Kouba/Formichella | 1e-9 rel; 5 % | |
 | Eccentricity | ≈ 0.6 ns | 0.579186 ns | IERS (10.10) | 1e-3 rel | |
 | Station height | 7×10⁻¹⁴–1.4×10⁻¹³; 6–12 ns/d | 9.42705 ns/d per km; heights pending C3 | IERS (10.9), Moritz | 0.3 % | |
-| Tides | ≲ 10⁻¹⁶ | ≤ 1.114×10⁻¹⁶ | IERS (10.6) | 1e-9 rel | |
+| Tides | ≲ 10⁻¹⁶ | ≤ 1.114×10⁻¹⁶; ground semidiurnal ≤ 0.363 ps; ISS orbit mean ≤ 3.87×10⁻¹⁷ (3.34 ps/day) | IERS (10.6), Table 5.1b | 1e-9 rel | |
 | c⁻⁴ | < 10⁻¹⁸ | 4.79×10⁻¹⁹ | PHY-022 (c) | 1e-9 rel | |
 | W0 choice | 2.9×10⁻¹⁷ | 2.893×10⁻¹⁷ | IERS, Sánchez 2016 | 1e-9 rel | |
 | Light time | 1.4–7 ms | 1.401 ms (zenith), 4.978 ms (10°) | Blanchet (5) | 1e-9 rel | |
@@ -230,9 +264,9 @@ Over the one-day arc there are N = T n/2π = 15.4893 orbits (`CLK-FIT-N-ORBITS`)
 | Fitted δa | ≈ 20 m | 10.275 m | §6 | 1e-9 rel | (×1.95, from the growth) |
 | Secular rate error | ≈ 3×10⁻¹⁵ | 1.479×10⁻¹⁵ | §6 | 1e-9 rel | (×2.0) |
 | Radial/along-track | ≈ 0.1 | 0.2166 | Flohrer et al. 2009 | 1e-9 rel | **off** (×2.2) |
-| Elevation rate near mask | ≈ 3×10⁻³ rad/s | 1.835×10⁻³ at 10° | geometry | 1e-9 rel | |
+| Elevation rate near mask | ≈ 3×10⁻³ rad/s | 1.835×10⁻³ at 10°, overhead (the maximum); 1.385×10⁻³ for a 20° culmination | geometry | 1e-9 rel | |
 | Arc-end error | 4 km / 5.4 km | 2.573 / 4.424 km | §6 | 1e-9 rel | |
-| Window edge | ±0.5 s (0.55 at end); 0.7 s | 0.393 s / 0.675 s | §6 | 1e-9 rel | |
+| Window edge | ±0.5 s (0.55 at end); 0.7 s | overhead 0.393 / 0.675 s; 20° culmination 0.431 / 0.741 s; ±0.5 s only above a 14.08° culmination at typical activity | §6 | 1e-9 rel | not a whole-day bound |
 | Periodic clock error | ≈ 0.3 ns | 0.314 ns | §6 | 1e-9 rel | |
 
 ## 8. Entry checks for ADR-0023 sources [4] and [6]
@@ -254,7 +288,7 @@ Over the one-day arc there are N = T n/2π = 15.4893 orbits (`CLK-FIT-N-ORBITS`)
 ## 9. Left for later steps
 - **C2:** the ELT elevation masks, and the detector cone (1 rad or 120°).
 - **C3:** the station coordinates and heights (Z-3).
-- **C5:** a numerical J2 check of `CLK-J2-PERIODIC-TOTAL-AMP` and of the virial identity, and the IERS mapping function in place of 1/sin E.
+- **C5:** numerical J2 checks of quantities A and C (`CLK-J2-PERIODIC-TOTAL-AMP`, `CLK-J2-RESID-AFTER-RV-AMP`), each against its own quantity; the virial identity on the engine's per-term outputs; the IERS mapping function in place of 1/sin E; and per-pass window-edge errors from each pass's Ė.
 
 ## References (all accessed 2026-12-27)
 - **[IERS]** G. Petit, B. Luzum (eds.), *IERS Conventions (2010)*, IERS Technical Note 36, BKG, Frankfurt am Main, 2010. Used: ch. 1 (Table 1.1; 2017 update), ch. 9 (2013 update) and ch. 10.

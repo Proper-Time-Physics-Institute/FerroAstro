@@ -23,10 +23,11 @@ def test_every_analytic_row_equals_its_closed_form() -> None:
 # Verifies: CLK-001, CLK-002, CLK-008
 def test_row_and_closed_form_counts() -> None:
     rows = [r for r in _rows().values() if str(r["id"]).startswith("CLK-")]
-    assert len(rows) == 101
-    assert len(cem.FORMS) == 62
-    assert sum(1 for r in rows if str(r["id"]).startswith("CLK-LIT-")) == 6
+    assert len(rows) == 122
+    assert len(cem.FORMS) == 79
+    assert len(cem.LITERATURE) == 6
     assert sum(1 for r in rows if r["kind"] == "measured") == 4
+    assert sum(1 for r in rows if r["kind"] == "defined") == 33
 
 
 # Verifies: CLK-001
@@ -38,6 +39,37 @@ def test_gps_and_galileo_cross_checks_reproduce_phy022() -> None:
     i = cem.inputs(rows)
     for vid, ref in cem.CROSS_CHECKS.items():
         assert abs(cem.FORMS[vid](i) - cem._f(rows[ref]["value"])) <= cem.tolerance(rows[ref])
+
+
+# Verifies: CLK-001, CLK-002
+def test_published_values_are_compared_at_their_own_inputs() -> None:
+    assert cem.LITERATURE["CLK-LIT-BLANCHET-EINSTEIN"] == "CLK-ISS-POT-GEOID-RATE-AT-BLANCHET"
+    assert cem.LITERATURE["CLK-LIT-SAVALLE-DOPPLER"] == "CLK-ISS-VEL-RATE-AT-SAVALLE"
+    assert cem.LITERATURE["CLK-LIT-ASHBY-GPS-RATE"] == "CLK-GPS-RATE-VS-TT"
+    rows = _rows()
+    i = cem.inputs(rows)
+    for lit, form in cem.LITERATURE.items():
+        assert rows[lit]["kind"] == "analytic"
+        assert abs(cem.FORMS[form](i) - cem._f(rows[lit]["value"])) <= cem.tolerance(rows[lit])
+    # The GPS clock runs fast against TT (rates are dtau/dt - 1).
+    assert cem._f(rows["CLK-GPS-RATE-VS-TT"]["value"]) > 0
+    assert cem._f(rows["CLK-LIT-ASHBY-GPS-RATE"]["value"]) > 0
+
+
+# Verifies: CLK-004, CLK-008
+def test_window_edge_grows_for_lower_culminations() -> None:
+    rows = _rows()
+    i = cem.inputs(rows)
+    overhead = cem._f(rows["CLK-WINDOW-EDGE-TYPICAL"]["value"])
+    culm_min = cem._f(rows["CLK-WINDOW-EDGE-TYPICAL-CULMMIN"]["value"])
+    assert culm_min > overhead
+    assert cem._f(rows["CLK-LINK-ELEV-RATE-CULMMIN"]["value"]) < cem._f(
+        rows["CLK-LINK-ELEV-RATE-LOW"]["value"]
+    )
+    culm_half = cem._f(rows["CLK-WINDOW-CULM-HALF-SECOND-TYPICAL"]["value"])
+    assert culm_half < i["CLK-IN-CULM-MIN"]
+    below = cem._window_edge(i, "CLK-IN-DECAY-TYPICAL", (culm_half + i["CLK-IN-ELEV-LOW"]) / 2)
+    assert below > 0.5
 
 
 # Verifies: CLK-001
