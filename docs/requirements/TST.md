@@ -120,7 +120,8 @@ acceptance: >-
   such suite the label does not count), and unless one of source, citation,
   retrieved, verified_by or generated_by of that vector also changed. It fails
   without override a computed-reference vector whose generated_by SHA is in
-  the PR's commits. The ruleset requires Code Owner review for tests/vectors/.
+  the PR's commits. Code Owner review for tests/vectors/ is a governance convention (ORG-011),
+  not a ruleset gate (founder decision 2026-12-26).
 source: >-
   docs/strategy/journal/05-organization-standards.md §7 rule 3 and TST-004;
   GitHub issue #12 §3; ADR-0015.
