@@ -167,8 +167,9 @@ statement: >-
   meta surface; golden vectors follow TST-004 and the ratchet (TST-006).
 acceptance: >-
   No workflow other than the dispatch and nightly-drift workflows writes to
-  ci/golden/; .github/CODEOWNERS covers ci/ and tests/goldens/ and the main
-  ruleset requires Code Owner review (ORG-011).
+  ci/golden/; .github/CODEOWNERS covers ci/ and tests/goldens/, whose Code
+  Owner review is a governance convention, not a ruleset gate (ORG-011;
+  founder decision 2026-12-26).
 source: >-
   docs/strategy/journal/03-reference-implementations-ci.md §4 and CI-004.
 parent: null

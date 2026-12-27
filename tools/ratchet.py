@@ -32,7 +32,9 @@ Each finding has a class:
   ``ignore``/``cfg``/``cfg_attr`` attributes, :func:`rust_scan`; Python skip/xfail/collection
   controls, :func:`python_gates`; gates are keyed by file, item and text, so moving an existing
   gate onto another test is new); pytest configuration under ``tools/`` changed
-  (:func:`collect_pytest_configs`); executed nextest count fell; requirement ``status`` or
+  (:func:`collect_pytest_configs`); a file on ``approval_paths`` in ``ci/ratchet.toml`` added,
+  changed or removed (:func:`path_findings`; the data pins and the ci/ corpus and READMEs, which
+  left CODEOWNERS on 2026-12-26); executed nextest count fell; requirement ``status`` or
   ``verified_by_gate`` changed, or a requirement removed or added past ``draft``;
   ``statement``/``acceptance`` (where values and tolerances live) changed in PHY.md or NUM.md
   (ORG-011).
@@ -273,6 +275,7 @@ class Config:
     k: Decimal
     kind_rank: Mapping[str, int]
     gate_allow: tuple[re.Pattern[str], ...]
+    approval_paths: tuple[str, ...] = ()
 
     @classmethod
     def load(cls, path: Path) -> Config:
@@ -282,6 +285,7 @@ class Config:
             k=Decimal(str(data["value_change_k"])),
             kind_rank={str(k): int(v) for k, v in data["kind_rank"].items()},
             gate_allow=tuple(re.compile(p) for p in data["gate_allowlist"]),
+            approval_paths=tuple(str(p) for p in data.get("approval_paths", [])),
         )
 
 
@@ -960,6 +964,36 @@ def source_findings(base_root: Path, head_root: Path, cfg: Config) -> list[Findi
     return findings
 
 
+def _approval_files(root: Path, patterns: Iterable[str]) -> dict[str, bytes]:
+    """Map each regular file under ``root`` matching one of the glob ``patterns`` to its bytes."""
+    found: dict[str, bytes] = {}
+    for pattern in patterns:
+        for path in root.glob(pattern):
+            if path.is_file():
+                found[path.relative_to(root).as_posix()] = path.read_bytes()
+    return found
+
+
+def path_findings(base_root: Path, head_root: Path, cfg: Config) -> list[Finding]:
+    """Return one ``approval`` finding per file on ``approval_paths`` added, changed or removed.
+
+    These paths left CODEOWNERS (founder decision 2026-12-26, ORG-011, ADR-0015): a maintainer
+    approval of the head, which ``governance.py`` computes from the base-tree maintainer list
+    (``ptpi-reviewer[bot]`` included), clears them instead of a Code Owner review.
+    """
+    old = _approval_files(base_root, cfg.approval_paths)
+    new = _approval_files(head_root, cfg.approval_paths)
+    findings: list[Finding] = []
+    for file in sorted(set(old) | set(new)):
+        if file not in old:
+            findings.append(Finding("approval", file, "maintainer-reviewed path added"))
+        elif file not in new:
+            findings.append(Finding("approval", file, "maintainer-reviewed path removed"))
+        elif old[file] != new[file]:
+            findings.append(Finding("approval", file, "maintainer-reviewed path changed"))
+    return findings
+
+
 # ---------------------------------------------------------------------------------------------
 # Requirement meta fields (ORG-011)
 
@@ -1151,6 +1185,7 @@ def static_verdict(
     """Run every static comparison of ``head`` against ``against`` and return the exit code."""
     findings = vector_findings(load_vectors(against), load_vectors(head), cfg, commits)
     findings += source_findings(against, head, cfg)
+    findings += path_findings(against, head, cfg)
     findings += requirement_findings(load_requirements(against), load_requirements(head))
     return verdict(findings, approved=args.maintainer_approved, golden_change=args.golden_change)
 
