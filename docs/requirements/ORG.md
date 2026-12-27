@@ -455,10 +455,13 @@ notes: >-
   checkers, .github/, the ci/ oracle scripts, Dockerfiles, runners,
   scenarios and goldens, and tests/goldens/ stay owned by the human
   maintainers. Known gap (predates the 2026-12-27 move): the ratchet's
-  approval_paths check (`_approval_files` in tools/ratchet.py) keeps only
-  regular files (is_file) and compares their bytes, so it misses an added
-  dangling symlink, a change to the executable bit alone, and a directory
-  replaced by a symlink to an identical copy; a reviewer must check for
-  these. Future fix: list the changed paths from git (`git ls-tree` of both
-  trees or `git diff --name-status`), so mode and type changes count.
+  approval_paths check (`_approval_files` in tools/ratchet.py) compares
+  only the bytes of paths that resolve to regular files. Checked on scratch
+  trees with Python 3.12, it misses an added dangling symlink and a change
+  to the executable bit alone; it also misses a file, or a glob's top
+  directory (such as `docs/adr`), replaced by a symlink to identical
+  content. A subdirectory under `**` replaced by such a symlink is caught,
+  as a removal. A reviewer must check for the missed cases. Future fix:
+  list the changed paths from git (`git ls-tree` of both trees or `git diff
+  --name-status`), so mode and type changes count.
 ```

@@ -28,7 +28,7 @@ The written rule must never claim more than CI checks. How do we let evidence de
 
 ## Considered Options
 * **Human approval on every agent PR** (ORG-009 as first written).
-* **Data-gated, human-owned meta**: evidence checks decide; CODEOWNERS review only on the meta surface; a base-branch ratchet; a maintainer-only hold; signed commits with delegation records.
+* **Data-gated, human-owned meta**: evidence checks decide; CODEOWNERS review (a convention) only on the meta surface, with the data pins, the `ci/` corpus and READMEs, the ADRs, the test vectors and the vector harness approved by a maintainer through the ratchet's `approval_paths` instead (amendments 2026-12-26 and 2026-12-27 below); a base-branch ratchet; a maintainer-only hold; signed commits with delegation records.
 * **Data-gated only**: evidence checks decide, with no human-owned files.
 
 ## Decision Outcome

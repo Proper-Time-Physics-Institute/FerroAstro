@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import re
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -213,6 +214,14 @@ def test_codeowners_match_the_maintainer_list() -> None:
 OWNERLESS = ("/ci/corpus/", "/ci/**/README.md")
 
 
+def _approval_paths() -> list[str]:
+    """The ``approval_paths`` list of ci/ratchet.toml, parsed."""
+    with (ROOT / "ci" / "ratchet.toml").open("rb") as fh:
+        paths = tomllib.load(fh)["approval_paths"]
+    assert isinstance(paths, list)
+    return [str(p) for p in paths]
+
+
 # Verifies: ORG-011
 def test_data_pins_left_codeowners_for_the_ratchet() -> None:
     patterns = [
@@ -223,9 +232,11 @@ def test_data_pins_left_codeowners_for_the_ratchet() -> None:
     assert "/tests/data/MANIFEST.toml" not in patterns
     assert "/ci/" in patterns
     assert "/.github/" in patterns
-    cfg = (ROOT / "ci" / "ratchet.toml").read_text(encoding="utf-8")
-    for path in ("tests/data/MANIFEST.toml", "ci/corpus/**/*", "ci/**/README.md"):
-        assert f'"{path}"' in cfg, path
+    assert _approval_paths()[:3] == [
+        "tests/data/MANIFEST.toml",
+        "ci/corpus/**/*",
+        "ci/**/README.md",
+    ]
 
 
 # Founder decision 2026-12-27, "Move ADRs + vectors (Recommended)": these left CODEOWNERS for the
@@ -298,9 +309,14 @@ def test_adrs_and_vectors_left_codeowners_for_the_ratchet() -> None:
         "AGENTS.md",
     ):
         assert _owners_of(path) == humans, path
-    cfg = (ROOT / "ci" / "ratchet.toml").read_text(encoding="utf-8")
-    for glob in ("docs/adr/**/*", "tests/vectors/**/*", "crates/ferroastro-vectors/**/*"):
-        assert f'"{glob}"' in cfg, glob
+    assert _approval_paths() == [
+        "tests/data/MANIFEST.toml",
+        "ci/corpus/**/*",
+        "ci/**/README.md",
+        "docs/adr/**/*",
+        "tests/vectors/**/*",
+        "crates/ferroastro-vectors/**/*",
+    ]
 
 
 # Verifies: ORG-011, TST-006
