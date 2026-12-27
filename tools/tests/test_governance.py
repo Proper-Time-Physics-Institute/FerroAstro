@@ -228,6 +228,99 @@ def test_data_pins_left_codeowners_for_the_ratchet() -> None:
         assert f'"{path}"' in cfg, path
 
 
+# Founder decision 2026-12-27, "Move ADRs + vectors (Recommended)": these left CODEOWNERS for the
+# ratchet's approval_paths.
+MOVED_2026_12_27 = ("/docs/adr/", "/tests/vectors/", "/crates/ferroastro-vectors/")
+
+
+def _codeowners() -> list[tuple[str, tuple[str, ...]]]:
+    """Return each CODEOWNERS pattern with its owners, in file order."""
+    rows = []
+    for raw in (ROOT / ".github" / "CODEOWNERS").read_text(encoding="utf-8").splitlines():
+        line = raw.split("#", 1)[0].split()
+        if line:
+            rows.append((line[0], tuple(line[1:])))
+    return rows
+
+
+def _owners_of(path: str) -> tuple[str, ...]:
+    """Owners GitHub would assign to the repository-relative file ``path`` (last match wins).
+
+    Enough of the CODEOWNERS syntax for this file: an anchored directory (``/d/``), an anchored file
+    or ``*`` glob, ``/d/**/name`` and an unanchored bare name (``AGENTS.md``).
+    """
+    owners: tuple[str, ...] = ()
+    for pattern, who in _codeowners():
+        if pattern.startswith("/"):
+            pat = pattern[1:]
+            if pat.endswith("/"):
+                hit = path.startswith(pat)
+            else:
+                rx = re.escape(pat).replace(r"\*\*/", "(?:.*/)?").replace(r"\*", "[^/]*")
+                hit = re.fullmatch(rx, path) is not None
+        else:
+            hit = path.rsplit("/", 1)[-1] == pattern
+        if hit:
+            owners = who
+    return owners
+
+
+# Verifies: ORG-011
+def test_adrs_and_vectors_left_codeowners_for_the_ratchet() -> None:
+    patterns = [p for p, _ in _codeowners()]
+    for moved in MOVED_2026_12_27:
+        assert moved not in patterns, moved
+    for path in (
+        "docs/adr/0015-evidence-gated-merges.md",
+        "docs/adr/README.md",
+        "tests/vectors/ephem.toml",
+        "tests/vectors/schema.json",
+        "crates/ferroastro-vectors/src/lib.rs",
+        "crates/ferroastro-vectors/Cargo.toml",
+    ):
+        assert _owners_of(path) == (), path
+    # Everything else named in the decision stays human-owned.
+    humans = ("@temoTxt", "@Zorns-Lemmon")
+    for path in (
+        "tools/trace.py",
+        "tools/ratchet.py",
+        "tools/governance.py",
+        "tools/lint_workflows.py",
+        "tools/tests/test_ratchet.py",
+        ".github/CODEOWNERS",
+        ".github/governance/maintainers.txt",
+        ".github/workflows/ratchet.yml",
+        "ci/ratchet.toml",
+        "ci/oracles/orekit14/Dockerfile",
+        "ci/scenarios/s.toml",
+        "ci/golden/erfa/x.csv",
+        "tests/goldens/x.csv",
+        "AGENTS.md",
+    ):
+        assert _owners_of(path) == humans, path
+    cfg = (ROOT / "ci" / "ratchet.toml").read_text(encoding="utf-8")
+    for glob in ("docs/adr/**/*", "tests/vectors/**/*", "crates/ferroastro-vectors/**/*"):
+        assert f'"{glob}"' in cfg, glob
+
+
+# Verifies: ORG-011, TST-006
+def test_moved_paths_are_cleared_only_by_a_maintainer_approval_of_the_head() -> None:
+    # The real base-tree list: ptpi-reviewer[bot] is a maintainer, an unlisted login is not.
+    listed = gov.load_maintainers(ROOT / ".github" / "governance" / "maintainers.txt")
+    assert len(listed) == 3
+    assert "ptpi-reviewer[bot]" in listed
+
+    def review(user: str, sha: str) -> dict[str, object]:
+        return {"user": {"login": user}, "state": "APPROVED", "commit_id": sha}
+
+    assert gov.maintainer_approved([review("ptpi-reviewer[bot]", "h2")], "h2", listed)
+    assert gov.maintainer_approved([review("temoTxt", "h2")], "h2", listed)
+    # Stale head: an approval of an earlier push does not count.
+    assert not gov.maintainer_approved([review("ptpi-reviewer[bot]", "h1")], "h2", listed)
+    # Not on maintainers.txt.
+    assert not gov.maintainer_approved([review("ptpi-builder[bot]", "h2")], "h2", listed)
+
+
 # Verifies: ORG-011
 def test_codeowners_cover_the_org011_surface() -> None:
     patterns = {
@@ -236,9 +329,9 @@ def test_codeowners_cover_the_org011_surface() -> None:
         if raw.split("#", 1)[0].strip()
     }
     required = {
-        "/tests/vectors/", "/ci/", "/.github/", "/tools/trace.py", "/tools/lint_*.py",
+        "/ci/", "/.github/", "/tools/trace.py", "/tools/lint_*.py",
         "/deny.toml", "/rust-toolchain.toml", "/REUSE.toml", "/LICENSE*", "/LICENSES/",
-        "/NOTICE", "/CONTRIBUTING.md", "AGENTS.md", "/CLAUDE.md", "/docs/adr/",
+        "/NOTICE", "/CONTRIBUTING.md", "AGENTS.md", "/CLAUDE.md", "/tests/goldens/",
         "/tools/ratchet.py", "/tools/governance.py", "/tools/verify_signatures.py",
     }  # fmt: skip
     assert required <= patterns, required - patterns

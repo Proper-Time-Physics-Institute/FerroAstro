@@ -71,7 +71,10 @@ products, in Rust and in pytest) skip with a message when it is absent, and fail
     `.github/CODEOWNERS` (ORG-011) or the `ratchet` check flags it (TST-006). The data pins
     (`tests/data/MANIFEST.toml`) and the `ci/` corpus and READMEs are not on CODEOWNERS: the ratchet flags
     them, and a maintainer approval of the head, ptpi-reviewer's included, clears them (founder decision
-    2026-12-26, "Move to ratchet (Recommended)"). The CODEOWNERS review is a governance convention, not a
+    2026-12-26, "Move to ratchet (Recommended)"). The decisions (`docs/adr/`), the test vectors
+    (`tests/vectors/`) and their harness (`crates/ferroastro-vectors/`) left CODEOWNERS the same way (founder
+    decision 2026-12-27, "Move ADRs + vectors (Recommended)"); editing a golden value or tolerance still needs
+    the `golden-change` label (rule 1), and the ratchet's vector checks are unchanged. The CODEOWNERS review is a governance convention, not a
     GitHub gate: the "Protect Main" ruleset requires the status checks, `ratchet` among them, with Code Owner
     review off (founder decision 2026-12-26, "Keep convention, fix docs (Recommended)"). Never set or clear `hold`
     yourself, never apply `golden-change` to a PR you authored, and never edit a checker to make your own PR

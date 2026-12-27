@@ -375,8 +375,7 @@ verification: test
 statement: >-
   A maintainer review SHALL be obtained, by the governance convention that
   CODEOWNERS records (not a GitHub gate; the ruleset requires the status
-  checks only), for: `tests/vectors/` (including
-  `tests/vectors/schema.json`), `tests/goldens/`,
+  checks only), for: `tests/goldens/`,
   `ci/` (except `/ci/corpus/` and `/ci/**/README.md`, below), `.github/`, `tools/trace.py`, the lint scripts `tools/lint_*.py`,
   `tools/check_layers.py`, `tools/validate_scenarios.py`, the governance
   checkers `tools/ratchet.py`, `tools/governance.py` and
@@ -385,30 +384,35 @@ statement: >-
   `tools/tests/test_lints.py`, `tools/tests/test_lint_canary.py`,
   `tools/tests/test_check_layers.py`, `tools/tests/test_validate_scenarios.py`,
   `tools/tests/test_ratchet.py`, `tools/tests/test_governance.py`,
-  `tools/tests/test_verify_signatures.py`), the vector harness
-  `crates/ferroastro-vectors/`, `tools/canary/`, `tools/pyproject.toml`,
+  `tools/tests/test_verify_signatures.py`), `tools/canary/`, `tools/pyproject.toml`,
   `tools/uv.lock`, the pytest configuration files at any depth under tools/
   (`tools/**/pytest.toml`, `tools/**/.pytest.toml`, `tools/**/pytest.ini`,
   `tools/**/.pytest.ini`, `tools/**/tox.ini`, `tools/**/setup.cfg`,
   `tools/**/pyproject.toml`), `.config/nextest.toml`, `clippy.toml`, `rustfmt.toml`, `deny.toml`,
   `rust-toolchain.toml`, `REUSE.toml`, `LICENSE*`, `LICENSES/`, `NOTICE`,
-  `CONTRIBUTING.md`, every `AGENTS.md`, `CLAUDE.md` and `docs/adr/`. Changes
+  `CONTRIBUTING.md`, every `AGENTS.md` and `CLAUDE.md`. Changes
   to the `status` or `verified_by_gate` field of any requirement, and to the
   `statement` or `acceptance` (where values and tolerances live) of a PHY or
   NUM requirement, SHALL need a maintainer approval through the ratchet
   (TST-006), because CODEOWNERS cannot see fields. The data pins
   `tests/data/MANIFEST.toml`, the oracle corpus `/ci/corpus/` and the READMEs
-  `/ci/**/README.md` SHALL need a maintainer approval of the head through the
-  ratchet (`approval_paths` in `ci/ratchet.toml`) instead of a Code Owner
-  review; CODEOWNERS leaves them unowned.
+  `/ci/**/README.md`, the test vectors `tests/vectors/` (including
+  `tests/vectors/schema.json`), the vector harness
+  `crates/ferroastro-vectors/` and the decisions `docs/adr/` SHALL need a
+  maintainer approval of the head through the ratchet (`approval_paths` in
+  `ci/ratchet.toml`) instead of a Code Owner review; CODEOWNERS leaves them
+  unowned. Editing a golden value or tolerance in `tests/vectors/` also
+  needs the `golden-change` label (TST-004), independently of this
+  approval.
 acceptance: >-
   A PR that edits a listed path is not merged without a maintainer approval;
   the reviewer and maintainer sessions enforce this by convention, since the
   "Protect Main" ruleset has Code Owner review off. A canary PR that changes a requirement status, or a PHY.md or
   NUM.md statement, fails `ratchet` until a maintainer approves its head. A
   canary PR outside the surface merges on checks alone. A canary PR that
-  edits `tests/data/MANIFEST.toml`, a file under `ci/corpus/` or a README under
-  `ci/` fails `ratchet` until a maintainer (ptpi-reviewer[bot] included)
+  edits `tests/data/MANIFEST.toml`, a file under `ci/corpus/`, a README under
+  `ci/`, a file under `tests/vectors/`, a file under
+  `crates/ferroastro-vectors/` or a file under `docs/adr/` fails `ratchet` until a maintainer (ptpi-reviewer[bot] included)
   approves its head. pytest checks that .github/CODEOWNERS covers this list,
   names exactly the logins in .github/governance/maintainers.txt, and leaves
   only `/ci/corpus/` and `/ci/**/README.md` owner-less, as its last lines.
@@ -439,4 +443,14 @@ notes: >-
   review stays a written rule, followed by the reviewer and maintainer
   sessions, not a GitHub gate; the "Protect Main" ruleset requires the status
   checks, ratchet among them, so the approval_paths are enforced by CI.
+  Founder decision 2026-12-27, "Move ADRs + vectors (Recommended)": the
+  decisions (docs/adr/), the test vectors (tests/vectors/) and their harness
+  (crates/ferroastro-vectors/) left CODEOWNERS for the same `approval_paths`.
+  The golden-change label rule for a golden value or tolerance in
+  tests/vectors/ (AGENTS.md rule 1; ADR-0015, "Who applies golden-change")
+  and the ratchet's existing vector checks (downgrade, widening, value jump,
+  deletion, a generated_by SHA in the PR rejected) are unchanged. All
+  checkers, .github/, the ci/ oracle scripts, Dockerfiles, runners,
+  scenarios and goldens, and tests/goldens/ stay owned by the human
+  maintainers.
 ```
