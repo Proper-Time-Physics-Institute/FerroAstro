@@ -5,7 +5,7 @@
 # orekit: 14.0 commit 884e7fdd3d818bbc119f72964bc22e58d46bd685
 # hipparchus: 5.0 commit 3d7453207292e93c81fe737abb3a47491fa5a773
 # java: 21.0.13.1+2-LTS
-# runner-commit: 76b8976bf9f3e1b97083acbdbfdf93a0b607dec3
+# runner-commit: 9e9d8979f36e6aa7937351153821d1db15598394
 # image-digest: sha256:918d36d670ad910256c64cea6703a856c82710b39de9bb3bc06d1507a345d85c
 # input: none
 op,args,result
