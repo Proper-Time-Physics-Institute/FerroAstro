@@ -195,13 +195,37 @@ def test_codeowners_match_the_maintainer_list() -> None:
     maintainers = frozenset(m for m in listed if not m.endswith("[bot]"))
     assert maintainers
     owners: set[str] = set()
+    ownerless: list[str] = []
     for raw in (ROOT / ".github" / "CODEOWNERS").read_text(encoding="utf-8").splitlines():
         line = raw.split("#", 1)[0].split()
-        if line:
-            assert len(line) > 1, f"pattern without owner: {raw}"
+        if line and len(line) == 1:
+            ownerless.append(line[0])
+        elif line:
+            assert not ownerless, f"owned pattern after the owner-less ones: {raw}"
             assert {o.lstrip("@").casefold() for o in line[1:]} == maintainers, raw
             owners.update(line[1:])
     assert {o.lstrip("@").casefold() for o in owners} == maintainers
+    # Only the paths delegated to the ratchet (founder decision 2026-12-26) may be owner-less, and
+    # they must come last so they override `/ci/` (GitHub uses the last matching pattern).
+    assert ownerless == list(OWNERLESS), ownerless
+
+
+OWNERLESS = ("/ci/corpus/", "/ci/**/README.md")
+
+
+# Verifies: ORG-011
+def test_data_pins_left_codeowners_for_the_ratchet() -> None:
+    patterns = [
+        raw.split()[0]
+        for raw in (ROOT / ".github" / "CODEOWNERS").read_text(encoding="utf-8").splitlines()
+        if raw.split("#", 1)[0].strip()
+    ]
+    assert "/tests/data/MANIFEST.toml" not in patterns
+    assert "/ci/" in patterns
+    assert "/.github/" in patterns
+    cfg = (ROOT / "ci" / "ratchet.toml").read_text(encoding="utf-8")
+    for path in ("tests/data/MANIFEST.toml", "ci/corpus/**/*", "ci/**/README.md"):
+        assert f'"{path}"' in cfg, path
 
 
 # Verifies: ORG-011

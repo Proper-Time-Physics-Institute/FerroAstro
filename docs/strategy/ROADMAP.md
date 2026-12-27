@@ -86,9 +86,11 @@ No milestone has exited yet.
   deferred until before the first release (see [OPEN-ITEMS](../requirements/OPEN-ITEMS.md)).
 - **Orekit port lane (O-lane)**: a parallel lane outside the Mercury ladder ([ADR-0021](../adr/0021-orekit-port.md),
   accepted 2026-12-18; phases O0–O13 in [OREKIT-PORT-PLAN.md](OREKIT-PORT-PLAN.md)). No milestone above
-  waits on it. **O0 (governance and oracle): in progress** since 2026-12-18; the first PR registers the
-  `ORK` requirements and adds the `ci/oracles/orekit14` image skeleton, the licence-grant check script and
-  the name-mapping index. No port crate exists yet.
+  waits on it. **O0 (governance and oracle): exited** 2026-12-25 on the merge of FA #108 (founder decision
+  2026-12-24: the local host run of record is the exit evidence; OREKIT-PORT-PLAN.md O0). It registered the
+  `ORK` requirements, the `ci/oracles/orekit14` image, the licence-grant check, the name-mapping index, the
+  attribution-test template, the USNO pins, the smoke corpus and the opt-in `oracle: orekit14` entry. No port
+  crate exists yet; O2 waits on ferro-fidelity interpolation (ADR-0019, step 13).
 - **Relativistic NEA benchmark**: a separately scoped program outside the Mercury ladder
   ([ADR-0022](../adr/0022-relativistic-nea-benchmark.md), proposed 2026-12-21; founder decisions D-1…D-7;
   requirements NEA-001…NEA-006; sub-steps B0–B9 in [NEA-BENCHMARK-PLAN.md](NEA-BENCHMARK-PLAN.md)). It runs

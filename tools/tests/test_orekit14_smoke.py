@@ -134,6 +134,7 @@ NOT_JAVA_HEX = [
     "0x1.0p1024",
     "0x1.0p-2000",
     "0x1.12345678901234p0",  # more than 13 fraction digits
+    "0x0.12345678901234p-1022",  # a subnormal fraction of more than 13 digits
 ]
 
 # Spellings Java does write; each must be accepted.
@@ -145,6 +146,7 @@ JAVA_HEX_SAMPLES = [
     "-0x0.0p0",
     "0x0.8p-1022",
     "0x0.0000000000001p-1022",
+    "0x0.fffffffffffffp-1022",  # the largest subnormal, 13 fraction digits
     "0x1.0p-1022",
     "0x1.fffffffffffffp1023",
     "-0x1.296ac34a6d0bap5",
