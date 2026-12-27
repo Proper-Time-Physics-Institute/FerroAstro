@@ -31,11 +31,23 @@ RUNNER_DIR = ROOT / "ci" / "oracles" / "orekit14"
 #: Per corpus family: (units, frame, time scale) of its rows (CI-003 fields).
 FAMILIES: dict[str, tuple[str, str, str]] = {
     "smoke": ("s, rad, m", "GCRF, ITRF (IERS 2010, simple EOP)", "UTC, TAI, TT, UT1"),
+    "time-offset": ("s, attoseconds", "none", "none (scale-free durations)"),
+    "date-components": ("days", "none", "none (calendar dates)"),
 }
 
 #: Per corpus family: the exact set of input file names its header must name.
 FAMILY_INPUTS: dict[str, frozenset[str]] = {
     "smoke": frozenset({"usno-tai-utc.dat", "usno-finals2000A.all"}),
+    "time-offset": frozenset(),
+    "date-components": frozenset(),
+}
+
+#: Per input-free family: the runner source file that defines its inputs. Its SHA-256 stands in
+#: the manifest's ``input_sha256`` (CI-003 requires the field non-empty), since the inputs are a
+#: fixed list and seeded draws written in that file.
+GENERATED_INPUTS: dict[str, str] = {
+    "time-offset": "RefsysTime.java",
+    "date-components": "RefsysTime.java",
 }
 
 #: The REUSE lines every corpus file starts with, exactly.
@@ -67,6 +79,11 @@ def _read_line(path: Path, raw: str, fields: dict[str, str], inputs: dict[str, s
     if not sep:
         raise common.SetupError(f"{path.name}: header line without a key {raw!r}")
     if key == "input":
+        if value == "none":
+            if "none" in fields:
+                raise common.SetupError(f"{path.name}: 'input: none' repeated")
+            fields["none"] = value
+            return
         m = _INPUT.fullmatch(value)
         if m is None:
             raise common.SetupError(f"{path.name}: malformed input line {raw!r}")
@@ -105,12 +122,17 @@ def header_fields(path: Path) -> tuple[dict[str, str], dict[str, str]]:
     inputs: dict[str, str] = {}
     for raw in header[len(SPDX_LINES) :]:
         _read_line(path, raw, fields, inputs)
+    no_inputs = fields.pop("none", None) is not None
+    if no_inputs and inputs:
+        raise common.SetupError(f"{path.name}: 'input: none' together with input lines")
     missing = [k for k in FIELD_FORMS if k not in fields]
     if missing:
         raise common.SetupError(f"{path.name}: header has no {', '.join(missing)} line")
     want = FAMILY_INPUTS.get(fields["family"])
     if want is None:
         raise common.SetupError(f"{path.name}: unknown corpus family {fields['family']!r}")
+    if not want and not no_inputs:
+        raise common.SetupError(f"{path.name}: a family without inputs needs 'input: none'")
     if set(inputs) != want:
         raise common.SetupError(
             f"{path.name}: inputs {sorted(inputs)} are not the family's {sorted(want)}"
@@ -132,7 +154,8 @@ def entry(path: Path, wall_clock_s: float, command: str) -> common.ManifestEntry
         image_digest=fields["image-digest"],
         runner_sha=fields["runner-commit"],
         runner_sha256=common.sha256_files(sorted(RUNNER_DIR.glob("*.java"))),
-        input_sha256=inputs,
+        input_sha256=inputs
+        or {GENERATED_INPUTS[family]: common.sha256_file(RUNNER_DIR / GENERATED_INPUTS[family])},
         cpu=common.cpu_model(),
         wall_clock_s=wall_clock_s,
         output_sha256=common.sha256_file(path),

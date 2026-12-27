@@ -33,6 +33,10 @@
 //               in-jar use is allowed inside this oracle image only (founder decision 2026-12-24,
 //               "Allow in the oracle (Recommended)"); anything the Rust port uses fetches those
 //               tables from the IERS and pins them by SHA-256 (O3), as approved on 2026-12-18.
+//   time-offset      TimeOffset (construction, arithmetic, rounding, comparison, parsing and
+//                    formatting) on a fixed and seeded input list; no data (RefsysTime.java).
+//   date-components  DateComponents and Month (calendar, ordinal and week dates, J2000 day
+//                    offsets, the public epochs, parsing and formatting); no data.
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -83,6 +87,12 @@ public final class CorpusRunner {
         break;
       case "smoke":
         rows = smokeRows(inputs);
+        break;
+      case "time-offset":
+        rows = RefsysTime.timeOffsetRows();
+        break;
+      case "date-components":
+        rows = RefsysTime.dateComponentsRows();
         break;
       default:
         System.err.println("unknown family: " + family);
