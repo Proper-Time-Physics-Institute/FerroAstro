@@ -58,6 +58,17 @@ fn angle_diff<R: Real>(ours: R, golden: f64) -> f64 {
     anpm(ours - R::from_f64(golden)).abs().to_f64()
 }
 
+/// ERFA returns both angles in `0 ≤ θ < 2π` (`eraAnp`); a range check, not a tolerance. The
+/// comparison modulo 2π cannot see the range, so it is asserted separately.
+fn assert_in_0_2pi<R: Real>(name: &str, x: R, k: i32) {
+    assert!(
+        x >= R::ZERO && x < R::TAU,
+        "{name} = {} outside [0, 2π) at k = {k} ({})",
+        x.to_f64(),
+        R::NAME
+    );
+}
+
 fn run<R: Real>(v: &VectorSet) {
     let g = load(TABLE, v, "PYERFA-ERA00-MAX-DIFF");
     // Both vectors pin the same table.
@@ -65,20 +76,28 @@ fn run<R: Real>(v: &VectorSet) {
     assert!(gmst_pin.unwrap_or_default().contains(&g.sha256));
     assert!(g.rows.len() >= 100, "ADR-0018: the golden has 103 epochs");
     let (mut era, mut gmst) = (Max::default(), Max::default());
+    let mut above_pi = 0;
     for row in &g.rows {
         let k = g.i(row, "k");
         let f = |c: &str| R::from_f64(g.f(row, c));
         let (ut1, ut2, tt1, tt2) = (f("ut1_1"), f("ut1_2"), f("tt1"), f("tt2"));
-        era.add(angle_diff(era00(ut1, ut2), g.f(row, "era00")), || {
-            format!("k = {k}")
-        });
-        gmst.add(
-            angle_diff(gmst06(ut1, ut2, tt1, tt2), g.f(row, "gmst06")),
-            || format!("k = {k}"),
-        );
+        let (e, m) = (era00(ut1, ut2), gmst06(ut1, ut2, tt1, tt2));
+        assert_in_0_2pi("era00", e, k);
+        assert_in_0_2pi("gmst06", m, k);
+        if e > R::PI && m > R::PI {
+            above_pi += 1;
+        }
+        era.add(angle_diff(e, g.f(row, "era00")), || format!("k = {k}"));
+        gmst.add(angle_diff(m, g.f(row, "gmst06")), || format!("k = {k}"));
     }
+    // The range check means something only if the golden reaches the half that anpm would map
+    // to negative angles.
+    assert!(above_pi > 0, "no golden row has era00 and gmst06 above π");
     let b = R::NAME;
-    println!("golden {TABLE}: {} rows, backend {b}", g.rows.len());
+    println!(
+        "golden {TABLE}: {} rows ({above_pi} with both angles above π), backend {b}",
+        g.rows.len()
+    );
     check(v, "PYERFA-ERA00-MAX-DIFF", b, &era);
     check(v, "PYERFA-GMST06-MAX-DIFF", b, &gmst);
 }

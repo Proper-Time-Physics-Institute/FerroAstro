@@ -80,8 +80,8 @@ No milestone has exited yet.
 ### M7 sub-steps
 
 M7 lands as six port PRs after its entry PRs (#88, #89), each small enough to review on its own and
-each closing the parts of PHY-024…027 it names. The ERFA routines are those of ADR-0018 section 1; IAU
-1980 (`gmst82` among them) and IAU 2000B stay out of scope (OI-82). Every step reproduces its
+each closing the parts of PHY-024…027 it names. The ERFA routines are those of ADR-0018 section 1. IAU
+1976/1980 (`gmst82` among them) is out of scope by ADR-0018 section 1, and IAU 2000B by OI-82. Every step reproduces its
 `t_erfa_c.c` values and its pyerfa golden columns in f64 and double-double, and updates NOTICE,
 PORTING.md and PARITY-CONTRACT.md.
 

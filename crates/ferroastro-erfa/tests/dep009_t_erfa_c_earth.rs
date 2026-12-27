@@ -38,11 +38,22 @@ fn d<R: Real>(x: f64) -> R {
     R::from_f64(x)
 }
 
+/// ERFA returns both angles in `0 ≤ θ < 2π` (`eraAnp`); a range check, not a tolerance.
+fn assert_in_0_2pi<R: Real>(name: &str, x: R) {
+    assert!(
+        x >= R::ZERO && x < R::TAU,
+        "{name} = {} outside [0, 2π) ({})",
+        x.to_f64(),
+        R::NAME
+    );
+}
+
 fn run<R: Real>(v: &VectorSet) {
     let b = R::NAME;
     // t_era00: eraEra00(2400000.5, 54388.0)
     let era = era00(d::<R>(2_400_000.5), d(54_388.0)); // lint: allow-literal(t_erfa_c.c t_era00 input)
     check(v, "ERFA-T-ERA00-VALUE", b, era.to_f64());
+    assert_in_0_2pi("era00", era);
 
     // t_gmst06: eraGmst06(2400000.5, 53736.0, 2400000.5, 53736.0)
     let theta = gmst06(
@@ -52,6 +63,7 @@ fn run<R: Real>(v: &VectorSet) {
         d(53_736.0),         // lint: allow-literal(t_erfa_c.c t_gmst06 input ttb)
     );
     check(v, "ERFA-T-GMST06-VALUE", b, theta.to_f64());
+    assert_in_0_2pi("gmst06", theta);
 }
 
 /// Verifies: PHY-025, DEP-009, LIC-004

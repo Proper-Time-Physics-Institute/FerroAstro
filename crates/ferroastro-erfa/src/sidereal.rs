@@ -79,6 +79,48 @@ pub fn gmst06<R: Real>(uta: R, utb: R, tta: R, ttb: R) -> R {
         ) * das2r())
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ferroastro_real::DoubleDouble;
+
+    /// `(c · 10^k − numerator) / numerator` in double-double. Derivation: the decimal is exactly
+    /// `numerator / 10^k`; both integers are exact in binary64 (the numerators are below 2^53,
+    /// and 10^k = 2^k · 5^k with 5^17 < 2^53), so the only error is the double-double product
+    /// and division, about 2^-104 relative.
+    fn rel_residual(c: DoubleDouble, numerator: f64, pow10: f64) -> f64 {
+        let n = DoubleDouble::from_f64(numerator);
+        ((c * DoubleDouble::from_f64(pow10) - n) / n).abs().to_f64()
+    }
+
+    /// The double-double ERA constants are the IAU 2000 decimals to about 1e-30 relative, and
+    /// the f64 ones are ERFA's binary64 literals (ADR-0018 section 4, PARITY-CONTRACT.md
+    /// acceptable difference 3). Without the low words the residuals would be about 2e-17 and
+    /// 4e-17.
+    /// Verifies: PHY-025, DEP-009
+    #[test]
+    fn era_constants_are_exact_decimals_in_double_double() {
+        // 0.7790572732640 = 7790572732640 / 10^13 (IAU 2000 ERA at J2000.0, in revolutions).
+        let era0 = rel_residual(era_at_j2000::<DoubleDouble>(), 7_790_572_732_640.0, 1e13); // lint: allow-literal(IAU 2000 defining decimal of era00, the constant under test)
+        // 0.00273781191135448 = 273781191135448 / 10^17 (rate in excess of 1 rev per UT1 day).
+        let rate = rel_residual(
+            era_rate_excess::<DoubleDouble>(),
+            273_781_191_135_448.0,
+            1e17,
+        ); // lint: allow-literal(IAU 2000 defining decimal of era00, the constant under test)
+        assert!(era0 < 1e-30, "ERA0 relative residual {era0:e}"); // lint: allow-literal(double-double exactness, about 2^-100)
+        assert!(rate < 1e-30, "rate relative residual {rate:e}"); // lint: allow-literal(double-double exactness, about 2^-100)
+        assert_eq!(
+            era_at_j2000::<f64>().to_bits(),
+            0.779_057_273_264_0_f64.to_bits()
+        ); // lint: allow-literal(ERFA era00.c literal)
+        assert_eq!(
+            era_rate_excess::<f64>().to_bits(),
+            0.002_737_811_911_354_48_f64.to_bits()
+        ); // lint: allow-literal(ERFA era00.c literal)
+    }
+}
+
 // ERFA licence, retained verbatim (BSD-3-Clause condition 1):
 //
 // Copyright (C) 2013-2023, NumFOCUS Foundation.
