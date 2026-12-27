@@ -376,7 +376,8 @@ statement: >-
   A maintainer review SHALL be obtained, by the governance convention that
   CODEOWNERS records (not a GitHub gate; the ruleset requires the status
   checks only), for: `tests/goldens/`,
-  `ci/` (except `/ci/corpus/` and `/ci/**/README.md`, below), `.github/`, `tools/trace.py`, the lint scripts `tools/lint_*.py`,
+  `ci/` (except `/ci/corpus/` and `/ci/**/README.md`, below), `.github/`,
+  `tools/trace.py`, the lint scripts `tools/lint_*.py`,
   `tools/check_layers.py`, `tools/validate_scenarios.py`, the governance
   checkers `tools/ratchet.py`, `tools/governance.py` and
   `tools/verify_signatures.py`, the pytest files of these checkers
@@ -412,8 +413,9 @@ acceptance: >-
   canary PR outside the surface merges on checks alone. A canary PR that
   edits `tests/data/MANIFEST.toml`, a file under `ci/corpus/`, a README under
   `ci/`, a file under `tests/vectors/`, a file under
-  `crates/ferroastro-vectors/` or a file under `docs/adr/` fails `ratchet` until a maintainer (ptpi-reviewer[bot] included)
-  approves its head. pytest checks that .github/CODEOWNERS covers this list,
+  `crates/ferroastro-vectors/` or a file under `docs/adr/` fails `ratchet`
+  until a maintainer (ptpi-reviewer[bot] included) approves its head. pytest
+  checks that .github/CODEOWNERS covers this list,
   names exactly the logins in .github/governance/maintainers.txt, and leaves
   only `/ci/corpus/` and `/ci/**/README.md` owner-less, as its last lines.
 source: >-
@@ -452,5 +454,11 @@ notes: >-
   deletion, a generated_by SHA in the PR rejected) are unchanged. All
   checkers, .github/, the ci/ oracle scripts, Dockerfiles, runners,
   scenarios and goldens, and tests/goldens/ stay owned by the human
-  maintainers.
+  maintainers. Known gap (predates the 2026-12-27 move): the ratchet's
+  approval_paths check (`_approval_files` in tools/ratchet.py) keeps only
+  regular files (is_file) and compares their bytes, so it misses an added
+  dangling symlink, a change to the executable bit alone, and a directory
+  replaced by a symlink to an identical copy; a reviewer must check for
+  these. Future fix: list the changed paths from git (`git ls-tree` of both
+  trees or `git diff --name-status`), so mode and type changes count.
 ```

@@ -307,8 +307,9 @@ def test_adrs_and_vectors_left_codeowners_for_the_ratchet() -> None:
 def test_moved_paths_are_cleared_only_by_a_maintainer_approval_of_the_head() -> None:
     # The real base-tree list: ptpi-reviewer[bot] is a maintainer, an unlisted login is not.
     listed = gov.load_maintainers(ROOT / ".github" / "governance" / "maintainers.txt")
-    assert len(listed) == 3
     assert "ptpi-reviewer[bot]" in listed
+    assert "temotxt" in listed
+    assert "ptpi-builder[bot]" not in listed
 
     def review(user: str, sha: str) -> dict[str, object]:
         return {"user": {"login": user}, "state": "APPROVED", "commit_id": sha}

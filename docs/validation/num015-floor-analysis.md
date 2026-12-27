@@ -202,16 +202,18 @@ In NUM-015's acceptance since 7811132 (2026-10-19) as max(1e-6 relative, 1e-7 ar
 
 and append to `verified_by`: `"; issue #36 analysis <date>: re-measured, see docs/validation/num015-floor-analysis.md"`.
 
-**Golden-change process.** TST-004 and AGENTS.md rule 1 require the `golden-change` label and a CODEOWNERS
-review when a value or tolerance changes. Option A changes neither. It edits only the provenance text of a
-golden entry, so the label is not mechanically required. Applying it anyway is a cheap way to make the
-CODEOWNERS of `tests/vectors/` see the change. Close #36 with a link to the PR.
+**Golden-change process.** TST-004 and AGENTS.md rule 1 require the `golden-change` label and a maintainer
+approval of the head (ratchet `approval_paths`, ORG-011) when a value or tolerance changes. Option A changes
+neither value nor tolerance. It edits only the provenance text of a golden entry, so the label is not
+mechanically required; the edit to `tests/vectors/` still needs the maintainer approval through
+`approval_paths`. Close #36 with a link to the PR.
 
 ### Option C (if chosen instead)
 
 `NUM015-ABS-FLOOR` `tolerance = { abs = 2.0e-16 }`, with the rationale rewritten around the derivation in §3.1.
 NUM-015's acceptance changes from `10⁻⁷ ″/cy absolute` to `2×10⁻¹⁶ rad/orbit absolute (≈ 1.7×10⁻⁸ ″/cy)`.
-This changes a tolerance, so it needs the `golden-change` label and a CODEOWNERS review (TST-004). The data
+This changes a tolerance, so it needs the `golden-change` label and a maintainer approval of the head through
+`approval_paths` (TST-004). The data
 tier must be re-run before merge.
 
 ## 7. Questions for the principal
