@@ -1,0 +1,1455 @@
+# SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute
+# SPDX-License-Identifier: Apache-2.0
+# CLK error model (ADR-0023 step C1): inputs, closed forms, the GPS and circular-orbit
+# cross-checks, the link terms on synthetic geometry, SGP4's published accuracy and the fit
+# error budget. Pre-registered before any CLK code (ADR-0004, ADR-0015). Every analytic row is
+# evaluated independently by tools/clk_error_model.py; derivations and sources are in
+# docs/validation/clk-error-model.md. No station coordinates or heights are registered here:
+# they wait on the C3 terms check (founder decision Z-3). The ADR-0023 magnitudes were the
+# maintainer's first-order estimates; these rows replace them.
+schema_version = 1
+
+# ---- Inputs ----
+
+[[vector]]
+id = "CLK-IN-C"
+requirement = ["CLK-001"]
+quantity = "speed of light in vacuum"
+value = 299792458.0
+unit = "m/s"
+kind = "defined"
+source = "IERS Conventions (2010) Table 1.1: c = 299792458 m/s, defining"
+citation = "IERS Conventions (2010), G. Petit and B. Luzum (eds.), IERS Technical Note 36, Verlag des Bundesamts fuer Kartographie und Geodaesie, Frankfurt am Main, 2010, chapter 1, Table 1.1, p. 18 (TN36 PDF sha256 fdb5b74c5a6135c9d20fd99191741e8b62ac8d712eb96f046e7eeb8fb4236f51)"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Input parameter, used exactly."
+verified_by = "C1 author, 2026-12-27: read in TN36 Table 1.1 (p. 18)."
+
+[[vector]]
+id = "CLK-IN-GM-E"
+requirement = ["CLK-001"]
+quantity = "geocentric gravitational constant GM_E (TCG-compatible)"
+value = 398600441800000.0
+unit = "m^3/s^2"
+kind = "defined"
+source = "IERS Conventions (2010) Table 1.1: GM_E = 3.986004418e14 m^3 s^-2, uncertainty 8e5"
+citation = "IERS Conventions (2010), G. Petit and B. Luzum (eds.), IERS Technical Note 36, Verlag des Bundesamts fuer Kartographie und Geodaesie, Frankfurt am Main, 2010, Table 1.1, p. 18; IERS Conventions (2010) chapter 1, electronic update of 16 November 2017 (sha256 a1ed81de4b60fc7f6a4aa812ee8ac2aa26aa487387587f6c475b4bae9f265c9f, the file PHY022-GM-EARTH cites), Table 1.1"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Input parameter, used exactly. Its uncertainty (8e5 m^3/s^2, 2e-9 relative) moves every rate below by 2e-9 relative, far below the stated accuracies."
+verified_by = "C1 author, 2026-12-27: read in TN36 Table 1.1 and in the 2017 chapter 1 update; same value as PHY022-GM-EARTH (in km units there)."
+
+[[vector]]
+id = "CLK-IN-AE"
+requirement = ["CLK-001"]
+quantity = "equatorial radius a_E of the Earth (zero tide), the J2 normalising radius and the synthetic station radius"
+value = 6378136.6
+unit = "m"
+kind = "defined"
+source = "IERS Conventions (2010) Table 1.1: a_E = 6378136.6 m (zero tide)"
+citation = "IERS Conventions (2010), G. Petit and B. Luzum (eds.), IERS Technical Note 36, Verlag des Bundesamts fuer Kartographie und Geodaesie, Frankfurt am Main, 2010, Table 1.1, p. 18"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Input parameter, used exactly."
+verified_by = "C1 author, 2026-12-27: read in TN36 Table 1.1."
+
+[[vector]]
+id = "CLK-IN-J2"
+requirement = ["CLK-001"]
+quantity = "dynamical form factor J2 of the Earth (zero tide)"
+value = 0.0010826359
+unit = "1"
+kind = "defined"
+source = "IERS Conventions (2010) Table 1.1: J2 = 1.0826359e-3, uncertainty 1e-10"
+citation = "IERS Conventions (2010), G. Petit and B. Luzum (eds.), IERS Technical Note 36, Verlag des Bundesamts fuer Kartographie und Geodaesie, Frankfurt am Main, 2010, Table 1.1, p. 18"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Input parameter, used exactly."
+verified_by = "C1 author, 2026-12-27: read in TN36 Table 1.1."
+
+[[vector]]
+id = "CLK-IN-LG"
+requirement = ["CLK-001"]
+quantity = "L_G = 1 - d(TT)/d(TCG)"
+value = 6.969290134e-10
+unit = "1"
+kind = "defined"
+source = "IAU 2000 Resolution B1.9, as listed in IERS Conventions (2010) Table 1.1: L_G = 6.969290134e-10, defining"
+citation = "IERS Conventions (2010), G. Petit and B. Luzum (eds.), IERS Technical Note 36, Verlag des Bundesamts fuer Kartographie und Geodaesie, Frankfurt am Main, 2010, Table 1.1, p. 18; IAU 2000 Resolution B1.9"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Input parameter, used exactly."
+verified_by = "C1 author, 2026-12-27: read in TN36 Table 1.1."
+
+[[vector]]
+id = "CLK-IN-W0-IAU2000"
+requirement = ["CLK-001"]
+quantity = "geoid potential W0 from which L_G was set (IERS 2010 value)"
+value = 62636856.0
+unit = "m^2/s^2"
+kind = "defined"
+source = "IERS Conventions (2010) Table 1.1: W0 = 62636856.0 m^2 s^-2, uncertainty 0.5"
+citation = "IERS Conventions (2010), G. Petit and B. Luzum (eds.), IERS Technical Note 36, Verlag des Bundesamts fuer Kartographie und Geodaesie, Frankfurt am Main, 2010, Table 1.1, p. 18"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Input parameter, used exactly."
+verified_by = "C1 author, 2026-12-27: read in TN36 Table 1.1."
+
+[[vector]]
+id = "CLK-IN-W0-IAG2015"
+requirement = ["CLK-001"]
+quantity = "conventional geoid potential W0 of IAG Resolution 1 (2015)"
+value = 62636853.4
+unit = "m^2/s^2"
+kind = "defined"
+source = "Sanchez et al. 2016, abstract: 62,636,853.4 m^2 s^-2 recommended, differing by -2.6 m^2 s^-2 from the IERS value; adopted in the IERS chapter 1 update of 2017 (Table 1.1, 2017/11/06 W0 62636853.4, 0.02)"
+citation = "L. Sanchez et al., 'A conventional value for the geoid reference potential W0', J. Geod. 90, 815-835 (2016), doi:10.1007/s00190-016-0913-x; IERS Conventions (2010) chapter 1, electronic update of 16 November 2017 (sha256 a1ed81de4b60fc7f6a4aa812ee8ac2aa26aa487387587f6c475b4bae9f265c9f, the file PHY022-GM-EARTH cites), Table 1.1"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Input parameter, used exactly."
+verified_by = "C1 author, 2026-12-27: read in the Sanchez et al. abstract and in the 2017 chapter 1 Table 1.1."
+
+[[vector]]
+id = "CLK-IN-OMEGA-E"
+requirement = ["CLK-001", "CLK-002"]
+quantity = "Earth rotation rate (rate of the Earth Rotation Angle)"
+value = 7.2921151467e-05
+unit = "rad/s"
+kind = "defined"
+source = "2 pi x 1.00273781191135448 / 86400 s (IERS 2010 Table 1.1, rate of advance of ERA), rounded to 11 digits as PHY022-OMEGA-EARTH"
+citation = "IERS Conventions (2010), G. Petit and B. Luzum (eds.), IERS Technical Note 36, Verlag des Bundesamts fuer Kartographie und Geodaesie, Frankfurt am Main, 2010, Table 1.1, p. 18; PHY022-OMEGA-EARTH (tests/vectors/phy022-clocks.toml)"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Input parameter, used exactly."
+verified_by = "C1 author, 2026-12-27: rate read in TN36 Table 1.1; same value as PHY022-OMEGA-EARTH."
+
+[[vector]]
+id = "CLK-IN-GAMMA-EQ"
+requirement = ["CLK-001"]
+quantity = "GRS80 normal gravity at the equator"
+value = 9.7803267715
+unit = "m/s^2"
+kind = "defined"
+source = "Moritz 2000, Derived Physical Constants: gamma_e = 9.780 326 7715 m s^-2"
+citation = "H. Moritz, 'Geodetic Reference System 1980', J. Geod. 74, 128-133 (2000), doi:10.1007/s001900050278, p. 131 (PDF sha256 363e142319679af7a7cf8436179a3ac18618edcf8834bcff0fd2dbc442f8dc80)"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Input parameter, used exactly."
+verified_by = "C1 author, 2026-12-27: read on p. 131."
+
+[[vector]]
+id = "CLK-IN-GAMMA-POLE"
+requirement = ["CLK-001"]
+quantity = "GRS80 normal gravity at the pole"
+value = 9.8321863685
+unit = "m/s^2"
+kind = "defined"
+source = "Moritz 2000, Derived Physical Constants: gamma_p = 9.832 186 3685 m s^-2"
+citation = "H. Moritz, 'Geodetic Reference System 1980', J. Geod. 74, 128-133 (2000), doi:10.1007/s001900050278, p. 131 (PDF sha256 363e142319679af7a7cf8436179a3ac18618edcf8834bcff0fd2dbc442f8dc80)"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Input parameter, used exactly."
+verified_by = "C1 author, 2026-12-27: read on p. 131."
+
+[[vector]]
+id = "CLK-IN-DAY"
+requirement = ["CLK-001"]
+quantity = "length of the day used for per-day figures"
+value = 86400.0
+unit = "s"
+kind = "defined"
+source = "86400 SI seconds"
+citation = "SI; ADR-0023 section 1 (per-day column)"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Input parameter, used exactly."
+verified_by = "C1 author, 2026-12-27."
+
+[[vector]]
+id = "CLK-IN-ISS-R"
+requirement = ["CLK-001", "CLK-002", "CLK-008"]
+quantity = "radius of the reference ISS circular orbit"
+value = 6798000.0
+unit = "m"
+kind = "defined"
+source = "Reference orbit of ADR-0023 section 1 (r = 6 798 km, altitude about 420 km); a defined evaluation point, not an observed ISS state"
+citation = "ADR-0023, Decision Outcome 1 (Magnitudes for the ISS)"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Input parameter, used exactly."
+verified_by = "C1 author, 2026-12-27: copied from ADR-0023."
+notes = "The real ISS altitude varies (Savalle et al. 2019 use 350 km above Paris; Blanchet et al. 2001 use 400 km). The literature cross-check rows carry the altitude difference in their tolerances."
+
+[[vector]]
+id = "CLK-IN-ISS-INC"
+requirement = ["CLK-001"]
+quantity = "inclination of the reference ISS orbit"
+value = 51.64
+unit = "deg"
+kind = "defined"
+source = "Reference orbit of ADR-0023 section 1 (i = 51.6 deg, written 51.64)"
+citation = "ADR-0023, Decision Outcome 1 (J2 row)"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Input parameter, used exactly."
+verified_by = "C1 author, 2026-12-27."
+
+[[vector]]
+id = "CLK-IN-ISS-ECC"
+requirement = ["CLK-001"]
+quantity = "eccentricity of the reference ISS orbit"
+value = 0.0005
+unit = "1"
+kind = "defined"
+source = "Reference value of ADR-0023 section 1 (e about 5e-4)"
+citation = "ADR-0023, Decision Outcome 1 (eccentricity row)"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Input parameter, used exactly."
+verified_by = "C1 author, 2026-12-27."
+
+[[vector]]
+id = "CLK-IN-ELEV-LOW"
+requirement = ["CLK-002", "CLK-008"]
+quantity = "low elevation of the synthetic link geometry"
+value = 10.0
+unit = "deg"
+kind = "defined"
+source = "Synthetic evaluation point of this note. No ELT elevation mask is cited yet (an entry check of C2); 10 deg is a labelled assumption, not a mask"
+citation = "docs/validation/clk-error-model.md section 4"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Input parameter, used exactly."
+verified_by = "C1 author, 2026-12-27."
+
+[[vector]]
+id = "CLK-IN-GM-SUN"
+requirement = ["CLK-001"]
+quantity = "heliocentric gravitational constant"
+value = "1.32712442099e20"
+unit = "m^3/s^2"
+kind = "defined"
+source = "IERS Conventions (2010) Table 1.1: GM_Sun = 1.32712442099e20 m^3 s^-2"
+citation = "IERS Conventions (2010), G. Petit and B. Luzum (eds.), IERS Technical Note 36, Verlag des Bundesamts fuer Kartographie und Geodaesie, Frankfurt am Main, 2010, Table 1.1, p. 18"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Input of an upper bound; used exactly."
+verified_by = "C1 author, 2026-12-27: read in TN36 Table 1.1."
+
+[[vector]]
+id = "CLK-IN-MOON-EARTH-RATIO"
+requirement = ["CLK-001"]
+quantity = "Moon-Earth mass ratio"
+value = 0.0123000371
+unit = "1"
+kind = "defined"
+source = "IERS Conventions (2010) Table 1.1: mu = 0.0123000371"
+citation = "IERS Conventions (2010), G. Petit and B. Luzum (eds.), IERS Technical Note 36, Verlag des Bundesamts fuer Kartographie und Geodaesie, Frankfurt am Main, 2010, Table 1.1, p. 18"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Input of an upper bound; used exactly."
+verified_by = "C1 author, 2026-12-27: read in TN36 Table 1.1."
+
+[[vector]]
+id = "CLK-IN-D-MOON-MIN"
+requirement = ["CLK-001"]
+quantity = "lower bound on the Earth-Moon distance"
+value = 356000000.0
+unit = "m"
+kind = "defined"
+source = "NASA NSSDC Moon Fact Sheet (last updated 11 January 2024): 'the distance from the Moon to Earth roughly ranges from 357,000 km to 407,000 km'; rounded down by 1 000 km so that it bounds the extreme perigee"
+citation = "NASA Goddard, NSSDC Moon Fact Sheet, nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Input of an upper bound on the tidal term; a smaller distance only raises the bound."
+verified_by = "C1 author, 2026-12-27: read on the fact sheet."
+
+[[vector]]
+id = "CLK-IN-D-SUN-MIN"
+requirement = ["CLK-001"]
+quantity = "lower bound on the Earth-Sun distance"
+value = 147000000000.0
+unit = "m"
+kind = "defined"
+source = "NASA NSSDC Earth Fact Sheet (last updated 15 November 2024): perihelion 147.095e6 km; rounded down"
+citation = "NASA Goddard, NSSDC Earth Fact Sheet, nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Input of an upper bound on the tidal term; a smaller distance only raises the bound."
+verified_by = "C1 author, 2026-12-27: read on the fact sheet."
+
+[[vector]]
+id = "CLK-IN-P-STD"
+requirement = ["CLK-002"]
+quantity = "standard sea-level pressure for the troposphere magnitude"
+value = 1013.25
+unit = "hPa"
+kind = "defined"
+source = "Standard atmosphere, 101 325 Pa"
+citation = "ISO 2533:1975 Standard Atmosphere; 10th CGPM (1954) Resolution 4"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Input parameter, used exactly."
+verified_by = "C1 author, 2026-12-27."
+
+[[vector]]
+id = "CLK-IN-LAMBDA-ELT"
+requirement = ["CLK-002"]
+quantity = "ELT laser wavelength"
+value = 0.532
+unit = "um"
+kind = "defined"
+source = "Schreiber et al. 2009, p. 2: the ground stations use the 'doubled Nd:YAG laser line (532 nm)'"
+citation = "K. U. Schreiber, I. Prochazka, P. Lauber, U. Hugentobler, W. Schaefer, L. Cacciapuoti, R. Nasca, 'The European Laser Timing (ELT) experiment on-board ACES', Proc. 2009 IEEE Int. Frequency Control Symp. joint with the 22nd EFTF, pp. 594-599, doi:10.1109/FREQ.2009.5168251 (PDF sha256 ec6b4769e212621c857a643c1b2aa00686c8aaa7c9e682f151aa8c6bee126d19)"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Input parameter, used exactly."
+verified_by = "C1 author, 2026-12-27: read on p. 2 of the PDF (proceedings p. 595)."
+
+[[vector]]
+id = "CLK-IN-MP-K0"
+requirement = ["CLK-002"]
+quantity = "Mendes-Pavlis dispersion constant k0"
+value = 238.0185
+unit = "um^-2"
+kind = "defined"
+source = "IERS Conventions (2010) eq. (9.5): k0 = 238.0185 um^-2"
+citation = "IERS Conventions (2010) chapter 9, electronic update of 10 June 2013 (sha256 4bd0ef02008f02218af51eb1a293bda9849ca14f40e684a10fa80a6149d01903), eq. (9.5); same numbering in IERS Conventions (2010), G. Petit and B. Luzum (eds.), IERS Technical Note 36, Verlag des Bundesamts fuer Kartographie und Geodaesie, Frankfurt am Main, 2010, p. 132"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Input parameter, used exactly."
+verified_by = "C1 author, 2026-12-27: read in the 2013 chapter 9 update."
+
+[[vector]]
+id = "CLK-IN-MP-K1"
+requirement = ["CLK-002"]
+quantity = "Mendes-Pavlis dispersion constant k1*"
+value = 19990.975
+unit = "um^-2"
+kind = "defined"
+source = "IERS Conventions (2010) eq. (9.5): k1* = 19990.975 um^-2"
+citation = "IERS Conventions (2010) chapter 9, electronic update of 10 June 2013 (sha256 4bd0ef02008f02218af51eb1a293bda9849ca14f40e684a10fa80a6149d01903), eq. (9.5); same numbering in IERS Conventions (2010), G. Petit and B. Luzum (eds.), IERS Technical Note 36, Verlag des Bundesamts fuer Kartographie und Geodaesie, Frankfurt am Main, 2010, p. 132"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Input parameter, used exactly."
+verified_by = "C1 author, 2026-12-27: read in the 2013 chapter 9 update."
+
+[[vector]]
+id = "CLK-IN-MP-K2"
+requirement = ["CLK-002"]
+quantity = "Mendes-Pavlis dispersion constant k2"
+value = 57.362
+unit = "um^-2"
+kind = "defined"
+source = "IERS Conventions (2010) eq. (9.5): k2 = 57.362 um^-2"
+citation = "IERS Conventions (2010) chapter 9, electronic update of 10 June 2013 (sha256 4bd0ef02008f02218af51eb1a293bda9849ca14f40e684a10fa80a6149d01903), eq. (9.5); same numbering in IERS Conventions (2010), G. Petit and B. Luzum (eds.), IERS Technical Note 36, Verlag des Bundesamts fuer Kartographie und Geodaesie, Frankfurt am Main, 2010, p. 132"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Input parameter, used exactly."
+verified_by = "C1 author, 2026-12-27: read in the 2013 chapter 9 update."
+
+[[vector]]
+id = "CLK-IN-MP-K3"
+requirement = ["CLK-002"]
+quantity = "Mendes-Pavlis dispersion constant k3*"
+value = 579.55174
+unit = "um^-2"
+kind = "defined"
+source = "IERS Conventions (2010) eq. (9.5): k3* = 579.55174 um^-2"
+citation = "IERS Conventions (2010) chapter 9, electronic update of 10 June 2013 (sha256 4bd0ef02008f02218af51eb1a293bda9849ca14f40e684a10fa80a6149d01903), eq. (9.5); same numbering in IERS Conventions (2010), G. Petit and B. Luzum (eds.), IERS Technical Note 36, Verlag des Bundesamts fuer Kartographie und Geodaesie, Frankfurt am Main, 2010, p. 132"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Input parameter, used exactly."
+verified_by = "C1 author, 2026-12-27: read in the 2013 chapter 9 update."
+
+[[vector]]
+id = "CLK-IN-MP-CCO2"
+requirement = ["CLK-002"]
+quantity = "Mendes-Pavlis CO2 factor for 375 ppm"
+value = 0.99995995
+unit = "1"
+kind = "defined"
+source = "IERS Conventions (2010) chapter 9: 'C_CO2 = 0.99995995 should be used'"
+citation = "IERS Conventions (2010) chapter 9, electronic update of 10 June 2013 (sha256 4bd0ef02008f02218af51eb1a293bda9849ca14f40e684a10fa80a6149d01903), text after eq. (9.5)"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Input parameter, used exactly."
+verified_by = "C1 author, 2026-12-27: read in the 2013 chapter 9 update."
+
+[[vector]]
+id = "CLK-IN-MP-COEFF"
+requirement = ["CLK-002"]
+quantity = "Mendes-Pavlis zenith hydrostatic delay coefficient"
+value = 0.002416579
+unit = "m/hPa"
+kind = "defined"
+source = "IERS Conventions (2010) eq. (9.3): d_h^z = 0.002416579 f_h(lambda)/f_s(phi, H) P_s"
+citation = "IERS Conventions (2010) chapter 9, electronic update of 10 June 2013 (sha256 4bd0ef02008f02218af51eb1a293bda9849ca14f40e684a10fa80a6149d01903), eq. (9.3)"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Input parameter, used exactly."
+verified_by = "C1 author, 2026-12-27: read in the 2013 chapter 9 update."
+
+[[vector]]
+id = "CLK-IN-DECAY-TYPICAL"
+requirement = ["CLK-008"]
+quantity = "ISS decay rate of the typical-activity budget case"
+value = 50.0
+unit = "m/day"
+kind = "defined"
+source = "Evaluation point of ADR-0023 section 2 (50 m/day, 'typical'). Not a cited observation: each run measures its own decay through its fit residual"
+citation = "ADR-0023, Decision Outcome 2 (drag table)"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Input parameter, used exactly."
+verified_by = "C1 author, 2026-12-27."
+
+[[vector]]
+id = "CLK-IN-DECAY-HIGH"
+requirement = ["CLK-008"]
+quantity = "ISS decay rate of the near-solar-maximum budget case"
+value = 300.0
+unit = "m/day"
+kind = "defined"
+source = "Evaluation point of ADR-0023 section 2 (300 m/day, 'near solar maximum'). Not a cited observation"
+citation = "ADR-0023, Decision Outcome 2 (drag table)"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Input parameter, used exactly."
+verified_by = "C1 author, 2026-12-27."
+
+# ---- SGP4/TLE published accuracy (measured) ----
+
+[[vector]]
+id = "CLK-SGP4-EPOCH-ERR"
+requirement = ["CLK-008"]
+quantity = "SGP4/TLE position uncertainty of a LEO object at the TLE epoch (the fit's per-sample weight scale)"
+value = 1000.0
+unit = "m"
+kind = "measured"
+source = "Vallado, Bastida Virgili and Flohrer 2013, Conclusions: 'LEO orbits seemed to have about a 1 km epoch uncertainty for all configurations.' and 'The largest uncertainty in virtually all cases was in the along-track direction.'"
+citation = "D. A. Vallado, B. Bastida Virgili, T. Flohrer, 'Improved SSA through orbit determination of two-line element sets', Proc. 6th European Conf. on Space Debris, Darmstadt, 22-25 April 2013, ESA SP-723, conference.sdo.esoc.esa.int/proceedings/sdc6/paper/153 (PDF sha256 30309cb3d8b1c20e986a31d36a199551f9388917d2f7af9f8d1d32e040b46930)"
+retrieved = "2026-12-27"
+tolerance = { rel = 0.5 }
+tolerance_rationale = "The paper states 'about 1 km' with no finer precision; +-50% covers its wording and the 0.8 +- 0.3 km bias of Levit and Marshall 2011 for other objects. It is a weight scale and a budget input, never compared with an engine output to better than this."
+verified_by = "C1 author, 2026-12-27: quote read in the PDF (Conclusions, p. 7). No ISS-specific TLE-versus-truth study was found; Vallado and Cefola 2012 (IAC-12.C1.6.12) was not accessible."
+
+[[vector]]
+id = "CLK-SGP4-GROWTH"
+requirement = ["CLK-008"]
+quantity = "growth of the SGP4/TLE position error with time from epoch"
+value = 1500.0
+unit = "m/day"
+kind = "measured"
+source = "Levit and Marshall 2011, section 3: 'These compare to typical growth of 1,500 m/day for TLE's propagated with SGP4 for these objects.' and 'the error growth of approximately 1.5 km/day'"
+citation = "C. Levit, W. Marshall, 'Improved orbit predictions using two-line elements', Adv. Space Res. 47(7), 1107-1115 (2011), doi:10.1016/j.asr.2010.10.017, arXiv:1002.2277 (PDF sha256 dbbfbae8dadd09ed156b4f629b49e111e07a18067b109c4def561439ba9ca08f)"
+retrieved = "2026-12-27"
+tolerance = { rel = 1.0 }
+tolerance_rationale = "The objects of the study (Stella, Starlette, Ajisai, Etalon-2; perigees 800 to 19 120 km) are higher than the ISS, so drag at 420 km can make the ISS growth larger. +-100% covers the ADR's 'a few km/day' at its upper end (3 km/day). Each run of the fit measures its own residual (CLK-008), so this row sizes the budget only."
+verified_by = "C1 author, 2026-12-27: quotes read on pp. 5-6 of the arXiv preprint."
+
+[[vector]]
+id = "CLK-SGP4-SIGMA-RADIAL"
+requirement = ["CLK-008"]
+quantity = "averaged radial (U) TLE error sigma of LEO objects"
+value = 102.0
+unit = "m"
+kind = "measured"
+source = "Flohrer et al. 2009, Table 1 (snapshot 2008-01-01, LEO, 8454/8463 objects): sigma_U = 0.102 km"
+citation = "T. Flohrer, H. Krag, H. Klinkrad, B. Bastida Virgili, C. Frueh, 'Improving ESA's collision risk estimates by an assessment of the TLE orbit errors of the US SSN catalogue', Proc. 5th European Conf. on Space Debris, 2009, ESA SP-672, conference.sdo.esoc.esa.int/proceedings/sdc5/paper/111 (PDF sha256 e89ebe1ff46906937587b854a49352a776b81cf3fa6fa28b009352d68b9771d4)"
+retrieved = "2026-12-27"
+tolerance = { rel = 0.1 }
+tolerance_rationale = "Printed to three digits; the ratio to sigma_V is what the budget uses, and +-10% on it is far below the other budget uncertainties."
+verified_by = "C1 author, 2026-12-27: read in Table 1, p. 3."
+
+[[vector]]
+id = "CLK-SGP4-SIGMA-ALONG"
+requirement = ["CLK-008"]
+quantity = "averaged along-track (V) TLE error sigma of LEO objects"
+value = 471.0
+unit = "m"
+kind = "measured"
+source = "Flohrer et al. 2009, Table 1 (snapshot 2008-01-01, LEO, 8454/8463 objects): sigma_V = 0.471 km"
+citation = "T. Flohrer, H. Krag, H. Klinkrad, B. Bastida Virgili, C. Frueh, 'Improving ESA's collision risk estimates by an assessment of the TLE orbit errors of the US SSN catalogue', Proc. 5th European Conf. on Space Debris, 2009, ESA SP-672, conference.sdo.esoc.esa.int/proceedings/sdc5/paper/111 (PDF sha256 e89ebe1ff46906937587b854a49352a776b81cf3fa6fa28b009352d68b9771d4)"
+retrieved = "2026-12-27"
+tolerance = { rel = 0.1 }
+tolerance_rationale = "As CLK-SGP4-SIGMA-RADIAL."
+verified_by = "C1 author, 2026-12-27: read in Table 1, p. 3."
+
+# ---- Circular-orbit closed forms at the reference ISS orbit ----
+
+[[vector]]
+id = "CLK-ISS-VEL-RATE"
+requirement = ["CLK-001", "CLK-002"]
+quantity = "velocity term -v^2/(2c^2) on the reference circular orbit (v^2 = GM/r)"
+value = -3.26200944331e-10
+unit = "1"
+kind = "analytic"
+source = "-GM/(2 r c^2): IERS 2010 eq. (10.7) term v^2/2 with the circular speed"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-ISS-VEL-DAY"
+requirement = ["CLK-001", "CLK-002"]
+quantity = "velocity term per day on the reference circular orbit"
+value = -28.1837615902
+unit = "us/day"
+kind = "analytic"
+source = "CLK-ISS-VEL-RATE x 86400 s"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-ISS-POT-GEOID-RATE"
+requirement = ["CLK-001", "CLK-002"]
+quantity = "monopole potential term of the ISS against TT (geoid): L_G - GM/(r c^2)"
+value = 4.45271247390e-11
+unit = "1"
+kind = "analytic"
+source = "IERS 2010 eq. (10.9): dtau/dTT = 1 + L_G - (v^2/2 + U_E)/c^2; potential part with the monopole U_E = GM/r"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-ISS-POT-GEOID-DAY"
+requirement = ["CLK-001", "CLK-002"]
+quantity = "monopole potential term against TT per day"
+value = 3.84714357745
+unit = "us/day"
+kind = "analytic"
+source = "CLK-ISS-POT-GEOID-RATE x 86400 s"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-ISS-NET-TT-RATE"
+requirement = ["CLK-001", "CLK-002"]
+quantity = "net ISS clock rate against TT on the reference circular orbit: L_G - 3GM/(2 r c^2)"
+value = -2.81673819592e-10
+unit = "1"
+kind = "analytic"
+source = "IERS 2010 eq. (10.9) with v^2 = GM/r and the monopole potential"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-ISS-NET-TT-DAY"
+requirement = ["CLK-001", "CLK-002"]
+quantity = "net ISS clock offset against TT per day"
+value = -24.3366180127
+unit = "us/day"
+kind = "analytic"
+source = "CLK-ISS-NET-TT-RATE x 86400 s"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-ISS-TCG-RATE"
+requirement = ["CLK-001"]
+quantity = "ISS clock rate against TCG on the reference circular orbit: -3GM/(2 r c^2)"
+value = -9.78602832992e-10
+unit = "1"
+kind = "analytic"
+source = "IERS 2010 eq. (10.7) with v^2 = GM/r; the PHY-022 (c) circular closed form to order c^-2"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-ISS-C4-NEGLECTED"
+requirement = ["CLK-001"]
+quantity = "size of the neglected c^-4 term of the circular rate: (9/8) x^2, x = GM/(r c^2)"
+value = 4.78831752370e-19
+unit = "1"
+kind = "analytic"
+source = "Second-order term of the Schwarzschild circular rate (1 - 3x)^(1/2) = 1 - (3/2)x - (9/8)x^2 (PHY-022 (c)); the neglected-terms table of CLK-001"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+notes = "IERS 2010 section 10.1 (p. 153) states that the IAU 1991 framework is sufficient for clocks in the GCRS at present accuracies; this row gives the size at the ISS, 4.8e-19, below the 1e-18 the ADR quotes."
+
+[[vector]]
+id = "CLK-W0-LG-DIFF-RATE"
+requirement = ["CLK-001"]
+quantity = "rate difference (W0_IERS2010 - W0_IAG2015)/c^2 left inside the defining L_G"
+value = 2.89289014574e-17
+unit = "1"
+kind = "analytic"
+source = "Difference of CLK-IN-W0-IAU2000 and CLK-IN-W0-IAG2015 over c^2 (ADR-0023 section 1: 2.9e-17)"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-LG-FROM-W0"
+requirement = ["CLK-001"]
+quantity = "W0/c^2 with the IERS 2010 W0, which L_G equals by definition"
+value = 6.96929013394e-10
+unit = "1"
+kind = "analytic"
+source = "IAU 2000 B1.9: L_G = W0/c^2 with W0 = 62 636 856.0 m^2/s^2"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { abs = 1e-18 }
+tolerance_rationale = "L_G is printed to 10 digits (half a unit: 5e-20); W0 carries 0.5 m^2/s^2 (5.6e-18 in rate) but the IERS value is the one L_G was set from, so the identity holds to the printed digits. 1e-18 is a margin over the rounding."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+# ---- J2 ----
+
+[[vector]]
+id = "CLK-J2-P2-MEAN"
+requirement = ["CLK-001"]
+quantity = "orbit mean of P2(sin phi) on a circular orbit at the reference inclination: (3/4) sin^2 i - 1/2"
+value = -0.0388587426242
+unit = "1"
+kind = "analytic"
+source = "sin phi = sin i sin u; mean of sin^2 u = 1/2"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-J2-POT-SECULAR-RATE"
+requirement = ["CLK-001", "CLK-002"]
+quantity = "orbit mean of the J2 potential term (GM/(r c^2)) J2 (a_E/r)^2 <P2> (the CLK-002 J2 output, secular part)"
+value = -2.41608210954e-14
+unit = "1"
+kind = "analytic"
+source = "U_E = (GM/r)[1 - J2 (a_E/r)^2 P2(sin phi)] in IERS 2010 eq. (10.7); its J2 part averaged over a circular orbit"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-J2-SPEED-SECULAR-RATE"
+requirement = ["CLK-001"]
+quantity = "J2 part of the mean velocity term by the virial theorem: (3/2)(GM/(r c^2)) J2 (a_E/r)^2 <P2>"
+value = -3.62412316431e-14
+unit = "1"
+kind = "analytic"
+source = "Virial theorem for bounded motion, <v^2> = <r . grad V>, with V_J2 proportional to r^-3: <v^2> = <GM/r> - 3<V_J2>"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+notes = "Reference quantity: the orbit mean <GM/r>. Checked numerically in the note (section 2.3)."
+
+[[vector]]
+id = "CLK-J2-TOTAL-SECULAR-RATE"
+requirement = ["CLK-001"]
+quantity = "J2 part of the mean clock rate relative to -(3/2)<GM/r>/c^2: (5/2)(GM/(r c^2)) J2 (a_E/r)^2 <P2>"
+value = -6.04020527386e-14
+unit = "1"
+kind = "analytic"
+source = "Sum of CLK-J2-POT-SECULAR-RATE and CLK-J2-SPEED-SECULAR-RATE (virial form)"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-J2-TOTAL-SECULAR-DAY"
+requirement = ["CLK-001"]
+quantity = "J2 part of the mean clock rate per day (virial form)"
+value = -5.21873735661
+unit = "ns/day"
+kind = "analytic"
+source = "CLK-J2-TOTAL-SECULAR-RATE x 86400 s"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-J2-SECULAR-ASHBY85-RATE"
+requirement = ["CLK-001"]
+quantity = "J2 secular rate term of Ashby eq. (85) relative to -(3/2)GM/(a0 c^2): -(7/2)(GM/(a c^2)) J2 (a_E/a)^2 (1 - (3/2) sin^2 i)"
+value = -1.69125747668e-13
+unit = "1"
+kind = "analytic"
+source = "N. Ashby, 'Relativity in the Global Positioning System', Living Rev. Relativ. 6, 1 (2003), doi:10.12942/lrr-2003-1 (2007 revision; PDF sha256 b53fc978d7ff8f11a68fc711e33d4976131821037e1b251059ec52477a986420), section 9, eq. (85), third term, evaluated at the reference orbit (a0 = r)"
+citation = "N. Ashby, 'Relativity in the Global Positioning System', Living Rev. Relativ. 6, 1 (2003), doi:10.12942/lrr-2003-1 (2007 revision; PDF sha256 b53fc978d7ff8f11a68fc711e33d4976131821037e1b251059ec52477a986420); docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+notes = "Same physics as the virial form, with a different reference quantity (the perturbation-theory a0 instead of <GM/r>); the two rows are not interchangeable."
+
+[[vector]]
+id = "CLK-J2-POT-PERIODIC-RATE-AMP"
+requirement = ["CLK-001", "CLK-002"]
+quantity = "amplitude of the twice-per-orbit part of the J2 potential term: (GM/(r c^2)) J2 (a_E/r)^2 (3/4) sin^2 i"
+value = 2.86719298329e-13
+unit = "1"
+kind = "analytic"
+source = "P2(sin phi) = <P2> - (3/4) sin^2 i cos 2u on a circular orbit"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-J2-POT-PERIODIC-AMP"
+requirement = ["CLK-001", "CLK-002"]
+quantity = "integrated amplitude of the J2 potential term's twice-per-orbit part (rate amplitude / 2n)"
+value = 0.127271095395
+unit = "ns"
+kind = "analytic"
+source = "CLK-J2-POT-PERIODIC-RATE-AMP integrated at frequency 2n"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-J2-PERIODIC-TOTAL-AMP"
+requirement = ["CLK-001"]
+quantity = "integrated amplitude of the whole J2 periodic clock term (potential plus the J2 short-period orbit change): sqrt(GM/a^3) J2 a_E^2 sin^2 i/(2c^2)"
+value = 0.169694793859
+unit = "ns"
+kind = "analytic"
+source = "N. Ashby, 'Relativity in the Global Positioning System', Living Rev. Relativ. 6, 1 (2003), doi:10.12942/lrr-2003-1 (2007 revision; PDF sha256 b53fc978d7ff8f11a68fc711e33d4976131821037e1b251059ec52477a986420), section 9, eq. (89), evaluated at the reference orbit"
+citation = "N. Ashby, 'Relativity in the Global Positioning System', Living Rev. Relativ. 6, 1 (2003), doi:10.12942/lrr-2003-1 (2007 revision; PDF sha256 b53fc978d7ff8f11a68fc711e33d4976131821037e1b251059ec52477a986420); docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 0.05 }
+tolerance_rationale = "First order in J2 and e. A scratch RK4 integration of a J2 orbit from a circular osculating start (note section 2.3) gave 0.1686 ns against 0.1697 ns (0.7%); 5% covers J2^2 terms and the coupling with the start's eccentricity. Kouba 2004 / Formichella et al. 2021 give 3 times this amplitude; the numerical check supports Ashby eq. (89) (note section 2.3)."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+# ---- Eccentricity, and the GPS and Galileo cross-checks of PHY-022 ----
+
+[[vector]]
+id = "CLK-ISS-ECC-AMP"
+requirement = ["CLK-001"]
+quantity = "amplitude of the eccentricity term (2/c^2) sqrt(GM a) e at the reference orbit"
+value = 0.579186008693
+unit = "ns"
+kind = "analytic"
+source = "IERS 2010 eq. (10.10): Delta tau = -(2/c^2) sqrt(a GM) e sin E; Ashby 2003 eq. (38)"
+citation = "IERS Conventions (2010), G. Petit and B. Luzum (eds.), IERS Technical Note 36, Verlag des Bundesamts fuer Kartographie und Geodaesie, Frankfurt am Main, 2010, eq. (10.10), p. 154; N. Ashby, 'Relativity in the Global Positioning System', Living Rev. Relativ. 6, 1 (2003), doi:10.12942/lrr-2003-1 (2007 revision; PDF sha256 b53fc978d7ff8f11a68fc711e33d4976131821037e1b251059ec52477a986420), eq. (38); docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 0.001 }
+tolerance_rationale = "First order in e: the next order is e^2/e = 5e-4 relative at e = 5e-4; 1e-3 covers it for a test on an integrated two-body orbit."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-GALILEO56-ECC-AMP"
+requirement = ["CLK-001", "PHY-022"]
+quantity = "eccentricity amplitude of the Galileo 5/6 orbit from the CLK closed form (cross-check of PHY022-GALILEO56-PERIODIC-S)"
+value = 380.691397924
+unit = "ns"
+kind = "analytic"
+source = "IERS 2010 eq. (10.10) with the PHY-022 inputs (a = 27 977 km, e = 0.162)"
+citation = "IERS Conventions (2010), G. Petit and B. Luzum (eds.), IERS Technical Note 36, Verlag des Bundesamts fuer Kartographie und Geodaesie, Frankfurt am Main, 2010, eq. (10.10); tests/vectors/phy022-clocks.toml; docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-GPS-ECC-COEFF"
+requirement = ["CLK-001"]
+quantity = "GPS eccentricity coefficient 2 sqrt(GM)/c^2 (IERS GM)"
+value = 4.44280730904e-10
+unit = "s/m^0.5"
+kind = "analytic"
+source = "Coefficient of IERS 2010 eq. (10.10) and of Ashby 2003 eq. (39)"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-GPS-RATE-VS-TT"
+requirement = ["CLK-001"]
+quantity = "Ashby eq. (35) expression (3/2)GM/(a c^2) - L_G at the PHY-022 radius a = 26 560 km (the negative of the GPS clock rate against TT)"
+value = -4.46456797335e-10
+unit = "1"
+kind = "analytic"
+source = "IERS 2010 eq. (10.9) on a circular orbit, ground term L_G; Ashby 2003 eq. (35) form"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-GPS-ROT-FIRST-ORDER"
+requirement = ["CLK-001", "PHY-022"]
+quantity = "PHY-022 (a) GPS satellite minus rotating equatorial ground clock with the CLK first-order rates"
+value = 38.5412884671
+unit = "us/day"
+kind = "analytic"
+source = "CLK-001 rate -(U + v^2/2)/c^2 for the satellite (circular, monopole) and the ground (monopole, v = omega R) with the PHY022 inputs"
+citation = "tests/vectors/phy022-clocks.toml (PHY022-GM-EARTH, -R-GROUND, -OMEGA-EARTH, -A-GPS); docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+notes = "Must reproduce PHY022-GPS-ROT-S within that row's tolerance (1e-5 us/day): the first-order and exact rates differ by O(U^2) ~ 3e-9 us/day. The generator checks it."
+
+[[vector]]
+id = "CLK-GPS-REST-FIRST-ORDER"
+requirement = ["CLK-001", "PHY-022"]
+quantity = "PHY-022 (a) GPS satellite minus ground clock at rest with the CLK first-order rates"
+value = 38.4373115196
+unit = "us/day"
+kind = "analytic"
+source = "As CLK-GPS-ROT-FIRST-ORDER with omega = 0"
+citation = "tests/vectors/phy022-clocks.toml; docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+notes = "Must reproduce PHY022-GPS-REST-S within that row's tolerance."
+
+# ---- Station height and tides ----
+
+[[vector]]
+id = "CLK-HEIGHT-RATE-PER-KM"
+requirement = ["CLK-001"]
+quantity = "station-height term g h/c^2 per km of height above the geoid, g the GRS80 mid-latitude normal gravity (gamma_e + gamma_p)/2"
+value = 1.09109319223e-13
+unit = "1"
+kind = "analytic"
+source = "IERS 2010 eq. (10.9): ground clock rate 1 + L_G - W/c^2 with W = W0 - g H (Blanchet et al. 2001 eq. (4))"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 0.003 }
+tolerance_rationale = "g varies between gamma_e and gamma_p (+-0.27% about the mean) with latitude and by 0.03% per km of height (free-air gradient); +-0.3% covers every ELT station. Per-station heights wait on C3."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+notes = "Station heights and coordinates are not registered here (founder decision Z-3): they wait on the C3 terms check."
+
+[[vector]]
+id = "CLK-HEIGHT-DAY-PER-KM"
+requirement = ["CLK-001"]
+quantity = "station-height term per day per km"
+value = 9.42704518086
+unit = "ns/day"
+kind = "analytic"
+source = "CLK-HEIGHT-RATE-PER-KM x 86400 s"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 0.003 }
+tolerance_rationale = "As CLK-HEIGHT-RATE-PER-KM."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-TIDAL-RATE-BOUND"
+requirement = ["CLK-001"]
+quantity = "upper bound on the Sun and Moon tidal potential difference ISS minus ground over c^2"
+value = 1.11405228864e-16
+unit = "1"
+kind = "analytic"
+source = "Tidal potential GM_b r^2 P2(cos psi)/d^3 (IERS 2010 eq. (10.6), V - V(X_E) - x . grad V); P2 between -1/2 and 1, so |U(ISS) - U(ground)| <= GM_b (r_s^2 + r_g^2/2)/d^3 per body"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+notes = "A bound for the neglected-terms table, not an engine output; the engine's tidal term must not exceed it."
+
+# ---- Link terms on synthetic geometry ----
+
+[[vector]]
+id = "CLK-LINK-RHO-ZENITH"
+requirement = ["CLK-002"]
+quantity = "slant range station to ISS at zenith (synthetic sphere of radius a_E)"
+value = 419.863400000
+unit = "km"
+kind = "analytic"
+source = "r - a_E"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-LINK-RHO-LOW"
+requirement = ["CLK-002"]
+quantity = "slant range at the low elevation CLK-IN-ELEV-LOW"
+value = 1492.22674997
+unit = "km"
+kind = "analytic"
+source = "sqrt(r^2 - a_E^2 cos^2 E) - a_E sin E"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-LINK-LT-ZENITH"
+requirement = ["CLK-002"]
+quantity = "one-way light time at zenith"
+value = 1.40051355128
+unit = "ms"
+kind = "analytic"
+source = "rho/c (Blanchet et al. 2001 eq. (5), first term)"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-LINK-LT-LOW"
+requirement = ["CLK-002"]
+quantity = "one-way light time at the low elevation"
+value = 4.97753265684
+unit = "ms"
+kind = "analytic"
+source = "rho/c"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-LINK-SAGNAC-LOW"
+requirement = ["CLK-002"]
+quantity = "Sagnac term omega . (x_g x x_s)/c^2 at the low elevation, both points in the equatorial plane (its largest value)"
+value = 7.60487724345
+unit = "ns"
+kind = "analytic"
+source = "Net two-way asymmetry of the midpoint time transfer: Blanchet et al. 2001 eqs. (6) and (11) leave the ground-velocity term D . v_g/c^2 once, which equals omega . (x_g x x_s)/c^2 (note section 4.2)"
+citation = "L. Blanchet, C. Salomon, P. Teyssandier, P. Wolf, 'Relativistic theory for time and frequency transfer to order c^-3', Astron. Astrophys. 370, 320-329 (2001), doi:10.1051/0004-6361:20010233, arXiv:gr-qc/0010108v3 (PDF sha256 b24e7cd776f438ffe2c11b3d7d2b8dd4299f5738433a7ea25cb3addc248d950e), eqs. (6), (11); N. Ashby, 'Relativity in the Global Positioning System', Living Rev. Relativ. 6, 1 (2003), doi:10.12942/lrr-2003-1 (2007 revision; PDF sha256 b53fc978d7ff8f11a68fc711e33d4976131821037e1b251059ec52477a986420), eq. (7); docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-LINK-SAGNAC-HORIZON"
+requirement = ["CLK-002"]
+quantity = "Sagnac term at zero elevation, equatorial geometry"
+value = 12.1717768498
+unit = "ns"
+kind = "analytic"
+source = "As CLK-LINK-SAGNAC-LOW at E = 0"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-LINK-SHAPIRO-ZENITH"
+requirement = ["CLK-002"]
+quantity = "one-way Shapiro delay at zenith"
+value = 1.88626474551
+unit = "ps"
+kind = "analytic"
+source = "(2GM/c^3) ln[(r_g + r_s + rho)/(r_g + r_s - rho)], Blanchet et al. 2001 eq. (5)"
+citation = "L. Blanchet, C. Salomon, P. Teyssandier, P. Wolf, 'Relativistic theory for time and frequency transfer to order c^-3', Astron. Astrophys. 370, 320-329 (2001), doi:10.1051/0004-6361:20010233, arXiv:gr-qc/0010108v3 (PDF sha256 b24e7cd776f438ffe2c11b3d7d2b8dd4299f5738433a7ea25cb3addc248d950e), eq. (5); docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-LINK-SHAPIRO-LOW"
+requirement = ["CLK-002"]
+quantity = "one-way Shapiro delay at the low elevation"
+value = 6.73053451226
+unit = "ps"
+kind = "analytic"
+source = "Blanchet et al. 2001 eq. (5)"
+citation = "L. Blanchet, C. Salomon, P. Teyssandier, P. Wolf, 'Relativistic theory for time and frequency transfer to order c^-3', Astron. Astrophys. 370, 320-329 (2001), doi:10.1051/0004-6361:20010233, arXiv:gr-qc/0010108v3 (PDF sha256 b24e7cd776f438ffe2c11b3d7d2b8dd4299f5738433a7ea25cb3addc248d950e), eq. (5); docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-LINK-SHAPIRO-HORIZON"
+requirement = ["CLK-002"]
+quantity = "one-way Shapiro delay at zero elevation"
+value = 10.6775985603
+unit = "ps"
+kind = "analytic"
+source = "Blanchet et al. 2001 eq. (5)"
+citation = "L. Blanchet, C. Salomon, P. Teyssandier, P. Wolf, 'Relativistic theory for time and frequency transfer to order c^-3', Astron. Astrophys. 370, 320-329 (2001), doi:10.1051/0004-6361:20010233, arXiv:gr-qc/0010108v3 (PDF sha256 b24e7cd776f438ffe2c11b3d7d2b8dd4299f5738433a7ea25cb3addc248d950e), eq. (5); docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-LINK-SHAPIRO-NET-BOUND"
+requirement = ["CLK-002"]
+quantity = "bound on the Shapiro contribution to the two-way midpoint (half the change between the legs) at the low elevation"
+value = 1.73398891153e-4
+unit = "ps"
+kind = "analytic"
+source = "|dS/d rho| v (2 rho/c)/2 with S of Blanchet et al. 2001 eq. (5): the legs are 2 rho/c apart"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+notes = "The one-way Shapiro delay cancels in the midpoint of Blanchet eq. (11) to this level."
+
+[[vector]]
+id = "CLK-LINK-SAT-MOTION-GROSS"
+requirement = ["CLK-002"]
+quantity = "per-leg satellite-motion term rho v_s/c^2 at the low elevation (upper bound of D . v_B/c^2 with the ISS as receiver)"
+value = 127.136930771
+unit = "ns"
+kind = "analytic"
+source = "Second term of Blanchet et al. 2001 eq. (6) with |D . v_B| <= rho v_s"
+citation = "L. Blanchet, C. Salomon, P. Teyssandier, P. Wolf, 'Relativistic theory for time and frequency transfer to order c^-3', Astron. Astrophys. 370, 320-329 (2001), doi:10.1051/0004-6361:20010233, arXiv:gr-qc/0010108v3 (PDF sha256 b24e7cd776f438ffe2c11b3d7d2b8dd4299f5738433a7ea25cb3addc248d950e), eq. (6) and p. 3 ('can amount to 200 ns at low elevation'); docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-LINK-SAT-MOTION-NET"
+requirement = ["CLK-002"]
+quantity = "net satellite-motion contribution to the two-way midpoint time transfer"
+value = 0.0
+unit = "ns"
+kind = "analytic"
+source = "Blanchet et al. 2001 eqs. (6) and (11) applied to the ELT midpoint formula (Cacciapuoti et al. 2024 eq. (1)): the satellite term of the up leg cancels against the range change of the down leg (note section 4.2)"
+citation = "L. Blanchet, C. Salomon, P. Teyssandier, P. Wolf, 'Relativistic theory for time and frequency transfer to order c^-3', Astron. Astrophys. 370, 320-329 (2001), doi:10.1051/0004-6361:20010233, arXiv:gr-qc/0010108v3 (PDF sha256 b24e7cd776f438ffe2c11b3d7d2b8dd4299f5738433a7ea25cb3addc248d950e), eqs. (6), (11); L. Cacciapuoti et al., 'Atomic Clock Ensemble in Space', arXiv:2411.02912v1 (2024), eq. (1); docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.005 }
+tolerance_rationale = "Zero at order c^-2. The residual is of order c^-3: Blanchet et al. 2001 p. 3 give 'about 5 ps at low elevation' for the c^-3 Sagnac term; 5 ps bounds it."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-LINK-TROPO-ZENITH"
+requirement = ["CLK-002"]
+quantity = "optical zenith hydrostatic delay at 532 nm, standard pressure, latitude 45 deg, sea level"
+value = 8.16764602108
+unit = "ns"
+kind = "analytic"
+source = "IERS 2010 eqs. (9.3)-(9.5) (Mendes-Pavlis), divided by c"
+citation = "IERS Conventions (2010) chapter 9, electronic update of 10 June 2013 (sha256 4bd0ef02008f02218af51eb1a293bda9849ca14f40e684a10fa80a6149d01903), eqs. (9.3)-(9.5); docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-LINK-TROPO-ASYM-LOW"
+requirement = ["CLK-002"]
+quantity = "half the change of the slant tropospheric delay between the two legs at the low elevation (1/sin E mapping)"
+value = 2.43699252616
+unit = "ps"
+kind = "analytic"
+source = "d/dt [tau_z/sin E] x (2 rho/c)/2 with the elevation rate of an equatorial pass"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+notes = "A magnitude for the budget; the engine's term uses the IERS mapping function, which differs from 1/sin E by a few percent at 10 deg."
+
+[[vector]]
+id = "CLK-LINK-ELEV-RATE-LOW"
+requirement = ["CLK-002", "CLK-008"]
+quantity = "elevation rate at the low elevation of an overhead equatorial pass (geocentric angle moving at n - omega)"
+value = 0.00183540610846
+unit = "rad/s"
+kind = "analytic"
+source = "Geometry of the synthetic pass; n - omega is the slowest relative rate, so the window-edge bound uses the largest time per unit height"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+# ---- Sensitivities to orbit errors ----
+
+[[vector]]
+id = "CLK-SENS-RADIAL-POT"
+requirement = ["CLK-002"]
+quantity = "change of GM/(r c^2) per km of radial error"
+value = 9.59696805915e-14
+unit = "1/km"
+kind = "analytic"
+source = "GM/(r^2 c^2) (ADR-0023 accuracy statement)"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-SENS-RADIAL-FIXED-ENERGY"
+requirement = ["CLK-002"]
+quantity = "change of the total rate per km of periodic radial error at fixed energy"
+value = 1.91939361183e-13
+unit = "1/km"
+kind = "analytic"
+source = "2 GM/(r^2 c^2)"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-SENS-SMA"
+requirement = ["CLK-002", "CLK-008"]
+quantity = "change of the total rate (3/2)GM/(a c^2) per km of semi-major-axis error"
+value = 1.43954520887e-13
+unit = "1/km"
+kind = "analytic"
+source = "(3/2) GM/(a^2 c^2)"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-SENS-VEL"
+requirement = ["CLK-002"]
+quantity = "change of v^2/(2c^2) per m/s of velocity error"
+value = 8.51994717113e-14
+unit = "s/m"
+kind = "analytic"
+source = "v/c^2"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+# ---- Fit error budget and window edges ----
+
+[[vector]]
+id = "CLK-FIT-N-ORBITS"
+requirement = ["CLK-008"]
+quantity = "orbits in the one-day arc, N = T n/(2 pi)"
+value = 15.4892725469
+unit = "1"
+kind = "analytic"
+source = "Reference orbit mean motion n = sqrt(GM/r^3)"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-FIT-DA"
+requirement = ["CLK-008"]
+quantity = "fitted semi-major-axis error dL/(3 pi N) from one day of SGP4 along-track drift dL = CLK-SGP4-GROWTH x 1 day"
+value = 10.2751722271
+unit = "m"
+kind = "analytic"
+source = "Along-track drift of a mean-motion error: dL = a (3/2)(n/a) da (2 pi N/n) = 3 pi N da (ADR-0023 section 2)"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-FIT-SECULAR-RATE-ERR"
+requirement = ["CLK-002", "CLK-008"]
+quantity = "secular clock-rate error from CLK-FIT-DA"
+value = 1.47915749499e-15
+unit = "1"
+kind = "analytic"
+source = "(3/2) GM da/(a^2 c^2)"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-FIT-RESID-END-FACTOR"
+requirement = ["CLK-008"]
+quantity = "arc-end residual of the best linear fit to t^2 on [0, T], in units of T^2"
+value = 0.166666666667
+unit = "1"
+kind = "analytic"
+source = "t^2 - (T t - T^2/6) at t = 0 and t = T"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-10 }
+tolerance_rationale = "Exact rational 1/6; printed to 12 significant digits (rounding <= 2e-12 relative)."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-FIT-RESID-RMS-FACTOR"
+requirement = ["CLK-008"]
+quantity = "RMS residual of the best linear fit to t^2 on [0, T], in units of T^2"
+value = 0.0745355992500
+unit = "1"
+kind = "analytic"
+source = "sqrt(integral (t^2 - T t + T^2/6)^2 dt / T) = T^2/(6 sqrt 5)"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-10 }
+tolerance_rationale = "Exact closed form; printed to 12 significant digits (rounding <= 1e-12 relative)."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-FIT-DRAG-DS-TYPICAL"
+requirement = ["CLK-008"]
+quantity = "along-track lead of a decaying orbit over one day at the typical decay rate, (3/4) n adot T^2"
+value = 3.64957386321
+unit = "km"
+kind = "analytic"
+source = "n-dot = -(3/2)(n/a) a-dot; Delta s = a n-dot T^2/2 (ADR-0023 section 2)"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-FIT-DRAG-DS-HIGH"
+requirement = ["CLK-008"]
+quantity = "along-track lead over one day at the near-solar-maximum decay rate"
+value = 21.8974431792
+unit = "km"
+kind = "analytic"
+source = "As CLK-FIT-DRAG-DS-TYPICAL"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-FIT-DRAG-END-TYPICAL"
+requirement = ["CLK-008"]
+quantity = "drag residual at the arc ends after the fit, Delta s/6, typical decay"
+value = 0.608262310534
+unit = "km"
+kind = "analytic"
+source = "CLK-FIT-RESID-END-FACTOR x Delta s"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-FIT-DRAG-END-HIGH"
+requirement = ["CLK-008"]
+quantity = "drag residual at the arc ends after the fit, near solar maximum"
+value = 3.64957386321
+unit = "km"
+kind = "analytic"
+source = "CLK-FIT-RESID-END-FACTOR x Delta s"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-FIT-RADIAL-FRACTION"
+requirement = ["CLK-008"]
+quantity = "radial over along-track error ratio used by the budget"
+value = 0.216560509554
+unit = "1"
+kind = "analytic"
+source = "CLK-SGP4-SIGMA-RADIAL / CLK-SGP4-SIGMA-ALONG"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+notes = "ADR-0023 assumed 'about ten times smaller'; the cited LEO sigmas give about 4.6 times smaller."
+
+[[vector]]
+id = "CLK-FIT-EPS-END-TYPICAL"
+requirement = ["CLK-008"]
+quantity = "position error at the arc end, typical decay: sqrt((eps_0 + g T)^2 + (Delta s/6)^2)"
+value = 2.57293276990
+unit = "km"
+kind = "analytic"
+source = "Quadrature of the SGP4 error (epoch error plus one day of growth) and the drag residual (ADR-0023 section 2)"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-FIT-EPS-END-HIGH"
+requirement = ["CLK-008"]
+quantity = "position error at the arc end, near solar maximum"
+value = 4.42373025658
+unit = "km"
+kind = "analytic"
+source = "As CLK-FIT-EPS-END-TYPICAL"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-WINDOW-EDGE-TYPICAL"
+requirement = ["CLK-008", "CLK-004"]
+quantity = "link-window edge error at the arc end, typical decay: sqrt((ds/v)^2 + (dh/(rho E-dot))^2)"
+value = 0.392798049639
+unit = "s"
+kind = "analytic"
+source = "ADR-0023 section 2 (Effect on the outputs) with ds = CLK-FIT-EPS-END-TYPICAL, dh = ds x CLK-FIT-RADIAL-FRACTION, rho and E-dot at the low elevation"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-WINDOW-EDGE-HIGH"
+requirement = ["CLK-008", "CLK-004"]
+quantity = "link-window edge error at the arc end, near solar maximum"
+value = 0.675350960291
+unit = "s"
+kind = "analytic"
+source = "As CLK-WINDOW-EDGE-TYPICAL"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+[[vector]]
+id = "CLK-ACC-PERIODIC-AMP"
+requirement = ["CLK-002", "CLK-008"]
+quantity = "clock amplitude of the periodic orbit error at the arc end, typical decay: (v ds + 2 GM dr/(r^2 n))/c^2"
+value = 0.314158059665
+unit = "ns"
+kind = "analytic"
+source = "Velocity error n ds and radial error dr = ds x CLK-FIT-RADIAL-FRACTION at the orbital period, each integrated over the period (rate/n), added linearly (ADR-0023 section 2)"
+citation = "docs/validation/clk-error-model.md; tools/clk_error_model.py"
+retrieved = "2026-12-27"
+tolerance = { rel = 1e-09 }
+tolerance_rationale = "Closed form of the input rows. The value is printed to 12 significant digits (rounding <= 5e-12 relative); an f64 evaluation of the same closed form is good to about 1e-15 relative. 1e-9 leaves room for the order of operations and is far below every physical accuracy stated in the note."
+verified_by = "C1 author, 2026-12-27: closed form evaluated in 40-digit arithmetic by tools/clk_error_model.py (--check passes; tests/test_clk_error_model.py). Derivation in docs/validation/clk-error-model.md."
+
+# ---- Literature cross-checks (closed forms above must fall inside these) ----
+
+[[vector]]
+id = "CLK-LIT-BLANCHET-EINSTEIN"
+requirement = ["CLK-001"]
+quantity = "two-way Einstein (gravitational) shift ISS minus ground of Blanchet et al. 2001 for H = 400 km"
+value = 4.6e-11
+unit = "1"
+kind = "analytic"
+source = "Blanchet et al. 2001 eq. (18): 'Delta_Einstein = U_AB/c^2 = 4.6 10^-11'"
+citation = "L. Blanchet, C. Salomon, P. Teyssandier, P. Wolf, 'Relativistic theory for time and frequency transfer to order c^-3', Astron. Astrophys. 370, 320-329 (2001), doi:10.1051/0004-6361:20010233, arXiv:gr-qc/0010108v3 (PDF sha256 b24e7cd776f438ffe2c11b3d7d2b8dd4299f5738433a7ea25cb3addc248d950e), eq. (18), arXiv p. 5"
+retrieved = "2026-12-27"
+tolerance = { abs = 2.5e-12 }
+tolerance_rationale = "Printed to two digits (5e-13) plus the altitude difference to the 420 km reference orbit (20 km x 9.6e-14/km = 1.9e-12). CLK-ISS-POT-GEOID-RATE must fall inside."
+verified_by = "C1 author, 2026-12-27: quote read in the arXiv PDF."
+
+[[vector]]
+id = "CLK-LIT-SAVALLE-DOPPLER"
+requirement = ["CLK-001"]
+quantity = "second-order Doppler term ISS minus ground of Savalle et al. 2019 (ISS about 350 km above Paris)"
+value = -3.3e-10
+unit = "1"
+kind = "analytic"
+source = "Savalle et al. 2019 eq. (5): '-Delta v^2/2c^2 ~ -3.3 x 10^-10'"
+citation = "E. Savalle, C. Guerlin, P. Delva, F. Meynadier, C. le Poncin-Lafitte, P. Wolf, 'Gravitational redshift test with the future ACES mission', Class. Quantum Grav. 36, 245004 (2019), doi:10.1088/1361-6382/ab4f25, arXiv:1907.12320v1 (PDF sha256 fb3cb498234667560e4d9bf27665b9cb3c2a5974cebebcb9036f020fe360b1d9), eq. (5), arXiv p. 4"
+retrieved = "2026-12-27"
+tolerance = { abs = 8.5e-12 }
+tolerance_rationale = "Printed to two digits (5e-12) plus the altitude difference to 420 km (70 km x GM/(2 r^2 c^2) = 3.4e-12). CLK-ISS-VEL-RATE must fall inside; the ground speed (465 m/s, 1.2e-12) is inside the margin."
+verified_by = "C1 author, 2026-12-27: quote read in the arXiv PDF."
+
+[[vector]]
+id = "CLK-LIT-BLANCHET-SHAPIRO-ZENITH"
+requirement = ["CLK-002"]
+quantity = "Shapiro delay ISS-ground at zenith of Blanchet et al. 2001 (H = 400 km)"
+value = 2.0
+unit = "ps"
+kind = "analytic"
+source = "Blanchet et al. 2001 p. 3: 'the Shapiro time delay is 2 ps'"
+citation = "L. Blanchet, C. Salomon, P. Teyssandier, P. Wolf, 'Relativistic theory for time and frequency transfer to order c^-3', Astron. Astrophys. 370, 320-329 (2001), doi:10.1051/0004-6361:20010233, arXiv:gr-qc/0010108v3 (PDF sha256 b24e7cd776f438ffe2c11b3d7d2b8dd4299f5738433a7ea25cb3addc248d950e), text after eq. (5), arXiv p. 3"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.6 }
+tolerance_rationale = "Printed to one digit (0.5 ps) plus the 20 km altitude difference (about 0.1 ps)."
+verified_by = "C1 author, 2026-12-27: quote read in the arXiv PDF."
+
+[[vector]]
+id = "CLK-LIT-BLANCHET-SHAPIRO-HORIZON"
+requirement = ["CLK-002"]
+quantity = "Shapiro delay ISS-ground at zero elevation of Blanchet et al. 2001"
+value = 11.0
+unit = "ps"
+kind = "analytic"
+source = "Blanchet et al. 2001 p. 3: 'In the case of zero elevation, it is 11 ps.'"
+citation = "L. Blanchet, C. Salomon, P. Teyssandier, P. Wolf, 'Relativistic theory for time and frequency transfer to order c^-3', Astron. Astrophys. 370, 320-329 (2001), doi:10.1051/0004-6361:20010233, arXiv:gr-qc/0010108v3 (PDF sha256 b24e7cd776f438ffe2c11b3d7d2b8dd4299f5738433a7ea25cb3addc248d950e), text after eq. (5), arXiv p. 3"
+retrieved = "2026-12-27"
+tolerance = { abs = 0.6 }
+tolerance_rationale = "Printed to the unit (0.5 ps) plus the altitude difference (about 0.1 ps)."
+verified_by = "C1 author, 2026-12-27: quote read in the arXiv PDF."
+
+[[vector]]
+id = "CLK-LIT-ASHBY-ECC-COEFF"
+requirement = ["CLK-001"]
+quantity = "GPS eccentricity coefficient of Ashby 2003 eq. (39)"
+value = 4.4428e-10
+unit = "s/m^0.5"
+kind = "analytic"
+source = "Ashby 2003 eq. (39): 'Delta t_r = +4.4428 x 10^-10 e sqrt(a) sin E s/sqrt(m)'"
+citation = "N. Ashby, 'Relativity in the Global Positioning System', Living Rev. Relativ. 6, 1 (2003), doi:10.12942/lrr-2003-1 (2007 revision; PDF sha256 b53fc978d7ff8f11a68fc711e33d4976131821037e1b251059ec52477a986420), eq. (39), section 5"
+retrieved = "2026-12-27"
+tolerance = { abs = 5e-15 }
+tolerance_rationale = "Half a unit in the last printed digit."
+verified_by = "C1 author, 2026-12-27: quote read in the PDF."
+
+[[vector]]
+id = "CLK-LIT-ASHBY-GPS-RATE"
+requirement = ["CLK-001"]
+quantity = "GPS clock fractional rate against the geoid of Ashby 2003 eq. (35)"
+value = -4.4647e-10
+unit = "1"
+kind = "analytic"
+source = "Ashby 2003 eq. (35): '3GM_E/(2ac^2) + Phi_0/c^2 = +2.5046 x 10^-10 - 6.9693 x 10^-10 = -4.4647 x 10^-10' (sign: Ashby's is the negative of the clock rate offset, 'the standard clock in orbit is beating too fast')"
+citation = "N. Ashby, 'Relativity in the Global Positioning System', Living Rev. Relativ. 6, 1 (2003), doi:10.12942/lrr-2003-1 (2007 revision; PDF sha256 b53fc978d7ff8f11a68fc711e33d4976131821037e1b251059ec52477a986420), eq. (35), section 5"
+retrieved = "2026-12-27"
+tolerance = { abs = 3e-14 }
+tolerance_rationale = "Half a unit in the last printed digit (5e-15) plus the semi-major axis: Ashby's 2.5046e-10 implies a = 26 561.6 km against the PHY-022 26 560 km (1.6e-14). CLK-GPS-RATE-VS-TT, which has the sign of Ashby's expression, must fall inside."
+verified_by = "C1 author, 2026-12-27: quote read in the PDF. IERS 2010 p. 154 quotes the same conventional offset, -4.4647e-10."
