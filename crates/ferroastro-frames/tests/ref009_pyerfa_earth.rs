@@ -102,6 +102,47 @@ fn run<R: Real>(v: &VectorSet) {
     check(v, "PYERFA-GMST06-MAX-DIFF", b, &gmst);
 }
 
+/// Samples per UT1 day in the range sweep. The ERA step, 2π/1024 ≈ 6 mrad, is finer than the
+/// GMST − ERA polynomial at the golden's dates (up to about 45 mrad at 1800 and 2200), so the
+/// sweep crosses the 0/2π wrap of `gmst06` on the far-from-J2000 rows.
+const SWEEP: u32 = 1024; // lint: allow-literal(sampling resolution of the range sweep, not a physical value)
+
+/// Range check, not parity: at each golden TT date, with UT1 swept across one day from the
+/// golden's 0 h UT1 part, `era00` and `gmst06` stay in `0 ≤ θ < 2π`. The test also asserts that
+/// the sweep reached a sample where `gmst06` wrapped and `era00` did not (they differ by more
+/// than π), so a GMST without its `anp` normalisation cannot pass.
+fn sweep<R: Real>(v: &VectorSet) {
+    let g = load(TABLE, v, "PYERFA-ERA00-MAX-DIFF");
+    let mut wrapped = 0;
+    for row in &g.rows {
+        let k = g.i(row, "k");
+        let f = |c: &str| R::from_f64(g.f(row, c));
+        let (ut1, tt1, tt2) = (f("ut1_1"), f("tt1"), f("tt2"));
+        for i in 0..SWEEP {
+            let ut2 = R::from_f64(f64::from(i) / f64::from(SWEEP));
+            let (e, m) = (era00(ut1, ut2), gmst06(ut1, ut2, tt1, tt2));
+            assert_in_0_2pi("era00", e, k);
+            assert_in_0_2pi("gmst06", m, k);
+            if (e - m).abs() > R::PI {
+                wrapped += 1;
+            }
+        }
+    }
+    println!(
+        "range sweep, {}: {wrapped} samples across the 0/2π wrap",
+        R::NAME
+    );
+    assert!(wrapped > 0, "the sweep never crossed the gmst06 0/2π wrap");
+}
+
+/// Verifies: PHY-025, DEP-009
+#[test]
+fn era00_and_gmst06_stay_in_0_2pi_over_a_ut1_day() {
+    let v = vectors();
+    sweep::<f64>(&v);
+    sweep::<DoubleDouble>(&v);
+}
+
 /// Verifies: PHY-025, REF-009, DEP-009
 #[test]
 fn pyerfa_era00_and_gmst06_goldens_f64() {
