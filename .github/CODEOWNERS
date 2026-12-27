@@ -17,10 +17,8 @@
 # matching pattern, and a pattern with no owner leaves its files unowned. Every other pattern has
 # the same owners.
 
-# Evidence: vectors, schema, goldens, data pins
-/tests/vectors/                 @temoTxt @Zorns-Lemmon
-# The harness that loads vectors and applies their tolerances (TST-002/003)
-/crates/ferroastro-vectors/     @temoTxt @Zorns-Lemmon
+# Evidence: goldens and the ci/ tree (vectors, their harness and the data pins are on the ratchet's
+# approval_paths instead, see the end of this file)
 /tests/goldens/                 @temoTxt @Zorns-Lemmon
 /ci/                            @temoTxt @Zorns-Lemmon
 
@@ -71,7 +69,6 @@
 # Agent rules and decisions
 AGENTS.md                       @temoTxt @Zorns-Lemmon
 /CLAUDE.md                      @temoTxt @Zorns-Lemmon
-/docs/adr/                      @temoTxt @Zorns-Lemmon
 
 # Left CODEOWNERS for the ratchet (founder decision 2026-12-26, "Move to ratchet (Recommended)";
 # ORG-011, ADR-0015). GitHub CODEOWNERS cannot name a GitHub App, so these lines carry no owner
@@ -79,5 +76,10 @@ AGENTS.md                       @temoTxt @Zorns-Lemmon
 # instead, which ptpi-reviewer[bot] can give. They must stay last, so they override `/ci/` above.
 # The data pins (tests/data/MANIFEST.toml) are simply not listed. Oracle scripts, Dockerfiles,
 # runners, scenarios and goldens under ci/ stay owned.
+# The decisions (/docs/adr/), the test vectors (/tests/vectors/) and the vector harness
+# (/crates/ferroastro-vectors/) left the same way (founder decision 2026-12-27, "Move ADRs + vectors
+# (Recommended)"). No broader owned pattern covers them, so they are simply not listed. Editing a
+# golden value or tolerance still needs the golden-change label (AGENTS.md rule 1, ADR-0015), and
+# the ratchet's vector checks are unchanged.
 /ci/corpus/
 /ci/**/README.md

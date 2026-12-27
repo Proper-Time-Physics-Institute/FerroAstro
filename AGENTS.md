@@ -65,19 +65,21 @@ products, in Rust and in pytest) skip with a message when it is absent, and fail
    be used as test oracles.
 9. **Python** under `tools/` must be ruff-clean (lint + format) and pass mypy strict (STD-009).
 10. **Commits and merges:** Conventional Commits, with a DCO `Signed-off-by:` from the responsible human or
-    organisation, and signed with a key registered in `.github/signing/` whose delegation record names that
-    operator (ORG-008, ADR-0005). PRs, agent-authored or not, merge when every required evidence check passes
-    (ORG-009, ADR-0015). A maintainer's approval is needed only when the PR touches the meta surface in
-    `.github/CODEOWNERS` (ORG-011) or the `ratchet` check flags it (TST-006). The data pins
-    (`tests/data/MANIFEST.toml`) and the `ci/` corpus and READMEs are not on CODEOWNERS: the ratchet flags
-    them, and a maintainer approval of the head, ptpi-reviewer's included, clears them (founder decision
-    2026-12-26, "Move to ratchet (Recommended)"). The CODEOWNERS review is a governance convention, not a
-    GitHub gate: the "Protect Main" ruleset requires the status checks, `ratchet` among them, with Code Owner
-    review off (founder decision 2026-12-26, "Keep convention, fix docs (Recommended)"). Never set or clear `hold`
-    yourself, never apply `golden-change` to a PR you authored, and never edit a checker to make your own PR
-    pass. The maintainer's `golden-change` label is applied by the founder, or by the ptpi-reviewer App only
-    under the rule in ADR-0015, "Who applies golden-change" (founder decision, 2026-12-18); it counts only if
-    applied after the PR's latest push.
+    organisation, and signed with a key registered in `.github/signing/` whose delegation record names that operator
+    (ORG-008, ADR-0005). PRs, agent-authored or not, merge when every required evidence check passes (ORG-009,
+    ADR-0015). A maintainer's approval is needed only when the PR touches the meta surface in `.github/CODEOWNERS`
+    (ORG-011) or the `ratchet` check flags it (TST-006). The data pins (`tests/data/MANIFEST.toml`) and the `ci/` corpus
+    and READMEs are not on CODEOWNERS: the ratchet flags them, and a maintainer approval of the head, ptpi-reviewer's
+    included, clears them (founder decision 2026-12-26, "Move to ratchet (Recommended)"). The decisions (`docs/adr/`),
+    the test vectors (`tests/vectors/`) and their harness (`crates/ferroastro-vectors/`) left CODEOWNERS the same way
+    (founder decision 2026-12-27, "Move ADRs + vectors (Recommended)"); editing a golden value or tolerance still needs
+    the `golden-change` label (rule 1), and the ratchet's vector checks are unchanged. The CODEOWNERS review is a
+    governance convention, not a GitHub gate: the "Protect Main" ruleset requires the status checks, `ratchet` among
+    them, with Code Owner review off (founder decision 2026-12-26, "Keep convention, fix docs (Recommended)"). Never set
+    or clear `hold` yourself, never apply `golden-change` to a PR you authored, and never edit a checker to make your
+    own PR pass. The maintainer's `golden-change` label is applied by the founder, or by the ptpi-reviewer App only
+    under the rule in ADR-0015, "Who applies golden-change" (founder decision, 2026-12-18); it counts only if applied
+    after the PR's latest push.
 
 ## Where things are
 | Path | What |

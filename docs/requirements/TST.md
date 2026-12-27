@@ -109,8 +109,8 @@ verification: test
 statement: >-
   A change to a golden value or tolerance SHALL carry the golden-change label
   applied by a maintainer after the PR's current head arrived, SHALL bring
-  new evidence for the changed vector in the same PR, and SHALL have a maintainer review, which ORG-011 requires
-  because tests/vectors/ is on the meta surface. A computed-reference vector
+  new evidence for the changed vector in the same PR, and SHALL have a maintainer approval of the head, which ORG-011 requires
+  because tests/vectors/ is on the ratchet's approval_paths. A computed-reference vector
   whose generated_by SHA is a commit of the same PR SHALL be rejected.
 acceptance: >-
   The ratchet check (tools/ratchet.py) fails a PR that changes a vector value
@@ -120,16 +120,21 @@ acceptance: >-
   such suite the label does not count), and unless one of source, citation,
   retrieved, verified_by or generated_by of that vector also changed. It fails
   without override a computed-reference vector whose generated_by SHA is in
-  the PR's commits. Code Owner review for tests/vectors/ is a governance convention (ORG-011),
-  not a ruleset gate (founder decision 2026-12-26).
+  the PR's commits. Any file under tests/vectors/ that a PR adds, changes or
+  removes is also an approval finding (approval_paths, ORG-011), which a
+  maintainer approval of the head clears; it replaced the Code Owner review
+  of tests/vectors/ (founder decision 2026-12-27, "Move ADRs + vectors
+  (Recommended)"). The label rule above and the other vector checks are
+  unchanged and independent of it.
 source: >-
   docs/strategy/journal/05-organization-standards.md §7 rule 3 and TST-004;
   GitHub issue #12 §3; ADR-0015.
 parent: null
 related: [CI-004, ORG-011, TST-006]
 notes: >-
-  REVISED by ADR-0015 (#12). The CODEOWNERS review of goldens is kept, now
-  through the ORG-011 meta surface. "New evidence" is checked mechanically as
+  REVISED by ADR-0015 (#12). The maintainer review of golden vectors is kept
+  through ORG-011, since 2026-12-27 as a ratchet approval_paths approval
+  instead of a CODEOWNERS review. "New evidence" is checked mechanically as
   a change to an evidence field of the same vector; whether that evidence is
   adequate is the reviewer's call. Labels set by non-maintainers have no
   effect (tools/governance.py). Since 2026-12-18 (founder decision) the label
