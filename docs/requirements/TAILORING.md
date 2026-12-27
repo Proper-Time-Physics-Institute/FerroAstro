@@ -94,7 +94,8 @@ review in two cases, and for a merge on the required checks alone otherwise:
 - The two statements of the `high` rule do not agree. ORG-007's acceptance requires the
   reference-comparison test without condition. The README's criticality table requires it only "where an
   oracle exists". Neither text was changed here; which one holds is the maintainer's decision.
-- Code Owner review of the meta surface is policy (ORG-011) but is not enforced by the ruleset: see
+- Code Owner review of the meta surface is policy (ORG-011) but is not enforced by the ruleset; the founder
+  kept it as a convention on 2026-12-26 ("Keep convention, fix docs (Recommended)"): see
   "Review does not depend on criticality" above. ORG-011's and TST-004's acceptance depend on it.
 - `PINNED_GATES` in `tools/trace.py` is empty, so every `high` requirement that names a gate shows as
   `gate (unpinned)` in TRACE.md.

@@ -50,14 +50,14 @@ source.
 ```sh
 tools/oracles/run_oracles.sh build orekit14       # prints the image digest
 out=target/orekit14-out; mkdir -p "$out"
-docker run --rm --network none --user "$(id -u):$(id -g)" \
+docker run --rm --network none --read-only --tmpfs /tmp --user "$(id -u):$(id -g)" \
   -e FA_ORACLE_IMAGE_DIGEST=<digest> -e FA_ORACLE_RUNNER_SHA="$(git rev-parse HEAD)" \
   -v "$(realpath "$out"):/out" fa-oracle-orekit14:local-<yyyymmdd> provenance /out
 ```
 
 `run_oracles.sh build` stages only this directory and `tools/oracles/*.py`, refuses any FerroAstro
-build artefact, and never pushes. A `run_oracles.sh orekit14` subcommand comes with the workflow
-entry.
+build artefact, and never pushes. The block above shows the `provenance` family by hand; the
+smoke corpus is regenerated with `run_oracles.sh orekit14` (below), which runs the same flags.
 
 ## Runner contract
 
