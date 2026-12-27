@@ -465,6 +465,11 @@ notes: >-
   same way with `os.lstat` and `readlink`, never following a symlink
   (`fs_entries`). Every entry added, removed, or changed in mode (100644,
   100755, 120000) or blob is an approval finding; a subdirectory replaced
-  by a symlink reads as its files removed plus the link added. Tests:
-  `test_symlink_and_mode_changes_*` in tools/tests/test_ratchet.py.
+  by a symlink reads as its files removed plus the link added. Because git
+  entries do not show how a file is checked out, `.gitattributes` at any
+  depth (eol, ident, filters can change the checked-out bytes of an
+  approval file with no entry change) is itself on `approval_paths`. Tests:
+  `test_symlink_and_mode_changes_*`, `test_gitattributes_is_an_approval_path`
+  and `test_static_cli_reads_the_committed_trees_not_the_checkout` in
+  tools/tests/test_ratchet.py.
 ```
