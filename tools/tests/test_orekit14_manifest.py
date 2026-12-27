@@ -99,13 +99,46 @@ def test_manifest_refuses_a_malformed_header(tmp_path: Path, edit: tuple[str, st
         ("image-digest", "UNSET"),
         ("image-digest", "latest"),
         ("java", ""),
+        ("runner-commit", "{}0"),  # 41 hex digits
+        ("runner-commit", "<drop-last>"),  # 39 hex digits
+        ("image-digest", "{}0"),  # 65 hex digits
+        ("tool", "FerroAstro orekit14 corpus runner"),
+        ("tool", "{} (fork)"),
+        ("family", "Smoke"),
     ],
 )
 def test_manifest_refuses_a_bad_identity(tmp_path: Path, key: str, value: str) -> None:
     fields, _ = orekit14_manifest.header_fields(CORPUS)
     old = f"# {key}: {fields[key]}"
-    new = f"# {key}: {value.format(fields[key])}"
+    if value == "<drop-last>":
+        new = f"# {key}: {fields[key][:-1]}"
+    else:
+        new = f"# {key}: {value.format(fields[key])}"
     out = copy_corpus(tmp_path, (old, new))
+    assert orekit14_manifest.main([str(out), "--wall-clock-s", "1", "--command", "t"]) == 1
+
+
+# Verifies: CI-003
+def test_manifest_refuses_a_file_name_that_does_not_match_its_family(tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    out.mkdir()
+    shutil.copyfile(CORPUS, out / "orekit14-other.csv")
+    assert orekit14_manifest.main([str(out), "--wall-clock-s", "1", "--command", "t"]) == 1
+    assert not (out / common.MANIFEST_NAME).exists()
+
+
+# Verifies: CI-003
+def test_family_value_is_checked_before_the_family_table(tmp_path: Path) -> None:
+    out = copy_corpus(tmp_path, ("# family: smoke", "# family: Smoke"))
+    with pytest.raises(common.SetupError, match="header family is 'Smoke'"):
+        orekit14_manifest.header_fields(out / CORPUS.name)
+
+
+# Verifies: CI-003
+def test_manifest_refuses_a_short_image_digest(tmp_path: Path) -> None:
+    fields, _ = orekit14_manifest.header_fields(CORPUS)
+    old = f"# image-digest: {fields['image-digest']}"
+    out = copy_corpus(tmp_path, (old, old[:-1]))
     assert orekit14_manifest.main([str(out), "--wall-clock-s", "1", "--command", "t"]) == 1
 
 
