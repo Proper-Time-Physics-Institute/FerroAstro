@@ -454,14 +454,17 @@ notes: >-
   deletion, a generated_by SHA in the PR rejected) are unchanged. All
   checkers, .github/, the ci/ oracle scripts, Dockerfiles, runners,
   scenarios and goldens, and tests/goldens/ stay owned by the human
-  maintainers. Known gap (predates the 2026-12-27 move): the ratchet's
-  approval_paths check (`_approval_files` in tools/ratchet.py) compares
-  only the bytes of paths that resolve to regular files. Checked on scratch
-  trees with Python 3.12, it misses an added dangling symlink and a change
-  to the executable bit alone; it also misses a file, or a glob's top
-  directory (such as `docs/adr`), replaced by a symlink to identical
-  content. A subdirectory under `**` replaced by such a symlink is caught,
-  as a removal. A reviewer must check for the missed cases. Future fix:
-  list the changed paths from git (`git ls-tree` of both trees or `git diff
-  --name-status`), so mode and type changes count.
+  maintainers. Closed gap (founder decision 2026-12-27, ratchet follow-up):
+  the approval_paths check used to compare only the bytes of paths that
+  resolved to regular files, so it missed an added dangling symlink, a
+  change to the executable bit alone, and a file or a glob's top directory
+  (such as `docs/adr`) replaced by a symlink to identical content. It now
+  compares git tree entries (path, mode, blob id): `static` reads the
+  merge-base and head commits with `git ls-tree -r --full-tree` from the
+  head checkout (`git_path_findings`), and trees given on disk are read the
+  same way with `os.lstat` and `readlink`, never following a symlink
+  (`fs_entries`). Every entry added, removed, or changed in mode (100644,
+  100755, 120000) or blob is an approval finding; a subdirectory replaced
+  by a symlink reads as its files removed plus the link added. Tests:
+  `test_symlink_and_mode_changes_*` in tools/tests/test_ratchet.py.
 ```
