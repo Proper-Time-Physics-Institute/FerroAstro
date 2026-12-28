@@ -1338,8 +1338,8 @@ notes: >-
   not an ERFA port: ERFA takes EOP as arguments. The C04 file is updated
   continuously; the pin names a dated snapshot kept in the CI data cache
   (owner decision of 2026-12-13). The IERS redistribution terms stay on the
-  legal track (DEP-017). Whether finals2000A is also wanted is OI-83. The
-  oracle (Orekit 13.1.9 or astropy; OI-84) and the interpolation scheme
+  legal track (DEP-017). OI-83 closed 2026-12-28: C04 for validation;
+  finals2000A for the ISS viewer (ADR-0023 amendment). The oracle (Orekit 13.1.9 or astropy; OI-84) and the interpolation scheme
   (linear or 4-point Lagrange) are chosen in the vector PR. Proposed home: a
   new std crate, ferroastro-eop, layer fixed in tools/check_layers.py by
   its PR. hifitime's UT1 support is not used.
