@@ -41,7 +41,10 @@ parent: null
 related: [CLK-002, PHY-022]
 notes: >-
   The magnitudes in ADR-0023 are maintainer first-order estimates and are not
-  oracles. Step C1 pre-registers each value from the cited papers.
+  oracles. Step C1 pre-registered each value from the cited papers in
+  tests/vectors/clk.toml, with the derivations in
+  docs/validation/clk-error-model.md. Station heights and coordinates are not
+  registered there: they wait on the C3 terms check (Z-3).
 ```
 
 ### CLK-002 — Separate terms, each with a stated accuracy
@@ -65,8 +68,13 @@ statement: >-
   integral of the rate terms (velocity, monopole, J2, station height,
   tidal) from the start of the displayed day to each sample time, as the
   ISS-minus-ground proper-time offset. The link-correction sum, at each link
-  event, is the motion asymmetry plus Sagnac, Shapiro and the tropospheric
-  asymmetry. The one-way light time is output but is in neither sum, since
+  event, is the net contribution of each link term to the two-way midpoint
+  time transfer (Blanchet et al. 2001, eq. 11): the Sagnac term, the
+  tropospheric asymmetry, and half the up-minus-down difference of the
+  motion and Shapiro terms. The last two cancel to order c^-2 and below 1 ps
+  respectively (docs/validation/clk-error-model.md section 4), so they are
+  output with their one-way sizes but enter the sum only as that net
+  difference. The one-way light time is output but is in neither sum, since
   the time transfer takes it from the measured two-way range.
   Each term SHALL carry a stated accuracy, the larger of its model truncation
   and its propagated input error, and the vector ID of its pre-registered
