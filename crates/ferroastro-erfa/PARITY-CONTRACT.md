@@ -43,7 +43,9 @@ the two apart means a coverage update cannot quietly edit the contract.
      integer, so a caller can still branch on the same classes.
   3. *Double-double backend.* With `R = DoubleDouble`, results may differ from the binary64
      golden by the rounding of the golden itself. The defined decimal constants are exact to
-     106 bits there: 32.184 s, `L_B`, `L_G`, `TDB_0` and π/648000. The vector tolerances below
+     106 bits there: 32.184 s, `L_B`, `L_G`, `TDB_0`, π/648000 and, since M7 sub-step 1, the two
+     IAU 2000 Earth rotation angle constants of `era00` (`0.7790572732640` and
+     `0.00273781191135448`; the list ADR-0018 section 4 asks the port PR for). The vector tolerances below
      bound this. It is a precision gain and not a parity obligation: the binary64 instance is
      the one that has to match ERFA.
   4. *Platform transcendental functions.* `sin`, `cos`, `atan2` and `sqrt` come from the platform
@@ -59,8 +61,9 @@ the two apart means a coverage update cannot quietly edit the contract.
   - a calendar date (`year`, `month`, `day`) that differs from ERFA by any amount.
 - **Measurement:**
   - *Run-both corpus:* `tests/goldens/erfa-time-pyerfa.csv` (223 epochs) and
-    `tests/goldens/erfa-frames-pyerfa.csv` (113 epochs), 1550–2650. Both files are written by
-    pyerfa 2.0.1.5 and pinned by SHA-256 in their vectors. The PR-fast tests compare the port
+    `tests/goldens/erfa-frames-pyerfa.csv` (113 epochs), 1550–2650, and
+    `tests/goldens/erfa-earth-pyerfa.csv` (103 epochs, 1800–2200, synthetic UT1 and EOP inputs;
+    ADR-0018). All are written by pyerfa 2.0.1.5 and pinned by SHA-256 in their vectors. The PR-fast tests compare the port
     with them in `f64` and in double-double on every CI run. The comparison is reported with
     a denominator: rows, comparisons and maximum difference per quantity (PORTING.md,
     "Differential evidence").
@@ -81,12 +84,15 @@ the two apart means a coverage update cannot quietly edit the contract.
 | `jd2cal` fraction of day | `PYERFA-JD2CAL-FD-MAX-DIFF` (the date itself must be equal) | 1e-15 d |
 | `obl06`, `p06e`, `eqec06`/`eceq06` angles | `PYERFA-OBL06-MAX-DIFF`, `PYERFA-P06E-MAX-DIFF`, `PYERFA-EQEC-ECEQ-MAX-DIFF` (`tests/vectors/frames.toml`) | 1e-12 rad |
 | `pmat06`, `ecm06`, ECLIPJ2000 matrix elements | `PYERFA-PMAT06-MAX-DIFF`, `PYERFA-ECM06-MAX-DIFF`, `PYERFA-ECLIPJ2000-MAX-DIFF` | 1e-12 |
+| `era00`, `gmst06` angles, compared modulo 2π | `PYERFA-ERA00-MAX-DIFF`, `PYERFA-GMST06-MAX-DIFF` (`tests/vectors/earth-orientation.toml`) | 1e-12 rad |
 | `t_erfa_c.c` values | `ERFA-T-*` | ERFA's own `vvd` tolerance for each value |
 
 These are the bounds as the vectors record them. Several are not yet final. The four
 time-scale bounds and all six frames bounds (1e-9 s and 1e-12) are marked **PROVISIONAL** in
 their `tolerance_rationale`. `PYERFA-TT-TAI-MAX-DIFF` is also marked "needs human approval".
-They come from the work-package briefs and were not derived from measurement. The `dtdb`,
+They come from the work-package briefs and were not derived from measurement. The `era00` and
+`gmst06` bounds (1e-12 rad, ERFA's own `vvd` tolerance) are PROVISIONAL too (ADR-0018 vector PRs
+#88 and #89). The `dtdb`,
 `jd2cal` and split-order bounds are pre-registered round-off bounds.
 
 Changing any of these values is a golden change (AGENTS.md rule 1, `golden-change` label).
@@ -135,3 +141,7 @@ An agent never chooses outcome 2 or 3 silently.
   invariants", the provisional status of the bounds is stated, the zero `f64` differences are
   described as measured rather than enforced, and `eraIr` is described as a constructor. The
   contract terms are unchanged.
+- 2026-12-27 (M7 sub-step 1, ADR-0018): the harness gains `era00` and `gmst06` against the
+  Earth-orientation golden, with their pre-registered bounds (also PROVISIONAL), and acceptable
+  difference 3 lists the two ERA constants as exact in double-double, as ADR-0018 section 4
+  asks of the port PR. No existing bound or golden changed.

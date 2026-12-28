@@ -71,6 +71,8 @@ the file under `src/`.
 | `eraC2s` | `src/c2s.c` | `c2s` | `vecmat.rs` |
 | `eraAnp` | `src/anp.c` | `anp` | `vecmat.rs` |
 | `eraAnpm` | `src/anpm.c` | `anpm` | `vecmat.rs` |
+| `eraEra00` | `src/era00.c` | `era00` | `sidereal.rs` |
+| `eraGmst06` | `src/gmst06.c` | `gmst06` | `sidereal.rs` |
 | `ERFA_DAYSEC`, `ERFA_DJ00`, `ERFA_DJC`, `ERFA_DJM`, `ERFA_DJM0`, `ERFA_DJM77`, `ERFA_TTMTAI`, `ERFA_ELG`, `ERFA_ELB`, `ERFA_TDB0` | `src/erfam.h` | `DAYSEC`, `DJ00`, `DJC`, `DJM`, `DJM0`, `DJM77`, `TTMTAI`, `ELG`, `ELB`, `TDB0` (`f64` consts) | `consts.rs` |
 | ERFA status integers | — | `ErfaError` (`FA-E0800`–`FA-E0803`) | `lib.rs` |
 
@@ -86,11 +88,12 @@ in double-double it is the exact decimal value to 106 bits:
 | `elg::<R>()` | `ERFA_ELG` | `L_G` |
 | `tdb0_seconds::<R>()` | `ERFA_TDB0` | `TDB_0` |
 
-That makes 35 public functions in total: 30 ports and these 5 helpers. There are also the
+That makes 37 public functions in total: 32 ports and these 5 helpers. There are also the
 types `Calendar`, `P06e`, `Pfw06`, `Matrix3` and `ErfaError`. Some private helpers reproduce ERFA
 macros or idioms: `dnint` (`ERFA_DNINT`), C `fmod` (`dtdb.rs`) and `fmod(a, 2π)` (`vecmat.rs`),
 the "add to the smaller-magnitude part" step of the time routines, and the Horner and
-dot-product forms in ERFA's order.
+dot-product forms in ERFA's order. `era00` and `gmst06` reuse the C `fmod` of `dtdb.rs` and the
+Horner and Julian-century helpers of `precession.rs`, which are `pub(crate)` for that reason.
 
 The ported routines are used by `ferroastro-time` (time-scale conversions, `cal2jd` and
 `jd2cal`) and `ferroastro-frames` (`ecm06`, `p06e`, `das2r`, `rx`, `ir`, `rxp`, `rxr`, `tr`).
@@ -105,8 +108,9 @@ attribution. Both tests run in `f64` and in double-double.
 |---|---|---|
 | `t_cal2jd`, `t_jd2cal`, `t_taitt`, `t_tttai`, `t_dtdb`, `t_tttdb`, `t_tdbtt`, `t_tdbtcb`, `t_tcbtdb`, `t_tttcg`, `t_tcgtt` | `tests/dep009_t_erfa_c.rs` | `tests/vectors/erfa-t_erfa_c.toml` (23) |
 | `t_ir`, `t_rx`, `t_rz`, `t_rxr`, `t_tr`, `t_rxp`, `t_trxp`, `t_s2c`, `t_c2s`, `t_anp`, `t_anpm`, `t_obl06`, `t_p06e`, `t_pfw06`, `t_fw2m`, `t_pmat06`, `t_ecm06`, `t_eqec06`, `t_eceq06` | `tests/dep009_t_erfa_c_precession.rs` | `tests/vectors/erfa-t_erfa_c-precession.toml` (110) |
+| `t_era00`, `t_gmst06` | `tests/dep009_t_erfa_c_earth.rs` | `tests/vectors/erfa-t_erfa_c-earth.toml` (2 of its 227; the rest wait for the later M7 sub-steps) |
 
-That is 133 vectors × 2 backends = 266 checks. Each `t_erfa_c.c` test runs a single input
+That is 135 vectors × 2 backends = 270 checks. Each `t_erfa_c.c` test runs a single input
 (plus the status check where ERFA has one). Other tests in the crate:
 
 - `tests/dep009_t_erfa_c.rs::erfa_statuses_are_errors_with_codes`: one input per non-zero
@@ -134,6 +138,7 @@ of the *consumer* crates, not in this crate.
 |---|---|---|---|
 | `tests/goldens/erfa-time-pyerfa.csv` | 223 epochs, 1550–2650 | `crates/ferroastro-time/tests/ref009_pyerfa_goldens.rs` | `taitt`, `tttai`, `tttdb` + `dtdb`, `tdbtcb`, `tcbtdb`, `tttcg`, `tcgtt` (through `ferroastro-time`'s `Convert`, which calls them directly); `dtdb` geocentric and topocentric (direct); `jd2cal` (direct); `tdbtt` (indirect, see below) |
 | `tests/goldens/erfa-frames-pyerfa.csv` | 113 epochs, 1550–2650 | `crates/ferroastro-frames/tests/ref009_pyerfa_frames.rs` | `obl06`, `p06e` (16 angles), `pmat06`, `eqec06`, `eceq06` (direct); `ecm06` (through `icrf_to_ecliptic_of_date`); `rx` + `ir` + `das2r` (through the ECLIPJ2000 matrix) |
+| `tests/goldens/erfa-earth-pyerfa.csv` | 103 epochs, 1800–2200, synthetic UT1 | `crates/ferroastro-frames/tests/ref009_pyerfa_earth.rs` | `era00` and `gmst06` (direct), and through them `anp` and `das2r`. The other columns wait for the later M7 sub-steps (ROADMAP.md, "M7 sub-steps") |
 | `tests/goldens/erfa-dat-pyerfa.csv` | 219 instants, 1972–2026 | `crates/ferroastro-time/tests/dep010_hifitime.rs` | **No direct parity check.** `eraDat` is not ported (UTC comes from hifitime, ADR-0003). `cal2jd` is checked only indirectly, by the JD-path test (`dep010_hifitime.rs:84-86`, vector `HIFITIME-UTC-JD-PATH-MAX`, 1 µs) |
 
 **Denominator, per backend.** The time file gives 223 rows × 12 comparisons = 2 676. The 12
@@ -147,7 +152,10 @@ does not depend on the date. Its 9 values therefore repeat in every row: 1 017 o
 comparisons are the same 9 numbers. The frames file has 4 520 + 9 = 4 529 distinct
 comparisons.
 
-In total that is 8 213 comparisons per backend (2 676 + 5 537), in `f64` and again in
+The Earth-orientation file gives, so far, 103 rows × 2 comparisons = 206: `era00` and `gmst06`,
+compared modulo 2π.
+
+In total that is 8 419 comparisons per backend (2 676 + 5 537 + 206), in `f64` and again in
 double-double. All are within tolerance. The maximum differences measured on 2026-12-13
 (`cargo test … -- --nocapture`) were:
 
@@ -160,6 +168,7 @@ double-double. All are within tolerance. The maximum differences measured on 202
 | `dtdb` | 0 | 1.1e-15 s |
 | `jd2cal` (date equal in every row) | 0 | 0 |
 | `obl06`, `p06e`, `pmat06`, `ecm06`, `eqec06`/`eceq06`, ECLIPJ2000 | 0 | ≤ 1.5e-15 |
+| `era00`, `gmst06` (measured 2026-12-27; bound 1e-12 rad) | 0 | 2.7e-13 rad |
 
 In `f64`, every quantity except TT↔TDB showed zero difference in the compared instant or value
 in this run. The time test compares the instant, which is the sum of the differences of the
@@ -215,8 +224,10 @@ accepts.
 2. **Generic scalar.** Every routine is generic over `ferroastro_real::Real` (ADR-0002, moved
    by ADR-0017). At `f64` it performs ERFA's operations in ERFA's order, with no fused
    multiply-add. In double-double the defined decimal constants (32.184 s, `L_B`, `L_G`,
-   `TDB_0`, π/648000) are exact to 106 bits instead of inheriting ERFA's binary64 rounding. The
-   series coefficients (P03, Fairhead & Bretagnon) stay binary64 literals in every backend,
+   `TDB_0`, π/648000, and the two IAU 2000 ERA constants `0.7790572732640` and
+   `0.00273781191135448`) are exact to 106 bits instead of inheriting ERFA's binary64 rounding. The
+   series coefficients (P03, Fairhead & Bretagnon, the `gmst06` polynomial) stay binary64
+   literals in every backend,
    because the model, not the arithmetic, limits them. `jd2cal`'s rounding guards use the
    backend's `EPSILON`, which in `f64` is ERFA's `DBL_EPSILON`.
 3. **Errors instead of status integers.** A non-zero status becomes `Result<_, ErfaError>`
