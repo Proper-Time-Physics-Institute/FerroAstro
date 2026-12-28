@@ -145,3 +145,7 @@ An agent never chooses outcome 2 or 3 silently.
   Earth-orientation golden, with their pre-registered bounds (also PROVISIONAL), and acceptable
   difference 3 lists the two ERA constants as exact in double-double, as ADR-0018 section 4
   asks of the port PR. No existing bound or golden changed.
+- 2026-12-28 (ADR-0023 step C2, CLK-005): `gmst82` is ported for TEME. It is checked against
+  its `t_erfa_c.c` value only; its coefficients follow divergence 2 (binary64 literals in every
+  backend), and its seconds-to-radians factor is 2π/86400, `ERFA_DS2R` bit for bit in `f64`. No
+  existing bound or golden changed.

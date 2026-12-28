@@ -1,12 +1,13 @@
 // SPDX-FileCopyrightText: 2013-2023 NumFOCUS Foundation
 // SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute
 // SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause
-//! PHY-025 / DEP-009 / LIC-004: the Earth rotation angle (`era00`) and the IAU 2006 Greenwich
-//! mean sidereal time (`gmst06`) reproduce ERFA 2.0.1's own reference values
-//! (`src/t_erfa_c.c`), in `f64` and in double-double (ADR-0018, M7 sub-step 1).
+//! PHY-025 / CLK-005 / DEP-009 / LIC-004: the Earth rotation angle (`era00`), the IAU 2006
+//! Greenwich mean sidereal time (`gmst06`) and the IAU 1982 one (`gmst82`, for TEME) reproduce
+//! ERFA 2.0.1's own reference values (`src/t_erfa_c.c`), in `f64` and in double-double
+//! (ADR-0018, M7 sub-step 1; ADR-0023 section 2, TEME).
 //!
-//! Expected values and tolerances are the vectors `ERFA-T-ERA00-VALUE` and `ERFA-T-GMST06-VALUE`
-//! in `tests/vectors/erfa-t_erfa_c-earth.toml`, extracted from `t_erfa_c.c`
+//! Expected values and tolerances are the vectors `ERFA-T-ERA00-VALUE`, `ERFA-T-GMST06-VALUE` and
+//! `ERFA-T-GMST82-VALUE` in `tests/vectors/erfa-t_erfa_c-earth.toml`, extracted from `t_erfa_c.c`
 //! (`vvd(val, valok, dval)`). The call arguments are repeated here, each line marked with its
 //! `t_erfa_c.c` origin.
 #![allow(
@@ -15,7 +16,7 @@
     reason = "test helpers: a failed unwrap is a test failure with a clear message"
 )]
 
-use ferroastro_erfa::{era00, gmst06};
+use ferroastro_erfa::{era00, gmst06, gmst82};
 use ferroastro_real::{DoubleDouble, Real};
 use ferroastro_vectors::VectorSet;
 
@@ -66,6 +67,13 @@ fn run<R: Real>(v: &VectorSet) {
     assert_in_0_2pi("gmst06", theta);
 }
 
+fn run_gmst82<R: Real>(v: &VectorSet) {
+    // t_gmst82: eraGmst82(2400000.5, 53736.0)
+    let theta = gmst82(d::<R>(2_400_000.5), d(53_736.0)); // lint: allow-literal(t_erfa_c.c t_gmst82 input)
+    check(v, "ERFA-T-GMST82-VALUE", R::NAME, theta.to_f64());
+    assert_in_0_2pi("gmst82", theta);
+}
+
 /// Verifies: PHY-025, DEP-009, LIC-004
 #[test]
 fn era00_and_gmst06_match_t_erfa_c_in_f64() {
@@ -76,6 +84,18 @@ fn era00_and_gmst06_match_t_erfa_c_in_f64() {
 #[test]
 fn era00_and_gmst06_match_t_erfa_c_in_double_double() {
     run::<DoubleDouble>(&vectors());
+}
+
+/// Verifies: CLK-005, DEP-009, LIC-004
+#[test]
+fn gmst82_matches_t_erfa_c_in_f64() {
+    run_gmst82::<f64>(&vectors());
+}
+
+/// Verifies: CLK-005, DEP-009, LIC-004
+#[test]
+fn gmst82_matches_t_erfa_c_in_double_double() {
+    run_gmst82::<DoubleDouble>(&vectors());
 }
 
 // The expected values (and the call arguments quoted with them) are copied from ERFA 2.0.1

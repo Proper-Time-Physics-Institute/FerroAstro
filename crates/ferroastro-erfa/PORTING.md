@@ -36,7 +36,7 @@ so: "matches the documented behaviour" is a weaker claim than parity.
 
 ## Item correspondence
 
-Thirty ERFA functions are ported, together with the `erfam.h` constants they use. "Module" is
+Thirty-three ERFA functions are ported, together with the `erfam.h` constants they use. "Module" is
 the file under `src/`.
 
 | ERFA 2.0.1 | ERFA file | Rust | Module |
@@ -73,6 +73,7 @@ the file under `src/`.
 | `eraAnpm` | `src/anpm.c` | `anpm` | `vecmat.rs` |
 | `eraEra00` | `src/era00.c` | `era00` | `sidereal.rs` |
 | `eraGmst06` | `src/gmst06.c` | `gmst06` | `sidereal.rs` |
+| `eraGmst82` | `src/gmst82.c` | `gmst82` | `sidereal.rs` |
 | `ERFA_DAYSEC`, `ERFA_DJ00`, `ERFA_DJC`, `ERFA_DJM`, `ERFA_DJM0`, `ERFA_DJM77`, `ERFA_TTMTAI`, `ERFA_ELG`, `ERFA_ELB`, `ERFA_TDB0` | `src/erfam.h` | `DAYSEC`, `DJ00`, `DJC`, `DJM`, `DJM0`, `DJM77`, `TTMTAI`, `ELG`, `ELB`, `TDB0` (`f64` consts) | `consts.rs` |
 | ERFA status integers | — | `ErfaError` (`FA-E0800`–`FA-E0803`) | `lib.rs` |
 
@@ -108,9 +109,9 @@ attribution. Both tests run in `f64` and in double-double.
 |---|---|---|
 | `t_cal2jd`, `t_jd2cal`, `t_taitt`, `t_tttai`, `t_dtdb`, `t_tttdb`, `t_tdbtt`, `t_tdbtcb`, `t_tcbtdb`, `t_tttcg`, `t_tcgtt` | `tests/dep009_t_erfa_c.rs` | `tests/vectors/erfa-t_erfa_c.toml` (23) |
 | `t_ir`, `t_rx`, `t_rz`, `t_rxr`, `t_tr`, `t_rxp`, `t_trxp`, `t_s2c`, `t_c2s`, `t_anp`, `t_anpm`, `t_obl06`, `t_p06e`, `t_pfw06`, `t_fw2m`, `t_pmat06`, `t_ecm06`, `t_eqec06`, `t_eceq06` | `tests/dep009_t_erfa_c_precession.rs` | `tests/vectors/erfa-t_erfa_c-precession.toml` (110) |
-| `t_era00`, `t_gmst06` | `tests/dep009_t_erfa_c_earth.rs` | `tests/vectors/erfa-t_erfa_c-earth.toml` (2 of its 227; the rest wait for the later M7 sub-steps) |
+| `t_era00`, `t_gmst06`, `t_gmst82` | `tests/dep009_t_erfa_c_earth.rs` | `tests/vectors/erfa-t_erfa_c-earth.toml` (3 of its 228; the rest wait for the later M7 sub-steps) |
 
-That is 135 vectors × 2 backends = 270 checks. Each `t_erfa_c.c` test runs a single input
+That is 136 vectors × 2 backends = 272 checks. Each `t_erfa_c.c` test runs a single input
 (plus the status check where ERFA has one). Other tests in the crate:
 
 - `tests/dep009_t_erfa_c.rs::erfa_statuses_are_errors_with_codes`: one input per non-zero
@@ -194,6 +195,9 @@ No run-both comparison checks the following directly against pyerfa. Apart from 
     (`HIFITIME-UTC-JD-PATH-MAX`).
   - Otherwise it is used only as a helper (`tests/dep009_split_order.rs`).
 - **`tr`.** It is not on any golden path.
+- **`gmst82`** (IAU 1982 GMST, added for TEME, ADR-0023 section 2). It has the `t_erfa_c.c`
+  value only. A `gmst82` column in `tests/goldens/erfa-earth-pyerfa.csv` needs the generator
+  change to land first (TST-004); it is a follow-up.
 - **`tdbtt` in isolation.** See the TT↔TDB note above.
 - **All error paths** (`cal2jd` −1/−2/−3 and `jd2cal` −1). They are checked against ERFA's
   documentation, not against pyerfa.
@@ -224,9 +228,9 @@ accepts.
 2. **Generic scalar.** Every routine is generic over `ferroastro_real::Real` (ADR-0002, moved
    by ADR-0017). At `f64` it performs ERFA's operations in ERFA's order, with no fused
    multiply-add. In double-double the defined decimal constants (32.184 s, `L_B`, `L_G`,
-   `TDB_0`, π/648000, and the two IAU 2000 ERA constants `0.7790572732640` and
+   `TDB_0`, π/648000, 2π/86400, and the two IAU 2000 ERA constants `0.7790572732640` and
    `0.00273781191135448`) are exact to 106 bits instead of inheriting ERFA's binary64 rounding. The
-   series coefficients (P03, Fairhead & Bretagnon, the `gmst06` polynomial) stay binary64
+   series coefficients (P03, Fairhead & Bretagnon, the `gmst06` and `gmst82` polynomials) stay binary64
    literals in every backend,
    because the model, not the arithmetic, limits them. `jd2cal`'s rounding guards use the
    backend's `EPSILON`, which in `f64` is ERFA's `DBL_EPSILON`.

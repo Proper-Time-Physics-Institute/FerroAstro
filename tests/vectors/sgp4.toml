@@ -1,0 +1,348 @@
+# SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute
+# SPDX-License-Identifier: Apache-2.0
+# SGP4 verification cases of AIAA 2006-6753 Rev 3 (CLK-007; ADR-0023 section 2, "SGP4 verification
+# vectors"), pre-registered before any SGP4 code exists. Inputs and expected values are the golden
+# tables tests/goldens/sgp4-aiaa2006-tle.csv (Appendix D, the 33 test TLEs) and
+# tests/goldens/sgp4-aiaa2006-tcppver.csv (Appendix E, TCPPVER.OUT, near-Earth rows), transcribed by
+# tools/sgp4_aiaa2006_tables.py; `notes = "golden table sha256 <hex>"` pins each whole file, and
+# tools/tests/test_goldens_sgp4_aiaa2006.py checks the pins, counts, TLE checksums and time grids.
+# Publication pin (never committed): AIAA-2006-6753-Rev3.pdf, sha256
+# 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d, retrieved 2026-12-28 from
+# celestrak.org/publications/AIAA/2006-6753/; printed revision line "AIAA 2006-6753-Rev3".
+# Pages read: docs/validation/sgp4-reading-note.md (Appendix F, the code listing, was not read).
+# Mode, as Appendix E states it: WGS-72 constants; the Lyddane choice using the perturbed inclination
+# (GSFC); options 'a', '72' "to best emulate AFSPC operation"; output in TEME of date. The numeric
+# WGS-72 constants are not printed in Appendices D and E; the SGP4 step takes them from the paper's
+# text. Scope: near-Earth cases only; the deep-space cases are registered as out of scope.
+# Schema: ADR-0004.
+schema_version = 1
+
+[[vector]]
+id = "SGP4-AIAA2006-TLE-CASES"
+requirement = ["CLK-007", "TST-003"]
+quantity = "number of test cases (TLE pairs) in Appendix D (SGP4-VER.TLE), transcribed in tests/goldens/sgp4-aiaa2006-tle.csv"
+value = "33"
+unit = "1"
+kind = "measured"
+source = "tests/goldens/sgp4-aiaa2006-tle.csv; AIAA 2006-6753 Rev 3 Appendix D, PDF pages 34-35. Mode (Appendix E text): WGS-72 constants; Lyddane choice using the perturbed inclination as in the GSFC code; run with the 'a', '72' options 'to best emulate AFSPC operation'; output TEME of date."
+citation = "D. A. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, 'Revisiting Spacetrack Report #3: Rev 3', AIAA 2006-6753-Rev3, AIAA/AAS Astrodynamics Specialist Conference, Keystone CO, 2006 (Rev 3; PDF metadata creation date 2017-11-07), celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf sha256 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d"
+retrieved = "2026-12-28"
+tolerance = { abs = 0 }
+tolerance_rationale = "A count: exact. Guards the transcription against a dropped or duplicated case."
+verified_by = "CLK C2 vector-PR builder agent, 2026-12-28: transcribed by tools/sgp4_aiaa2006_tables.py from pdftotext -layout of PDF pages 34-35 (Appendix D) and 36-48 (Appendix E) only, the PDF SHA-256 checked first; Appendix F (page 49 on) not read. Every near-Earth TLE line rebuilt at standard columns passes its printed modulo-10 checksum, and every near-Earth case's minutes-from-epoch column follows its Appendix D start/stop/step grid without a gap (docs/validation/sgp4-reading-note.md)."
+notes = "golden table sha256 d802a6427487cabf55895d176551c7dbf65241306a03ed222f36b7cfbb7bbce4"
+
+[[vector]]
+id = "SGP4-AIAA2006-NEAR-EARTH-CASES"
+requirement = ["CLK-007", "TST-003"]
+quantity = "number of Appendix D cases on the near-Earth branch (period 1440/n below 225 min), in scope for CLK-007 C2: 5, 6251, 22312, 28057, 28350, 28872, 29141, 29238, 88888"
+value = "9"
+unit = "1"
+kind = "measured"
+source = "tests/goldens/sgp4-aiaa2006-tle.csv, rows with in_scope = true; branch from the printed mean motion n (rev/day) at the 225 min boundary of ADR-0023 section 2. The nearest cases to the boundary are 10.82 rev/day (133 min, near) and 4.89 rev/day (295 min, deep), so the Kozai/Brouwer mean-motion distinction cannot move a case."
+citation = "D. A. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, 'Revisiting Spacetrack Report #3: Rev 3', AIAA 2006-6753-Rev3, AIAA/AAS Astrodynamics Specialist Conference, Keystone CO, 2006 (Rev 3; PDF metadata creation date 2017-11-07), celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf sha256 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d"
+retrieved = "2026-12-28"
+tolerance = { abs = 0 }
+tolerance_rationale = "A count: exact."
+verified_by = "CLK C2 vector-PR builder agent, 2026-12-28: transcribed by tools/sgp4_aiaa2006_tables.py from pdftotext -layout of PDF pages 34-35 (Appendix D) and 36-48 (Appendix E) only, the PDF SHA-256 checked first; Appendix F (page 49 on) not read. Every near-Earth TLE line rebuilt at standard columns passes its printed modulo-10 checksum, and every near-Earth case's minutes-from-epoch column follows its Appendix D start/stop/step grid without a gap (docs/validation/sgp4-reading-note.md)."
+notes = "golden table sha256 d802a6427487cabf55895d176551c7dbf65241306a03ed222f36b7cfbb7bbce4"
+
+[[vector]]
+id = "SGP4-AIAA2006-DEEP-SPACE-CASES-OUT-OF-SCOPE"
+requirement = ["CLK-007", "TST-003"]
+quantity = "number of Appendix D cases on the deep-space branch (period 225 min or more), registered as OUT OF SCOPE until a later CLK step (ADR-0023 section 2): 4632, 8195, 9880, 9998, 11801, 14128, 16925, 20413, 21897, 22674, 23177, 23333, 23599, 24208, 25954, 26900, 26975, 28129, 28623, 28626, 33333, 33334, 33335, 20413"
+value = "24"
+unit = "1"
+kind = "measured"
+source = "tests/goldens/sgp4-aiaa2006-tle.csv, rows with in_scope = false. Their Appendix E rows are not transcribed in this step. Cases 33333, 33334 and 33335 are the error-condition tests (Appendix D comments: \"check error code 4\", \"try and check error code 2\", \"try to check error code 3\"); their printed lines do not pass the TLE checksum, as listed."
+citation = "D. A. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, 'Revisiting Spacetrack Report #3: Rev 3', AIAA 2006-6753-Rev3, AIAA/AAS Astrodynamics Specialist Conference, Keystone CO, 2006 (Rev 3; PDF metadata creation date 2017-11-07), celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf sha256 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d"
+retrieved = "2026-12-28"
+tolerance = { abs = 0 }
+tolerance_rationale = "A count: exact."
+verified_by = "CLK C2 vector-PR builder agent, 2026-12-28: transcribed by tools/sgp4_aiaa2006_tables.py from pdftotext -layout of PDF pages 34-35 (Appendix D) and 36-48 (Appendix E) only, the PDF SHA-256 checked first; Appendix F (page 49 on) not read. Every near-Earth TLE line rebuilt at standard columns passes its printed modulo-10 checksum, and every near-Earth case's minutes-from-epoch column follows its Appendix D start/stop/step grid without a gap (docs/validation/sgp4-reading-note.md)."
+notes = "golden table sha256 d802a6427487cabf55895d176551c7dbf65241306a03ed222f36b7cfbb7bbce4"
+
+[[vector]]
+id = "SGP4-AIAA2006-TCPPVER-NEAR-ROWS"
+requirement = ["CLK-007", "TST-003"]
+quantity = "number of Appendix E (TCPPVER.OUT) result rows of the near-Earth cases, transcribed in tests/goldens/sgp4-aiaa2006-tcppver.csv"
+value = "158"
+unit = "1"
+kind = "measured"
+source = "tests/goldens/sgp4-aiaa2006-tcppver.csv; AIAA 2006-6753 Rev 3 Appendix E, PDF pages 36-48. Mode (Appendix E text): WGS-72 constants; Lyddane choice using the perturbed inclination as in the GSFC code; run with the 'a', '72' options 'to best emulate AFSPC operation'; output TEME of date."
+citation = "D. A. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, 'Revisiting Spacetrack Report #3: Rev 3', AIAA 2006-6753-Rev3, AIAA/AAS Astrodynamics Specialist Conference, Keystone CO, 2006 (Rev 3; PDF metadata creation date 2017-11-07), celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf sha256 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d"
+retrieved = "2026-12-28"
+tolerance = { abs = 0 }
+tolerance_rationale = "A count: exact. Guards the transcription against a dropped or duplicated row."
+verified_by = "CLK C2 vector-PR builder agent, 2026-12-28: transcribed by tools/sgp4_aiaa2006_tables.py from pdftotext -layout of PDF pages 34-35 (Appendix D) and 36-48 (Appendix E) only, the PDF SHA-256 checked first; Appendix F (page 49 on) not read. Every near-Earth TLE line rebuilt at standard columns passes its printed modulo-10 checksum, and every near-Earth case's minutes-from-epoch column follows its Appendix D start/stop/step grid without a gap (docs/validation/sgp4-reading-note.md)."
+notes = "golden table sha256 229ee0a92f35c01bfc231862bdd801055b123801164db572eb3854fb21213d89"
+
+[[vector]]
+id = "SGP4-AIAA2006-00005-POS-MAX-DIFF"
+requirement = ["CLK-007", "TST-003"]
+quantity = "largest absolute difference of any TEME position component (x, y, z) between FerroAstro's near-Earth SGP4 and the Appendix E rows of case 1 (catalogue 5), over its 13 rows"
+value = "0"
+unit = "km"
+kind = "measured"
+source = "tests/goldens/sgp4-aiaa2006-tcppver.csv, rows with case = 1; inputs: tests/goldens/sgp4-aiaa2006-tle.csv case 1 (Appendix D grid 0.00 to 4320.0 min every 360.00 min, plus the epoch row). The listing reaches the requested stop. Mode (Appendix E text): WGS-72 constants; Lyddane choice using the perturbed inclination as in the GSFC code; run with the 'a', '72' options 'to best emulate AFSPC operation'; output TEME of date."
+citation = "D. A. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, 'Revisiting Spacetrack Report #3: Rev 3', AIAA 2006-6753-Rev3, AIAA/AAS Astrodynamics Specialist Conference, Keystone CO, 2006 (Rev 3; PDF metadata creation date 2017-11-07), celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf sha256 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d"
+retrieved = "2026-12-28"
+tolerance = { abs = 5e-9 }
+tolerance_rationale = "Printed precision: Appendix E prints positions to 8 decimals in km, so a printed value is the result to within half a unit in its last decimal (5e-9 km). The bound asserts agreement to that rounding. The paper's main text, which may state its own comparison precision, was not part of this reading (reading note); a change of this bound needs the golden-change label and that evidence."
+verified_by = "CLK C2 vector-PR builder agent, 2026-12-28: transcribed by tools/sgp4_aiaa2006_tables.py from pdftotext -layout of PDF pages 34-35 (Appendix D) and 36-48 (Appendix E) only, the PDF SHA-256 checked first; Appendix F (page 49 on) not read. Every near-Earth TLE line rebuilt at standard columns passes its printed modulo-10 checksum, and every near-Earth case's minutes-from-epoch column follows its Appendix D start/stop/step grid without a gap (docs/validation/sgp4-reading-note.md)."
+notes = "golden table sha256 229ee0a92f35c01bfc231862bdd801055b123801164db572eb3854fb21213d89"
+
+[[vector]]
+id = "SGP4-AIAA2006-00005-VEL-MAX-DIFF"
+requirement = ["CLK-007", "TST-003"]
+quantity = "largest absolute difference of any TEME velocity component (x, y, z) between FerroAstro's near-Earth SGP4 and the Appendix E rows of case 1 (catalogue 5), over its 13 rows"
+value = "0"
+unit = "km/s"
+kind = "measured"
+source = "tests/goldens/sgp4-aiaa2006-tcppver.csv, rows with case = 1; inputs: tests/goldens/sgp4-aiaa2006-tle.csv case 1 (Appendix D grid 0.00 to 4320.0 min every 360.00 min, plus the epoch row). The listing reaches the requested stop. Mode (Appendix E text): WGS-72 constants; Lyddane choice using the perturbed inclination as in the GSFC code; run with the 'a', '72' options 'to best emulate AFSPC operation'; output TEME of date."
+citation = "D. A. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, 'Revisiting Spacetrack Report #3: Rev 3', AIAA 2006-6753-Rev3, AIAA/AAS Astrodynamics Specialist Conference, Keystone CO, 2006 (Rev 3; PDF metadata creation date 2017-11-07), celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf sha256 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d"
+retrieved = "2026-12-28"
+tolerance = { abs = 5e-10 }
+tolerance_rationale = "Printed precision: Appendix E prints velocitys to 9 decimals in km/s, so a printed value is the result to within half a unit in its last decimal (5e-10 km/s). The bound asserts agreement to that rounding. The paper's main text, which may state its own comparison precision, was not part of this reading (reading note); a change of this bound needs the golden-change label and that evidence."
+verified_by = "CLK C2 vector-PR builder agent, 2026-12-28: transcribed by tools/sgp4_aiaa2006_tables.py from pdftotext -layout of PDF pages 34-35 (Appendix D) and 36-48 (Appendix E) only, the PDF SHA-256 checked first; Appendix F (page 49 on) not read. Every near-Earth TLE line rebuilt at standard columns passes its printed modulo-10 checksum, and every near-Earth case's minutes-from-epoch column follows its Appendix D start/stop/step grid without a gap (docs/validation/sgp4-reading-note.md)."
+notes = "golden table sha256 229ee0a92f35c01bfc231862bdd801055b123801164db572eb3854fb21213d89"
+
+[[vector]]
+id = "SGP4-AIAA2006-06251-POS-MAX-DIFF"
+requirement = ["CLK-007", "TST-003"]
+quantity = "largest absolute difference of any TEME position component (x, y, z) between FerroAstro's near-Earth SGP4 and the Appendix E rows of case 3 (catalogue 6251), over its 25 rows"
+value = "0"
+unit = "km"
+kind = "measured"
+source = "tests/goldens/sgp4-aiaa2006-tcppver.csv, rows with case = 3; inputs: tests/goldens/sgp4-aiaa2006-tle.csv case 3 (Appendix D grid 0.0 to 2880.0 min every 120.00 min, plus the epoch row). The listing reaches the requested stop. Mode (Appendix E text): WGS-72 constants; Lyddane choice using the perturbed inclination as in the GSFC code; run with the 'a', '72' options 'to best emulate AFSPC operation'; output TEME of date."
+citation = "D. A. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, 'Revisiting Spacetrack Report #3: Rev 3', AIAA 2006-6753-Rev3, AIAA/AAS Astrodynamics Specialist Conference, Keystone CO, 2006 (Rev 3; PDF metadata creation date 2017-11-07), celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf sha256 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d"
+retrieved = "2026-12-28"
+tolerance = { abs = 5e-9 }
+tolerance_rationale = "Printed precision: Appendix E prints positions to 8 decimals in km, so a printed value is the result to within half a unit in its last decimal (5e-9 km). The bound asserts agreement to that rounding. The paper's main text, which may state its own comparison precision, was not part of this reading (reading note); a change of this bound needs the golden-change label and that evidence."
+verified_by = "CLK C2 vector-PR builder agent, 2026-12-28: transcribed by tools/sgp4_aiaa2006_tables.py from pdftotext -layout of PDF pages 34-35 (Appendix D) and 36-48 (Appendix E) only, the PDF SHA-256 checked first; Appendix F (page 49 on) not read. Every near-Earth TLE line rebuilt at standard columns passes its printed modulo-10 checksum, and every near-Earth case's minutes-from-epoch column follows its Appendix D start/stop/step grid without a gap (docs/validation/sgp4-reading-note.md)."
+notes = "golden table sha256 229ee0a92f35c01bfc231862bdd801055b123801164db572eb3854fb21213d89"
+
+[[vector]]
+id = "SGP4-AIAA2006-06251-VEL-MAX-DIFF"
+requirement = ["CLK-007", "TST-003"]
+quantity = "largest absolute difference of any TEME velocity component (x, y, z) between FerroAstro's near-Earth SGP4 and the Appendix E rows of case 3 (catalogue 6251), over its 25 rows"
+value = "0"
+unit = "km/s"
+kind = "measured"
+source = "tests/goldens/sgp4-aiaa2006-tcppver.csv, rows with case = 3; inputs: tests/goldens/sgp4-aiaa2006-tle.csv case 3 (Appendix D grid 0.0 to 2880.0 min every 120.00 min, plus the epoch row). The listing reaches the requested stop. Mode (Appendix E text): WGS-72 constants; Lyddane choice using the perturbed inclination as in the GSFC code; run with the 'a', '72' options 'to best emulate AFSPC operation'; output TEME of date."
+citation = "D. A. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, 'Revisiting Spacetrack Report #3: Rev 3', AIAA 2006-6753-Rev3, AIAA/AAS Astrodynamics Specialist Conference, Keystone CO, 2006 (Rev 3; PDF metadata creation date 2017-11-07), celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf sha256 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d"
+retrieved = "2026-12-28"
+tolerance = { abs = 5e-10 }
+tolerance_rationale = "Printed precision: Appendix E prints velocitys to 9 decimals in km/s, so a printed value is the result to within half a unit in its last decimal (5e-10 km/s). The bound asserts agreement to that rounding. The paper's main text, which may state its own comparison precision, was not part of this reading (reading note); a change of this bound needs the golden-change label and that evidence."
+verified_by = "CLK C2 vector-PR builder agent, 2026-12-28: transcribed by tools/sgp4_aiaa2006_tables.py from pdftotext -layout of PDF pages 34-35 (Appendix D) and 36-48 (Appendix E) only, the PDF SHA-256 checked first; Appendix F (page 49 on) not read. Every near-Earth TLE line rebuilt at standard columns passes its printed modulo-10 checksum, and every near-Earth case's minutes-from-epoch column follows its Appendix D start/stop/step grid without a gap (docs/validation/sgp4-reading-note.md)."
+notes = "golden table sha256 229ee0a92f35c01bfc231862bdd801055b123801164db572eb3854fb21213d89"
+
+[[vector]]
+id = "SGP4-AIAA2006-22312-POS-MAX-DIFF"
+requirement = ["CLK-007", "TST-003"]
+quantity = "largest absolute difference of any TEME position component (x, y, z) between FerroAstro's near-Earth SGP4 and the Appendix E rows of case 12 (catalogue 22312), over its 23 rows"
+value = "0"
+unit = "km"
+kind = "measured"
+source = "tests/goldens/sgp4-aiaa2006-tcppver.csv, rows with case = 12; inputs: tests/goldens/sgp4-aiaa2006-tle.csv case 12 (Appendix D grid 54.2028672 to 1440.0 min every 20.00 min, plus the epoch row). The listing stops at 474.20286720 min, before the 1440.0 min requested in Appendix D; Appendix E prints no reason (the Appendix D comment for this case: last tle given, decayed 2006-04-04, day 94). A later SGP4 test decides from the paper's text what the implementation must return past 474.20286720 min. Mode (Appendix E text): WGS-72 constants; Lyddane choice using the perturbed inclination as in the GSFC code; run with the 'a', '72' options 'to best emulate AFSPC operation'; output TEME of date."
+citation = "D. A. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, 'Revisiting Spacetrack Report #3: Rev 3', AIAA 2006-6753-Rev3, AIAA/AAS Astrodynamics Specialist Conference, Keystone CO, 2006 (Rev 3; PDF metadata creation date 2017-11-07), celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf sha256 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d"
+retrieved = "2026-12-28"
+tolerance = { abs = 5e-9 }
+tolerance_rationale = "Printed precision: Appendix E prints positions to 8 decimals in km, so a printed value is the result to within half a unit in its last decimal (5e-9 km). The bound asserts agreement to that rounding. The paper's main text, which may state its own comparison precision, was not part of this reading (reading note); a change of this bound needs the golden-change label and that evidence."
+verified_by = "CLK C2 vector-PR builder agent, 2026-12-28: transcribed by tools/sgp4_aiaa2006_tables.py from pdftotext -layout of PDF pages 34-35 (Appendix D) and 36-48 (Appendix E) only, the PDF SHA-256 checked first; Appendix F (page 49 on) not read. Every near-Earth TLE line rebuilt at standard columns passes its printed modulo-10 checksum, and every near-Earth case's minutes-from-epoch column follows its Appendix D start/stop/step grid without a gap (docs/validation/sgp4-reading-note.md)."
+notes = "golden table sha256 229ee0a92f35c01bfc231862bdd801055b123801164db572eb3854fb21213d89"
+
+[[vector]]
+id = "SGP4-AIAA2006-22312-VEL-MAX-DIFF"
+requirement = ["CLK-007", "TST-003"]
+quantity = "largest absolute difference of any TEME velocity component (x, y, z) between FerroAstro's near-Earth SGP4 and the Appendix E rows of case 12 (catalogue 22312), over its 23 rows"
+value = "0"
+unit = "km/s"
+kind = "measured"
+source = "tests/goldens/sgp4-aiaa2006-tcppver.csv, rows with case = 12; inputs: tests/goldens/sgp4-aiaa2006-tle.csv case 12 (Appendix D grid 54.2028672 to 1440.0 min every 20.00 min, plus the epoch row). The listing stops at 474.20286720 min, before the 1440.0 min requested in Appendix D; Appendix E prints no reason (the Appendix D comment for this case: last tle given, decayed 2006-04-04, day 94). A later SGP4 test decides from the paper's text what the implementation must return past 474.20286720 min. Mode (Appendix E text): WGS-72 constants; Lyddane choice using the perturbed inclination as in the GSFC code; run with the 'a', '72' options 'to best emulate AFSPC operation'; output TEME of date."
+citation = "D. A. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, 'Revisiting Spacetrack Report #3: Rev 3', AIAA 2006-6753-Rev3, AIAA/AAS Astrodynamics Specialist Conference, Keystone CO, 2006 (Rev 3; PDF metadata creation date 2017-11-07), celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf sha256 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d"
+retrieved = "2026-12-28"
+tolerance = { abs = 5e-10 }
+tolerance_rationale = "Printed precision: Appendix E prints velocitys to 9 decimals in km/s, so a printed value is the result to within half a unit in its last decimal (5e-10 km/s). The bound asserts agreement to that rounding. The paper's main text, which may state its own comparison precision, was not part of this reading (reading note); a change of this bound needs the golden-change label and that evidence."
+verified_by = "CLK C2 vector-PR builder agent, 2026-12-28: transcribed by tools/sgp4_aiaa2006_tables.py from pdftotext -layout of PDF pages 34-35 (Appendix D) and 36-48 (Appendix E) only, the PDF SHA-256 checked first; Appendix F (page 49 on) not read. Every near-Earth TLE line rebuilt at standard columns passes its printed modulo-10 checksum, and every near-Earth case's minutes-from-epoch column follows its Appendix D start/stop/step grid without a gap (docs/validation/sgp4-reading-note.md)."
+notes = "golden table sha256 229ee0a92f35c01bfc231862bdd801055b123801164db572eb3854fb21213d89"
+
+[[vector]]
+id = "SGP4-AIAA2006-28057-POS-MAX-DIFF"
+requirement = ["CLK-007", "TST-003"]
+quantity = "largest absolute difference of any TEME position component (x, y, z) between FerroAstro's near-Earth SGP4 and the Appendix E rows of case 21 (catalogue 28057), over its 25 rows"
+value = "0"
+unit = "km"
+kind = "measured"
+source = "tests/goldens/sgp4-aiaa2006-tcppver.csv, rows with case = 21; inputs: tests/goldens/sgp4-aiaa2006-tle.csv case 21 (Appendix D grid 0.0 to 2880.0 min every 120.00 min, plus the epoch row). The listing reaches the requested stop. Mode (Appendix E text): WGS-72 constants; Lyddane choice using the perturbed inclination as in the GSFC code; run with the 'a', '72' options 'to best emulate AFSPC operation'; output TEME of date."
+citation = "D. A. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, 'Revisiting Spacetrack Report #3: Rev 3', AIAA 2006-6753-Rev3, AIAA/AAS Astrodynamics Specialist Conference, Keystone CO, 2006 (Rev 3; PDF metadata creation date 2017-11-07), celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf sha256 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d"
+retrieved = "2026-12-28"
+tolerance = { abs = 5e-9 }
+tolerance_rationale = "Printed precision: Appendix E prints positions to 8 decimals in km, so a printed value is the result to within half a unit in its last decimal (5e-9 km). The bound asserts agreement to that rounding. The paper's main text, which may state its own comparison precision, was not part of this reading (reading note); a change of this bound needs the golden-change label and that evidence."
+verified_by = "CLK C2 vector-PR builder agent, 2026-12-28: transcribed by tools/sgp4_aiaa2006_tables.py from pdftotext -layout of PDF pages 34-35 (Appendix D) and 36-48 (Appendix E) only, the PDF SHA-256 checked first; Appendix F (page 49 on) not read. Every near-Earth TLE line rebuilt at standard columns passes its printed modulo-10 checksum, and every near-Earth case's minutes-from-epoch column follows its Appendix D start/stop/step grid without a gap (docs/validation/sgp4-reading-note.md)."
+notes = "golden table sha256 229ee0a92f35c01bfc231862bdd801055b123801164db572eb3854fb21213d89"
+
+[[vector]]
+id = "SGP4-AIAA2006-28057-VEL-MAX-DIFF"
+requirement = ["CLK-007", "TST-003"]
+quantity = "largest absolute difference of any TEME velocity component (x, y, z) between FerroAstro's near-Earth SGP4 and the Appendix E rows of case 21 (catalogue 28057), over its 25 rows"
+value = "0"
+unit = "km/s"
+kind = "measured"
+source = "tests/goldens/sgp4-aiaa2006-tcppver.csv, rows with case = 21; inputs: tests/goldens/sgp4-aiaa2006-tle.csv case 21 (Appendix D grid 0.0 to 2880.0 min every 120.00 min, plus the epoch row). The listing reaches the requested stop. Mode (Appendix E text): WGS-72 constants; Lyddane choice using the perturbed inclination as in the GSFC code; run with the 'a', '72' options 'to best emulate AFSPC operation'; output TEME of date."
+citation = "D. A. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, 'Revisiting Spacetrack Report #3: Rev 3', AIAA 2006-6753-Rev3, AIAA/AAS Astrodynamics Specialist Conference, Keystone CO, 2006 (Rev 3; PDF metadata creation date 2017-11-07), celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf sha256 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d"
+retrieved = "2026-12-28"
+tolerance = { abs = 5e-10 }
+tolerance_rationale = "Printed precision: Appendix E prints velocitys to 9 decimals in km/s, so a printed value is the result to within half a unit in its last decimal (5e-10 km/s). The bound asserts agreement to that rounding. The paper's main text, which may state its own comparison precision, was not part of this reading (reading note); a change of this bound needs the golden-change label and that evidence."
+verified_by = "CLK C2 vector-PR builder agent, 2026-12-28: transcribed by tools/sgp4_aiaa2006_tables.py from pdftotext -layout of PDF pages 34-35 (Appendix D) and 36-48 (Appendix E) only, the PDF SHA-256 checked first; Appendix F (page 49 on) not read. Every near-Earth TLE line rebuilt at standard columns passes its printed modulo-10 checksum, and every near-Earth case's minutes-from-epoch column follows its Appendix D start/stop/step grid without a gap (docs/validation/sgp4-reading-note.md)."
+notes = "golden table sha256 229ee0a92f35c01bfc231862bdd801055b123801164db572eb3854fb21213d89"
+
+[[vector]]
+id = "SGP4-AIAA2006-28350-POS-MAX-DIFF"
+requirement = ["CLK-007", "TST-003"]
+quantity = "largest absolute difference of any TEME position component (x, y, z) between FerroAstro's near-Earth SGP4 and the Appendix E rows of case 23 (catalogue 28350), over its 13 rows"
+value = "0"
+unit = "km"
+kind = "measured"
+source = "tests/goldens/sgp4-aiaa2006-tcppver.csv, rows with case = 23; inputs: tests/goldens/sgp4-aiaa2006-tle.csv case 23 (Appendix D grid 0.0 to 2880.0 min every 120.00 min, plus the epoch row). The listing stops at 1440.00000000 min, before the 2880.0 min requested in Appendix D; Appendix E prints no reason (the Appendix D comment for this case: Near Earth, perigee = 127.20 (< 156) s4 mod). A later SGP4 test decides from the paper's text what the implementation must return past 1440.00000000 min. Mode (Appendix E text): WGS-72 constants; Lyddane choice using the perturbed inclination as in the GSFC code; run with the 'a', '72' options 'to best emulate AFSPC operation'; output TEME of date."
+citation = "D. A. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, 'Revisiting Spacetrack Report #3: Rev 3', AIAA 2006-6753-Rev3, AIAA/AAS Astrodynamics Specialist Conference, Keystone CO, 2006 (Rev 3; PDF metadata creation date 2017-11-07), celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf sha256 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d"
+retrieved = "2026-12-28"
+tolerance = { abs = 5e-9 }
+tolerance_rationale = "Printed precision: Appendix E prints positions to 8 decimals in km, so a printed value is the result to within half a unit in its last decimal (5e-9 km). The bound asserts agreement to that rounding. The paper's main text, which may state its own comparison precision, was not part of this reading (reading note); a change of this bound needs the golden-change label and that evidence."
+verified_by = "CLK C2 vector-PR builder agent, 2026-12-28: transcribed by tools/sgp4_aiaa2006_tables.py from pdftotext -layout of PDF pages 34-35 (Appendix D) and 36-48 (Appendix E) only, the PDF SHA-256 checked first; Appendix F (page 49 on) not read. Every near-Earth TLE line rebuilt at standard columns passes its printed modulo-10 checksum, and every near-Earth case's minutes-from-epoch column follows its Appendix D start/stop/step grid without a gap (docs/validation/sgp4-reading-note.md)."
+notes = "golden table sha256 229ee0a92f35c01bfc231862bdd801055b123801164db572eb3854fb21213d89"
+
+[[vector]]
+id = "SGP4-AIAA2006-28350-VEL-MAX-DIFF"
+requirement = ["CLK-007", "TST-003"]
+quantity = "largest absolute difference of any TEME velocity component (x, y, z) between FerroAstro's near-Earth SGP4 and the Appendix E rows of case 23 (catalogue 28350), over its 13 rows"
+value = "0"
+unit = "km/s"
+kind = "measured"
+source = "tests/goldens/sgp4-aiaa2006-tcppver.csv, rows with case = 23; inputs: tests/goldens/sgp4-aiaa2006-tle.csv case 23 (Appendix D grid 0.0 to 2880.0 min every 120.00 min, plus the epoch row). The listing stops at 1440.00000000 min, before the 2880.0 min requested in Appendix D; Appendix E prints no reason (the Appendix D comment for this case: Near Earth, perigee = 127.20 (< 156) s4 mod). A later SGP4 test decides from the paper's text what the implementation must return past 1440.00000000 min. Mode (Appendix E text): WGS-72 constants; Lyddane choice using the perturbed inclination as in the GSFC code; run with the 'a', '72' options 'to best emulate AFSPC operation'; output TEME of date."
+citation = "D. A. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, 'Revisiting Spacetrack Report #3: Rev 3', AIAA 2006-6753-Rev3, AIAA/AAS Astrodynamics Specialist Conference, Keystone CO, 2006 (Rev 3; PDF metadata creation date 2017-11-07), celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf sha256 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d"
+retrieved = "2026-12-28"
+tolerance = { abs = 5e-10 }
+tolerance_rationale = "Printed precision: Appendix E prints velocitys to 9 decimals in km/s, so a printed value is the result to within half a unit in its last decimal (5e-10 km/s). The bound asserts agreement to that rounding. The paper's main text, which may state its own comparison precision, was not part of this reading (reading note); a change of this bound needs the golden-change label and that evidence."
+verified_by = "CLK C2 vector-PR builder agent, 2026-12-28: transcribed by tools/sgp4_aiaa2006_tables.py from pdftotext -layout of PDF pages 34-35 (Appendix D) and 36-48 (Appendix E) only, the PDF SHA-256 checked first; Appendix F (page 49 on) not read. Every near-Earth TLE line rebuilt at standard columns passes its printed modulo-10 checksum, and every near-Earth case's minutes-from-epoch column follows its Appendix D start/stop/step grid without a gap (docs/validation/sgp4-reading-note.md)."
+notes = "golden table sha256 229ee0a92f35c01bfc231862bdd801055b123801164db572eb3854fb21213d89"
+
+[[vector]]
+id = "SGP4-AIAA2006-28872-POS-MAX-DIFF"
+requirement = ["CLK-007", "TST-003"]
+quantity = "largest absolute difference of any TEME position component (x, y, z) between FerroAstro's near-Earth SGP4 and the Appendix E rows of case 26 (catalogue 28872), over its 11 rows"
+value = "0"
+unit = "km"
+kind = "measured"
+source = "tests/goldens/sgp4-aiaa2006-tcppver.csv, rows with case = 26; inputs: tests/goldens/sgp4-aiaa2006-tle.csv case 26 (Appendix D grid 0.0 to 50.0 min every 5.00 min, plus the epoch row). The listing reaches the requested stop. Mode (Appendix E text): WGS-72 constants; Lyddane choice using the perturbed inclination as in the GSFC code; run with the 'a', '72' options 'to best emulate AFSPC operation'; output TEME of date."
+citation = "D. A. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, 'Revisiting Spacetrack Report #3: Rev 3', AIAA 2006-6753-Rev3, AIAA/AAS Astrodynamics Specialist Conference, Keystone CO, 2006 (Rev 3; PDF metadata creation date 2017-11-07), celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf sha256 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d"
+retrieved = "2026-12-28"
+tolerance = { abs = 5e-9 }
+tolerance_rationale = "Printed precision: Appendix E prints positions to 8 decimals in km, so a printed value is the result to within half a unit in its last decimal (5e-9 km). The bound asserts agreement to that rounding. The paper's main text, which may state its own comparison precision, was not part of this reading (reading note); a change of this bound needs the golden-change label and that evidence."
+verified_by = "CLK C2 vector-PR builder agent, 2026-12-28: transcribed by tools/sgp4_aiaa2006_tables.py from pdftotext -layout of PDF pages 34-35 (Appendix D) and 36-48 (Appendix E) only, the PDF SHA-256 checked first; Appendix F (page 49 on) not read. Every near-Earth TLE line rebuilt at standard columns passes its printed modulo-10 checksum, and every near-Earth case's minutes-from-epoch column follows its Appendix D start/stop/step grid without a gap (docs/validation/sgp4-reading-note.md)."
+notes = "golden table sha256 229ee0a92f35c01bfc231862bdd801055b123801164db572eb3854fb21213d89"
+
+[[vector]]
+id = "SGP4-AIAA2006-28872-VEL-MAX-DIFF"
+requirement = ["CLK-007", "TST-003"]
+quantity = "largest absolute difference of any TEME velocity component (x, y, z) between FerroAstro's near-Earth SGP4 and the Appendix E rows of case 26 (catalogue 28872), over its 11 rows"
+value = "0"
+unit = "km/s"
+kind = "measured"
+source = "tests/goldens/sgp4-aiaa2006-tcppver.csv, rows with case = 26; inputs: tests/goldens/sgp4-aiaa2006-tle.csv case 26 (Appendix D grid 0.0 to 50.0 min every 5.00 min, plus the epoch row). The listing reaches the requested stop. Mode (Appendix E text): WGS-72 constants; Lyddane choice using the perturbed inclination as in the GSFC code; run with the 'a', '72' options 'to best emulate AFSPC operation'; output TEME of date."
+citation = "D. A. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, 'Revisiting Spacetrack Report #3: Rev 3', AIAA 2006-6753-Rev3, AIAA/AAS Astrodynamics Specialist Conference, Keystone CO, 2006 (Rev 3; PDF metadata creation date 2017-11-07), celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf sha256 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d"
+retrieved = "2026-12-28"
+tolerance = { abs = 5e-10 }
+tolerance_rationale = "Printed precision: Appendix E prints velocitys to 9 decimals in km/s, so a printed value is the result to within half a unit in its last decimal (5e-10 km/s). The bound asserts agreement to that rounding. The paper's main text, which may state its own comparison precision, was not part of this reading (reading note); a change of this bound needs the golden-change label and that evidence."
+verified_by = "CLK C2 vector-PR builder agent, 2026-12-28: transcribed by tools/sgp4_aiaa2006_tables.py from pdftotext -layout of PDF pages 34-35 (Appendix D) and 36-48 (Appendix E) only, the PDF SHA-256 checked first; Appendix F (page 49 on) not read. Every near-Earth TLE line rebuilt at standard columns passes its printed modulo-10 checksum, and every near-Earth case's minutes-from-epoch column follows its Appendix D start/stop/step grid without a gap (docs/validation/sgp4-reading-note.md)."
+notes = "golden table sha256 229ee0a92f35c01bfc231862bdd801055b123801164db572eb3854fb21213d89"
+
+[[vector]]
+id = "SGP4-AIAA2006-29141-POS-MAX-DIFF"
+requirement = ["CLK-007", "TST-003"]
+quantity = "largest absolute difference of any TEME position component (x, y, z) between FerroAstro's near-Earth SGP4 and the Appendix E rows of case 27 (catalogue 29141), over its 22 rows"
+value = "0"
+unit = "km"
+kind = "measured"
+source = "tests/goldens/sgp4-aiaa2006-tcppver.csv, rows with case = 27; inputs: tests/goldens/sgp4-aiaa2006-tle.csv case 27 (Appendix D grid 0.0 to 440.0 min every 20.00 min, plus the epoch row). The listing stops at 420.00000000 min, before the 440.0 min requested in Appendix D; Appendix E prints no reason (the Appendix D comment for this case: Last stage of decay - lost in under 420 min). A later SGP4 test decides from the paper's text what the implementation must return past 420.00000000 min. Mode (Appendix E text): WGS-72 constants; Lyddane choice using the perturbed inclination as in the GSFC code; run with the 'a', '72' options 'to best emulate AFSPC operation'; output TEME of date."
+citation = "D. A. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, 'Revisiting Spacetrack Report #3: Rev 3', AIAA 2006-6753-Rev3, AIAA/AAS Astrodynamics Specialist Conference, Keystone CO, 2006 (Rev 3; PDF metadata creation date 2017-11-07), celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf sha256 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d"
+retrieved = "2026-12-28"
+tolerance = { abs = 5e-9 }
+tolerance_rationale = "Printed precision: Appendix E prints positions to 8 decimals in km, so a printed value is the result to within half a unit in its last decimal (5e-9 km). The bound asserts agreement to that rounding. The paper's main text, which may state its own comparison precision, was not part of this reading (reading note); a change of this bound needs the golden-change label and that evidence."
+verified_by = "CLK C2 vector-PR builder agent, 2026-12-28: transcribed by tools/sgp4_aiaa2006_tables.py from pdftotext -layout of PDF pages 34-35 (Appendix D) and 36-48 (Appendix E) only, the PDF SHA-256 checked first; Appendix F (page 49 on) not read. Every near-Earth TLE line rebuilt at standard columns passes its printed modulo-10 checksum, and every near-Earth case's minutes-from-epoch column follows its Appendix D start/stop/step grid without a gap (docs/validation/sgp4-reading-note.md)."
+notes = "golden table sha256 229ee0a92f35c01bfc231862bdd801055b123801164db572eb3854fb21213d89"
+
+[[vector]]
+id = "SGP4-AIAA2006-29141-VEL-MAX-DIFF"
+requirement = ["CLK-007", "TST-003"]
+quantity = "largest absolute difference of any TEME velocity component (x, y, z) between FerroAstro's near-Earth SGP4 and the Appendix E rows of case 27 (catalogue 29141), over its 22 rows"
+value = "0"
+unit = "km/s"
+kind = "measured"
+source = "tests/goldens/sgp4-aiaa2006-tcppver.csv, rows with case = 27; inputs: tests/goldens/sgp4-aiaa2006-tle.csv case 27 (Appendix D grid 0.0 to 440.0 min every 20.00 min, plus the epoch row). The listing stops at 420.00000000 min, before the 440.0 min requested in Appendix D; Appendix E prints no reason (the Appendix D comment for this case: Last stage of decay - lost in under 420 min). A later SGP4 test decides from the paper's text what the implementation must return past 420.00000000 min. Mode (Appendix E text): WGS-72 constants; Lyddane choice using the perturbed inclination as in the GSFC code; run with the 'a', '72' options 'to best emulate AFSPC operation'; output TEME of date."
+citation = "D. A. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, 'Revisiting Spacetrack Report #3: Rev 3', AIAA 2006-6753-Rev3, AIAA/AAS Astrodynamics Specialist Conference, Keystone CO, 2006 (Rev 3; PDF metadata creation date 2017-11-07), celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf sha256 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d"
+retrieved = "2026-12-28"
+tolerance = { abs = 5e-10 }
+tolerance_rationale = "Printed precision: Appendix E prints velocitys to 9 decimals in km/s, so a printed value is the result to within half a unit in its last decimal (5e-10 km/s). The bound asserts agreement to that rounding. The paper's main text, which may state its own comparison precision, was not part of this reading (reading note); a change of this bound needs the golden-change label and that evidence."
+verified_by = "CLK C2 vector-PR builder agent, 2026-12-28: transcribed by tools/sgp4_aiaa2006_tables.py from pdftotext -layout of PDF pages 34-35 (Appendix D) and 36-48 (Appendix E) only, the PDF SHA-256 checked first; Appendix F (page 49 on) not read. Every near-Earth TLE line rebuilt at standard columns passes its printed modulo-10 checksum, and every near-Earth case's minutes-from-epoch column follows its Appendix D start/stop/step grid without a gap (docs/validation/sgp4-reading-note.md)."
+notes = "golden table sha256 229ee0a92f35c01bfc231862bdd801055b123801164db572eb3854fb21213d89"
+
+[[vector]]
+id = "SGP4-AIAA2006-29238-POS-MAX-DIFF"
+requirement = ["CLK-007", "TST-003"]
+quantity = "largest absolute difference of any TEME position component (x, y, z) between FerroAstro's near-Earth SGP4 and the Appendix E rows of case 28 (catalogue 29238), over its 13 rows"
+value = "0"
+unit = "km"
+kind = "measured"
+source = "tests/goldens/sgp4-aiaa2006-tcppver.csv, rows with case = 28; inputs: tests/goldens/sgp4-aiaa2006-tle.csv case 28 (Appendix D grid 0.0 to 1440.0 min every 120.00 min, plus the epoch row). The listing reaches the requested stop. Mode (Appendix E text): WGS-72 constants; Lyddane choice using the perturbed inclination as in the GSFC code; run with the 'a', '72' options 'to best emulate AFSPC operation'; output TEME of date."
+citation = "D. A. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, 'Revisiting Spacetrack Report #3: Rev 3', AIAA 2006-6753-Rev3, AIAA/AAS Astrodynamics Specialist Conference, Keystone CO, 2006 (Rev 3; PDF metadata creation date 2017-11-07), celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf sha256 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d"
+retrieved = "2026-12-28"
+tolerance = { abs = 5e-9 }
+tolerance_rationale = "Printed precision: Appendix E prints positions to 8 decimals in km, so a printed value is the result to within half a unit in its last decimal (5e-9 km). The bound asserts agreement to that rounding. The paper's main text, which may state its own comparison precision, was not part of this reading (reading note); a change of this bound needs the golden-change label and that evidence."
+verified_by = "CLK C2 vector-PR builder agent, 2026-12-28: transcribed by tools/sgp4_aiaa2006_tables.py from pdftotext -layout of PDF pages 34-35 (Appendix D) and 36-48 (Appendix E) only, the PDF SHA-256 checked first; Appendix F (page 49 on) not read. Every near-Earth TLE line rebuilt at standard columns passes its printed modulo-10 checksum, and every near-Earth case's minutes-from-epoch column follows its Appendix D start/stop/step grid without a gap (docs/validation/sgp4-reading-note.md)."
+notes = "golden table sha256 229ee0a92f35c01bfc231862bdd801055b123801164db572eb3854fb21213d89"
+
+[[vector]]
+id = "SGP4-AIAA2006-29238-VEL-MAX-DIFF"
+requirement = ["CLK-007", "TST-003"]
+quantity = "largest absolute difference of any TEME velocity component (x, y, z) between FerroAstro's near-Earth SGP4 and the Appendix E rows of case 28 (catalogue 29238), over its 13 rows"
+value = "0"
+unit = "km/s"
+kind = "measured"
+source = "tests/goldens/sgp4-aiaa2006-tcppver.csv, rows with case = 28; inputs: tests/goldens/sgp4-aiaa2006-tle.csv case 28 (Appendix D grid 0.0 to 1440.0 min every 120.00 min, plus the epoch row). The listing reaches the requested stop. Mode (Appendix E text): WGS-72 constants; Lyddane choice using the perturbed inclination as in the GSFC code; run with the 'a', '72' options 'to best emulate AFSPC operation'; output TEME of date."
+citation = "D. A. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, 'Revisiting Spacetrack Report #3: Rev 3', AIAA 2006-6753-Rev3, AIAA/AAS Astrodynamics Specialist Conference, Keystone CO, 2006 (Rev 3; PDF metadata creation date 2017-11-07), celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf sha256 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d"
+retrieved = "2026-12-28"
+tolerance = { abs = 5e-10 }
+tolerance_rationale = "Printed precision: Appendix E prints velocitys to 9 decimals in km/s, so a printed value is the result to within half a unit in its last decimal (5e-10 km/s). The bound asserts agreement to that rounding. The paper's main text, which may state its own comparison precision, was not part of this reading (reading note); a change of this bound needs the golden-change label and that evidence."
+verified_by = "CLK C2 vector-PR builder agent, 2026-12-28: transcribed by tools/sgp4_aiaa2006_tables.py from pdftotext -layout of PDF pages 34-35 (Appendix D) and 36-48 (Appendix E) only, the PDF SHA-256 checked first; Appendix F (page 49 on) not read. Every near-Earth TLE line rebuilt at standard columns passes its printed modulo-10 checksum, and every near-Earth case's minutes-from-epoch column follows its Appendix D start/stop/step grid without a gap (docs/validation/sgp4-reading-note.md)."
+notes = "golden table sha256 229ee0a92f35c01bfc231862bdd801055b123801164db572eb3854fb21213d89"
+
+[[vector]]
+id = "SGP4-AIAA2006-88888-POS-MAX-DIFF"
+requirement = ["CLK-007", "TST-003"]
+quantity = "largest absolute difference of any TEME position component (x, y, z) between FerroAstro's near-Earth SGP4 and the Appendix E rows of case 29 (catalogue 88888), over its 13 rows"
+value = "0"
+unit = "km"
+kind = "measured"
+source = "tests/goldens/sgp4-aiaa2006-tcppver.csv, rows with case = 29; inputs: tests/goldens/sgp4-aiaa2006-tle.csv case 29 (Appendix D grid 0.0 to 1440.0 min every 120.00 min, plus the epoch row). The listing reaches the requested stop. Mode (Appendix E text): WGS-72 constants; Lyddane choice using the perturbed inclination as in the GSFC code; run with the 'a', '72' options 'to best emulate AFSPC operation'; output TEME of date."
+citation = "D. A. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, 'Revisiting Spacetrack Report #3: Rev 3', AIAA 2006-6753-Rev3, AIAA/AAS Astrodynamics Specialist Conference, Keystone CO, 2006 (Rev 3; PDF metadata creation date 2017-11-07), celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf sha256 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d"
+retrieved = "2026-12-28"
+tolerance = { abs = 5e-9 }
+tolerance_rationale = "Printed precision: Appendix E prints positions to 8 decimals in km, so a printed value is the result to within half a unit in its last decimal (5e-9 km). The bound asserts agreement to that rounding. The paper's main text, which may state its own comparison precision, was not part of this reading (reading note); a change of this bound needs the golden-change label and that evidence."
+verified_by = "CLK C2 vector-PR builder agent, 2026-12-28: transcribed by tools/sgp4_aiaa2006_tables.py from pdftotext -layout of PDF pages 34-35 (Appendix D) and 36-48 (Appendix E) only, the PDF SHA-256 checked first; Appendix F (page 49 on) not read. Every near-Earth TLE line rebuilt at standard columns passes its printed modulo-10 checksum, and every near-Earth case's minutes-from-epoch column follows its Appendix D start/stop/step grid without a gap (docs/validation/sgp4-reading-note.md)."
+notes = "golden table sha256 229ee0a92f35c01bfc231862bdd801055b123801164db572eb3854fb21213d89"
+
+[[vector]]
+id = "SGP4-AIAA2006-88888-VEL-MAX-DIFF"
+requirement = ["CLK-007", "TST-003"]
+quantity = "largest absolute difference of any TEME velocity component (x, y, z) between FerroAstro's near-Earth SGP4 and the Appendix E rows of case 29 (catalogue 88888), over its 13 rows"
+value = "0"
+unit = "km/s"
+kind = "measured"
+source = "tests/goldens/sgp4-aiaa2006-tcppver.csv, rows with case = 29; inputs: tests/goldens/sgp4-aiaa2006-tle.csv case 29 (Appendix D grid 0.0 to 1440.0 min every 120.00 min, plus the epoch row). The listing reaches the requested stop. Mode (Appendix E text): WGS-72 constants; Lyddane choice using the perturbed inclination as in the GSFC code; run with the 'a', '72' options 'to best emulate AFSPC operation'; output TEME of date."
+citation = "D. A. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, 'Revisiting Spacetrack Report #3: Rev 3', AIAA 2006-6753-Rev3, AIAA/AAS Astrodynamics Specialist Conference, Keystone CO, 2006 (Rev 3; PDF metadata creation date 2017-11-07), celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf sha256 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d"
+retrieved = "2026-12-28"
+tolerance = { abs = 5e-10 }
+tolerance_rationale = "Printed precision: Appendix E prints velocitys to 9 decimals in km/s, so a printed value is the result to within half a unit in its last decimal (5e-10 km/s). The bound asserts agreement to that rounding. The paper's main text, which may state its own comparison precision, was not part of this reading (reading note); a change of this bound needs the golden-change label and that evidence."
+verified_by = "CLK C2 vector-PR builder agent, 2026-12-28: transcribed by tools/sgp4_aiaa2006_tables.py from pdftotext -layout of PDF pages 34-35 (Appendix D) and 36-48 (Appendix E) only, the PDF SHA-256 checked first; Appendix F (page 49 on) not read. Every near-Earth TLE line rebuilt at standard columns passes its printed modulo-10 checksum, and every near-Earth case's minutes-from-epoch column follows its Appendix D start/stop/step grid without a gap (docs/validation/sgp4-reading-note.md)."
+notes = "golden table sha256 229ee0a92f35c01bfc231862bdd801055b123801164db572eb3854fb21213d89"

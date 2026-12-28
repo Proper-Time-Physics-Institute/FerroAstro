@@ -69,7 +69,7 @@ pub use consts::{
 };
 pub use dtdb::dtdb;
 pub use precession::{P06e, Pfw06, das2r, eceq06, ecm06, eqec06, fw2m, obl06, p06e, pfw06, pmat06};
-pub use sidereal::{era00, gmst06};
+pub use sidereal::{era00, gmst06, gmst82};
 pub use tai_tt::{taitt, tttai};
 pub use tcb_tdb::{tcbtdb, tdbtcb};
 pub use tcg_tt::{tcgtt, tttcg};

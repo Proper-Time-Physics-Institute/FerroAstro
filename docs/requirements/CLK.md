@@ -311,7 +311,14 @@ notes: >-
   "No licence" is not a permissive licence, and a permissive port does not
   clear the code it derives from. The founder has not decided to clear any
   source. SGP4 is astrodynamics, so it lives in FerroAstro, not
-  ferro-fidelity.
+  ferro-fidelity. C2 part a (2026-12-28) pinned Rev 3 of the paper
+  (AIAA-2006-6753-Rev3.pdf, SHA-256 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d)
+  and registered its Appendix D and E cases in tests/vectors/sgp4.toml and
+  two golden tables; the pages read are listed in
+  docs/validation/sgp4-reading-note.md (pages 1, 34-48; Appendix F, from
+  page 49, not read). The numeric WGS-72 constants and the behaviour after
+  the last printed row of a decaying case are left to the SGP4 step, from
+  the paper's text.
 ```
 
 ### CLK-008 — Fit to a one-day SGP4 arc, with its error budget

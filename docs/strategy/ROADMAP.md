@@ -128,6 +128,11 @@ Status (2026-12-27): step 1 implemented, not yet merged; steps 2–6 not started
   ADR). It shows the proper time of a clock on the ISS against a ground clock over the ACES/ELT laser link in a
   local three.js page served by a Rust app in the private relativistic-dynamics repository (founder decisions Y-1…Y-3). FerroAstro supplies the physics (a clean-room SGP4, gmst82, the M7 chain, the fit to a one-day SGP4 arc, and the clock and link terms); each run of the app fetches its own CelesTrak TLE. The app is Apache-2.0 with a small CI workflow; its station feature waits on the C3 ILRS terms check. It **depends on M7** (founder decision V-6 "Port M7 first",
   2026-12-26): CLK work that uses Earth orientation waits for M7's exit. No ladder milestone waits on it.
+  **C2 part a** (2026-12-28): AIAA 2006-6753 Rev 3 pinned by SHA-256 with its reading note
+  (`docs/validation/sgp4-reading-note.md`; Appendices D and E only), the near-Earth verification
+  cases registered in `tests/vectors/sgp4.toml` (deep-space cases out of scope), and `gmst82` ported
+  with its `t_erfa_c.c` value. Left for later parts of C2: the SGP4 crate, and the entry checks of the
+  ELT cone half-angle, the elevation masks and the title of source [13].
 - **ferro-fidelity crates**: `ferro-fidelity-real` since ADR-0017 and, since 2026-12-23, `ferro-fidelity-fft` for the
   Park-2017 frequency search (ferro-fidelity ROADMAP 8.5; founder decision 2026-12-21), both pinned at one
   ferro-fidelity commit (ADR-0017 amendment). `ferro-fidelity-ode`, `-lsq` and `-dual` are not yet used
