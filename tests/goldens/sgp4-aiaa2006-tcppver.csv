@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 # AIAA 2006-6753 Rev 3, Appendix E (TCPPVER.OUT): near-Earth cases only, TEME of date, WGS-72, options 'a' and '72', Lyddane choice with the perturbed inclination
 # source: D. A. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, 'Revisiting Spacetrack Report #3: Rev 3', AIAA 2006-6753-Rev3 (celestrak.org/publications/AIAA/2006-6753/, AIAA-2006-6753-Rev3.pdf sha256 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d)
-# transcribed_by: tools/sgp4_aiaa2006_tables.py from pdftotext -layout of pages 34-35 (Appendix D) and 36-48 (Appendix E) only; see docs/validation/sgp4-reading-note.md
+# generated_by: tools/goldens/sgp4_aiaa2006.py@5ccfd3038d77e9206117f401ed3095d000727487
+# engine: AIAA 2006-6753 authors' SGP4 (TCPPVER.OUT, Appendix E), Rev 3; WGS-72, options 'a' and '72', Lyddane choice with the perturbed inclination
+# transcribed_by: tools/goldens/sgp4_aiaa2006.py from pdftotext -layout of pages 34-35 (Appendix D) and 36-48 (Appendix E) only; see docs/validation/sgp4-reading-note.md
 # rows: 158
 # units: mfe_min: minutes from epoch; x, y, z: km; vx, vy, vz: km/s; year..second: the printed UTC fields (empty on the epoch row)
 case,satnum,mfe_min,x_km,y_km,z_km,vx_km_s,vy_km_s,vz_km_s,year,month,day,hour,minute,second

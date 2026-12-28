@@ -30,11 +30,11 @@ The source-code archive linked from the same page was not downloaded.
 
 ## 2. Pages read, and how the code listing was avoided
 
-ADR-0023 §2 and CLK-007 forbid reading "Appendix F – Computer Code Listing". The PDF has no table of contents page (page 1 is the title, abstract and introduction), so the appendix page ranges were found without reading page text:
+ADR-0023 §2 and CLK-007 forbid reading "Appendix F – Computer Code Listing". The PDF has no table of contents page (page 1 is the title, abstract and introduction). The appendix page ranges were then found with a per-page scan that is recorded below as an incident (step 3):
 
 1. `pdfinfo` for the page count (94).
 2. `pdftotext -layout -f 1 -l 1` of page 1 only, to look for a table of contents. There is none.
-3. For each page, a script printed only three things: the number of lines containing `;`, the number containing `{` or `}`, and any line starting with the word "Appendix", cut to 70 characters. No other page text was displayed. The result:
+3. **Incident.** For each page from 2 to 94, a script ran `pdftotext` and printed only three things: the number of lines containing `;`, the number containing `{` or `}`, and any line starting with the word "Appendix", cut to 70 characters. No other page text was displayed, stored or used. But the text of every page was extracted in memory, including pages 49–94, which hold Appendix F. That breaks the working rule for this step, which forbids extracting any page range that could include the code listing, not only displaying it. What reached a reader from pages 49–94 was the Appendix F heading line and two counts per page; no code text was displayed, and nothing from those pages is used anywhere in FerroAstro. The incident is raised for the founder in the pull request. A later reader should find the ranges another way (for example from the page labels or by extracting one page at a time from the front, stopping at the first Appendix F heading). The result of the scan:
    - "Appendix A – Organizational Nome[nclature]" on page 29, B on page 30, C ("TEME Coordinate S[ystem]") on page 32;
    - "Appendix D – Test Case List[ing]" on page 34, "Appendix E" on page 36;
    - "Appendix F – Computer Code Lis[ting]" on page 49;
@@ -49,7 +49,7 @@ ADR-0023 §2 and CLK-007 forbid reading "Appendix F – Computer Code Listing". 
 | 2–33 | the main text, Appendices A–C | **no** (not needed for this step) |
 | 49–94 | Appendix F, the code listing | **no** |
 
-No page that was read contained C or C++ code: the transcription tool also refuses any extracted range that contains `;`, braces, `#include` or a C function signature, and no extraction was refused. Page 49 holds the Appendix F heading and was never extracted, so the last rows of the second block for catalogue number 20413 (deep space, out of scope), if any continue past page 48, were not read.
+No page that was read (the table above) contained C or C++ code: the transcription tool also refuses any extracted range that contains `;`, braces, `#include` or a C function signature, and no extraction was refused. Page 49 holds the Appendix F heading and was never extracted, so the last rows of the second block for catalogue number 20413 (deep space, out of scope), if any continue past page 48, were not read.
 
 The main text was not read for this step. C1 had read its page 4 only ([clk-error-model.md](clk-error-model.md), sources), without a hash.
 
@@ -95,7 +95,16 @@ One observation about an out-of-scope block, recorded without further reading: i
 
 ## 6. Tolerances
 
-Appendix E prints positions to 8 decimals in km and velocities to 9 decimals in km/s. Each case has two vectors, the largest component difference in position and in velocity, with tolerances of half a unit in the last printed decimal: 5×10⁻⁹ km and 5×10⁻¹⁰ km/s. That is the printed precision. The paper's main text may state the precision its authors expect between implementations; it was not read for this step. If the SGP4 step finds these bounds tighter than a correct clean-room implementation can reach, a change needs that evidence and the `golden-change` label.
+Appendix E prints positions to 8 decimals in km and velocities to 9 decimals in km/s, so the printed half-units are 5×10⁻⁹ km and 5×10⁻¹⁰ km/s. Each case has two vectors, the largest component difference in position and in velocity. Their tolerances are an **implementation budget**, not the printed precision:
+
+- **Position: 1×10⁻⁶ km (1 mm).** Two correct double-precision SGP4 implementations need not agree to the printed rounding. libm transcendentals are not correctly rounded, operation order and FMA contraction differ, and the Kepler iteration stops at a tolerance. Each of these perturbs the argument of latitude. After 4320 min at up to 16.5 rev/day that angle reaches about 310 rad, and one ulp of it (5.7×10⁻¹⁴ rad) at the largest printed radius (1.02×10⁴ km) is already 5.8×10⁻¹⁰ km. A few tens of ulps therefore exceed the printed half-unit. 1 mm leaves room for about 1700 such ulps. It is still a millionth of SGP4's own LEO accuracy (`CLK-SGP4-EPOCH-ERR`, 1 km), so a modelling or transcription error is caught.
+- **Velocity: 2×10⁻⁹ km/s.** The same differences move the velocity by about n times the position error, with n at most 1.2×10⁻³ rad/s (shortest in-scope period 87.4 min): 1.2×10⁻⁹ km/s. Adding the printed half-unit and rounding up gives 2×10⁻⁹ km/s.
+
+The paper's main text may state the precision its authors expect between implementations. It was not read for this step, so as not to widen the extraction after the incident in section 2. Changing these bounds needs evidence and the `golden-change` label.
+
+**Open decision.** This budget differs from the wording of ADR-0023 §2 ("Tolerances follow the paper's printed precision") and of the CLK-007 acceptance ("within the paper's comparison precision"). Printed precision alone leaves no room for arithmetic differences, and the paper's comparison precision is in its main text, which was not read. The budget stands until the founder either accepts it or has the main text's comparison precision read, from pages before the appendices only, and registered instead. Neither the ADR nor CLK-007 is changed here.
+
+**Vector kinds.** Appendix E is the output of the authors' SGP4 run, so the position and velocity vectors are `computed-reference` (TST-003, ADR-0004). Their `engine` names that run and its mode. Their `generated_by` names the publication, as the ERFA `t_erfa_c.c` vectors name that file: the hex after `@` is the first 40 hex digits of the PDF's SHA-256, because the schema allows at most 40. The transcriber's own commit is in each golden table's `# generated_by:` line; it cannot be named in a vector, because the ratchet rejects a `generated_by` commit made in the same pull request. The four counts are `defined`: they count the test set as the publication defines it.
 
 ## 7. Not done in this part of C2
 
