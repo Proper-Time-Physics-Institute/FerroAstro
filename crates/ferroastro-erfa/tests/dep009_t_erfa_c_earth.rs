@@ -1,12 +1,15 @@
 // SPDX-FileCopyrightText: 2013-2023 NumFOCUS Foundation
 // SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute
 // SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause
-//! PHY-025 / DEP-009 / LIC-004: the Earth rotation angle (`era00`) and the IAU 2006 Greenwich
-//! mean sidereal time (`gmst06`) reproduce ERFA 2.0.1's own reference values
-//! (`src/t_erfa_c.c`), in `f64` and in double-double (ADR-0018, M7 sub-step 1).
+//! PHY-025 / PHY-024 / DEP-009 / LIC-004: the Earth rotation angle (`era00`) and the IAU 2006
+//! Greenwich mean sidereal time (`gmst06`) (M7 sub-step 1), and the fourteen IERS 2003
+//! fundamental arguments (`fal03` … `fapa03`) and the IAU 2000A and IAU 2006/2000A nutations
+//! (`nut00a`, `nut06a`) (M7 sub-step 2), reproduce ERFA 2.0.1's own reference values
+//! (`src/t_erfa_c.c`), in `f64` and in double-double (ADR-0018).
 //!
-//! Expected values and tolerances are the vectors `ERFA-T-ERA00-VALUE` and `ERFA-T-GMST06-VALUE`
-//! in `tests/vectors/erfa-t_erfa_c-earth.toml`, extracted from `t_erfa_c.c`
+//! Expected values and tolerances are the vectors `ERFA-T-ERA00-VALUE`, `ERFA-T-GMST06-VALUE`,
+//! `ERFA-T-FA*03-VALUE` and `ERFA-T-NUT00A-*`, `ERFA-T-NUT06A-*` in
+//! `tests/vectors/erfa-t_erfa_c-earth.toml`, extracted from `t_erfa_c.c`
 //! (`vvd(val, valok, dval)`). The call arguments are repeated here, each line marked with its
 //! `t_erfa_c.c` origin.
 #![allow(
@@ -15,7 +18,10 @@
     reason = "test helpers: a failed unwrap is a test failure with a clear message"
 )]
 
-use ferroastro_erfa::{era00, gmst06};
+use ferroastro_erfa::{
+    era00, fad03, fae03, faf03, faju03, fal03, falp03, fama03, fame03, fane03, faom03, fapa03,
+    fasa03, faur03, fave03, gmst06, nut00a, nut06a,
+};
 use ferroastro_real::{DoubleDouble, Real};
 use ferroastro_vectors::VectorSet;
 
@@ -64,6 +70,62 @@ fn run<R: Real>(v: &VectorSet) {
     );
     check(v, "ERFA-T-GMST06-VALUE", b, theta.to_f64());
     assert_in_0_2pi("gmst06", theta);
+}
+
+/// The argument of every `t_fa*03` call in `t_erfa_c.c` (Julian centuries).
+const FA_T: f64 = 0.80; // lint: allow-literal(t_erfa_c.c t_fa*03 input, eraFaXX(0.80))
+
+/// A fundamental-argument routine with the id of its `t_erfa_c.c` vector.
+type FundamentalArgument<R> = (&'static str, fn(R) -> R);
+
+/// The fourteen fundamental arguments with the vector of each.
+fn fundamental_arguments<R: Real>() -> [FundamentalArgument<R>; 14] {
+    [
+        ("ERFA-T-FAL03-VALUE", fal03::<R>),
+        ("ERFA-T-FALP03-VALUE", falp03::<R>),
+        ("ERFA-T-FAF03-VALUE", faf03::<R>),
+        ("ERFA-T-FAD03-VALUE", fad03::<R>),
+        ("ERFA-T-FAOM03-VALUE", faom03::<R>),
+        ("ERFA-T-FAME03-VALUE", fame03::<R>),
+        ("ERFA-T-FAVE03-VALUE", fave03::<R>),
+        ("ERFA-T-FAE03-VALUE", fae03::<R>),
+        ("ERFA-T-FAMA03-VALUE", fama03::<R>),
+        ("ERFA-T-FAJU03-VALUE", faju03::<R>),
+        ("ERFA-T-FASA03-VALUE", fasa03::<R>),
+        ("ERFA-T-FAUR03-VALUE", faur03::<R>),
+        ("ERFA-T-FANE03-VALUE", fane03::<R>),
+        ("ERFA-T-FAPA03-VALUE", fapa03::<R>),
+    ]
+}
+
+fn run_nutation<R: Real>(v: &VectorSet) {
+    let b = R::NAME;
+    // t_fal03 … t_fapa03: vvd(eraFaXX(0.80), …)
+    for (id, fa) in fundamental_arguments::<R>() {
+        check(v, id, b, fa(d(FA_T)).to_f64());
+    }
+
+    // t_nut00a: eraNut00a(2400000.5, 53736.0, &dpsi, &deps)
+    let n = nut00a(d::<R>(2_400_000.5), d(53_736.0)); // lint: allow-literal(t_erfa_c.c t_nut00a input)
+    check(v, "ERFA-T-NUT00A-DPSI", b, n.dpsi.to_f64());
+    check(v, "ERFA-T-NUT00A-DEPS", b, n.deps.to_f64());
+
+    // t_nut06a: eraNut06a(2400000.5, 53736.0, &dpsi, &deps)
+    let n = nut06a(d::<R>(2_400_000.5), d(53_736.0)); // lint: allow-literal(t_erfa_c.c t_nut06a input)
+    check(v, "ERFA-T-NUT06A-DPSI", b, n.dpsi.to_f64());
+    check(v, "ERFA-T-NUT06A-DEPS", b, n.deps.to_f64());
+}
+
+/// Verifies: PHY-024, DEP-009, LIC-004
+#[test]
+fn fundamental_arguments_and_nutation_match_t_erfa_c_in_f64() {
+    run_nutation::<f64>(&vectors());
+}
+
+/// Verifies: PHY-024, DEP-009, LIC-004
+#[test]
+fn fundamental_arguments_and_nutation_match_t_erfa_c_in_double_double() {
+    run_nutation::<DoubleDouble>(&vectors());
 }
 
 /// Verifies: PHY-025, DEP-009, LIC-004

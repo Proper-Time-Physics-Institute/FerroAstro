@@ -15,7 +15,9 @@ eraJd2cal, eraTaitt, eraTttai, eraDtdb, eraTttdb, eraTdbtt, eraTdbtcb,
 eraTcbtdb, eraTttcg, eraTcgtt, eraObl06, eraP06e, eraPfw06, eraFw2m,
 eraPmat06, eraEcm06, eraEqec06, eraEceq06, eraIr, eraRx, eraRz, eraRxr,
 eraTr, eraRxp, eraTrxp, eraS2c, eraC2s, eraAnp, eraAnpm, eraEra00,
-eraGmst06, and constants of erfam.h. That crate is
+eraGmst06, eraFal03, eraFalp03, eraFaf03, eraFad03, eraFaom03, eraFame03,
+eraFave03, eraFae03, eraFama03, eraFaju03, eraFasa03, eraFaur03, eraFane03,
+eraFapa03, eraNut00a, eraNut06a, and constants of erfam.h. That crate is
 derived from ERFA, which is derived, with permission, from the IAU SOFA
 library; it is not SOFA, and no SOFA file was used. The ERFA notice,
 conditions and disclaimer follow, as required for redistribution:
