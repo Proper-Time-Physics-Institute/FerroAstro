@@ -144,9 +144,9 @@ def test_manifest_refuses_a_short_image_digest(tmp_path: Path) -> None:
 
 # Verifies: ORK-004
 def test_every_corpus_family_has_manifest_metadata() -> None:
-    # every committed corpus has metadata; a family may exist before its corpus is committed
+    # every family has a committed corpus and every committed corpus has metadata
     families = {p.stem.removeprefix("orekit14-") for p in CORPUS.parent.glob("orekit14-*.csv")}
-    assert families <= set(orekit14_manifest.FAMILIES)
+    assert families == set(orekit14_manifest.FAMILIES)
     assert set(orekit14_manifest.FAMILIES) == set(orekit14_manifest.FAMILY_INPUTS)
     input_free = {f for f, inputs in orekit14_manifest.FAMILY_INPUTS.items() if not inputs}
     assert input_free == set(orekit14_manifest.GENERATED_INPUTS)
@@ -239,4 +239,14 @@ def test_input_free_family_header_builds_its_entry(tmp_path: Path) -> None:
 def test_input_free_family_header_is_strict(tmp_path: Path, input_lines: str, message: str) -> None:
     path = input_free_header(tmp_path, "date-components", input_lines)
     with pytest.raises(common.SetupError, match=message):
+        orekit14_manifest.header_fields(path)
+
+
+# Verifies: ORK-004
+def test_a_family_with_inputs_cannot_claim_input_none(tmp_path: Path) -> None:
+    text = CORPUS.read_text(encoding="utf-8")
+    text = re.sub(r"(# input: [^\n]*\n)+", lambda _: "# input: none\n", text, count=1)
+    path = tmp_path / CORPUS.name
+    path.write_text(text, encoding="utf-8")
+    with pytest.raises(common.SetupError, match="are not the family's"):
         orekit14_manifest.header_fields(path)

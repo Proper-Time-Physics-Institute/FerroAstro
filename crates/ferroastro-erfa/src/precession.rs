@@ -27,12 +27,12 @@ pub fn das2r<R: Real>() -> R {
 }
 
 /// Julian centuries of TT since J2000.0: `((date1 − DJ00) + date2) / DJC`, as ERFA forms it.
-fn centuries<R: Real>(date1: R, date2: R) -> R {
+pub(crate) fn centuries<R: Real>(date1: R, date2: R) -> R {
     ((date1 - R::from_f64(DJ00)) + date2) / R::from_f64(DJC)
 }
 
 /// Horner evaluation `c[0] + (c[1] + (… + c[n]·t)·t)·t`, as ERFA writes the series.
-fn horner<R: Real>(coefficients: &[f64], t: R) -> R {
+pub(crate) fn horner<R: Real>(coefficients: &[f64], t: R) -> R {
     let mut acc = R::ZERO;
     let mut first = true;
     for &c in coefficients.iter().rev() {

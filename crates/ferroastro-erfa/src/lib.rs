@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute
 // SPDX-License-Identifier: Apache-2.0
-//! Port of the ERFA calendar, time-scale and IAU 2006 precession/ecliptic routines, generic over
-//! [`Real`] (DEP-009, LIC-004).
+//! Port of the ERFA calendar, time-scale, IAU 2006 precession/ecliptic and Earth rotation
+//! routines, generic over [`Real`] (DEP-009, LIC-004).
 //!
 //! # Provenance and licence
 //! The routines are ported from **ERFA 2.0.1** (Essential Routines for Fundamental Astronomy,
@@ -29,7 +29,9 @@
 //!   are those of the C library up to the platform's `sin` (only [`dtdb`] calls one).
 //! * With a double-double backend the defined decimal constants (32.184 s, `L_B`, `L_G`,
 //!   `TDB0`) are exact to 106 bits; ERFA's own binary64 roundings of them are not inherited.
-//!   The Fairhead & Bretagnon series coefficients stay binary64 literals: the model, not the
+//!   The two IAU 2000 Earth rotation angle constants of [`era00`] are exact to 106 bits too.
+//!   The Fairhead & Bretagnon series coefficients and the [`gmst06`] polynomial stay binary64
+//!   literals: the model, not the
 //!   arithmetic, limits [`dtdb`] (a few ns against numerically integrated ephemerides).
 //!
 //! # Status codes
@@ -53,6 +55,7 @@ mod consts;
 mod dtdb;
 mod dtdb_table;
 mod precession;
+mod sidereal;
 mod tai_tt;
 mod tcb_tdb;
 mod tcg_tt;
@@ -66,6 +69,7 @@ pub use consts::{
 };
 pub use dtdb::dtdb;
 pub use precession::{P06e, Pfw06, das2r, eceq06, ecm06, eqec06, fw2m, obl06, p06e, pfw06, pmat06};
+pub use sidereal::{era00, gmst06};
 pub use tai_tt::{taitt, tttai};
 pub use tcb_tdb::{tcbtdb, tdbtcb};
 pub use tcg_tt::{tcgtt, tttcg};
