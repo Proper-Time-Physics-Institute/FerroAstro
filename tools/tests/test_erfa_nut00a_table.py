@@ -133,9 +133,12 @@ def test_output_carries_sha_rows_checksums_and_licence(
     monkeypatch.setattr(mod.extract, "__defaults__", (2, 2))
     src = tmp_path / "nut00a.c"
     src.write_text(FIXTURE, encoding="utf-8")
-    assert mod.main([str(src)]) == 0
+    sha = hashlib.sha256(FIXTURE.encode()).hexdigest()
+    assert mod.main([str(src), "--expect-sha256", "0" * 64]) == 1
+    assert capsys.readouterr().out == ""
+    assert mod.main([str(src), "--expect-sha256", sha]) == 0
     out = capsys.readouterr().out
-    assert hashlib.sha256(FIXTURE.encode()).hexdigest() in out
+    assert sha in out
     assert "pub(crate) static XLS: [([i8; 5], [f64; 6]); 2] = [" in out
     assert "    ([0, 0, 0, 0, 1], [-17.0, -1.5, 3.0, 9.0, 0.5, 2.0e3])," in out
     assert "pub(crate) static XPL: [([i8; 13], [i16; 4]); 2] = [" in out

@@ -9,8 +9,11 @@ it. Never run this on a SOFA file (LIC-004): the input must be ERFA 2.0.1's ``sr
 
 Usage::
 
-    uv run python erfa_nut00a_table.py <erfa>/src/nut00a.c \
+    uv run python erfa_nut00a_table.py <erfa>/src/nut00a.c --expect-sha256 SHA \
         > ../crates/ferroastro-erfa/src/nut00a_table.rs
+
+The input's SHA-256 must equal ``--expect-sha256`` (the pin in ``ferroastro-erfa/PORTING.md``),
+otherwise nothing is written and the exit status is 1.
 
 The output starts with the SPDX header, the ERFA copyright and the SHA-256 of the input file.
 It also records, per table, an FNV-1a 64-bit checksum of the values as this script parses them
@@ -275,9 +278,13 @@ def main(argv: list[str] | None = None) -> int:
     """Command-line entry point."""
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("nut00a_c", type=Path, help="ERFA 2.0.1 src/nut00a.c")
+    parser.add_argument("--expect-sha256", required=True, help="pinned SHA-256 of the input")
     args = parser.parse_args(argv)
     raw = args.nut00a_c.read_bytes()
     sha = hashlib.sha256(raw).hexdigest()
+    if sha != args.expect_sha256:
+        print(f"{args.nut00a_c}: sha256 {sha} != expected {args.expect_sha256}", file=sys.stderr)
+        return 1
     text = raw.decode("utf-8")
     ls, pl = extract(text)
     sys.stdout.write(render(ls, pl, sha, licence_block(text)))

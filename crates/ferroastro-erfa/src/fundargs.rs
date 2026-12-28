@@ -19,8 +19,9 @@
 //! values and stay binary64 literals in every backend (PORTING.md, divergence 2). The moduli
 //! are ERFA's: 1 296 000″ (exact) for the Delaunay arguments, and 2π for the planetary
 //! longitudes, which in double-double is 2π to 106 bits rather than ERFA's binary64 `ERFA_D2PI`
-//! (as for `anp`; the difference changes the reduced angle by at most a few 1e-14 rad over
-//! ±2 centuries, well inside every bound, and the reduction is by a whole turn either way).
+//! (as for `anp`). The reduced angle then differs by the number of whole turns times
+//! 2π − `ERFA_D2PI` ≈ 2.45e-16 rad: up to about 2e-13 rad over ±2 centuries (Mercury, about
+//! 830 turns at t = 2), inside the 1e-12 rad `t_erfa_c.c` bound.
 
 use crate::dtdb::fmod;
 use crate::precession::{das2r, horner};

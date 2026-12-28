@@ -194,7 +194,9 @@ golden value (rows k = 16 `Δψ`, and 27, 55 and 72 `Δε`; at most 6.8e-21 rad)
 down to the platform `sin` and `cos` (acceptable difference 4 of the contract): the golden was
 written with the C library of the generating host, and the port calls the C library of the
 test host. It has not been traced to a single term. In double-double the maximum, 4.2e-17 rad,
-is the binary64 round-off of ERFA's own sum, which double-double does not share.
+is the binary64 round-off of ERFA's arguments and sum, which double-double does not share:
+mostly the rounding of the Delaunay polynomials (about 1e9″, ulp about 1e-12 rad) carried
+through the 8e-5 rad main term; rounding in the sum of the terms is only about 1e-18 rad.
 
 In `f64`, every quantity except TT↔TDB and `nut06a` showed zero difference in the compared instant or value
 in this run. The time test compares the instant, which is the sum of the differences of the
