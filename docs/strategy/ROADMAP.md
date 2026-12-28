@@ -77,6 +77,33 @@ No milestone has exited yet.
     tier, not in per-PR CI.
   - NUM-012: the cross-estimator spread is reported for five of the eight single-body rungs.
 
+### M7 sub-steps
+
+M7 lands as six port PRs after its entry PRs (#88, #89), each small enough to review on its own and
+each closing the parts of PHY-024…027 it names. The ERFA routines are those of ADR-0018 section 1. IAU
+1976/1980 (`gmst82` among them) is out of scope by ADR-0018 section 1, and IAU 2000B by OI-82. Every step reproduces its
+`t_erfa_c.c` values and its pyerfa golden columns in f64 and double-double, and updates NOTICE,
+PORTING.md and PARITY-CONTRACT.md.
+
+1. **ERA and GMST** (`era00`, `gmst06`; PHY-025 (a), (b) in part). Neither needs the nutation series.
+   Raw two-part UT1/TT functions in `ferroastro-erfa`; the typed `Epoch<Ut1>` API comes in step 6.
+2. **Fundamental arguments and nutation** (the 14 `fa*03`, `nut00a`, `nut06a`; PHY-024 in part). The
+   `nut00a` series tables are generated from the pinned ERFA source by a script under `tools/`.
+3. **NPB matrix, CIO locator and the equinox route** (`numat`, `num06a`, `pn06`, `pn06a`, `pnm06a`,
+   `bpn2xy`, `s06` with its generated table, `eors`, `eo06a`, `ee06a`, `gst06`, `gst06a`; PHY-024,
+   PHY-025 (a)–(c), with the `ERFA-GST-ERA-EO-MAX` self-consistency check).
+4. **CIP X, Y and GCRS → CIRS** (`xy06` with its generated table, `xys06a`, `c2ixys`, `c2i06a`;
+   PHY-024, including `PYERFA-C2IXYS-DXDY-MAX-DIFF` with the celestial pole offsets).
+5. **Polar motion and the terrestrial chain** (`sp00`, `pom00`, `c2tcio`, `c2teqx`, `c2t06a` and the
+   helpers they call; PHY-026 (a)–(c), the CIO route against the equinox route within
+   `ERFA-C2T-CIO-EQX-MAX`).
+6. **Typed UT1, frames and EOP** (the `Ut1` marker, typed `Gcrs`/`Cirs`/`Tirs`/`Itrs` rotations in
+   `ferroastro-frames`, the `ferroastro-eop` crate with C04 parsing, UT1 − TAI interpolation and
+   `FA-Exxxx` refusals, the data-tier test on the pinned C04 snapshot; PHY-025 (d), (e), PHY-026 (d),
+   (e), PHY-027). It may split into a typed-API PR and an EOP PR if review needs it.
+
+Status (2026-12-27): step 1 implemented, not yet merged; steps 2–6 not started.
+
 ## Cross-cutting tracks
 
 - **Open items**: every UNVERIFIED or secondary-source value is tracked in

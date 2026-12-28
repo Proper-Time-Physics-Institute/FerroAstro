@@ -1,0 +1,181 @@
+// SPDX-FileCopyrightText: 2013-2023 NumFOCUS Foundation
+// SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute
+// SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause
+//! Earth rotation angle and Greenwich mean sidereal time: ports of ERFA 2.0.1 `eraEra00`
+//! (`src/era00.c`) and `eraGmst06` (`src/gmst06.c`).
+//!
+//! The Earth rotation angle is the IAU 2000 expression of Capitaine, Guinot & `McCarthy` 2000
+//! (A&A 355, 398), Expression 22, with the time argument in days and the integer part of the
+//! `1.002 737 811 911 354 48` rate removed, as ERFA codes it (IERS Conventions 2003, chapter 5,
+//! Eq. 14). The GMST is that of Capitaine, Wallace & Chapront 2005 (A&A 432, 355), consistent
+//! with the IAU 2006 precession only.
+//!
+//! **Time scales.** [`era00`] takes a two-part **UT1** Julian date. [`gmst06`] takes UT1 (for the
+//! Earth rotation) and **TT** (for the precession part), as ERFA does; using UT1 for both causes
+//! errors of order 100 µas (ERFA's note). These are the raw ERFA-shaped functions: the typed
+//! `Epoch<Ut1>` API is built on them in `ferroastro-frames` once UT1 is obtainable from an EOP
+//! record (ADR-0018 section 5, PHY-025).
+//!
+//! **Numerics.** At `R = f64` both routines perform ERFA's operations in ERFA's order, so the
+//! results are ERFA's. In double-double the two ERA constants `0.779 057 273 264 0` and
+//! `0.002 737 811 911 354 48`, which the IAU defines as decimals, are exact to 106 bits
+//! (PARITY-CONTRACT.md, acceptable difference 3); the GMST polynomial coefficients are model
+//! values and stay binary64 literals in every backend (PORTING.md, divergence 2).
+
+use crate::consts::DJ00;
+use crate::dtdb::fmod;
+use crate::precession::{centuries, das2r, horner};
+use crate::vecmat::anp;
+use ferroastro_real::Real;
+
+/// ERA at J2000.0 UT1, in revolutions (`0.7790572732640` in ERFA), exact to 106 bits in
+/// double-double. The low word is the decimal remainder, computed with Python's `decimal` at
+/// 60 digits.
+fn era_at_j2000<R: Real>() -> R {
+    R::from_parts(0.779_057_273_264_0, 1.688_498_650_764_813_6e-17)
+}
+
+/// ERA rate minus one revolution per UT1 day, in revolutions per day (`0.00273781191135448` in
+/// ERFA), exact to 106 bits in double-double (low word as for [`era_at_j2000`]).
+fn era_rate_excess<R: Real>() -> R {
+    R::from_parts(0.002_737_811_911_354_48, 1.196_960_640_430_688_6e-19)
+}
+
+/// Earth rotation angle, IAU 2000 model (ERFA `eraEra00`), radians in `0 ≤ θ < 2π`, at the UT1
+/// date `dj1 + dj2` (any split; precision is best with `dj1` at 0 h UT1 and `dj2` the
+/// fraction of the day, or the reverse).
+#[must_use]
+pub fn era00<R: Real>(dj1: R, dj2: R) -> R {
+    // Days since fundamental epoch (ERFA orders the parts by value, not by magnitude).
+    let (d1, d2) = if dj1 < dj2 { (dj1, dj2) } else { (dj2, dj1) };
+    let t = d1 + (d2 - R::from_f64(DJ00));
+
+    // Fractional part of T (days).
+    let f = fmod(d1, R::ONE) + fmod(d2, R::ONE);
+
+    // Earth rotation angle at this UT1.
+    anp(R::TAU * (f + era_at_j2000::<R>() + era_rate_excess::<R>() * t))
+}
+
+/// Greenwich mean sidereal time consistent with the IAU 2006 precession (ERFA `eraGmst06`),
+/// radians in `0 ≤ GMST < 2π`, from the UT1 date `uta + utb` and the TT date `tta + ttb`.
+#[must_use]
+pub fn gmst06<R: Real>(uta: R, utb: R, tta: R, ttb: R) -> R {
+    // TT Julian centuries since J2000.0.
+    let t = centuries(tta, ttb);
+
+    // Greenwich mean sidereal time, IAU 2006 (polynomial in arcseconds).
+    anp(era00(uta, utb)
+        + horner(
+            &[
+                0.014_506,
+                4_612.156_534,
+                1.391_581_7,
+                -0.000_000_44,
+                -0.000_029_956,
+                -0.000_000_036_8,
+            ],
+            t,
+        ) * das2r())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ferroastro_real::DoubleDouble;
+
+    /// `(c · 10^k − numerator) / numerator` in double-double. Derivation: the decimal is exactly
+    /// `numerator / 10^k`; both integers are exact in binary64 (the numerators are below 2^53,
+    /// and 10^k = 2^k · 5^k with 5^17 < 2^53), so the only error is the double-double product
+    /// and division, about 2^-104 relative.
+    fn rel_residual(c: DoubleDouble, numerator: f64, pow10: f64) -> f64 {
+        let n = DoubleDouble::from_f64(numerator);
+        ((c * DoubleDouble::from_f64(pow10) - n) / n).abs().to_f64()
+    }
+
+    /// The double-double ERA constants are the IAU 2000 decimals to about 1e-30 relative, and
+    /// the f64 ones are ERFA's binary64 literals (ADR-0018 section 4, PARITY-CONTRACT.md
+    /// acceptable difference 3). Without the low words the residuals would be about 2e-17 and
+    /// 4e-17.
+    /// Verifies: PHY-025, DEP-009
+    #[test]
+    fn era_constants_are_exact_decimals_in_double_double() {
+        // 0.7790572732640 = 7790572732640 / 10^13 (IAU 2000 ERA at J2000.0, in revolutions).
+        const ERA0_NUM: f64 = 7_790_572_732_640.0; // lint: allow-literal(IAU 2000 defining decimal of era00, the constant under test)
+        const ERA0_POW10: f64 = 1e13; // lint: allow-literal(denominator of that decimal)
+        // 0.00273781191135448 = 273781191135448 / 10^17 (rate in excess of 1 rev per UT1 day).
+        const RATE_NUM: f64 = 273_781_191_135_448.0; // lint: allow-literal(IAU 2000 defining decimal of era00, the constant under test)
+        const RATE_POW10: f64 = 1e17; // lint: allow-literal(denominator of that decimal)
+        // The binary64 literals of ERFA's era00.c.
+        const ERA0_F64: f64 = 0.779_057_273_264_0; // lint: allow-literal(ERFA era00.c literal)
+        const RATE_F64: f64 = 0.002_737_811_911_354_48; // lint: allow-literal(ERFA era00.c literal)
+        const EXACT: f64 = 1e-30; // lint: allow-literal(double-double exactness, about 2^-100)
+
+        let era0 = rel_residual(era_at_j2000::<DoubleDouble>(), ERA0_NUM, ERA0_POW10);
+        let rate = rel_residual(era_rate_excess::<DoubleDouble>(), RATE_NUM, RATE_POW10);
+        assert!(era0 < EXACT, "ERA0 relative residual {era0:e}");
+        assert!(rate < EXACT, "rate relative residual {rate:e}");
+        assert_eq!(era_at_j2000::<f64>().to_bits(), ERA0_F64.to_bits());
+        assert_eq!(era_rate_excess::<f64>().to_bits(), RATE_F64.to_bits());
+    }
+}
+
+// ERFA licence, retained verbatim (BSD-3-Clause condition 1):
+//
+// Copyright (C) 2013-2023, NumFOCUS Foundation.
+// All rights reserved.
+//
+// This library is derived, with permission, from the International
+// Astronomical Union's "Standards of Fundamental Astronomy" library,
+// available from http://www.iausofa.org.
+//
+// The ERFA version is intended to retain identical functionality to
+// the SOFA library, but made distinct through different function and
+// file names, as set out in the SOFA license conditions.  The SOFA
+// original has a role as a reference standard for the IAU and IERS,
+// and consequently redistribution is permitted only in its unaltered
+// state.  The ERFA version is not subject to this restriction and
+// therefore can be included in distributions which do not support the
+// concept of "read only" software.
+//
+// Although the intent is to replicate the SOFA API (other than
+// replacement of prefix names) and results (with the exception of
+// bugs;  any that are discovered will be fixed), SOFA is not
+// responsible for any errors found in this version of the library.
+//
+// If you wish to acknowledge the SOFA heritage, please acknowledge
+// that you are using a library derived from SOFA, rather than SOFA
+// itself.
+//
+//
+// TERMS AND CONDITIONS
+//
+// Redistribution and use in source and binary forms, with or without
+// modification, are permitted provided that the following conditions
+// are met:
+//
+// 1 Redistributions of source code must retain the above copyright
+//   notice, this list of conditions and the following disclaimer.
+//
+// 2 Redistributions in binary form must reproduce the above copyright
+//   notice, this list of conditions and the following disclaimer in
+//   the documentation and/or other materials provided with the
+//   distribution.
+//
+// 3 Neither the name of the Standards Of Fundamental Astronomy Board,
+//   the International Astronomical Union nor the names of its
+//   contributors may be used to endorse or promote products derived
+//   from this software without specific prior written permission.
+//
+// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+// "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+// LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+// FOR A PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE
+// COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
+// INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
+// BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+// LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+// CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+// LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
+// ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+// POSSIBILITY OF SUCH DAMAGE.
