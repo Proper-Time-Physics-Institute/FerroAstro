@@ -23,7 +23,7 @@ use crate::dtdb_table::FAIRHD;
 use ferroastro_real::Real;
 
 /// C `fmod`: the remainder of `x / y` with the sign of `x` (exact in binary64).
-fn fmod<R: Real>(x: R, y: R) -> R {
+pub(crate) fn fmod<R: Real>(x: R, y: R) -> R {
     if x < R::ZERO {
         -(-x).rem_euclid(y)
     } else {
