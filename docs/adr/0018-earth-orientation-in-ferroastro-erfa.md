@@ -1,7 +1,7 @@
 ---
 status: proposed
 date: 2026-12-13
-decision-makers: owner decisions of 2026-12-13 (founder questionnaire) on mission placement and EOP pinning; the rest is proposed
+decision-makers: owner decisions of 2026-12-13 (founder questionnaire) on mission placement and EOP pinning; founder decision of 2026-12-28 on EOP source roles; the rest is proposed
 ---
 <!-- SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
@@ -86,7 +86,7 @@ This is a port in the sense of PARITY-CONTRACT.md. Its unit of parity, its close
 
 ### 3. EOP data
 ERFA has no EOP code: its routines take xp, yp, UT1 − UTC (through the UT1 date) and dX, dY as arguments. EOP ingestion is therefore **FerroAstro's own code, not a port**. It is verified by synthetic analytic tests and, in the data tier, against a pinned real file (PHY-027).
-- **Source.** The IERS EOP C04 series, as published by the IERS Earth Orientation Centre, is the first supported product: daily values of xp, yp, UT1 − UTC, LOD, dX and dY. The IERS Rapid Service/Prediction Centre's `finals2000A` file, which carries predictions, is a possible second parser, not in this scope (OI-83).
+- **Source.** The IERS EOP C04 series, as published by the IERS Earth Orientation Centre, is the first supported product: daily values of xp, yp, UT1 − UTC, LOD, dX and dY. The IERS Rapid Service/Prediction Centre's `finals2000A` file, which carries predictions, is a possible second parser, not in this scope (OI-83). *Amendment 2026-12-28 (founder decision, "Both, by role"; recorded in [ADR-0023](0023-iss-clock-comparison-viewer.md), amendment 2026-12-28):* C04 stays the only source for validation and goldens, here and in PHY-027. USNO `finals2000A`, with its predictions, is the source of the ISS viewer's live and predicted Earth orientation, so its parser is in scope for that viewer. OI-83 is closed.
 - **Pinning.** The product is listed in `tests/data/MANIFEST.toml` with URL, file name, SHA-256, size, first retrieval date, publisher and `terms = "Redistribution terms not yet confirmed; download-only, not committed"`, exactly as the JPL products are. `tools/fetch_jpl.py` (or a sibling fetcher sharing its code) downloads it into `$FA_DATA_DIR` with a provenance sidecar. `ferroastro-testdata` locates and re-verifies it.
   - **Known difficulty:** the C04 file is updated as new data arrive, so a pin on a live URL breaks when the file changes. **Owner decision of 2026-12-13:** the pinned artefact is a dated C04 snapshot kept in the CI data cache and pinned by SHA-256. The fetcher refuses any other content. The IERS redistribution terms stay on the legal track (DEP-017).
   - **Pinned 2026-12-19** (founder sign-off on the PR): product `iers-eop-20-c04`, the Earth Orientation Centre's `https://hpiers.obspm.fr/iers/eop/eopc04/eopc04.1962-now` (EOP 20 C04, 0h UTC, dX and dY) as served on 2026-12-19, data to 2026-11-19. `tools/fetch_jpl.py iers-eop-20-c04` fetches it and refuses any later version; `--all` leaves it out (`SNAPSHOT_PRODUCTS`), so runs on an empty cache do not fail once the file is rewritten. No CI job fetches it yet: the data-tier PHY-027 tests that read it, and the CI cache step that keeps the snapshot, come with the EOP code. Until then the pin is **provisional**: no CI data cache holds these bytes, the publisher cannot serve them again, and if no copy survives until the cache step lands the product is pinned again with a new hash.
@@ -187,7 +187,7 @@ Decided by the owner on 2026-12-13 (founder questionnaire):
 
 Moved to [OPEN-ITEMS.md](../requirements/OPEN-ITEMS.md) on 2026-12-13:
 - OI-82: whether IAU 2000B or IAU 1980 is wanted.
-- OI-83: C04 only, or also `finals2000A`.
+- OI-83: C04 only, or also `finals2000A`. Closed 2026-12-28 (section 3 amendment): both, by role.
 - OI-84: the interpolation oracle.
 - OI-85: the `Icrf` → `Gcrs` axes relabel.
 

@@ -1,7 +1,7 @@
 ---
 status: proposed
 date: 2026-12-25
-decision-makers: founder (request and V-1 to V-4, 2026-12-25; V-5 to V-9, W-1 to W-3, X-1, X-2, Y-1 to Y-4 and Z-1 to Z-3, 2026-12-26; questionnaire answers to the maintainer session)
+decision-makers: founder (request and V-1 to V-4, 2026-12-25; V-5 to V-9, W-1 to W-3, X-1, X-2, Y-1 to Y-4 and Z-1 to Z-3, 2026-12-26; the EOP source roles, 2026-12-28; questionnaire answers to the maintainer session)
 ---
 <!-- SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
@@ -297,7 +297,7 @@ The vector plan: `tests/vectors/clk.toml` pre-registers the magnitudes above fro
 
 **Plan (sub-steps; each is one PR, reviewed as usual). M7 comes first (V-6):**
 * **C0.** This ADR, CLK.md and the founder's decisions V-1 to V-9, W-1 to W-3, X-1, X-2, Y-1 to Y-4 and Z-1 to Z-3.
-* **M7 (prerequisite, ADR-0018).** The Earth-orientation milestone: its entry vector PRs (#88 and #89 in M7's row), then the ERFA port of nutation, the Earth rotation angle, polar motion and the CIO-based GCRS ↔ ITRS chain with EOP ingestion from the pinned USNO files. CLK work that needs the chain (C3 onward) waits for M7's exit. C1 and C2 can run in parallel with M7 because they add no code that uses it.
+* **M7 (prerequisite, ADR-0018).** The Earth-orientation milestone: its entry vector PRs (#88 and #89 in M7's row), then the ERFA port of nutation, the Earth rotation angle, polar motion and the CIO-based GCRS ↔ ITRS chain with EOP ingestion (amended 2026-12-28, below: IERS C04 for validation and goldens, USNO `finals2000A` for the viewer's live and predicted data). CLK work that needs the chain (C3 onward) waits for M7's exit. C1 and C2 can run in parallel with M7 because they add no code that uses it.
 * **C1.** The error-model note and `clk.toml`: every term's closed form, magnitude and accuracy from the papers; the GPS and circular-orbit cross-checks; station heights; SGP4's published accuracy; the fit error budget and the window-edge statement.
 * **C2.** Clean-room SGP4: [11] pinned by hash with its reading note (text, equations, Appendices D and E; Appendix F excluded); `tests/vectors/sgp4.toml` from Appendices D and E first; `gmst82` added to `ferroastro-erfa` with its `t_erfa_c` values; then the near-Earth SGP4 crate, checked against the vectors.
 * **C3.** Terms checks and FerroAstro pins:
@@ -333,6 +333,14 @@ The questions W-1 to W-3 were answered on 2026-12-26 and are recorded verbatim.
 * **W-1 TLE source.** "CelesTrak, download-only (Recommended)". Each TLE comes from CelesTrak, is pinned by SHA-256, is never committed, and is credited to CelesTrak and its source. No account is used.
 * **W-2 Initial-state age limit.** "24 h (Recommended)". As implemented after X-1 and Y-3: each run of the app uses a TLE no older than 24 hours, shows only its own fitted day, and shows the data age (§2, "Age").
 * **W-3 Grasse.** "Add, labelled". Grasse (MéO, Calern) is a sixth station, labelled "T2L2 station, not ELT" wherever it is shown.
+
+## Amendment 2026-12-28: Earth-orientation sources by role
+*Founder decision 2026-12-28 (maintainer session questionnaire, answer recorded verbatim: "Both, by role").* The M7 bullet of §5 said EOP ingestion is "from the pinned USNO files", while ADR-0018 §3 and PHY-027 name the IERS EOP C04 series. The founder settled the conflict by giving each source its own role:
+
+1. **Validation and goldens: IERS EOP C04.** The product is `iers-eop-20-c04` (ADR-0018 §3, pinned 2026-12-19). M7's data-tier tests, PHY-027 and every FerroAstro vector or golden that uses real EOP values read the C04 snapshot. PHY-027 is unchanged.
+2. **The viewer's live and predicted data: USNO `finals2000A`.** The IERS Rapid Service/Prediction Centre's `finals2000A` series (IAU 2000A, with its predictions; pinned as `usno-finals2000a-all`, FA #105) supplies the Earth orientation the viewer uses for the current day and the days ahead. C04 does not cover those days: it is published with a delay and carries no predictions. A `finals2000A` parser is therefore in scope for the viewer. This answers OI-83 ("also `finals2000A`"; ADR-0018, amended the same day).
+3. **What else stays.** The "Leap seconds and UT1−UTC" row of the table in §1 still names the USNO pins (FA #105). Under this amendment, the UT1−UTC values the validation uses come from C04, and the USNO EOP values are the viewer's.
+4. **Open (TODO, at C3 or the M7 EOP PR, whichever comes first).** CLK-005 says "with the pinned EOP" and names no product. No requirement yet states the viewer's live EOP source. Nor does one say how the app gets a current `finals2000A`: fetched on each run like the TLE (Y-3), or the dated pin, which is refused once USNO rewrites the file. Its age limit and the error of predicted values in the stated error (CLK-005, CLK-008) are also unstated. No ID is reserved here; that step drafts the requirement, as a new CLK row or an extension of CLK-005.
 
 ## Sources
 1. L. Cacciapuoti et al., "Atomic Clock Ensemble in Space", arXiv:2411.02912 (2024); and L. Cacciapuoti, C. Salomon, "Space clocks and fundamental tests: the ACES experiment", Eur. Phys. J. Spec. Top. 172, 57–68 (2009).
