@@ -297,8 +297,10 @@ acceptance: >-
   The near-Earth test TLEs of Appendix D, with their Appendix E results, are
   registered in tests/vectors/sgp4.toml before any SGP4 code, as data, with
   the publication's hash, WGS-72 and the mode recorded. A reading note
-  records the page range read, which stops before Appendix F. The implementation reproduces each case's
-  positions and velocities within the paper's comparison precision, and
+  records the page range read, which stops before Appendix F. The
+  implementation reproduces each case's positions within 1e-6 km and
+  velocities within 2e-9 km/s (founder decision 2026-12-28, ADR-0023
+  amendment), and
   each published error case with its error code. The deep-space cases are
   registered as out of scope until a later step.
 source: >-
