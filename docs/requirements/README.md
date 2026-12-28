@@ -123,14 +123,14 @@ def test_horizons_cross_check() -> None: ...
 | REF | 11 | [REF.md](REF.md) |
 | CI | 10 | [CI.md](CI.md) |
 | LIC | 5 | [LIC.md](LIC.md) |
-| ORK | 6 | [ORK.md](ORK.md) |
+| ORK | 9 | [ORK.md](ORK.md) |
 | NEA | 6 | [NEA.md](NEA.md) |
 | CLK | 8 | [CLK.md](CLK.md) |
-| **Total** | **161** | |
+| **Total** | **164** | |
 
-Recounted 2026-12-13 from the YAML blocks of the prefix files (ADR-0019, PR #85): 137 requirements, and 141 after NUM-026…NUM-029 (ADR-0020, PR #84); the table above had stayed at 125 since ORG-011, TST-006, PHY-023 and PHY-024…PHY-027 were added. 147 after ORK-001…ORK-006 (ADR-0021 phase O0, 2026-12-18). 153 after NEA-001…NEA-006 (ADR-0022, 2026-12-21). 159 after CLK-001…CLK-006 (ADR-0023, 2026-12-25), 160 after CLK-007 and 161 after CLK-008 (2026-12-26).
+Recounted 2026-12-13 from the YAML blocks of the prefix files (ADR-0019, PR #85): 137 requirements, and 141 after NUM-026…NUM-029 (ADR-0020, PR #84); the table above had stayed at 125 since ORG-011, TST-006, PHY-023 and PHY-024…PHY-027 were added. 147 after ORK-001…ORK-006 (ADR-0021 phase O0, 2026-12-18). 153 after NEA-001…NEA-006 (ADR-0022, 2026-12-21). 159 after CLK-001…CLK-006 (ADR-0023, 2026-12-25), 160 after CLK-007 and 161 after CLK-008 (2026-12-26). 164 after ORK-007…ORK-009 (ferroastro-refsys, first O2 unit, 2026-12-26).
 
-Criticality split (recounted 2026-12-13, with NUM-026…NUM-029 at high by founder decision D-D): 92 high, 33 medium, 16 low. With ORK-001…ORK-006 (2026-12-18; five high, ORK-006 low): 97 high, 33 medium, 17 low. With NEA-001…NEA-006 (2026-12-21; four high, NEA-005 and NEA-006 medium): 101 high, 35 medium, 17 low. With CLK-001…CLK-008 (2026-12-25 and 2026-12-26; five high, three medium): 106 high, 38 medium, 17 low. Earlier history of the split (API-004, the orbit viewer, proposed 2026-11-14 as a draft; PHY-020, the conformal-gravity comparison model, added 2026-11-14 as a high-criticality draft with ADR-0016; PHY-021, the Proper Time (Gill) comparison model, added 2026-11-15 as a high-criticality draft under ADR-0016 decision D6; PHY-022, the three-clock diagnostic, added 2026-11-15 as a medium-criticality draft).
+Criticality split (recounted 2026-12-13, with NUM-026…NUM-029 at high by founder decision D-D): 92 high, 33 medium, 16 low. With ORK-001…ORK-006 (2026-12-18; five high, ORK-006 low): 97 high, 33 medium, 17 low. With NEA-001…NEA-006 (2026-12-21; four high, NEA-005 and NEA-006 medium): 101 high, 35 medium, 17 low. With CLK-001…CLK-008 (2026-12-25 and 2026-12-26; five high, three medium): 106 high, 38 medium, 17 low. With ORK-007…ORK-009 (2026-12-26; ORK-007 and ORK-008 high, ORK-009 medium): 108 high, 39 medium, 17 low. Earlier history of the split (API-004, the orbit viewer, proposed 2026-11-14 as a draft; PHY-020, the conformal-gravity comparison model, added 2026-11-14 as a high-criticality draft with ADR-0016; PHY-021, the Proper Time (Gill) comparison model, added 2026-11-15 as a high-criticality draft under ADR-0016 decision D6; PHY-022, the three-clock diagnostic, added 2026-11-15 as a medium-criticality draft).
 
 Counts re-checked on 2026-10-20 after the build-evidence sync: unchanged (no requirement added, retired or re-rated; every status is still `draft`). Open items: 78 in total (OI-01…OI-78), 2 closed (OI-05, OI-23), 76 open; OI-73…OI-78 are new.
 

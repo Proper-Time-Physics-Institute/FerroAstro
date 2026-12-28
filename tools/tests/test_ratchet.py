@@ -1181,6 +1181,8 @@ APPROVAL_PATHS = (
     "docs/adr/**/*",
     "tests/vectors/**/*",
     "crates/ferroastro-vectors/**/*",
+    ".gitattributes",
+    "**/.gitattributes",
 )
 
 
@@ -1402,3 +1404,207 @@ def test_moved_path_change_fails_the_static_cli_until_approved(tmp_path: Path, r
     args = ["static", "--base", str(base), "--head", str(repo), "--base-sha", base_sha]
     assert ratchet.main([*args, "--head-sha", head_sha]) == 1
     assert ratchet.main([*args, "--head-sha", head_sha, "--maintainer-approved"]) == 0
+
+
+# ---------------------------------------------------------------------------------------------
+# approval_paths compare git tree entries (path, mode, blob), not the bytes of regular files
+# (founder decision 2026-12-27, ratchet follow-up; ORG-011). Each case was missed, or reported
+# differently, by the earlier byte comparison through `Path.glob` + `is_file()`.
+
+# name -> (base files, base symlinks, head files, head symlinks, head executables, findings)
+SYMLINK_AND_MODE_CASES: dict[str, tuple[Any, ...]] = {
+    "dangling_symlink_added": (
+        {"docs/adr/a.md": "a"},
+        {},
+        {"docs/adr/a.md": "a"},
+        {"docs/adr/link.md": "missing.md"},
+        (),
+        [("docs/adr/link.md", "added")],
+    ),
+    "executable_bit_alone": (
+        {"docs/adr/a.md": "a"},
+        {},
+        {"docs/adr/a.md": "a"},
+        {},
+        ("docs/adr/a.md",),
+        [("docs/adr/a.md", "changed")],
+    ),
+    "file_replaced_by_symlink_to_identical_file": (
+        {"docs/adr/a.md": "a", "docs/adr/b.md": "a"},
+        {},
+        {"docs/adr/b.md": "a"},
+        {"docs/adr/a.md": "b.md"},
+        (),
+        [("docs/adr/a.md", "changed")],
+    ),
+    "glob_top_directory_replaced_by_symlink_to_identical_copy": (
+        {"docs/adr/a.md": "a"},
+        {},
+        {"docs/adr-copy/a.md": "a"},
+        {"docs/adr": "adr-copy"},
+        (),
+        [("docs/adr/a.md", "removed")],
+    ),
+    "literal_parent_replaced_by_symlink_to_identical_copy": (
+        {"tests/data/MANIFEST.toml": "m"},
+        {},
+        {"tests/data-copy/MANIFEST.toml": "m"},
+        {"tests/data": "data-copy"},
+        (),
+        [("tests/data/MANIFEST.toml", "removed")],
+    ),
+    "subdirectory_replaced_by_symlink_to_identical_copy": (
+        {"docs/adr/sub/a.md": "a"},
+        {},
+        {"other/sub/a.md": "a"},
+        {"docs/adr/sub": "../../other/sub"},
+        (),
+        [("docs/adr/sub", "added"), ("docs/adr/sub/a.md", "removed")],
+    ),
+}
+
+
+def _state(root: Path, files: dict[str, str], links: dict[str, str], exe: tuple[str, ...]) -> Path:
+    _tree(root, files)
+    for rel, target in links.items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).symlink_to(target)
+    for rel in exe:
+        (root / rel).chmod(0o755)
+    return root
+
+
+def _expected(case: str) -> list[ratchet.Finding]:
+    found = SYMLINK_AND_MODE_CASES[case][-1]
+    return [ratchet.Finding("approval", w, f"maintainer-reviewed path {what}") for w, what in found]
+
+
+# Verifies: ORG-011, TST-006
+@pytest.mark.parametrize("case", sorted(SYMLINK_AND_MODE_CASES))
+def test_symlink_and_mode_changes_on_disk_are_approval_findings(tmp_path: Path, case: str) -> None:
+    base_files, base_links, head_files, head_links, exe, _ = SYMLINK_AND_MODE_CASES[case]
+    base = _state(tmp_path / "base", base_files, base_links, ())
+    head = _state(tmp_path / "head", head_files, head_links, exe)
+    found = ratchet.path_findings(base, head, CFG)
+    assert found == _expected(case)
+    assert len(found) == {"subdirectory_replaced_by_symlink_to_identical_copy": 2}.get(case, 1)
+    assert ratchet.verdict(found, approved=False, golden_change=False) == 1
+    assert ratchet.verdict(found, approved=True, golden_change=False) == 0
+
+
+# Verifies: ORG-011, TST-006
+@pytest.mark.parametrize("case", sorted(SYMLINK_AND_MODE_CASES))
+def test_symlink_and_mode_changes_fail_the_static_cli_until_approved(
+    tmp_path: Path, case: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Through ``ratchet.main``: the merge-base and head commits' git trees are compared."""
+    base_files, base_links, head_files, head_links, exe, _ = SYMLINK_AND_MODE_CASES[case]
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    git(repo, "init", "-q", "-b", "main")
+    git(repo, "config", "core.symlinks", "true")
+    git(repo, "config", "core.filemode", "true")
+    config = (ROOT / "ci" / "ratchet.toml").read_text(encoding="utf-8")
+    _state(repo, {"ci/ratchet.toml": config, **base_files}, base_links, ())
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "root")
+    base_sha = git(repo, "rev-parse", "HEAD")
+    base = ratchet.export_tree(repo, base_sha, tmp_path / "base")
+    git(repo, "rm", "-q", "-r", "--cached", ".")
+    for child in repo.iterdir():
+        if child.name not in {".git", "ci"}:
+            subprocess.run(["rm", "-rf", str(child)], check=True)  # noqa: S603, S607
+    _state(repo, head_files, head_links, exe)
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "swap")
+    head_sha = git(repo, "rev-parse", "HEAD")
+    capsys.readouterr()
+    args = ["static", "--base", str(base), "--head", str(repo), "--base-sha", base_sha]
+    assert ratchet.main([*args, "--head-sha", head_sha]) == 1
+    errors = [x for x in capsys.readouterr().out.splitlines() if x.startswith("::error::")]
+    assert errors == [f"::error::ratchet {f}" for f in _expected(case)]
+    assert len(errors) == {"subdirectory_replaced_by_symlink_to_identical_copy": 2}.get(case, 1)
+    assert ratchet.main([*args, "--head-sha", head_sha, "--maintainer-approved"]) == 0
+
+
+# Verifies: ORG-011
+def test_disk_and_git_entries_agree(tmp_path: Path) -> None:
+    """The on-disk reading records what ``git ls-tree`` records: same paths, modes and blobs."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    git(repo, "init", "-q", "-b", "main")
+    git(repo, "config", "core.symlinks", "true")
+    git(repo, "config", "core.filemode", "true")
+    files = {"docs/adr/a.md": "a", "docs/adr/sub/b.md": "b\n", "other/sub/c.md": "c", "x.md": ""}
+    links = {
+        "docs/adr/l.md": "a.md",
+        "docs/adr/d.md": "missing",
+        "docs/adr/s": "../../other/sub",
+        # Targets kept verbatim, as git stores them; a Path would normalise both.
+        "docs/adr/slashes.md": "sub//b.md",
+        "docs/adr/trailing": "sub/",
+    }
+    _state(repo, files, links, ("docs/adr/sub/b.md",))
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "root")
+    tracked = ratchet.git_entries(repo, "HEAD", CFG.approval_paths)
+    assert ratchet.fs_entries(repo, CFG.approval_paths) == tracked
+    assert sorted((k, m) for k, (m, _) in tracked.items()) == [
+        ("docs/adr/a.md", "100644"),
+        ("docs/adr/d.md", "120000"),
+        ("docs/adr/l.md", "120000"),
+        ("docs/adr/s", "120000"),
+        ("docs/adr/slashes.md", "120000"),
+        ("docs/adr/sub/b.md", "100755"),
+        ("docs/adr/trailing", "120000"),
+    ]
+
+
+# Verifies: ORG-011, TST-006
+@pytest.mark.parametrize(
+    "rel", [".gitattributes", "docs/.gitattributes", "tests/vectors/.gitattributes"]
+)
+def test_gitattributes_is_an_approval_path(tmp_path: Path, rel: str) -> None:
+    """A .gitattributes (eol, ident, filters) can change checked-out bytes with no entry change."""
+    files = {"docs/adr/a.md": "a", "README.md": "r"}
+    base = _tree(tmp_path / "base", files)
+    head = _tree(tmp_path / "head", {**files, rel: "adr/** eol=crlf ident\n"})
+    found = ratchet.path_findings(base, head, CFG)
+    assert found == [ratchet.Finding("approval", rel, "maintainer-reviewed path added")]
+    assert ratchet.verdict(found, approved=False, golden_change=False) == 1
+
+
+# Verifies: ORG-011, TST-006
+def test_static_cli_reads_the_committed_trees_not_the_checkout(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """``static`` judges what the head commit holds: a file present only on disk is not in the PR,
+    and a file deleted only on disk is still in it; a committed .gitattributes is a finding."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    git(repo, "init", "-q", "-b", "main")
+    config = (ROOT / "ci" / "ratchet.toml").read_text(encoding="utf-8")
+    _tree(repo, {"ci/ratchet.toml": config, "docs/adr/a.md": "a", "docs/adr/b.md": "b"})
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "root")
+    base_sha = git(repo, "rev-parse", "HEAD")
+    base = ratchet.export_tree(repo, base_sha, tmp_path / "base")
+    write(repo, "README.md", "r")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "outside the approval paths")
+    head_sha = git(repo, "rev-parse", "HEAD")
+    write(repo, "docs/adr/untracked.md", "u")
+    (repo / "docs/adr/b.md").unlink()
+    capsys.readouterr()
+    args = ["static", "--base", str(base), "--head", str(repo), "--base-sha", base_sha]
+    assert ratchet.main([*args, "--head-sha", head_sha]) == 0
+    assert [x for x in capsys.readouterr().out.splitlines() if x.startswith("::error::")] == []
+    write(repo, "docs/.gitattributes", "adr/** ident\n")
+    git(repo, "add", "docs/.gitattributes")
+    git(repo, "commit", "-q", "-m", "attributes")
+    head_sha = git(repo, "rev-parse", "HEAD")
+    assert ratchet.main([*args, "--head-sha", head_sha]) == 1
+    errors = [x for x in capsys.readouterr().out.splitlines() if x.startswith("::error::")]
+    assert errors == [
+        "::error::ratchet [approval] docs/.gitattributes: maintainer-reviewed path added"
+    ]
