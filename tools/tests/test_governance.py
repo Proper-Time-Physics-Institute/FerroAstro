@@ -316,6 +316,8 @@ def test_adrs_and_vectors_left_codeowners_for_the_ratchet() -> None:
         "docs/adr/**/*",
         "tests/vectors/**/*",
         "crates/ferroastro-vectors/**/*",
+        ".gitattributes",
+        "**/.gitattributes",
     ]
 
 
