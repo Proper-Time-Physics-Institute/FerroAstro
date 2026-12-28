@@ -29,13 +29,14 @@ Outputs (in ``--out-dir``, default ``tests/goldens/``):
 
 Usage::
 
-    uv run python sgp4_aiaa2006_tables.py AIAA-2006-6753-Rev3.pdf [--out-dir DIR]
+    uv run python goldens/sgp4_aiaa2006.py AIAA-2006-6753-Rev3.pdf [--out-dir DIR]
 """
 
 from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import re
 import subprocess
 import sys
@@ -43,7 +44,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 PDF_SHA256 = "3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d"
 PDF_PAGES = 94
 #: Appendix D (test case listing) and Appendix E (test case results listing). Appendix F, the code
@@ -56,6 +57,33 @@ DEEP_SPACE_PERIOD_MIN = 225.0
 MINUTES_PER_DAY = 1440.0
 TLE_LENGTH = 69
 CODE_MARKERS = re.compile(r"[;{}]|#include|\bvoid\b|\bdouble\b\s+\w+\s*\(")
+#: The reference engine whose output Appendix E prints (TST-003 ``engine``).
+ENGINE = (
+    "AIAA 2006-6753 authors' SGP4 (TCPPVER.OUT, Appendix E), Rev 3; WGS-72, options 'a' and '72', "
+    "Lyddane choice with the perturbed inclination"
+)
+
+
+def git_head() -> str:
+    """Return ``<sha>`` of HEAD, with ``-dirty`` if this script has uncommitted changes.
+
+    ``FA_GENERATOR_SHA`` overrides it, as in the other golden generators.
+    """
+    if env := os.environ.get("FA_GENERATOR_SHA", "").strip():
+        return env
+    sha = subprocess.run(  # noqa: S603
+        ["git", "-C", str(ROOT), "rev-parse", "HEAD"],  # noqa: S607
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+    status = subprocess.run(  # noqa: S603
+        ["git", "-C", str(ROOT), "status", "--porcelain", "--", str(Path(__file__))],  # noqa: S607
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+    return f"{sha}-dirty" if status else sha
 
 
 def pdftotext(pdf: Path, first: int, last: int) -> list[str]:
@@ -206,7 +234,9 @@ def header(title: str, rows: int, units: str) -> list[str]:
         "# source: D. A. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, 'Revisiting Spacetrack "
         "Report #3: Rev 3', AIAA 2006-6753-Rev3 (celestrak.org/publications/AIAA/2006-6753/, "
         f"AIAA-2006-6753-Rev3.pdf sha256 {PDF_SHA256})",
-        "# transcribed_by: tools/sgp4_aiaa2006_tables.py from pdftotext -layout of pages "
+        f"# generated_by: tools/goldens/sgp4_aiaa2006.py@{git_head()}",
+        f"# engine: {ENGINE}",
+        "# transcribed_by: tools/goldens/sgp4_aiaa2006.py from pdftotext -layout of pages "
         f"{APPENDIX_D[0]}-{APPENDIX_D[1]} (Appendix D) and {APPENDIX_E[0]}-{APPENDIX_E[1]} "
         "(Appendix E) only; see docs/validation/sgp4-reading-note.md",
         f"# rows: {rows}",

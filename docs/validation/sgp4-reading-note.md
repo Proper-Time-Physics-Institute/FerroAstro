@@ -65,7 +65,7 @@ Appendix D (page 34) explains the three numbers appended to each line 2: "the ep
 
 ## 4. Transcription
 
-[`tools/sgp4_aiaa2006_tables.py`](../../tools/sgp4_aiaa2006_tables.py) checks the PDF's SHA-256, runs `pdftotext -layout` on pages 34–35 and 36–48 only (it refuses any range reaching page 49), and writes:
+[`tools/goldens/sgp4_aiaa2006.py`](../../tools/goldens/sgp4_aiaa2006.py) checks the PDF's SHA-256, runs `pdftotext -layout` on pages 34–35 and 36–48 only (it refuses any range reaching page 49), and writes:
 
 - [`tests/goldens/sgp4-aiaa2006-tle.csv`](../../tests/goldens/sgp4-aiaa2006-tle.csv): the 33 Appendix D cases in printed order (catalogue number 20413 appears twice, with two time ranges).
 - [`tests/goldens/sgp4-aiaa2006-tcppver.csv`](../../tests/goldens/sgp4-aiaa2006-tcppver.csv): the 158 Appendix E rows of the nine near-Earth cases, with positions and velocities copied as printed.

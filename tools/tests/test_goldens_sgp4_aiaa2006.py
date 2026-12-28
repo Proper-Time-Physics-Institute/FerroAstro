@@ -3,7 +3,7 @@
 """Default-suite checks of the AIAA 2006-6753 SGP4 verification tables (CLK-007, ADR-0023 s. 2).
 
 The two golden tables are transcribed from Appendices D and E of the pinned PDF by
-``tools/sgp4_aiaa2006_tables.py``; the PDF is never committed. These tests need no PDF. They check
+``tools/goldens/sgp4_aiaa2006.py``; the PDF is never committed. These tests need no PDF. They check
 that the committed tables are the ones the vectors in ``tests/vectors/sgp4.toml`` pin, that their
 counts match the registered counts, that every in-scope TLE line is well formed and passes its
 printed checksum, and that every in-scope result block follows the time grid its TLE requests.
@@ -14,13 +14,33 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import importlib.util
+import sys
 import tomllib
 from pathlib import Path
+from types import ModuleType
 
 from oracles.compare_goldens import data_lines
-from sgp4_aiaa2006_tables import DEEP_SPACE_PERIOD_MIN, MINUTES_PER_DAY, TLE_LENGTH, checksum
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def _load_tool() -> ModuleType:
+    path = ROOT / "tools" / "goldens" / "sgp4_aiaa2006.py"
+    spec = importlib.util.spec_from_file_location("sgp4_aiaa2006", path)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["sgp4_aiaa2006"] = module  # dataclasses resolve their module by name
+    spec.loader.exec_module(module)
+    return module
+
+
+TOOL = _load_tool()
+DEEP_SPACE_PERIOD_MIN: float = TOOL.DEEP_SPACE_PERIOD_MIN
+MINUTES_PER_DAY: float = TOOL.MINUTES_PER_DAY
+TLE_LENGTH: int = TOOL.TLE_LENGTH
+checksum = TOOL.checksum
 GOLDENS = ROOT / "tests" / "goldens"
 TLE = "sgp4-aiaa2006-tle.csv"
 ROWS = "sgp4-aiaa2006-tcppver.csv"
