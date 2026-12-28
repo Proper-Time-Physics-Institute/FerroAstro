@@ -32,9 +32,12 @@ Each finding has a class:
   ``ignore``/``cfg``/``cfg_attr`` attributes, :func:`rust_scan`; Python skip/xfail/collection
   controls, :func:`python_gates`; gates are keyed by file, item and text, so moving an existing
   gate onto another test is new); pytest configuration under ``tools/`` changed
-  (:func:`collect_pytest_configs`); a file on ``approval_paths`` in ``ci/ratchet.toml`` added,
-  changed or removed (:func:`path_findings`; the data pins and the ci/ corpus and READMEs, which
-  left CODEOWNERS on 2026-12-26); executed nextest count fell; requirement ``status`` or
+  (:func:`collect_pytest_configs`); an entry on ``approval_paths`` in ``ci/ratchet.toml``
+  added, removed, or changed in content or git mode (:func:`path_findings`; the data pins, the
+  ci/ corpus and READMEs, which left CODEOWNERS on 2026-12-26, and the ADRs, the test vectors and
+  the vector harness, which left it on 2026-12-27; ``static`` compares the merge-base and head
+  git trees with ``git ls-tree``, so symlinks, dangling or not, and the executable bit count);
+  executed nextest count fell; requirement ``status`` or
   ``verified_by_gate`` changed, or a requirement removed or added past ``draft``;
   ``statement``/``acceptance`` (where values and tolerances live) changed in PHY.md or NUM.md
   (ORG-011).
@@ -178,8 +181,12 @@ from __future__ import annotations
 import argparse
 import ast
 import configparser
+import fnmatch
+import hashlib
 import json
+import os
 import re
+import stat
 import subprocess
 import sys
 import tempfile
@@ -964,25 +971,118 @@ def source_findings(base_root: Path, head_root: Path, cfg: Config) -> list[Findi
     return findings
 
 
-def _approval_files(root: Path, patterns: Iterable[str]) -> dict[str, bytes]:
-    """Map each regular file under ``root`` matching one of the glob ``patterns`` to its bytes."""
-    found: dict[str, bytes] = {}
-    for pattern in patterns:
-        for path in root.glob(pattern):
-            if path.is_file():
-                found[path.relative_to(root).as_posix()] = path.read_bytes()
+# A tree entry as git records it: (mode, blob id). Mode is 100644 (file), 100755 (executable
+# file), 120000 (symlink, whose blob is its target) or 160000 (submodule); anything else on disk
+# (a fifo, a socket) keeps its own file-type bits so that it still differs.
+Entry = tuple[str, str]
+
+
+def _glob_match(parts: tuple[str, ...], pattern: tuple[str, ...]) -> bool:
+    """Match a path against a glob as ``Path.glob`` reads it, on path components.
+
+    ``**`` matches zero or more components; any other component is an ``fnmatch`` pattern for
+    a single name (``*`` matches dot-names too, case-sensitively).
+    """
+    if not pattern:
+        return not parts
+    if pattern[0] == "**":
+        return any(_glob_match(parts[i:], pattern[1:]) for i in range(len(parts) + 1))
+    return (
+        bool(parts)
+        and fnmatch.fnmatchcase(parts[0], pattern[0])
+        and (_glob_match(parts[1:], pattern[1:]))
+    )
+
+
+def _on_approval_paths(rel: str, patterns: Iterable[str]) -> bool:
+    parts = tuple(rel.split("/"))
+    return any(_glob_match(parts, tuple(p.split("/"))) for p in patterns)
+
+
+def _blob_id(data: bytes) -> str:
+    """Return the git (SHA-1) blob id of ``data``."""
+    return hashlib.sha1(b"blob %d\0" % len(data) + data, usedforsecurity=False).hexdigest()
+
+
+def git_entries(repo: Path, sha: str, patterns: Iterable[str]) -> dict[str, Entry]:
+    """Map each entry of commit ``sha``'s tree on one of the glob ``patterns`` to (mode, blob).
+
+    Read with ``git ls-tree -r --full-tree`` from the object database, never the work tree, so a
+    symlink is its own entry (mode 120000, blob = its target) and is never followed.
+    """
+    out = subprocess.run(  # noqa: S603
+        ["git", "ls-tree", "-r", "--full-tree", "-z", sha],  # noqa: S607
+        cwd=repo,
+        check=True,
+        capture_output=True,
+    ).stdout
+    pats = tuple(patterns)
+    found: dict[str, Entry] = {}
+    for record in out.split(b"\0"):
+        if not record:
+            continue
+        meta, _, name = record.partition(b"\t")
+        mode, _kind, obj = meta.decode("ascii").split(" ")
+        rel = name.decode("utf-8", "surrogateescape")
+        if _on_approval_paths(rel, pats):
+            found[rel] = (mode, obj)
     return found
 
 
-def path_findings(base_root: Path, head_root: Path, cfg: Config) -> list[Finding]:
-    """Return one ``approval`` finding per file on ``approval_paths`` added, changed or removed.
+def _fs_entry(path: Path) -> Entry | None:
+    """Return ``path`` as git would record it, never following a symlink; None for a directory."""
+    st = path.lstat()
+    if stat.S_ISDIR(st.st_mode):
+        return None
+    if stat.S_ISLNK(st.st_mode):
+        # os.readlink, not Path.readlink: a Path would normalise the target text (a//b, a/).
+        return ("120000", _blob_id(os.fsencode(os.readlink(path))))  # noqa: PTH115
+    if stat.S_ISREG(st.st_mode):
+        mode = "100755" if st.st_mode & stat.S_IXUSR else "100644"
+        return (mode, _blob_id(path.read_bytes()))
+    return (f"{stat.S_IFMT(st.st_mode):06o}", "")
 
-    These paths left CODEOWNERS (founder decision 2026-12-26, ORG-011, ADR-0015): a maintainer
-    approval of the head, which ``governance.py`` computes from the base-tree maintainer list
-    (``ptpi-reviewer[bot]`` included), clears them instead of a Code Owner review.
+
+def _literal_prefix(pattern: str) -> list[str]:
+    parts = pattern.split("/")
+    for i, part in enumerate(parts):
+        if any(c in part for c in "*?["):
+            return parts[:i]
+    return parts
+
+
+def fs_entries(root: Path, patterns: Iterable[str]) -> dict[str, Entry]:
+    """Like :func:`git_entries`, for a tree on disk (``--against-root``, tests).
+
+    Walks with ``os.lstat`` from each pattern's literal prefix and descends only into real
+    directories: a symlink, to a file, to a directory or dangling, is one entry (its target), as
+    in git, so a directory replaced by a symlink reads as its files removed and, if the link
+    itself matches, a link added. ``.git`` is skipped.
     """
-    old = _approval_files(base_root, cfg.approval_paths)
-    new = _approval_files(head_root, cfg.approval_paths)
+    pats = tuple(patterns)
+    found: dict[str, Entry] = {}
+    for pattern in pats:
+        prefix = _literal_prefix(pattern)
+        top = root.joinpath(*prefix)
+        parents = [root.joinpath(*prefix[:i]) for i in range(1, len(prefix))]
+        # Every literal component but the last must be a real directory; the last may be any
+        # entry (a file, a symlink, dangling or not, or a directory to walk).
+        real_dirs = all(p.is_dir() and not p.is_symlink() for p in parents)
+        stack = [top] if real_dirs and (top.is_symlink() or top.exists()) else []
+        while stack:
+            path = stack.pop()
+            entry = _fs_entry(path)
+            if entry is None:
+                stack += [c for c in path.iterdir() if c.name != ".git"]
+                continue
+            rel = path.relative_to(root).as_posix()
+            if _on_approval_paths(rel, pats):
+                found[rel] = entry
+    return found
+
+
+def entry_findings(old: Mapping[str, Entry], new: Mapping[str, Entry]) -> list[Finding]:
+    """Return one ``approval`` finding per path added, removed, or changed in mode or blob."""
     findings: list[Finding] = []
     for file in sorted(set(old) | set(new)):
         if file not in old:
@@ -992,6 +1092,31 @@ def path_findings(base_root: Path, head_root: Path, cfg: Config) -> list[Finding
         elif old[file] != new[file]:
             findings.append(Finding("approval", file, "maintainer-reviewed path changed"))
     return findings
+
+
+def path_findings(base_root: Path, head_root: Path, cfg: Config) -> list[Finding]:
+    """Return one ``approval`` finding per entry on ``approval_paths`` added, changed or removed.
+
+    These paths left CODEOWNERS (founder decisions 2026-12-26 and 2026-12-27, ORG-011, ADR-0015):
+    the data pins, the ``ci/`` corpus and READMEs, the ADRs, the test vectors and the vector
+    harness. A maintainer approval of the head, which ``governance.py`` computes from the
+    base-tree maintainer list (``ptpi-reviewer[bot]`` included), clears them instead of a Code
+    Owner review. An entry is a path with its git mode and blob id, so a symlink (dangling or
+    not), a file swapped for a symlink to the same bytes and an executable-bit flip all count.
+    This variant reads two trees on disk (:func:`fs_entries`); the ``static`` CLI compares the
+    two commits' git trees instead (:func:`git_path_findings`).
+    """
+    return entry_findings(
+        fs_entries(base_root, cfg.approval_paths), fs_entries(head_root, cfg.approval_paths)
+    )
+
+
+def git_path_findings(repo: Path, base_sha: str, head_sha: str, cfg: Config) -> list[Finding]:
+    """:func:`path_findings` from the git trees of ``base_sha`` and ``head_sha`` in ``repo``."""
+    return entry_findings(
+        git_entries(repo, base_sha, cfg.approval_paths),
+        git_entries(repo, head_sha, cfg.approval_paths),
+    )
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1172,20 +1297,35 @@ def main(argv: list[str] | None = None) -> int:
     commits = pr_commits(args.head, args.base_sha, args.head_sha)
     with tempfile.TemporaryDirectory() as tmp:
         against = args.against_root
+        shas = None
         if against is None:
             mb_sha = merge_base(args.head, args.base_sha, args.head_sha)
             print(f"ratchet: comparing head {args.head_sha} with merge-base {mb_sha}")
             against = export_tree(args.head, mb_sha, Path(tmp) / "merge-base")
-        return static_verdict(against, args.head, cfg, commits, args)
+            shas = (mb_sha, args.head_sha)
+        return static_verdict(against, args.head, cfg, commits, args, shas=shas)
 
 
-def static_verdict(
-    against: Path, head: Path, cfg: Config, commits: list[str], args: argparse.Namespace
+def static_verdict(  # noqa: PLR0913 (the git trees, when known, on top of the five inputs)
+    against: Path,
+    head: Path,
+    cfg: Config,
+    commits: list[str],
+    args: argparse.Namespace,
+    *,
+    shas: tuple[str, str] | None = None,
 ) -> int:
-    """Run every static comparison of ``head`` against ``against`` and return the exit code."""
+    """Run every static comparison of ``head`` against ``against`` and return the exit code.
+
+    With ``shas`` (merge base, head) the ``approval_paths`` comparison reads the two commits'
+    git trees from ``head`` (:func:`git_path_findings`); without, the two trees on disk.
+    """
     findings = vector_findings(load_vectors(against), load_vectors(head), cfg, commits)
     findings += source_findings(against, head, cfg)
-    findings += path_findings(against, head, cfg)
+    if shas is None:
+        findings += path_findings(against, head, cfg)
+    else:
+        findings += git_path_findings(head, *shas, cfg)
     findings += requirement_findings(load_requirements(against), load_requirements(head))
     return verdict(findings, approved=args.maintainer_approved, golden_change=args.golden_change)
 

@@ -66,7 +66,10 @@ gate_allowlist = [
 # Dockerfiles, runners, scenarios and goldens under ci/ stay on CODEOWNERS. The decisions, the test
 # vectors and the vector harness followed (founder decision 2026-12-27, "Move ADRs + vectors
 # (Recommended)"); the golden-change label and the vector checks above and below still apply to
-# tests/vectors/ on top of this approval.
+# tests/vectors/ on top of this approval. The ratchet compares git tree entries, so a
+# .gitattributes file (eol, ident, filters) could change the checked-out bytes of the files above
+# without changing their entries; every .gitattributes therefore needs the same approval
+# (founder decision 2026-12-27, ratchet follow-up).
 approval_paths = [
     "tests/data/MANIFEST.toml",
     "ci/corpus/**/*",
@@ -74,6 +77,8 @@ approval_paths = [
     "docs/adr/**/*",
     "tests/vectors/**/*",
     "crates/ferroastro-vectors/**/*",
+    ".gitattributes",
+    "**/.gitattributes",
 ]
 
 # Oracle strength, after docs/standards/testing.md item 4 (analytic formula > published value >
