@@ -45,7 +45,7 @@ so: "matches the documented behaviour" is a weaker claim than parity.
 
 ## Item correspondence
 
-Forty-eight ERFA functions are ported, together with the `erfam.h` constants they use. "Module" is
+Forty-nine ERFA functions are ported, together with the `erfam.h` constants they use. "Module" is
 the file under `src/`.
 
 | ERFA 2.0.1 | ERFA file | Rust | Module |
@@ -82,6 +82,7 @@ the file under `src/`.
 | `eraAnpm` | `src/anpm.c` | `anpm` | `vecmat.rs` |
 | `eraEra00` | `src/era00.c` | `era00` | `sidereal.rs` |
 | `eraGmst06` | `src/gmst06.c` | `gmst06` | `sidereal.rs` |
+| `eraGmst82` | `src/gmst82.c` | `gmst82` | `sidereal.rs` |
 | `eraFal03`, `eraFalp03`, `eraFaf03`, `eraFad03`, `eraFaom03`, `eraFame03`, `eraFave03`, `eraFae03`, `eraFama03`, `eraFaju03`, `eraFasa03`, `eraFaur03`, `eraFane03`, `eraFapa03` | `src/fal03.c`, `src/falp03.c`, `src/faf03.c`, `src/fad03.c`, `src/faom03.c`, `src/fame03.c`, `src/fave03.c`, `src/fae03.c`, `src/fama03.c`, `src/faju03.c`, `src/fasa03.c`, `src/faur03.c`, `src/fane03.c`, `src/fapa03.c` | `fal03`, `falp03`, `faf03`, `fad03`, `faom03`, `fame03`, `fave03`, `fae03`, `fama03`, `faju03`, `fasa03`, `faur03`, `fane03`, `fapa03` | `fundargs.rs` |
 | `eraNut00a` | `src/nut00a.c` | `nut00a` → `Nutation` | `nutation.rs`, `nut00a_table.rs` |
 | `eraNut06a` | `src/nut06a.c` | `nut06a` → `Nutation` | `nutation.rs` |
@@ -100,7 +101,7 @@ in double-double it is the exact decimal value to 106 bits:
 | `elg::<R>()` | `ERFA_ELG` | `L_G` |
 | `tdb0_seconds::<R>()` | `ERFA_TDB0` | `TDB_0` |
 
-That makes 53 public functions in total: 48 ports and these 5 helpers. There are also the
+That makes 54 public functions in total: 49 ports and these 5 helpers. There are also the
 types `Calendar`, `P06e`, `Pfw06`, `Nutation`, `Matrix3` and `ErfaError`. Some private helpers reproduce ERFA
 macros or idioms: `dnint` (`ERFA_DNINT`), C `fmod` (`dtdb.rs`) and `fmod(a, 2π)` (`vecmat.rs`),
 the "add to the smaller-magnitude part" step of the time routines, and the Horner and
@@ -124,9 +125,9 @@ attribution. Both tests run in `f64` and in double-double.
 |---|---|---|
 | `t_cal2jd`, `t_jd2cal`, `t_taitt`, `t_tttai`, `t_dtdb`, `t_tttdb`, `t_tdbtt`, `t_tdbtcb`, `t_tcbtdb`, `t_tttcg`, `t_tcgtt` | `tests/dep009_t_erfa_c.rs` | `tests/vectors/erfa-t_erfa_c.toml` (23) |
 | `t_ir`, `t_rx`, `t_rz`, `t_rxr`, `t_tr`, `t_rxp`, `t_trxp`, `t_s2c`, `t_c2s`, `t_anp`, `t_anpm`, `t_obl06`, `t_p06e`, `t_pfw06`, `t_fw2m`, `t_pmat06`, `t_ecm06`, `t_eqec06`, `t_eceq06` | `tests/dep009_t_erfa_c_precession.rs` | `tests/vectors/erfa-t_erfa_c-precession.toml` (110) |
-| `t_era00`, `t_gmst06`, `t_fal03`, `t_falp03`, `t_faf03`, `t_fad03`, `t_faom03`, `t_fame03`, `t_fave03`, `t_fae03`, `t_fama03`, `t_faju03`, `t_fasa03`, `t_faur03`, `t_fane03`, `t_fapa03`, `t_nut00a`, `t_nut06a` | `tests/dep009_t_erfa_c_earth.rs` | `tests/vectors/erfa-t_erfa_c-earth.toml` (20 of its 227; the rest wait for the later M7 sub-steps) |
+| `t_era00`, `t_gmst06`, `t_gmst82`, `t_fal03`, `t_falp03`, `t_faf03`, `t_fad03`, `t_faom03`, `t_fame03`, `t_fave03`, `t_fae03`, `t_fama03`, `t_faju03`, `t_fasa03`, `t_faur03`, `t_fane03`, `t_fapa03`, `t_nut00a`, `t_nut06a` | `tests/dep009_t_erfa_c_earth.rs` | `tests/vectors/erfa-t_erfa_c-earth.toml` (21 of its 228; the rest wait for the later M7 sub-steps) |
 
-That is 153 vectors × 2 backends = 306 checks. Each `t_erfa_c.c` test runs a single input
+That is 154 vectors × 2 backends = 308 checks. Each `t_erfa_c.c` test runs a single input
 (plus the status check where ERFA has one). Other tests in the crate:
 
 - `tests/dep009_t_erfa_c.rs::erfa_statuses_are_errors_with_codes`: one input per non-zero
@@ -222,6 +223,9 @@ No run-both comparison checks the following directly against pyerfa. Apart from 
     (`HIFITIME-UTC-JD-PATH-MAX`).
   - Otherwise it is used only as a helper (`tests/dep009_split_order.rs`).
 - **`tr`.** It is not on any golden path.
+- **`gmst82`** (IAU 1982 GMST, added for TEME, ADR-0023 section 2). It has the `t_erfa_c.c`
+  value only. A `gmst82` column in `tests/goldens/erfa-earth-pyerfa.csv` needs the generator
+  change to land first (TST-004); it is a follow-up.
 - **`falp03`, `fad03`, `fane03`.** `nut00a` uses its own MHB2000 expressions for the Sun's mean
   anomaly, the elongation and Neptune's longitude, not these three, and the golden has no
   fundamental-argument column. Their callers in ERFA (`s06`, `xy06`) arrive in M7 sub-steps 3
@@ -259,9 +263,9 @@ accepts.
 2. **Generic scalar.** Every routine is generic over `ferroastro_real::Real` (ADR-0002, moved
    by ADR-0017). At `f64` it performs ERFA's operations in ERFA's order, with no fused
    multiply-add. In double-double the defined decimal constants (32.184 s, `L_B`, `L_G`,
-   `TDB_0`, π/648000, and the two IAU 2000 ERA constants `0.7790572732640` and
+   `TDB_0`, π/648000, 2π/86400, and the two IAU 2000 ERA constants `0.7790572732640` and
    `0.00273781191135448`) are exact to 106 bits instead of inheriting ERFA's binary64 rounding. The
-   series coefficients (P03, Fairhead & Bretagnon, the `gmst06` polynomial, the IERS 2003
+   series coefficients (P03, Fairhead & Bretagnon, the `gmst06` and `gmst82` polynomials, the IERS 2003
    fundamental-argument polynomials, the IAU 2000A series and its MHB2000 argument
    polynomials, the `nut06a` P03 factors) stay binary64 literals in every backend,
    because the model, not the arithmetic, limits them. `jd2cal`'s rounding guards use the

@@ -92,7 +92,7 @@ prefixes.
 | TDB − TT series (Fairhead & Bretagnon, ERFA `dtdb`) | Done | FA `erfa` | pyerfa goldens; topocentric terms only with u = v = 0 (geocentric) |
 | UTC with leap seconds (ERFA `dat`, `utctai`; Orekit leap seconds) | Done | FA `time` (optional hifitime) | IERS and IANA leap-second files, ERFA `dat` (DEP-010) |
 | UT1, ΔT, UT1 − UTC from EOP (ERFA `ut1tai`, `ut1utc`; Orekit UT1) | Gap | — | Needs EOP ingestion (section 2) |
-| Sidereal time and Earth rotation angle (ERFA `era00`, `gmst06`, `gst06a`) | Partial | FA `erfa` | `era00` and `gmst06` ported (M7 sub-step 1; `t_erfa_c.c` values and pyerfa goldens, f64 and double-double), on raw two-part UT1 and TT dates; `gst06`, `gst06a`, `ee06a` depend on nutation, and the typed `Epoch<Ut1>` API on EOP ingestion |
+| Sidereal time and Earth rotation angle (ERFA `era00`, `gmst06`, `gst06a`) | Partial | FA `erfa` | `era00` and `gmst06` ported (M7 sub-step 1; `t_erfa_c.c` values and pyerfa goldens, f64 and double-double), and `gmst82` for TEME (ADR-0023 C2; `t_erfa_c.c` value only), on raw two-part UT1 and TT dates; `gst06`, `gst06a`, `ee06a` depend on nutation, and the typed `Epoch<Ut1>` API on EOP ingestion |
 | GNSS and other system scales (GPS, Galileo, BDT, GLONASS, QZSS, NavIC; Orekit) | Gap | — | GPS and Galileo clocks appear in ROADMAP.md "Later" as proper-time targets, not as time scales |
 | CCSDS time codes (Orekit) | Gap (outside the current mission; no decision) | — | Spacecraft telemetry formats |
 | Proper time dτ/dt along trajectories | Partial | FA `propagate` (`clocks`), `forces` (`proper_time`) | Three-clock diagnostic PHY-022 implemented as a comparison; the trajectory milestone is "Later" in ROADMAP.md |

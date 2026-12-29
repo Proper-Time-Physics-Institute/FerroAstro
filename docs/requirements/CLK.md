@@ -297,8 +297,10 @@ acceptance: >-
   The near-Earth test TLEs of Appendix D, with their Appendix E results, are
   registered in tests/vectors/sgp4.toml before any SGP4 code, as data, with
   the publication's hash, WGS-72 and the mode recorded. A reading note
-  records the page range read, which stops before Appendix F. The implementation reproduces each case's
-  positions and velocities within the paper's comparison precision, and
+  records the page range read, which stops before Appendix F. The
+  implementation reproduces each case's positions within 1e-6 km and
+  velocities within 2e-9 km/s (founder decision 2026-12-28, ADR-0023
+  amendment), and
   each published error case with its error code. The deep-space cases are
   registered as out of scope until a later step.
 source: >-
@@ -311,7 +313,15 @@ notes: >-
   "No licence" is not a permissive licence, and a permissive port does not
   clear the code it derives from. The founder has not decided to clear any
   source. SGP4 is astrodynamics, so it lives in FerroAstro, not
-  ferro-fidelity.
+  ferro-fidelity. C2 part a (2026-12-28) pinned Rev 3 of the paper
+  (AIAA-2006-6753-Rev3.pdf, SHA-256 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d)
+  and registered its Appendix D and E cases in tests/vectors/sgp4.toml and
+  two golden tables; the pages read are listed in
+  docs/validation/sgp4-reading-note.md (pages 1, 34-48 read; Appendix F, from
+  page 49, not read or used, though a page-locating scan extracted it in
+  memory; see the reading note, incident). The numeric WGS-72 constants and the behaviour after
+  the last printed row of a decaying case are left to the SGP4 step, from
+  the paper's text.
 ```
 
 ### CLK-008 — Fit to a one-day SGP4 arc, with its error budget

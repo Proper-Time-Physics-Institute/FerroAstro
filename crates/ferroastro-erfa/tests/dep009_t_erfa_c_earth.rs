@@ -1,14 +1,15 @@
 // SPDX-FileCopyrightText: 2013-2023 NumFOCUS Foundation
 // SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute
 // SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause
-//! PHY-025 / PHY-024 / DEP-009 / LIC-004: the Earth rotation angle (`era00`) and the IAU 2006
-//! Greenwich mean sidereal time (`gmst06`) (M7 sub-step 1), and the fourteen IERS 2003
-//! fundamental arguments (`fal03` … `fapa03`) and the IAU 2000A and IAU 2006/2000A nutations
-//! (`nut00a`, `nut06a`) (M7 sub-step 2), reproduce ERFA 2.0.1's own reference values
-//! (`src/t_erfa_c.c`), in `f64` and in double-double (ADR-0018).
+//! PHY-025 / PHY-024 / CLK-005 / DEP-009 / LIC-004: the Earth rotation angle (`era00`) and the
+//! IAU 2006 Greenwich mean sidereal time (`gmst06`) (M7 sub-step 1), the IAU 1982 one (`gmst82`,
+//! for TEME; ADR-0023 section 2), and the fourteen IERS 2003 fundamental arguments (`fal03` …
+//! `fapa03`) and the IAU 2000A and IAU 2006/2000A nutations (`nut00a`, `nut06a`) (M7 sub-step
+//! 2), reproduce ERFA 2.0.1's own reference values (`src/t_erfa_c.c`), in `f64` and in
+//! double-double (ADR-0018).
 //!
 //! Expected values and tolerances are the vectors `ERFA-T-ERA00-VALUE`, `ERFA-T-GMST06-VALUE`,
-//! `ERFA-T-FA*03-VALUE` and `ERFA-T-NUT00A-*`, `ERFA-T-NUT06A-*` in
+//! `ERFA-T-GMST82-VALUE`, `ERFA-T-FA*03-VALUE` and `ERFA-T-NUT00A-*`, `ERFA-T-NUT06A-*` in
 //! `tests/vectors/erfa-t_erfa_c-earth.toml`, extracted from `t_erfa_c.c`
 //! (`vvd(val, valok, dval)`). The call arguments are repeated here, each line marked with its
 //! `t_erfa_c.c` origin.
@@ -20,7 +21,7 @@
 
 use ferroastro_erfa::{
     era00, fad03, fae03, faf03, faju03, fal03, falp03, fama03, fame03, fane03, faom03, fapa03,
-    fasa03, faur03, fave03, gmst06, nut00a, nut06a,
+    fasa03, faur03, fave03, gmst06, gmst82, nut00a, nut06a,
 };
 use ferroastro_real::{DoubleDouble, Real};
 use ferroastro_vectors::VectorSet;
@@ -70,6 +71,13 @@ fn run<R: Real>(v: &VectorSet) {
     );
     check(v, "ERFA-T-GMST06-VALUE", b, theta.to_f64());
     assert_in_0_2pi("gmst06", theta);
+}
+
+fn run_gmst82<R: Real>(v: &VectorSet) {
+    // t_gmst82: eraGmst82(2400000.5, 53736.0)
+    let theta = gmst82(d::<R>(2_400_000.5), d(53_736.0)); // lint: allow-literal(t_erfa_c.c t_gmst82 input)
+    check(v, "ERFA-T-GMST82-VALUE", R::NAME, theta.to_f64());
+    assert_in_0_2pi("gmst82", theta);
 }
 
 /// The argument of every `t_fa*03` call in `t_erfa_c.c` (Julian centuries).
@@ -138,6 +146,18 @@ fn era00_and_gmst06_match_t_erfa_c_in_f64() {
 #[test]
 fn era00_and_gmst06_match_t_erfa_c_in_double_double() {
     run::<DoubleDouble>(&vectors());
+}
+
+/// Verifies: CLK-005, DEP-009, LIC-004
+#[test]
+fn gmst82_matches_t_erfa_c_in_f64() {
+    run_gmst82::<f64>(&vectors());
+}
+
+/// Verifies: CLK-005, DEP-009, LIC-004
+#[test]
+fn gmst82_matches_t_erfa_c_in_double_double() {
+    run_gmst82::<DoubleDouble>(&vectors());
 }
 
 // The expected values (and the call arguments quoted with them) are copied from ERFA 2.0.1

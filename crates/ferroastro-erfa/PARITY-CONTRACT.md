@@ -155,3 +155,7 @@ An agent never chooses outcome 2 or 3 silently.
   against their `t_erfa_c.c` values only (the golden has no column for them). No existing bound
   or golden changed, and acceptable difference 3 gains no constant: `nut00a`'s unit factor is
   built from π/648000, already listed.
+- 2026-12-28 (ADR-0023 step C2, CLK-005): `gmst82` is ported for TEME. It is checked against
+  its `t_erfa_c.c` value only; its coefficients follow divergence 2 (binary64 literals in every
+  backend), and its seconds-to-radians factor is 2π/86400, `ERFA_DS2R` bit for bit in `f64`. No
+  existing bound or golden changed.

@@ -2,15 +2,18 @@
 // SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute
 // SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause
 //! Earth rotation angle and Greenwich mean sidereal time: ports of ERFA 2.0.1 `eraEra00`
-//! (`src/era00.c`) and `eraGmst06` (`src/gmst06.c`).
+//! (`src/era00.c`), `eraGmst06` (`src/gmst06.c`) and `eraGmst82` (`src/gmst82.c`).
 //!
 //! The Earth rotation angle is the IAU 2000 expression of Capitaine, Guinot & `McCarthy` 2000
 //! (A&A 355, 398), Expression 22, with the time argument in days and the integer part of the
 //! `1.002 737 811 911 354 48` rate removed, as ERFA codes it (IERS Conventions 2003, chapter 5,
 //! Eq. 14). The GMST is that of Capitaine, Wallace & Chapront 2005 (A&A 432, 355), consistent
-//! with the IAU 2006 precession only.
+//! with the IAU 2006 precession only. [`gmst82`] is the IAU 1982 expression (Aoki et al. 1982,
+//! A&A 105, 359; Transactions of the IAU XVIII B, 67, 1983). It is outside ADR-0018's IAU 2006
+//! scope and is ported for one use: the TEME frame of SGP4 output, which AIAA 2006-6753 defines
+//! through GMST 1982 (ADR-0023 section 2, CLK-005). It must not stand in for [`gmst06`].
 //!
-//! **Time scales.** [`era00`] takes a two-part **UT1** Julian date. [`gmst06`] takes UT1 (for the
+//! **Time scales.** [`era00`] and [`gmst82`] take a two-part **UT1** Julian date. [`gmst06`] takes UT1 (for the
 //! Earth rotation) and **TT** (for the precession part), as ERFA does; using UT1 for both causes
 //! errors of order 100 µas (ERFA's note). These are the raw ERFA-shaped functions: the typed
 //! `Epoch<Ut1>` API is built on them in `ferroastro-frames` once UT1 is obtainable from an EOP
@@ -20,9 +23,11 @@
 //! results are ERFA's. In double-double the two ERA constants `0.779 057 273 264 0` and
 //! `0.002 737 811 911 354 48`, which the IAU defines as decimals, are exact to 106 bits
 //! (PARITY-CONTRACT.md, acceptable difference 3); the GMST polynomial coefficients are model
-//! values and stay binary64 literals in every backend (PORTING.md, divergence 2).
+//! values and stay binary64 literals in every backend (PORTING.md, divergence 2), as do the
+//! IAU 1982 coefficients of [`gmst82`]; its seconds-to-radians factor 2π/86400 is exact to the
+//! backend's precision (`ERFA_DS2R` bit for bit in `f64`).
 
-use crate::consts::DJ00;
+use crate::consts::{DAYSEC, DJ00, DJC};
 use crate::dtdb::fmod;
 use crate::precession::{centuries, das2r, horner};
 use crate::vecmat::anp;
@@ -79,6 +84,38 @@ pub fn gmst06<R: Real>(uta: R, utb: R, tta: R, ttb: R) -> R {
         ) * das2r())
 }
 
+/// Seconds of time to radians (`ERFA_DS2R` in `f64`; 2π/86400 to the backend's precision).
+fn ds2r<R: Real>() -> R {
+    R::TAU / R::from_f64(DAYSEC)
+}
+
+/// Greenwich mean sidereal time, IAU 1982 model (ERFA `eraGmst82`), radians in `0 ≤ GMST < 2π`,
+/// at the UT1 date `dj1 + dj2` (any split; precision is best with `dj1` at 0 h UT1 and `dj2` the
+/// fraction of the day, or the reverse).
+///
+/// The IAU 1982 polynomial gives GMST − UT1 in seconds of time; ERFA moves its constant term by
+/// 12 h for the noon phasing of the Julian date and adds the fraction of the UT1 day, so whole
+/// days drop out. Use it for TEME (AIAA 2006-6753), not with the IAU 2006 precession.
+#[must_use]
+pub fn gmst82<R: Real>(dj1: R, dj2: R) -> R {
+    // Coefficients of the IAU 1982 GMST-UT1 model, in seconds of time; A is moved by 12 hours
+    // because the UT1 Julian date begins at noon.
+    let a = R::from_f64(24_110.548_41) - R::from_f64(DAYSEC) / R::from_f64(2.0);
+    let b = R::from_f64(8_640_184.812_866);
+    let c = R::from_f64(0.093_104);
+    let d = R::from_f64(-6.2e-6);
+
+    // Julian centuries since the fundamental epoch (ERFA orders the parts by value).
+    let (d1, d2) = if dj1 < dj2 { (dj1, dj2) } else { (dj2, dj1) };
+    let t = (d1 + (d2 - R::from_f64(DJ00))) / R::from_f64(DJC);
+
+    // Fractional part of JD(UT1), in seconds.
+    let f = R::from_f64(DAYSEC) * (fmod(d1, R::ONE) + fmod(d2, R::ONE));
+
+    // GMST at this UT1.
+    anp(ds2r::<R>() * ((a + (b + (c + d * t) * t) * t) + f))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -117,6 +154,26 @@ mod tests {
         assert!(rate < EXACT, "rate relative residual {rate:e}");
         assert_eq!(era_at_j2000::<f64>().to_bits(), ERA0_F64.to_bits());
         assert_eq!(era_rate_excess::<f64>().to_bits(), RATE_F64.to_bits());
+    }
+
+    /// The `f64` seconds-to-radians factor of `gmst82` is ERFA's `ERFA_DS2R` literal bit for bit,
+    /// and the double-double one is 2π/86400 to about 1e-30 relative.
+    /// Verifies: CLK-005, DEP-009
+    #[test]
+    fn ds2r_is_erfa_ds2r_in_f64_and_exact_in_double_double() {
+        #[expect(
+            clippy::excessive_precision,
+            reason = "ERFA_DS2R is written as erfam.h writes it, so the bit comparison checks that text"
+        )]
+        const ERFA_DS2R: f64 = 7.272_205_216_643_039_903_848_712e-5; // lint: allow-literal(ERFA erfam.h ERFA_DS2R literal)
+        const EXACT: f64 = 1e-30; // lint: allow-literal(double-double exactness, about 2^-100)
+        assert_eq!(ds2r::<f64>().to_bits(), ERFA_DS2R.to_bits());
+        let dd = ds2r::<DoubleDouble>();
+        let back = dd * DoubleDouble::from_f64(DAYSEC);
+        let rel = ((back - DoubleDouble::TAU) / DoubleDouble::TAU)
+            .abs()
+            .to_f64();
+        assert!(rel < EXACT, "ds2r relative residual {rel:e}");
     }
 }
 
