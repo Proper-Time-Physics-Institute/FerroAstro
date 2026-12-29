@@ -43,6 +43,9 @@ LAYERS: dict[str, int] = {
     "ferroastro-analytic": 4,
     "ferroastro-integrators": 4,
     "ferroastro-system": 5,
+    # Orekit port lane (ADR-0021 §6): reference systems, O2-O4; above ferroastro-ephem (4),
+    # which its bodies (O4) will wrap.
+    "ferroastro-refsys": 5,
     "ferroastro-precession": 5,
     "ferroastro-scenario": 5,
     "ferroastro-forces": 6,

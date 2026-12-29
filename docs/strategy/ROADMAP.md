@@ -102,7 +102,8 @@ PORTING.md and PARITY-CONTRACT.md.
    `FA-Exxxx` refusals, the data-tier test on the pinned C04 snapshot; PHY-025 (d), (e), PHY-026 (d),
    (e), PHY-027). It may split into a typed-API PR and an EOP PR if review needs it.
 
-Status (2026-12-27): step 1 implemented, not yet merged; steps 2–6 not started.
+Status (2026-12-28): step 1 merged (#116); step 2 implemented, not yet merged; steps 3–6 not
+started.
 
 ## Cross-cutting tracks
 

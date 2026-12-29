@@ -284,6 +284,10 @@ image (`ci/oracles/orekit14`, ADR-0021 §5, D-8).
   interpolators and clocks follow ferro-fidelity step 13. O3 duals "Position/velocity first
   (Recommended)": position and velocity land first, acceleration when the ADR-0013 higher-order
   amendment lands. CR3BP "Move to O4 (Recommended)": the Lagrange and CR3BP frames move to O4.
+* **Status (2026-12-26):** first unit in review: the crate `ferroastro-refsys` with `TimeOffset`,
+  `DateComponents` and `Month`, checked row by row against the `time-offset` and `date-components`
+  corpora (ORK-007, zero mismatches). Next units: `TimeComponents`, `DateTimeComponents`, the
+  time scales without EOP, then the leap-second loaders.
 
 * **Scope:** the explicit data context's core (data providers, the loader trait, gzip and the other
   generic filters; the model, force and file loaders are not here, each later crate registers its

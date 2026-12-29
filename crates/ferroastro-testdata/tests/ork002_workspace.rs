@@ -3,8 +3,8 @@
 //! ORK-002 on the live workspace (ADR-0021 §8): every upstream-derived file, in any crate,
 //! carries its attribution; every port crate has derived files and its attribution test; no crate
 //! outside the port lane holds derived code; and NOTICE has the Orekit and Hipparchus sections
-//! exactly when derived code needs them. Until the first port crate merges, it finds no derived
-//! file and checks that NOTICE does not yet credit code the repository lacks.
+//! exactly when derived code needs them. The first port crate, ferroastro-refsys, merged with
+//! the first O2 unit; NOTICE carries the Orekit section from then on.
 
 use ferroastro_testdata::ork_attribution::{check_workspace_notice, is_port_crate};
 use std::path::Path;

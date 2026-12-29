@@ -589,6 +589,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferroastro-refsys"
+version = "0.0.0"
+dependencies = [
+ "ferroastro-testdata",
+ "ferroastro-vectors",
+]
+
+[[package]]
 name = "ferroastro-scenario"
 version = "0.0.0"
 dependencies = [

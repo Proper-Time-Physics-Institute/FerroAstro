@@ -35,7 +35,7 @@ the two apart means a coverage update cannot quietly edit the contract.
   non-zero, and for those routines the status is part of the unit (see "Status").
 - **Acceptable differences** (a closed list):
   1. *Names and shapes.* The `era` prefix is dropped and names are lower case. Output pointers
-     become return values or structs (`P06e`, `Pfw06`, `Calendar`). `eraIr` becomes a
+     become return values or structs (`P06e`, `Pfw06`, `Calendar`, `Nutation`). `eraIr` becomes a
      constructor (`ir::<R>()` takes no argument). The in-place `eraRx` and `eraRz` take the
      matrix by value and return the result. Statuses that are always 0 are not returned.
   2. *Status integer becomes an error value.* A non-zero ERFA status becomes an `ErfaError`
@@ -52,7 +52,9 @@ the two apart means a coverage update cannot quietly edit the contract.
      or `libm`, as in the C build. A difference of the last ulp, caused only by the maths library
      and held within the tolerance vectors, is acceptable. In the run measured on 2026-12-13,
      every binary64 compared instant or value showed zero difference, except TT↔TDB (see
-     PORTING.md). That zero is a measurement: the tests enforce the tolerance, not zero.
+     PORTING.md). In the run of 2026-12-28, `nut06a`, which sums 1 365 `sin`/`cos` terms,
+     differed from the golden by one ulp in 4 of its 206 comparisons (PORTING.md). Those zeros
+     are measurements: the tests enforce the tolerance, not zero.
 - **Unacceptable differences:**
   - any numeric result outside its pre-registered tolerance vector, in either backend;
   - a different error *class* (ERFA status value) for the same input, or a result returned where
@@ -85,6 +87,7 @@ the two apart means a coverage update cannot quietly edit the contract.
 | `obl06`, `p06e`, `eqec06`/`eceq06` angles | `PYERFA-OBL06-MAX-DIFF`, `PYERFA-P06E-MAX-DIFF`, `PYERFA-EQEC-ECEQ-MAX-DIFF` (`tests/vectors/frames.toml`) | 1e-12 rad |
 | `pmat06`, `ecm06`, ECLIPJ2000 matrix elements | `PYERFA-PMAT06-MAX-DIFF`, `PYERFA-ECM06-MAX-DIFF`, `PYERFA-ECLIPJ2000-MAX-DIFF` | 1e-12 |
 | `era00`, `gmst06` angles, compared modulo 2π | `PYERFA-ERA00-MAX-DIFF`, `PYERFA-GMST06-MAX-DIFF` (`tests/vectors/earth-orientation.toml`) | 1e-12 rad |
+| `nut06a` `Δψ` and `Δε`, compared directly | `PYERFA-NUT06A-MAX-DIFF` (`tests/vectors/earth-orientation.toml`) | 1e-13 rad |
 | `t_erfa_c.c` values | `ERFA-T-*` | ERFA's own `vvd` tolerance for each value |
 
 These are the bounds as the vectors record them. Several are not yet final. The four
@@ -92,7 +95,8 @@ time-scale bounds and all six frames bounds (1e-9 s and 1e-12) are marked **PROV
 their `tolerance_rationale`. `PYERFA-TT-TAI-MAX-DIFF` is also marked "needs human approval".
 They come from the work-package briefs and were not derived from measurement. The `era00` and
 `gmst06` bounds (1e-12 rad, ERFA's own `vvd` tolerance) are PROVISIONAL too (ADR-0018 vector PRs
-#88 and #89). The `dtdb`,
+#88 and #89), and so is the `nut06a` bound (1e-13 rad, ERFA's `vvd` tolerance for
+`t_nut06a`). The `dtdb`,
 `jd2cal` and split-order bounds are pre-registered round-off bounds.
 
 Changing any of these values is a golden change (AGENTS.md rule 1, `golden-change` label).
@@ -145,6 +149,12 @@ An agent never chooses outcome 2 or 3 silently.
   Earth-orientation golden, with their pre-registered bounds (also PROVISIONAL), and acceptable
   difference 3 lists the two ERA constants as exact in double-double, as ADR-0018 section 4
   asks of the port PR. No existing bound or golden changed.
+- 2026-12-28 (M7 sub-step 2, ADR-0018): the harness gains `nut06a` against the
+  Earth-orientation golden, with its pre-registered bound (PROVISIONAL), and `Nutation` joins
+  the shapes of acceptable difference 1. The fundamental arguments and `nut00a` are checked
+  against their `t_erfa_c.c` values only (the golden has no column for them). No existing bound
+  or golden changed, and acceptable difference 3 gains no constant: `nut00a`'s unit factor is
+  built from π/648000, already listed.
 - 2026-12-28 (ADR-0023 step C2, CLK-005): `gmst82` is ported for TEME. It is checked against
   its `t_erfa_c.c` value only; its coefficients follow divergence 2 (binary64 literals in every
   backend), and its seconds-to-radians factor is 2π/86400, `ERFA_DS2R` bit for bit in `f64`. No

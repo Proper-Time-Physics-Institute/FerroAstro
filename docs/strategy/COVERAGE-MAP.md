@@ -105,7 +105,7 @@ prefixes.
 | ICRF, J2000 ecliptic, ecliptic of date (ERFA `ecm06`, `eqec06`, `eceq06`) | Done | FA `frames` over `erfa` | pyerfa goldens (NUM-014, REF-009) |
 | IAU 2006 precession, frame bias (ERFA `p06e`, `pfw06`, `pmat06`, `obl06`, `fw2m`) | Done | FA `erfa` | pyerfa goldens |
 | Mercury mean-orbit and solar-equator frames (Park 2017) | Done | FA `frames` | Analytic tests; no oracle has this frame |
-| Nutation IAU 1980 / 2000A / 2000B / 2006A (ERFA `nut80`, `nut00a`, `nut00b`, `nut06a`) | Gap | — | Largest unported ERFA family; needed for equinox-based frames (MOD, TOD) and PHY-017 only if it is defined with nutation |
+| Nutation IAU 1980 / 2000A / 2000B / 2006A (ERFA `nut80`, `nut00a`, `nut00b`, `nut06a`) | Partial | FA `erfa` | `nut00a` and `nut06a` ported (M7 sub-step 2; `t_erfa_c.c` values and the pyerfa `nut06a` golden, f64 and double-double; series tables generated from ERFA's `nut00a.c`); IAU 1980 and 2000B are out of scope (ADR-0018, OI-82). Needed for equinox-based frames (MOD, TOD), whose matrices (`pnm06a` and the rest) come in sub-step 3, and PHY-017 only if it is defined with nutation |
 | CIP/CIO: X, Y, s and the celestial-to-intermediate matrix (ERFA `xys06a`, `c2i06a`, `s06`) | Gap | — | Needed for GCRS ↔ ITRS (IERS 2010) |
 | Polar motion, TIO locator, terrestrial frames (ERFA `pom00`, `sp00`, `c2t06a`; Orekit ITRF 1988–2020) | Gap | — | Needs EOP |
 | EOP ingestion and interpolation (IERS C04, Bulletin A/B; Orekit) | Gap | — | Data handling as in `testdata` (fetch on demand, SHA-256 pins) would fit |
@@ -220,7 +220,7 @@ Mercury6/Swiftest integrators; the C equivalent is REBOUND.
 | Refraction (ERFA `refco`; Orekit troposphere models) | Gap | — | Observer-side |
 | Star catalogue conversions (FK4/FK5/Hipparcos, proper motion `pmsafe`, `starpm`) | Gap | — | Outside the current mission |
 | Galactic and horizon coordinates (ERFA `icrs2g`, `hd2ae`) | Gap | — | Small |
-| Fundamental arguments (ERFA `fal03` …) | Gap | — | Comes with nutation |
+| Fundamental arguments (ERFA `fal03` …) | Done | FA `erfa` | The fourteen IERS 2003 `fa*03` routines (M7 sub-step 2; `t_erfa_c.c` values, f64 and double-double); no golden column of their own, so `falp03`, `fad03` and `fane03` are checked only by `t_erfa_c.c` until `s06` and `xy06` use them |
 | Vector/matrix and angle utilities (ERFA `rx`, `rxp`, `anp`, `s2c`, `c2s` …) | Partial | FA `erfa` (`vecmat`) | Subset needed by the ported routines |
 
 ## 9. Numerics foundation (ferro-fidelity)
