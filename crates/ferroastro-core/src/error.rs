@@ -23,6 +23,7 @@
 //! | `FA-E1400`–`FA-E1499` | differential-run plans, initial-condition identity and run stores (`ferroastro-diffrun`) |
 //! | `FA-E1500`–`FA-E1599` | oracle goldens, `MANIFEST.json` provenance and comparisons (`ferroastro-oracle`) |
 //! | `FA-E1600`–`FA-E1699` | benchmark runs, speed tables and their accuracy columns (`ferroastro-bench`) |
+//! | `FA-E1700`–`FA-E1799` | Orekit port lane, reference systems (`ferroastro-refsys`, which defines its own `RefsysError` and mirrors the strings, as `ferroastro-erfa` does) |
 
 use std::fmt;
 

@@ -3,14 +3,14 @@
 # Parity contract: `ferroastro-refsys` against Orekit 14.0
 
 This is the standing agreement the corpus tests enforce for `ferroastro-refsys`, the first port
-crate of the Orekit lane ([ADR-0021](../../../adr/0021-orekit-port.md) §5, ORK-003). It is merged,
+crate of the Orekit lane ([ADR-0021](../../docs/adr/0021-orekit-port.md) §5, ORK-003). It is merged,
 with its pre-registered vectors, before the crate's first Rust code (ORK-003).
 
-**Where this file lives.** It sits here and not in `crates/ferroastro-refsys/`, because the ORK-002
-attribution test treats any crate whose `PARITY-CONTRACT.md` names Orekit as a port crate. A port
-crate must hold derived files and its attribution test, and the first PR adds no code. The PR that
-adds the crate's first Rust file moves this file into the crate with `git mv`, so its history stays
-visible.
+**History of this file.** It was merged first under `docs/strategy/orekit/refsys/`, with the
+pre-registered vectors and before any Rust code (ORK-003). It could not sit in the crate then: the
+ORK-002 attribution test treats any crate whose `PARITY-CONTRACT.md` names Orekit as a port crate,
+which must already hold derived files. The PR that added the crate's first Rust file moved it here
+with `git mv`.
 
 The format follows `crates/ferroastro-erfa/PARITY-CONTRACT.md`. That in turn follows the
 `port-to-rust` skill of [rewrite-rs/skills](https://github.com/rewrite-rs/skills) (BSD-3-Clause):
@@ -80,7 +80,7 @@ Java plumbing and are not ported.
      (exact class, ADR-0021 §5) in `ORK-REFSYS-TIME-OFFSET-MISMATCHES` and
      `ORK-REFSYS-DATE-COMPONENTS-MISMATCHES`, apart from the accepted divergences of Triage T-1,
      whose counts are registered separately.
-   - **Where it is reported.** `PORTING.md` reports the measured count when the crate lands.
+   - **Where it is reported.** `PORTING.md` reports the measured count.
 
 ## Triage
 
