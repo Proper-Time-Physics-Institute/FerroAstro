@@ -49,7 +49,7 @@ ADR-0023 §2 and CLK-007 forbid reading "Appendix F – Computer Code Listing". 
 | 2–33 | the main text, Appendices A–C | **no** (not needed for this step) |
 | 49–94 | Appendix F, the code listing | **no** |
 
-No page that was read (the table above) contained C or C++ code: the transcription tool also refuses any extracted range that contains `;`, braces, `#include` or a C function signature, and no extraction was refused. Page 49 holds the Appendix F heading and was never extracted, so the last rows of the second block for catalogue number 20413 (deep space, out of scope), if any continue past page 48, were not read.
+No page that was read (the table above) contained C or C++ code: the transcription tool also refuses any extracted range that contains `;`, braces, `#include` or a C function signature, and no extraction was refused. Page 49 holds the Appendix F heading. It was not extracted by the transcription tool, though the page-locating scan of section 2 (incident) extracted it in memory with every other page; nothing from it was displayed beyond its heading line and counts, or used. So the last rows of the second block for catalogue number 20413 (deep space, out of scope), if any continue past page 48, were not read.
 
 The main text was not read for this step. C1 had read its page 4 only ([clk-error-model.md](clk-error-model.md), sources), without a hash.
 

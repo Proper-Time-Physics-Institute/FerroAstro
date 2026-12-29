@@ -101,7 +101,7 @@ in double-double it is the exact decimal value to 106 bits:
 | `elg::<R>()` | `ERFA_ELG` | `L_G` |
 | `tdb0_seconds::<R>()` | `ERFA_TDB0` | `TDB_0` |
 
-That makes 53 public functions in total: 48 ports and these 5 helpers. There are also the
+That makes 54 public functions in total: 49 ports and these 5 helpers. There are also the
 types `Calendar`, `P06e`, `Pfw06`, `Nutation`, `Matrix3` and `ErfaError`. Some private helpers reproduce ERFA
 macros or idioms: `dnint` (`ERFA_DNINT`), C `fmod` (`dtdb.rs`) and `fmod(a, 2π)` (`vecmat.rs`),
 the "add to the smaller-magnitude part" step of the time routines, and the Horner and

@@ -48,7 +48,8 @@ ROOT = Path(__file__).resolve().parents[2]
 PDF_SHA256 = "3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d"
 PDF_PAGES = 94
 #: Appendix D (test case listing) and Appendix E (test case results listing). Appendix F, the code
-#: listing, starts on page 49 and is never extracted.
+#: listing, starts on page 49 and is never extracted by this tool (an earlier page-locating scan
+#: did extract it in memory; see the reading note, section 2, incident).
 APPENDIX_D = (34, 35)
 APPENDIX_E = (36, 48)
 FIRST_FORBIDDEN_PAGE = 49

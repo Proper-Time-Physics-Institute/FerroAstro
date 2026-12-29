@@ -317,8 +317,9 @@ notes: >-
   (AIAA-2006-6753-Rev3.pdf, SHA-256 3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d)
   and registered its Appendix D and E cases in tests/vectors/sgp4.toml and
   two golden tables; the pages read are listed in
-  docs/validation/sgp4-reading-note.md (pages 1, 34-48; Appendix F, from
-  page 49, not read). The numeric WGS-72 constants and the behaviour after
+  docs/validation/sgp4-reading-note.md (pages 1, 34-48 read; Appendix F, from
+  page 49, not read or used, though a page-locating scan extracted it in
+  memory; see the reading note, incident). The numeric WGS-72 constants and the behaviour after
   the last printed row of a decaying case are left to the SGP4 step, from
   the paper's text.
 ```
