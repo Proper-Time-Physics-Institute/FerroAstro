@@ -49,7 +49,11 @@ so: "matches the documented behaviour" is a weaker claim than parity.
   header). One FNV-1a 64-bit checksum covers the six tables; the unit test
   `cio::tests::s06_tables_match_the_generator_checksum` recomputes it and checks ERFA's lengths.
   The generator's parsing is tested on a synthetic fixture (`tools/tests/test_erfa_s06_table.py`).
-  Do not edit the table by hand.
+  The checksum is written by the same generator, so it catches hand edits but not a parsing error
+  that the generator would repeat; that is covered by regenerating the file from the pinned
+  `s06.c` and diffing it against the committed one (done in review on 2026-12-29: byte-identical),
+  and by the `t_erfa_c.c` and pyerfa comparisons of `s06`. CI has no ERFA source tree, so there is
+  no automated regeneration test. Do not edit the table by hand.
 - The ERFA 2.0.1 source used for M7 sub-step 3 was checked on 2026-12-29: the release tarball
   `erfa-2.0.1.tar.xz` downloaded from the `v2.0.1` GitHub release has the SHA-256 pinned in
   `src/lib.rs`, and its extracted tree is identical (`diff -r`) to the one the ports and the
@@ -241,9 +245,10 @@ double-double. All are within tolerance. The maximum differences measured on 202
 
 In `f64`, 4 of the 206 `nut06a` comparisons differ, each by one unit in the last place of the
 golden value (rows k = 16 `Δψ`, and 27, 55 and 72 `Δε`; at most 6.8e-21 rad). The port sums ERFA's 1 365 terms in ERFA's order, so this is put
-down to the platform `sin` and `cos` (acceptable difference 4 of the contract): the golden was
-written with the C library of the generating host, and the port calls the C library of the
-test host. It has not been traced to a single term. In double-double the maximum, 4.2e-17 rad,
+down to `sin` and `cos` (acceptable difference 4 of the contract): the golden was written by
+pyerfa, whose C code calls the host C library's maths functions, while the port's `f64` calls the
+pinned pure-Rust `libm` crate on every target (`ferro-fidelity-real`, ADR-0008 option B2). See
+"Where the `f64` ulps come from" below. It has not been traced to a single term. In double-double the maximum, 4.2e-17 rad,
 is the binary64 round-off of ERFA's arguments and sum, which double-double does not share:
 mostly the rounding of the Delaunay polynomials (about 1e9″, ulp about 1e-12 rad) carried
 through the 8e-5 rad main term; rounding in the sum of the terms is only about 1e-18 rad.
@@ -253,16 +258,32 @@ golden, each by one ulp of the element (at most 2.2e-16), and `eo06a` differs in
 rows (at most 6.9e-18 rad, a few ulps of a 1e-3 rad value). These rows are not only the four
 rows where `nut06a` differs. `pmat06`, which applies the same `fw2m` to the precession angles
 alone, matched the frames golden bit for bit, so the differences appear once the nutation
-enters the rotation angles of `fw2m` (`sin` and `cos` of other arguments). They have not been
-traced to a single operation; acceptable difference 4 (the platform maths library) is the
-likely cause, which this run does not prove. `ee06a` is `anpm(gst06a − gmst06)` with UT1 = 0: two angles of a few
+enters the rotation angles of `fw2m` (`sin` and `cos` of other arguments). They come from the
+maths library (acceptable difference 4), as the check below shows. `ee06a` is `anpm(gst06a − gmst06)` with UT1 = 0: two angles of a few
 radians whose difference is about 1e-5 rad, so one ulp of either (8.9e-16 rad above 4 rad)
 appears whole in the result. The measured 8.9e-16 rad in `f64` and 8.6e-16 rad in
 double-double are that ulp; **the headroom under the pre-registered 1e-15 rad is only about
-11 % (`f64`) and 14 % (double-double)**. The `f64` ulp has not been traced to a single
-operation (acceptable difference 4 is the likely cause); the double-double value is ERFA's own
-binary64 rounding of the two sidereal times. The `gst06a` double-double maximum is the
-`era00` one (the ERA constants are exact there, ERFA's are not).
+11 % (`f64`) and 14 % (double-double)**. The `f64` ulp is a maths-library difference
+(below); the double-double value is ERFA's own binary64 rounding of the two sidereal times. The
+`gst06a` double-double maximum is the `era00` one (the ERA constants are exact there, ERFA's are
+not).
+
+**Where the `f64` ulps come from (checked 2026-12-29).** On one x86_64 host (glibc 2.39), pyerfa
+2.0.1.5 reproduced every `nut06a`, `pnm06a`, `eo06a` and `ee06a` value of the golden bit for bit,
+so the golden does not depend on that host. The port's `f64` results were then compared with
+pyerfa on the same host. `pfw06` matched exactly. Then pyerfa's `eraFw2m` was given the port's
+own four angles (its `pfw06` angles plus its `nut06a` Δψ and Δε). It still differed from the
+port's `fw2m` in 54 elements, as many as against the golden, and `eraEors` of that matrix differed from the port's
+`eo06a` in 30 rows. `fw2m` and `eraRz`/`eraRx` perform the same operations in the same order
+(above), so with identical inputs the remaining difference is `sin` and `cos`. pyerfa calls the
+host C library, and the port's `f64` calls the pinned `libm` crate. That `pmat06` matches
+suggests the two libraries round alike at the precession angles of these epochs; this was not
+checked function by function. Two consequences follow. The port's `f64` values do not depend on
+the test host's C library, so another glibc does not move them; an aarch64 runner should give
+the same bits too (pure-Rust `libm`, no contraction to fused multiply-add), which the first
+aarch64 run will confirm. The `ee06a` headroom therefore changes only if the `libm` pin, the
+target's arithmetic or the golden changes. And a regenerated golden can only differ if
+the generating host's C library rounds differently.
 
 In `f64`, every quantity except TT↔TDB, `nut06a`, `pnm06a`, `eo06a` and `ee06a` showed zero
 difference in the compared instant or value

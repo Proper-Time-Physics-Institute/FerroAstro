@@ -17,7 +17,7 @@
 //! distance from the CIO to the true equinox along the CIP equator, so GST = ERA − EO.
 //!
 //! **Numerics.** At `R = f64` the routines perform ERFA's operations in ERFA's order, with the
-//! platform `sin`, `cos` and `atan2` (PARITY-CONTRACT.md, acceptable difference 4). The series
+//! `sin`, `cos` and `atan2` of the pinned `libm` crate (PARITY-CONTRACT.md, acceptable difference 4). The series
 //! coefficients stay binary64 literals in every backend (PORTING.md, divergence 2); the
 //! arcsecond-to-radian factor is π/648000 to the backend's precision. Unlike `nut00a`, ERFA does
 //! not reduce the series arguments modulo 2π here, and neither does the port.

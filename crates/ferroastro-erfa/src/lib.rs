@@ -27,7 +27,7 @@
 //!   transformation adds its correction to the part with the smaller magnitude so that a
 //!   "day + fraction" split keeps sub-nanosecond resolution in binary64.
 //! * Monomorphised at `f64`, each routine performs ERFA's operations in ERFA's order, so the results
-//!   are those of the C library up to the platform's `sin`, `cos` and `atan2` (called by
+//!   are those of the C library up to the pinned `libm` crate's `sin`, `cos` and `atan2` (called by
 //!   [`dtdb`], the rotation helpers, the nutation series, [`s06`] and [`eors`], and through
 //!   them by the matrix and sidereal-time routines).
 //! * With a double-double backend the defined decimal constants (32.184 s, `L_B`, `L_G`,

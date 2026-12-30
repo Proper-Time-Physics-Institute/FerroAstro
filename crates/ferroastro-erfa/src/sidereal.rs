@@ -25,7 +25,7 @@
 //! record (ADR-0018 section 5, PHY-025).
 //!
 //! **Numerics.** At `R = f64` every routine performs ERFA's operations in ERFA's order, so the
-//! results are ERFA's up to the platform `sin`, `cos` and `atan2` that [`gst06`] reaches through
+//! results are ERFA's up to the `libm` crate's `sin`, `cos` and `atan2` that [`gst06`] reaches through
 //! the nutation, s and the equation of the origins. In double-double the two ERA constants `0.779 057 273 264 0` and
 //! `0.002 737 811 911 354 48`, which the IAU defines as decimals, are exact to 106 bits
 //! (PARITY-CONTRACT.md, acceptable difference 3); the GMST polynomial coefficients are model
