@@ -145,6 +145,18 @@ Not extracted: PDF pages 7–12 (SGP), **19–23 (the SGP4 FORTRAN listing)**, 2
 
 Page 6 of the AIAA paper was displayed in full by its single-page extraction before its content was known. It holds two FORTRAN statement fragments for the Greenwich hour angle (constant assignments and a `DMOD` expression), next to prose on time systems and the GMST 1982 formula. These are not SGP4 propagation code. **Nothing from page 6 is used:** not the fragments, not its GMST formula (FerroAstro's `gmst82` comes from ERFA), and not its prose on the two-digit year. For that reason the epoch-year pivot (57) is a registered FerroAstro choice (ADR-0023, amendment of 2026-12-30), not a reading of the paper. After this page, every page was screened for code markers before display. No other page read in either pass contained program source.
 
+### 9.1 Values that match the reference code (prior knowledge)
+
+No reference SGP4 code was opened for this crate. Three numeric choices nevertheless equal the values commonly cited for the widely used reference SGP4 code, and the record says so:
+
+| Value | Where | Basis in the sources read |
+|---|---|---|
+| 1.5×10⁻¹² guard on 1 + cos i near 180° | `INCLINATION_180_GUARD` | **None.** AIAA p. 15 calls for "a tolerance" without a value (transcribed spec §15.5, C6, §16.2). The value was chosen from the coder's prior general knowledge. |
+| 0.95 rad bound on each Kepler step | `KEPLER_MAX_STEP` | Within the "0.9 – 1.0" of AIAA p. 17. |
+| Two-digit year pivot 57 | `tle::EPOCH_YEAR_PIVOT` | 1957, the first year of artificial satellites; page 6 prose not used (§9). |
+
+The guard binds only within about 10⁻⁴° of 180° inclination, so no registered vector depends on it. One internal field name that came from the same prior knowledge was renamed to a descriptive one (`node_drag_coef`, the S-29 coefficient). A later step may replace the guard with a value derived from a stated criterion; that would change no in-scope result.
+
 ## 10. Licence basis for the AIAA data
 
 Founder decision 2026-12-29: "Citation is enough (Recommended)". The basis, a factual summary and not legal advice:

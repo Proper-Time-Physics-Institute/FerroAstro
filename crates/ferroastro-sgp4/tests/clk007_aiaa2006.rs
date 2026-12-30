@@ -67,7 +67,7 @@ fn data_rows(text: &str) -> Vec<Vec<String>> {
 
 struct Case {
     satnum: u32,
-    in_scope: bool,
+    near_earth: bool,
     line1: String,
     line2: String,
 }
@@ -77,7 +77,7 @@ fn cases() -> Vec<Case> {
         .into_iter()
         .map(|r| Case {
             satnum: r[1].parse().expect("satnum"),
-            in_scope: r[3] == "true",
+            near_earth: r[3] == "true",
             line1: r[7].clone(),
             line2: r[8].clone(),
         })
@@ -128,7 +128,7 @@ fn in_scope_cases_match_every_appendix_e_row() {
             .iter()
             .find(|c| c.satnum == satnum)
             .expect("case in the TLE table");
-        assert!(case.in_scope, "{satnum} is registered near-Earth");
+        assert!(case.near_earth, "{satnum} is registered near-Earth");
         let rows = &results[&satnum];
         let (dp, dv) = max_diffs(case, rows).unwrap_or_else(|e| panic!("{satnum}: {e}"));
         println!(
@@ -155,7 +155,7 @@ fn deferred_cases_are_explicitly_out_of_scope() {
     let vectors = VectorSet::load_canonical().expect("vectors");
     let near: Vec<u32> = cases()
         .iter()
-        .filter(|c| c.in_scope)
+        .filter(|c| c.near_earth)
         .map(|c| c.satnum)
         .collect();
     let count = vectors
@@ -187,7 +187,7 @@ fn deferred_cases_are_explicitly_out_of_scope() {
 /// Verifies: CLK-007
 #[test]
 fn deep_space_cases_return_the_unsupported_error() {
-    let deep: Vec<Case> = cases().into_iter().filter(|c| !c.in_scope).collect();
+    let deep: Vec<Case> = cases().into_iter().filter(|c| !c.near_earth).collect();
     let mut refused = 0;
     for c in &deep {
         // 33333-33335 are edited error cases whose printed lines fail the checksum

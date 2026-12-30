@@ -26,11 +26,16 @@ pub const KEPLER_TOLERANCE: f64 = 1e-12;
 /// iterations at e = 0.9 for the corrected solver; 10 (the 1980 cap, p. 7) leaves margin.
 pub const KEPLER_MAX_ITERATIONS: u32 = 10;
 /// Bound on every Newton correction of the Kepler iteration, radians. FerroAstro choice within
-/// the "0.9 – 1.0 for the maximum correction" of Vallado et al. (2006, p. 17).
+/// the "0.9 – 1.0 for the maximum correction" of Vallado et al. (2006, p. 17). It also equals the
+/// value commonly cited for the reference SGP4 code (reading note §9.1).
 pub const KEPLER_MAX_STEP: f64 = 0.95;
 /// Smallest value of `1 + cos i₀` used in the long-period term `𝕃_L` (S-35b). FerroAstro choice:
-/// Vallado et al. (2006, p. 15) set "a tolerance" near 180° inclination without a value. Below it
-/// the denominator is clamped; it binds only within about 1e-4° of 180°.
+/// Vallado et al. (2006, p. 15) set "a tolerance" near 180° inclination without a value, and no
+/// source read for this crate gives one. **Provenance:** this value is not derived from the
+/// specification. It was chosen from the coder's prior general knowledge and equals the value
+/// commonly cited for the widely used reference SGP4 code (reading note §9.1). Below it the
+/// denominator is clamped; it binds only within about 1e-4° of 180°, so no registered vector
+/// depends on it.
 pub const INCLINATION_180_GUARD: f64 = 1.5e-12;
 /// Near-Earth/deep-space boundary on the period from the recovered mean motion, minutes
 /// (STR#3 p. 1; sgp4-spec §14.3).
@@ -78,7 +83,7 @@ pub struct Sgp4 {
     omegadot: f64,
     nodedot: f64,
     // S-29 coefficient
-    nodecf: f64,
+    node_drag_coef: f64,
     perigee_height_km: f64,
     simplified: bool,
 }
@@ -251,7 +256,7 @@ impl Sgp4 {
             + 5.0 * K4 * theta * (3.0 - 7.0 * theta2) / (2.0 * a4 * b8))
             * n0dd;
         // S-29 coefficient of C1 (t - t0)^2
-        let nodecf = -10.5 * n0dd * K2 * theta / (a2 * beta0_2) * c1;
+        let node_drag_coef = -10.5 * n0dd * K2 * theta / (a2 * beta0_2) * c1;
 
         Ok(Self {
             tle: *tle,
@@ -278,7 +283,7 @@ impl Sgp4 {
             mdot,
             omegadot,
             nodedot,
-            nodecf,
+            node_drag_coef,
             perigee_height_km,
             simplified: perigee_height_km < 220.0,
         })
@@ -334,7 +339,7 @@ impl Sgp4 {
         let omega_df = self.omega0 + self.omegadot * t;
         let node_df = self.node0 + self.nodedot * t;
         // S-29
-        let node = node_df + self.nodecf * t2;
+        let node = node_df + self.node_drag_coef * t2;
 
         let (omega, e, a, l) = if self.simplified {
             let a = a0dd * (1.0 - c1 * t) * (1.0 - c1 * t);
