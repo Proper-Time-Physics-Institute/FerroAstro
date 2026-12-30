@@ -5,11 +5,16 @@
 //! IAU 2006 Greenwich mean sidereal time (`gmst06`) (M7 sub-step 1), the IAU 1982 one (`gmst82`,
 //! for TEME; ADR-0023 section 2), and the fourteen IERS 2003 fundamental arguments (`fal03` …
 //! `fapa03`) and the IAU 2000A and IAU 2006/2000A nutations (`nut00a`, `nut06a`) (M7 sub-step
-//! 2), reproduce ERFA 2.0.1's own reference values (`src/t_erfa_c.c`), in `f64` and in
-//! double-double (ADR-0018).
+//! 2), and the bias-precession-nutation matrices, the CIO locator, the equation of the origins
+//! and the apparent sidereal time (`numat`, `num06a`, `pn06`, `pn06a`, `pnm06a`, `bpn2xy`,
+//! `s06`, `eors`, `eo06a`, `gst06`, `gst06a`, `ee06a`) (M7 sub-step 3), reproduce ERFA 2.0.1's
+//! own reference values (`src/t_erfa_c.c`), in `f64` and in double-double (ADR-0018).
 //!
 //! Expected values and tolerances are the vectors `ERFA-T-ERA00-VALUE`, `ERFA-T-GMST06-VALUE`,
-//! `ERFA-T-GMST82-VALUE`, `ERFA-T-FA*03-VALUE` and `ERFA-T-NUT00A-*`, `ERFA-T-NUT06A-*` in
+//! `ERFA-T-GMST82-VALUE`, `ERFA-T-FA*03-VALUE`, `ERFA-T-NUT00A-*`, `ERFA-T-NUT06A-*`, and
+//! `ERFA-T-NUMAT-*`, `ERFA-T-NUM06A-*`, `ERFA-T-PN06-*`, `ERFA-T-PN06A-*`, `ERFA-T-PNM06A-*`,
+//! `ERFA-T-BPN2XY-*`, `ERFA-T-S06-VALUE`, `ERFA-T-EORS-VALUE`, `ERFA-T-EO06A-VALUE`,
+//! `ERFA-T-GST06-VALUE`, `ERFA-T-GST06A-VALUE` and `ERFA-T-EE06A-VALUE` in
 //! `tests/vectors/erfa-t_erfa_c-earth.toml`, extracted from `t_erfa_c.c`
 //! (`vvd(val, valok, dval)`). The call arguments are repeated here, each line marked with its
 //! `t_erfa_c.c` origin.
@@ -18,10 +23,15 @@
     clippy::panic,
     reason = "test helpers: a failed unwrap is a test failure with a clear message"
 )]
+#![allow(
+    clippy::excessive_precision,
+    reason = "the t_erfa_c.c inputs are written with all the digits t_erfa_c.c gives, so the text can be compared with the source"
+)]
 
 use ferroastro_erfa::{
-    era00, fad03, fae03, faf03, faju03, fal03, falp03, fama03, fame03, fane03, faom03, fapa03,
-    fasa03, faur03, fave03, gmst06, gmst82, nut00a, nut06a,
+    Matrix3, bpn2xy, ee06a, eo06a, eors, era00, fad03, fae03, faf03, faju03, fal03, falp03, fama03,
+    fame03, fane03, faom03, fapa03, fasa03, faur03, fave03, gmst06, gmst82, gst06, gst06a, num06a,
+    numat, nut00a, nut06a, pn06, pn06a, pnm06a, s06,
 };
 use ferroastro_real::{DoubleDouble, Real};
 use ferroastro_vectors::VectorSet;
@@ -122,6 +132,164 @@ fn run_nutation<R: Real>(v: &VectorSet) {
     let n = nut06a(d::<R>(2_400_000.5), d(53_736.0)); // lint: allow-literal(t_erfa_c.c t_nut06a input)
     check(v, "ERFA-T-NUT06A-DPSI", b, n.dpsi.to_f64());
     check(v, "ERFA-T-NUT06A-DEPS", b, n.deps.to_f64());
+}
+
+/// Check every element of `m` against the vectors `{prefix}11` … `{prefix}33` (ERFA's
+/// `rmatn[0][0]` is `…11`).
+fn check_matrix<R: Real>(v: &VectorSet, prefix: &str, m: &Matrix3<R>) {
+    for (i, row) in m.iter().enumerate() {
+        for (j, x) in row.iter().enumerate() {
+            let id = format!("{prefix}{}{}", i + 1, j + 1);
+            check(v, &id, R::NAME, x.to_f64());
+        }
+    }
+}
+
+/// The NPB matrix of `t_bpn2xy` (also that of `t_eors` and `t_gst06`, which share one), as
+/// `t_erfa_c.c` writes it.
+fn t_bpn2xy_matrix<R: Real>() -> Matrix3<R> {
+    [
+        [
+            d(9.999_962_358_680_738e-1), // lint: allow-literal(t_erfa_c.c t_bpn2xy rbpn[0][0])
+            d(-2.516_417_057_665_452e-3), // lint: allow-literal(t_erfa_c.c t_bpn2xy rbpn[0][1])
+            d(-1.093_569_785_342_370e-3), // lint: allow-literal(t_erfa_c.c t_bpn2xy rbpn[0][2])
+        ],
+        [
+            d(2.516_462_370_370_876e-3), // lint: allow-literal(t_erfa_c.c t_bpn2xy rbpn[1][0])
+            d(9.999_968_329_010_883e-1), // lint: allow-literal(t_erfa_c.c t_bpn2xy rbpn[1][1])
+            d(4.006_159_587_358_310e-5), // lint: allow-literal(t_erfa_c.c t_bpn2xy rbpn[1][2])
+        ],
+        [
+            d(1.093_465_510_215_479e-3), // lint: allow-literal(t_erfa_c.c t_bpn2xy rbpn[2][0])
+            d(-4.281_337_229_063_151e-5), // lint: allow-literal(t_erfa_c.c t_bpn2xy rbpn[2][1])
+            d(9.999_994_012_499_173e-1), // lint: allow-literal(t_erfa_c.c t_bpn2xy rbpn[2][2])
+        ],
+    ]
+}
+
+/// The NPB matrix shared by `t_eors` and `t_gst06`, as `t_erfa_c.c` writes it.
+fn t_eors_matrix<R: Real>() -> Matrix3<R> {
+    [
+        [
+            d(0.999_998_944_047_610_360_8), // lint: allow-literal(t_erfa_c.c t_eors/t_gst06 rnpb[0][0])
+            d(-0.133_288_176_124_001_151_8e-2), // lint: allow-literal(t_erfa_c.c t_eors/t_gst06 rnpb[0][1])
+            d(-0.579_076_743_473_008_509_7e-3), // lint: allow-literal(t_erfa_c.c t_eors/t_gst06 rnpb[0][2])
+        ],
+        [
+            d(0.133_285_825_430_895_445_3e-2), // lint: allow-literal(t_erfa_c.c t_eors/t_gst06 rnpb[1][0])
+            d(0.999_999_110_904_450_594_4), // lint: allow-literal(t_erfa_c.c t_eors/t_gst06 rnpb[1][1])
+            d(-0.409_778_271_040_155_575_9e-4), // lint: allow-literal(t_erfa_c.c t_eors/t_gst06 rnpb[1][2])
+        ],
+        [
+            d(0.579_130_847_216_815_332_0e-3), // lint: allow-literal(t_erfa_c.c t_eors/t_gst06 rnpb[2][0])
+            d(0.402_059_566_159_399_439_6e-4), // lint: allow-literal(t_erfa_c.c t_eors/t_gst06 rnpb[2][1])
+            d(0.999_999_831_495_457_236_5), // lint: allow-literal(t_erfa_c.c t_eors/t_gst06 rnpb[2][2])
+        ],
+    ]
+}
+
+fn run_npb<R: Real>(v: &VectorSet) {
+    let b = R::NAME;
+    // t_numat: epsa, dpsi, deps as below; eraNumat(epsa, dpsi, deps, rmatn)
+    let m = numat::<R>(
+        d(0.409_078_976_335_650_990_0), // lint: allow-literal(t_erfa_c.c t_numat epsa)
+        d(-0.963_090_910_711_558_239_3e-5), // lint: allow-literal(t_erfa_c.c t_numat dpsi)
+        d(0.406_323_917_400_167_882_6e-4), // lint: allow-literal(t_erfa_c.c t_numat deps)
+    );
+    check_matrix(v, "ERFA-T-NUMAT-", &m);
+
+    // t_num06a: eraNum06a(2400000.5, 53736, rmatn)
+    let m = num06a::<R>(d(2_400_000.5), d(53_736.0)); // lint: allow-literal(t_erfa_c.c t_num06a input)
+    check_matrix(v, "ERFA-T-NUM06A-", &m);
+
+    // t_pn06: dpsi, deps as below; eraPn06(2400000.5, 53736.0, dpsi, deps, &epsa, rb, rp, rbp, rn, rbpn)
+    let p = pn06::<R>(
+        d(2_400_000.5),                     // lint: allow-literal(t_erfa_c.c t_pn06 date1)
+        d(53_736.0),                        // lint: allow-literal(t_erfa_c.c t_pn06 date2)
+        d(-0.963_255_229_114_933_587_7e-5), // lint: allow-literal(t_erfa_c.c t_pn06 dpsi)
+        d(0.406_319_710_662_114_141_4e-4),  // lint: allow-literal(t_erfa_c.c t_pn06 deps)
+    );
+    check(v, "ERFA-T-PN06-EPSA", b, p.epsa.to_f64());
+    check_matrix(v, "ERFA-T-PN06-RB", &p.rb);
+    check_matrix(v, "ERFA-T-PN06-RP", &p.rp);
+    check_matrix(v, "ERFA-T-PN06-RBP", &p.rbp);
+    check_matrix(v, "ERFA-T-PN06-RN", &p.rn);
+    check_matrix(v, "ERFA-T-PN06-RBPN", &p.rbpn);
+
+    // t_pn06a: eraPn06a(2400000.5, 53736.0, &dpsi, &deps, &epsa, rb, rp, rbp, rn, rbpn)
+    let a = pn06a::<R>(d(2_400_000.5), d(53_736.0)); // lint: allow-literal(t_erfa_c.c t_pn06a input)
+    check(v, "ERFA-T-PN06A-DPSI", b, a.nutation.dpsi.to_f64());
+    check(v, "ERFA-T-PN06A-DEPS", b, a.nutation.deps.to_f64());
+    check(v, "ERFA-T-PN06A-EPSA", b, a.pn.epsa.to_f64());
+    check_matrix(v, "ERFA-T-PN06A-RB", &a.pn.rb);
+    check_matrix(v, "ERFA-T-PN06A-RP", &a.pn.rp);
+    check_matrix(v, "ERFA-T-PN06A-RBP", &a.pn.rbp);
+    check_matrix(v, "ERFA-T-PN06A-RN", &a.pn.rn);
+    check_matrix(v, "ERFA-T-PN06A-RBPN", &a.pn.rbpn);
+
+    // t_pnm06a: eraPnm06a(2400000.5, 50123.9999, rbpn)
+    let m = pnm06a::<R>(d(2_400_000.5), d(50_123.999_9)); // lint: allow-literal(t_erfa_c.c t_pnm06a input)
+    check_matrix(v, "ERFA-T-PNM06A-", &m);
+
+    // t_bpn2xy: eraBpn2xy(rbpn, &x, &y)
+    let (x, y) = bpn2xy(&t_bpn2xy_matrix::<R>());
+    check(v, "ERFA-T-BPN2XY-X", b, x.to_f64());
+    check(v, "ERFA-T-BPN2XY-Y", b, y.to_f64());
+
+    // t_s06: x, y as below; eraS06(2400000.5, 53736.0, x, y)
+    let s = s06::<R>(
+        d(2_400_000.5),                    // lint: allow-literal(t_erfa_c.c t_s06 date1)
+        d(53_736.0),                       // lint: allow-literal(t_erfa_c.c t_s06 date2)
+        d(0.579_130_848_670_601_100_0e-3), // lint: allow-literal(t_erfa_c.c t_s06 x)
+        d(0.402_057_981_673_296_121_9e-4), // lint: allow-literal(t_erfa_c.c t_s06 y)
+    );
+    check(v, "ERFA-T-S06-VALUE", b, s.to_f64());
+
+    // t_eors: rnpb and s as below; eraEors(rnpb, s)
+    let s_eors: R = d(-0.122_004_084_847_227_197_8e-7); // lint: allow-literal(t_erfa_c.c t_eors s)
+    let eo = eors(&t_eors_matrix::<R>(), s_eors);
+    check(v, "ERFA-T-EORS-VALUE", b, eo.to_f64());
+
+    // t_eo06a: eraEo06a(2400000.5, 53736.0)
+    let eo = eo06a::<R>(d(2_400_000.5), d(53_736.0)); // lint: allow-literal(t_erfa_c.c t_eo06a input)
+    check(v, "ERFA-T-EO06A-VALUE", b, eo.to_f64());
+
+    // t_gst06: rnpb as in t_eors; eraGst06(2400000.5, 53736.0, 2400000.5, 53736.0, rnpb)
+    let theta = gst06::<R>(
+        d(2_400_000.5), // lint: allow-literal(t_erfa_c.c t_gst06 input uta)
+        d(53_736.0),    // lint: allow-literal(t_erfa_c.c t_gst06 input utb)
+        d(2_400_000.5), // lint: allow-literal(t_erfa_c.c t_gst06 input tta)
+        d(53_736.0),    // lint: allow-literal(t_erfa_c.c t_gst06 input ttb)
+        &t_eors_matrix::<R>(),
+    );
+    check(v, "ERFA-T-GST06-VALUE", b, theta.to_f64());
+    assert_in_0_2pi("gst06", theta);
+
+    // t_gst06a: eraGst06a(2400000.5, 53736.0, 2400000.5, 53736.0)
+    let theta = gst06a::<R>(
+        d(2_400_000.5), // lint: allow-literal(t_erfa_c.c t_gst06a input uta)
+        d(53_736.0),    // lint: allow-literal(t_erfa_c.c t_gst06a input utb)
+        d(2_400_000.5), // lint: allow-literal(t_erfa_c.c t_gst06a input tta)
+        d(53_736.0),    // lint: allow-literal(t_erfa_c.c t_gst06a input ttb)
+    );
+    check(v, "ERFA-T-GST06A-VALUE", b, theta.to_f64());
+    assert_in_0_2pi("gst06a", theta);
+
+    // t_ee06a: eraEe06a(2400000.5, 53736.0)
+    let ee = ee06a::<R>(d(2_400_000.5), d(53_736.0)); // lint: allow-literal(t_erfa_c.c t_ee06a input)
+    check(v, "ERFA-T-EE06A-VALUE", b, ee.to_f64());
+}
+
+/// Verifies: PHY-024, PHY-025, DEP-009, LIC-004
+#[test]
+fn npb_matrices_cio_locator_and_eo_match_t_erfa_c_in_f64() {
+    run_npb::<f64>(&vectors());
+}
+
+/// Verifies: PHY-024, PHY-025, DEP-009, LIC-004
+#[test]
+fn npb_matrices_cio_locator_and_eo_match_t_erfa_c_in_double_double() {
+    run_npb::<DoubleDouble>(&vectors());
 }
 
 /// Verifies: PHY-024, DEP-009, LIC-004

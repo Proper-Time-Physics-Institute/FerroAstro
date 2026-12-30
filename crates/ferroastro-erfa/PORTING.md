@@ -42,10 +42,26 @@ so: "matches the documented behaviour" is a weaker claim than parity.
   reads as a different binary64, or a dropped, reordered or mis-columned row, fails. The
   generator's parsing is tested on a synthetic fixture (`tools/tests/test_erfa_nut00a_table.py`).
   Do not edit the table by hand.
+- `src/s06_table.rs` (the series for s + XY/2: the 6 polynomial coefficients `sp` and the 33, 3,
+  25, 4 and 1 Fourier terms `s0` … `s4`) is generated the same way by `tools/erfa_s06_table.py`
+  from ERFA's `src/s06.c` (SHA-256
+  `6ad19dd59c3150d9f065b3f76d254c1cf3adb0cb6bacd6422c1dc6b6f14122ea`, recorded in the file
+  header). One FNV-1a 64-bit checksum covers the six tables; the unit test
+  `cio::tests::s06_tables_match_the_generator_checksum` recomputes it and checks ERFA's lengths.
+  The generator's parsing is tested on a synthetic fixture (`tools/tests/test_erfa_s06_table.py`).
+  The checksum is written by the same generator, so it catches hand edits but not a parsing error
+  that the generator would repeat; that is covered by regenerating the file from the pinned
+  `s06.c` and diffing it against the committed one (done in review on 2026-12-29: byte-identical),
+  and by the `t_erfa_c.c` and pyerfa comparisons of `s06`. CI has no ERFA source tree, so there is
+  no automated regeneration test. Do not edit the table by hand.
+- The ERFA 2.0.1 source used for M7 sub-step 3 was checked on 2026-12-29: the release tarball
+  `erfa-2.0.1.tar.xz` downloaded from the `v2.0.1` GitHub release has the SHA-256 pinned in
+  `src/lib.rs`, and its extracted tree is identical (`diff -r`) to the one the ports and the
+  generators read.
 
 ## Item correspondence
 
-Forty-nine ERFA functions are ported, together with the `erfam.h` constants they use. "Module" is
+Sixty-one ERFA functions are ported, together with the `erfam.h` constants they use. "Module" is
 the file under `src/`.
 
 | ERFA 2.0.1 | ERFA file | Rust | Module |
@@ -86,7 +102,19 @@ the file under `src/`.
 | `eraFal03`, `eraFalp03`, `eraFaf03`, `eraFad03`, `eraFaom03`, `eraFame03`, `eraFave03`, `eraFae03`, `eraFama03`, `eraFaju03`, `eraFasa03`, `eraFaur03`, `eraFane03`, `eraFapa03` | `src/fal03.c`, `src/falp03.c`, `src/faf03.c`, `src/fad03.c`, `src/faom03.c`, `src/fame03.c`, `src/fave03.c`, `src/fae03.c`, `src/fama03.c`, `src/faju03.c`, `src/fasa03.c`, `src/faur03.c`, `src/fane03.c`, `src/fapa03.c` | `fal03`, `falp03`, `faf03`, `fad03`, `faom03`, `fame03`, `fave03`, `fae03`, `fama03`, `faju03`, `fasa03`, `faur03`, `fane03`, `fapa03` | `fundargs.rs` |
 | `eraNut00a` | `src/nut00a.c` | `nut00a` → `Nutation` | `nutation.rs`, `nut00a_table.rs` |
 | `eraNut06a` | `src/nut06a.c` | `nut06a` → `Nutation` | `nutation.rs` |
-| `ERFA_DAYSEC`, `ERFA_DJ00`, `ERFA_DJC`, `ERFA_DJM`, `ERFA_DJM0`, `ERFA_DJM77`, `ERFA_TTMTAI`, `ERFA_ELG`, `ERFA_ELB`, `ERFA_TDB0` | `src/erfam.h` | `DAYSEC`, `DJ00`, `DJC`, `DJM`, `DJM0`, `DJM77`, `TTMTAI`, `ELG`, `ELB`, `TDB0` (`f64` consts) | `consts.rs` |
+| `eraNumat` | `src/numat.c` | `numat` | `npb.rs` |
+| `eraNum06a` | `src/num06a.c` | `num06a` | `npb.rs` |
+| `eraPn06` | `src/pn06.c` | `pn06` → `Pn06` | `npb.rs` |
+| `eraPn06a` | `src/pn06a.c` | `pn06a` → `Pn06a` | `npb.rs` |
+| `eraPnm06a` | `src/pnm06a.c` | `pnm06a` | `npb.rs` |
+| `eraBpn2xy` | `src/bpn2xy.c` | `bpn2xy` → `(x, y)` | `npb.rs` |
+| `eraS06` | `src/s06.c` | `s06` | `cio.rs`, `s06_table.rs` |
+| `eraEors` | `src/eors.c` | `eors` | `cio.rs` |
+| `eraEo06a` | `src/eo06a.c` | `eo06a` | `cio.rs` |
+| `eraGst06` | `src/gst06.c` | `gst06` | `sidereal.rs` |
+| `eraGst06a` | `src/gst06a.c` | `gst06a` | `sidereal.rs` |
+| `eraEe06a` | `src/ee06a.c` | `ee06a` | `sidereal.rs` |
+| `ERFA_DAYSEC`, `ERFA_DJ00`, `ERFA_DJC`, `ERFA_DJM`, `ERFA_DJM0`, `ERFA_DJM00`, `ERFA_DJM77`, `ERFA_TTMTAI`, `ERFA_ELG`, `ERFA_ELB`, `ERFA_TDB0` | `src/erfam.h` | `DAYSEC`, `DJ00`, `DJC`, `DJM`, `DJM0`, `DJM00`, `DJM77`, `TTMTAI`, `ELG`, `ELB`, `TDB0` (`f64` consts) | `consts.rs` |
 | ERFA status integers | — | `ErfaError` (`FA-E0800`–`FA-E0803`) | `lib.rs` |
 
 **Rust-only public helpers.** These have no ERFA function counterpart. Each returns an
@@ -101,8 +129,11 @@ in double-double it is the exact decimal value to 106 bits:
 | `elg::<R>()` | `ERFA_ELG` | `L_G` |
 | `tdb0_seconds::<R>()` | `ERFA_TDB0` | `TDB_0` |
 
-That makes 54 public functions in total: 49 ports and these 5 helpers. There are also the
-types `Calendar`, `P06e`, `Pfw06`, `Nutation`, `Matrix3` and `ErfaError`. Some private helpers reproduce ERFA
+That makes 66 public functions in total: 61 ports and these 5 helpers. There are also the
+types `Calendar`, `P06e`, `Pfw06`, `Nutation`, `Pn06`, `Pn06a`, `Matrix3` and `ErfaError`.
+`eraCr` (copy an r-matrix), which `eraPn06` calls, has no counterpart: `Matrix3` is `Copy`, so
+the copy is the assignment. `t_erfa_c.c`'s `ERFA-T-CR-*` and `ERFA-T-RY-*` vectors are
+therefore not used in sub-step 3; `ry` arrives with its caller `c2ixys` in sub-step 4. Some private helpers reproduce ERFA
 macros or idioms: `dnint` (`ERFA_DNINT`), C `fmod` (`dtdb.rs`) and `fmod(a, 2π)` (`vecmat.rs`),
 the "add to the smaller-magnitude part" step of the time routines, and the Horner and
 dot-product forms in ERFA's order. `era00` and `gmst06` reuse the C `fmod` of `dtdb.rs` and the
@@ -110,7 +141,12 @@ Horner and Julian-century helpers of `precession.rs`, which are `pub(crate)` for
 The fundamental arguments and `nut00a` reuse the same three helpers. `nut00a`'s two series are
 split into private `luni_solar` and `planetary` functions (ERFA computes them in one body); each
 keeps ERFA's reverse-order summation and its left-to-right argument sums, and their results are
-added as ERFA adds `dpsils + dpsipl`.
+added as ERFA adds `dpsils + dpsipl`. `s06` sums its five series with a private `series`
+helper, each in ERFA's reverse order and each argument accumulated from zero, left to right, as
+`s06.c` does; it does not reduce the arguments modulo 2π, and neither does ERFA. The tolerance
+bound cannot see the order (summing forward moves `s06` by at most about 3e-23 rad, under its
+1e-18 rad bound), but the `f64` count pin can: forward summation makes 14 of the 103 `s06`
+rows differ from the golden, against the pinned 0 (checked by mutation, 2026-12-29).
 
 The ported routines are used by `ferroastro-time` (time-scale conversions, `cal2jd` and
 `jd2cal`) and `ferroastro-frames` (`ecm06`, `p06e`, `das2r`, `rx`, `ir`, `rxp`, `rxr`, `tr`).
@@ -125,9 +161,9 @@ attribution. Both tests run in `f64` and in double-double.
 |---|---|---|
 | `t_cal2jd`, `t_jd2cal`, `t_taitt`, `t_tttai`, `t_dtdb`, `t_tttdb`, `t_tdbtt`, `t_tdbtcb`, `t_tcbtdb`, `t_tttcg`, `t_tcgtt` | `tests/dep009_t_erfa_c.rs` | `tests/vectors/erfa-t_erfa_c.toml` (23) |
 | `t_ir`, `t_rx`, `t_rz`, `t_rxr`, `t_tr`, `t_rxp`, `t_trxp`, `t_s2c`, `t_c2s`, `t_anp`, `t_anpm`, `t_obl06`, `t_p06e`, `t_pfw06`, `t_fw2m`, `t_pmat06`, `t_ecm06`, `t_eqec06`, `t_eceq06` | `tests/dep009_t_erfa_c_precession.rs` | `tests/vectors/erfa-t_erfa_c-precession.toml` (110) |
-| `t_era00`, `t_gmst06`, `t_gmst82`, `t_fal03`, `t_falp03`, `t_faf03`, `t_fad03`, `t_faom03`, `t_fame03`, `t_fave03`, `t_fae03`, `t_fama03`, `t_faju03`, `t_fasa03`, `t_faur03`, `t_fane03`, `t_fapa03`, `t_nut00a`, `t_nut06a` | `tests/dep009_t_erfa_c_earth.rs` | `tests/vectors/erfa-t_erfa_c-earth.toml` (21 of its 228; the rest wait for the later M7 sub-steps) |
+| `t_era00`, `t_gmst06`, `t_gmst82`, `t_fal03`, `t_falp03`, `t_faf03`, `t_fad03`, `t_faom03`, `t_fame03`, `t_fave03`, `t_fae03`, `t_fama03`, `t_faju03`, `t_fasa03`, `t_faur03`, `t_fane03`, `t_fapa03`, `t_nut00a`, `t_nut06a`, `t_numat`, `t_num06a`, `t_pn06`, `t_pn06a`, `t_pnm06a`, `t_bpn2xy`, `t_s06`, `t_eors`, `t_eo06a`, `t_gst06`, `t_gst06a`, `t_ee06a` | `tests/dep009_t_erfa_c_earth.rs` | `tests/vectors/erfa-t_erfa_c-earth.toml` (150 of its 228; the rest wait for M7 sub-steps 4 and 5) |
 
-That is 154 vectors × 2 backends = 308 checks. Each `t_erfa_c.c` test runs a single input
+That is 283 vectors × 2 backends = 566 checks. Each `t_erfa_c.c` test runs a single input
 (plus the status check where ERFA has one). Other tests in the crate:
 
 - `tests/dep009_t_erfa_c.rs::erfa_statuses_are_errors_with_codes`: one input per non-zero
@@ -142,6 +178,14 @@ That is 154 vectors × 2 backends = 308 checks. Each `t_erfa_c.c` test runs a si
   are normalised.
 - `src/nutation.rs` unit tests: the `nut00a` table integrity check (row counts and generator
   checksums, above) and a layout check that does not depend on the generator.
+- `src/cio.rs` unit tests: the same two checks for the `s06` tables.
+- **Fundamental arguments against `t_erfa_c.c` (measured 2026-12-28).** The largest deviation
+  of the fourteen `fa*03` from their `t_erfa_c.c` values is 5.9e-13 rad in `f64` (`faf03`) and
+  7.7e-13 rad in double-double (`fad03`), against ERFA's bound of 1e-12 rad: about 23 %
+  headroom in double-double. The double-double deviation is ERFA's own binary64 rounding of
+  the polynomial (the argument is about 1e9″ before the reduction, ulp about 1e-12 rad), which
+  double-double does not share; it is not a port error, and a tighter bound would need ERFA's
+  value to more digits than `t_erfa_c.c` gives.
 
 ## Differential evidence (run both)
 
@@ -157,7 +201,7 @@ of the *consumer* crates, not in this crate.
 |---|---|---|---|
 | `tests/goldens/erfa-time-pyerfa.csv` | 223 epochs, 1550–2650 | `crates/ferroastro-time/tests/ref009_pyerfa_goldens.rs` | `taitt`, `tttai`, `tttdb` + `dtdb`, `tdbtcb`, `tcbtdb`, `tttcg`, `tcgtt` (through `ferroastro-time`'s `Convert`, which calls them directly); `dtdb` geocentric and topocentric (direct); `jd2cal` (direct); `tdbtt` (indirect, see below) |
 | `tests/goldens/erfa-frames-pyerfa.csv` | 113 epochs, 1550–2650 | `crates/ferroastro-frames/tests/ref009_pyerfa_frames.rs` | `obl06`, `p06e` (16 angles), `pmat06`, `eqec06`, `eceq06` (direct); `ecm06` (through `icrf_to_ecliptic_of_date`); `rx` + `ir` + `das2r` (through the ECLIPJ2000 matrix) |
-| `tests/goldens/erfa-earth-pyerfa.csv` | 103 epochs, 1800–2200, synthetic UT1 | `crates/ferroastro-frames/tests/ref009_pyerfa_earth.rs` | `era00` and `gmst06` (direct), and through them `anp` and `das2r`. The other columns wait for the later M7 sub-steps (ROADMAP.md, "M7 sub-steps") |
+| `tests/goldens/erfa-earth-pyerfa.csv` | 103 epochs, 1800–2200, synthetic UT1 | `crates/ferroastro-frames/tests/ref009_pyerfa_earth.rs` | `era00`, `gmst06`, `nut06a`, `pnm06a`, `eo06a`, `gst06a`, `ee06a` (direct); `s06` (direct, at the golden's `xys06a_x`, `xys06a_y` against `xys06a_s`); through them `nut00a`, the fundamental arguments except `fane03`, `pfw06`, `fw2m`, `bpn2xy`, `eors`, `gst06`, `anp`, `anpm` and `das2r`. The other columns wait for M7 sub-steps 4 and 5 (ROADMAP.md, "M7 sub-steps") |
 | `tests/goldens/erfa-dat-pyerfa.csv` | 219 instants, 1972–2026 | `crates/ferroastro-time/tests/dep010_hifitime.rs` | **No direct parity check.** `eraDat` is not ported (UTC comes from hifitime, ADR-0003). `cal2jd` is checked only indirectly, by the JD-path test (`dep010_hifitime.rs:84-86`, vector `HIFITIME-UTC-JD-PATH-MAX`, 1 µs) |
 
 **Denominator, per backend.** The time file gives 223 rows × 12 comparisons = 2 676. The 12
@@ -171,10 +215,17 @@ does not depend on the date. Its 9 values therefore repeat in every row: 1 017 o
 comparisons are the same 9 numbers. The frames file has 4 520 + 9 = 4 529 distinct
 comparisons.
 
-The Earth-orientation file gives, so far, 103 rows × 4 comparisons = 412: `era00` and `gmst06`,
-compared modulo 2π, and `nut06a`'s `Δψ` and `Δε`, compared directly.
+The Earth-orientation file gives, so far, 103 rows × 17 comparisons = 1 751: `era00`, `gmst06`
+and `gst06a`, compared modulo 2π; `nut06a`'s `Δψ` and `Δε`, the 9 `pnm06a` elements, `eo06a`,
+`ee06a` and `s06`, compared directly.
 
-In total that is 8 625 comparisons per backend (2 676 + 5 537 + 412), in `f64` and again in
+`s06` is compared at the golden's own X and Y. ERFA's `eraXys06a` returns `eraS06(date, X, Y)`
+of its `eraXy06` X and Y, and the golden stores those X and Y as binary64, so `s06` of the
+stored X, Y is the quantity in the `xys06a_s` column, and the test uses that column's bound
+(`PYERFA-XYS06A-S-MAX-DIFF`, 1e-18 rad). The `xys06a` X and Y (`xy06`) are sub-step 4, which
+will compare `xys06a` end to end against the same columns.
+
+In total that is 9 964 comparisons per backend (2 676 + 5 537 + 1 751), in `f64` and again in
 double-double. All are within tolerance. The maximum differences measured on 2026-12-13
 (`cargo test … -- --nocapture`) were:
 
@@ -189,17 +240,66 @@ double-double. All are within tolerance. The maximum differences measured on 202
 | `obl06`, `p06e`, `pmat06`, `ecm06`, `eqec06`/`eceq06`, ECLIPJ2000 | 0 | ≤ 1.5e-15 |
 | `era00`, `gmst06` (measured 2026-12-27; bound 1e-12 rad) | 0 | 2.7e-13 rad |
 | `nut06a` `Δψ`, `Δε` (measured 2026-12-28; bound 1e-13 rad) | 6.8e-21 rad | 4.2e-17 rad |
+| `pnm06a` elements (measured 2026-12-29; bound 1e-12) | 2.2e-16 | 2.6e-16 |
+| `eo06a` (measured 2026-12-29; bound 1e-15 rad) | 6.9e-18 rad | 4.2e-17 rad |
+| `gst06a`, modulo 2π (measured 2026-12-29; bound 1e-12 rad) | 0 | 2.7e-13 rad |
+| `ee06a` (measured 2026-12-29; bound 1e-15 rad) | 8.9e-16 rad | 8.6e-16 rad |
+| `s06` at the golden X, Y (measured 2026-12-29; bound 1e-18 rad) | 0 | 5.7e-21 rad |
 
 In `f64`, 4 of the 206 `nut06a` comparisons differ, each by one unit in the last place of the
 golden value (rows k = 16 `Δψ`, and 27, 55 and 72 `Δε`; at most 6.8e-21 rad). The port sums ERFA's 1 365 terms in ERFA's order, so this is put
-down to the platform `sin` and `cos` (acceptable difference 4 of the contract): the golden was
-written with the C library of the generating host, and the port calls the C library of the
-test host. It has not been traced to a single term. In double-double the maximum, 4.2e-17 rad,
+down to `sin` and `cos` (acceptable difference 4 of the contract): the golden was written by
+pyerfa, whose C code calls the host C library's maths functions, while the port's `f64` calls the
+pinned pure-Rust `libm` crate on every target (`ferro-fidelity-real`, ADR-0008 option B2). See
+"Where the `f64` ulps come from" below. It has not been traced to a single term. In double-double the maximum, 4.2e-17 rad,
 is the binary64 round-off of ERFA's arguments and sum, which double-double does not share:
 mostly the rounding of the Delaunay polynomials (about 1e9″, ulp about 1e-12 rad) carried
 through the 8e-5 rad main term; rounding in the sum of the terms is only about 1e-18 rad.
 
-In `f64`, every quantity except TT↔TDB and `nut06a` showed zero difference in the compared instant or value
+**Sub-step 3 maxima.** In `f64`, 54 of the 927 `pnm06a` element comparisons differ from the
+golden, each by one ulp of the element (at most 2.2e-16), and `eo06a` differs in 30 of the 103
+rows (at most 6.9e-18 rad, a few ulps of a 1e-3 rad value). `ee06a` differs in 1 row, and
+`gst06a` and `s06` in none. These counts, with the 4 of 206 for `nut06a`, are asserted
+exactly by the `f64` tests of `crates/ferroastro-frames/tests/ref009_pyerfa_earth.rs`
+(`F64_DIFFER`: the number of comparisons whose bits differ from the golden), so the figures
+here cannot drift from what the port computes; a change in them fails the test and has to be
+explained here. These rows are not only the four
+rows where `nut06a` differs. `pmat06`, which applies the same `fw2m` to the precession angles
+alone, matched the frames golden bit for bit, so the differences appear once the nutation
+enters the rotation angles of `fw2m` (`sin` and `cos` of other arguments). They come from the
+maths library (acceptable difference 4), as the check below shows. `ee06a` is `anpm(gst06a − gmst06)` with UT1 = 0: two angles of a few
+radians whose difference is about 1e-4 rad, so a one-ulp difference in either appears whole in
+the result. The worst row (k = 11) has a sidereal time of 5.68 rad; one ulp is 2^-50 ≈ 8.9e-16
+rad over all of [4, 2π). The measured 8.9e-16 rad in `f64` is exactly that ulp, and the
+8.6e-16 rad in double-double is just under it. The headroom is structural: `gmst06` matches
+the golden bit for bit, so the `f64` result can be off only by whole ulps of the apparent
+sidereal time, and one such ulp leaves **only about 11 % (`f64`) and 14 % (double-double)
+headroom under the pre-registered 1e-15 rad**. The `f64` ulp is a maths-library difference
+(below); the double-double value is ERFA's own binary64 rounding of the two sidereal times. The
+`gst06a` double-double maximum is the `era00` one (the ERA constants are exact there, ERFA's are
+not).
+
+**Where the `f64` ulps come from (checked 2026-12-29).** On one x86_64 host (glibc 2.39), pyerfa
+2.0.1.5 reproduced every `nut06a`, `pnm06a`, `eo06a` and `ee06a` value of the golden bit for bit,
+so the golden does not depend on that host. The port's `f64` results were then compared with
+pyerfa on the same host. `pfw06` matched exactly. Then pyerfa's `eraFw2m` was given the port's
+own four angles (its `pfw06` angles plus its `nut06a` Δψ and Δε). It still differed from the
+port's `fw2m` in 54 elements, as many as against the golden, and `eraEors` of that matrix differed from the port's
+`eo06a` in 30 rows. `fw2m` and `eraRz`/`eraRx` perform the same operations in the same order
+(above), so with identical inputs the remaining difference is `sin` and `cos`. (This
+session was not committed; its two counts, 54 and 30, equal the port-against-golden counts
+that `F64_DIFFER` pins, because pyerfa reproduces the golden bit for bit.) pyerfa calls the
+host C library, and the port's `f64` calls the pinned `libm` crate. That `pmat06` matches
+suggests the two libraries round alike at the precession angles of these epochs; this was not
+checked function by function. Two consequences follow. The port's `f64` values do not depend on
+the test host's C library, so another glibc does not move them; an aarch64 runner should give
+the same bits too (pure-Rust `libm`, no contraction to fused multiply-add), which the first
+aarch64 run will confirm. The `ee06a` headroom therefore changes only if the `libm` pin, the
+target's arithmetic or the golden changes. And a regenerated golden can only differ if
+the generating host's C library rounds differently.
+
+In `f64`, every quantity except TT↔TDB, `nut06a`, `pnm06a`, `eo06a` and `ee06a` showed zero
+difference in the compared instant or value
 in this run. The time test compares the instant, which is the sum of the differences of the
 two parts, not each part's bits. This zero is a measurement: the tests enforce the tolerance,
 not zero. The TT↔TDB difference is expected. The `ferroastro-time` crate docs say that `Epoch<Tdb>` → `Epoch<Tt>` is the exact
@@ -226,10 +326,13 @@ No run-both comparison checks the following directly against pyerfa. Apart from 
 - **`gmst82`** (IAU 1982 GMST, added for TEME, ADR-0023 section 2). It has the `t_erfa_c.c`
   value only. A `gmst82` column in `tests/goldens/erfa-earth-pyerfa.csv` needs the generator
   change to land first (TST-004); it is a follow-up.
-- **`falp03`, `fad03`, `fane03`.** `nut00a` uses its own MHB2000 expressions for the Sun's mean
-  anomaly, the elongation and Neptune's longitude, not these three, and the golden has no
-  fundamental-argument column. Their callers in ERFA (`s06`, `xy06`) arrive in M7 sub-steps 3
-  and 4.
+- **`fane03`.** `nut00a` uses its own MHB2000 Neptune longitude, the golden has no
+  fundamental-argument column, and its one ERFA caller in scope, `xy06`, arrives in M7
+  sub-step 4. (`falp03` and `fad03` are now exercised through `s06`, below.)
+- **`numat`, `num06a`, `pn06`, `pn06a`.** The golden has no column for them, and no golden
+  column is computed through them (`pnm06a` composes `pfw06`, `nut06a` and `fw2m` directly).
+  They have their `t_erfa_c.c` values only. A golden column for `pn06a`'s `rbpn` (or `num06a`)
+  needs the generator change to land first (TST-004); it is a follow-up.
 - **`tdbtt` in isolation.** See the TT↔TDB note above.
 - **All error paths** (`cal2jd` −1/−2/−3 and `jd2cal` −1). They are checked against ERFA's
   documentation, not against pyerfa.
@@ -246,7 +349,18 @@ compared:
   it calls: `fal03`, `faf03`, `faom03`, `fapa03` and the planetary longitudes `fame03` …
   `faur03`;
 - `ir`, `das2r`, and the constant helpers `ttmtai_seconds`, `elb`, `elg`, `tdb0_seconds` (through
-  the time routines and matrices that use them).
+  the time routines and matrices that use them);
+- `falp03` and `fad03` (through `s06`, and so through `eo06a`, `gst06a`, `ee06a` and the
+  `xys06a_s` comparison), with limited sensitivity: they enter `s06` only through small
+  Fourier amplitudes. A change of 3e-7″ in either t^4 coefficient (about 2e-11 rad at t = 2)
+  moves `s06` by at most about 5e-20 rad, inside every tolerance bound, and passes the
+  `t_erfa_c.c` test at t = 0.8. It is caught only by the `f64` count pin, which requires `s06`
+  to match the golden bit for bit at all 103 rows (43 and 62 rows then differ; mutation check,
+  2026-12-29). With `nut00a`, every fundamental argument except `fane03` is thus exercised at
+  103 epochs, 1800–2200, not only at `t_erfa_c.c`'s single t = 0.8, but for `falp03` and
+  `fad03` that check rests on bit equality, not on a bound;
+- `bpn2xy` and `eors` (through `eo06a` and `gst06a`) and `gst06` (through `gst06a` and
+  `ee06a`).
 
 Limits of the corpus: dates fall in 1550–2650 only, and every golden date uses the "(JD at 0 h,
 fraction)" split. The other branch of ERFA's `|d1| > |d2|` test is covered only by the
@@ -333,6 +447,8 @@ These are kept on purpose. A later cleanup must not "tidy" them away.
    the second ERFA branch gets a run-both check, not only self-consistency.
 6. Add per-routine golden columns for `pfw06` (4 angles) and the `fw2m` matrix. They are
    currently covered only through `pmat06`.
+7. Add golden columns for `num06a` and the `pn06a` matrices (M7 sub-step 3 routines with
+   `t_erfa_c.c` values only), and for `fane03` if `xy06` (sub-step 4) does not settle it.
 
 ## Verification
 
@@ -347,6 +463,11 @@ cargo test -p ferroastro-frames --test ref009_pyerfa_frames  -- --nocapture  # 1
 reuse lint
 (cd tools && uv run python trace.py --check)
 ```
+
+M7 sub-step 3 was measured on 2026-12-29 with the same toolchain:
+`cargo test -p ferroastro-erfa --test dep009_t_erfa_c_earth -- --nocapture` (150 vectors in
+each backend) and `cargo test -p ferroastro-frames --test ref009_pyerfa_earth -- --nocapture`
+(103 rows × 17 comparisons, and the 103-row GST = ERA − EO check).
 
 To regenerate the goldens and check reproducibility, run the `oracles` workflow manually with
 `oracle: erfa`. Its `check` job runs `python -m oracles.compare_goldens` over the three
