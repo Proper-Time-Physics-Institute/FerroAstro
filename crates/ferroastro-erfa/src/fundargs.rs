@@ -22,6 +22,16 @@
 //! (as for `anp`). The reduced angle then differs by the number of whole turns times
 //! 2π − `ERFA_D2PI` ≈ 2.45e-16 rad: up to about 2e-13 rad over ±2 centuries (Mercury, about
 //! 830 turns at t = 2), inside the 1e-12 rad `t_erfa_c.c` bound.
+//!
+//! **Evidence.** Each routine reproduces its `t_erfa_c.c` value, which ERFA tests at a single
+//! argument (t = 0.8), so that check alone cannot catch a wrong time-dependent coefficient.
+//! The multi-epoch check is indirect, through the pyerfa golden at 103 TT epochs from 1800 to
+//! 2200 (PORTING.md, "Differential evidence"): [`crate::nut00a`] uses [`fal03`], [`faf03`],
+//! [`faom03`], [`fapa03`] and [`fame03`] … [`faur03`]; [`crate::s06`] (M7 sub-step 3) uses
+//! [`fal03`], [`falp03`], [`faf03`], [`fad03`], [`faom03`], [`fave03`], [`fae03`] and
+//! [`fapa03`], and is compared through `eo06a`, `gst06a`, `ee06a` and the `xys06a_s` column.
+//! **[`fane03`] is checked against `t_erfa_c.c` only**: `nut00a` uses its own MHB2000 Neptune
+//! longitude, and its one ERFA caller in scope, `eraXy06`, arrives in M7 sub-step 4.
 
 use crate::dtdb::fmod;
 use crate::precession::{das2r, horner};

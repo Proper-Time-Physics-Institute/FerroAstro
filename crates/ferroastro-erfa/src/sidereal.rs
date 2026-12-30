@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2013-2023 NumFOCUS Foundation
 // SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute
 // SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause
-//! Earth rotation angle and Greenwich mean sidereal time: ports of ERFA 2.0.1 `eraEra00`
-//! (`src/era00.c`), `eraGmst06` (`src/gmst06.c`) and `eraGmst82` (`src/gmst82.c`).
+//! Earth rotation angle and Greenwich sidereal time: ports of ERFA 2.0.1 `eraEra00`
+//! (`src/era00.c`), `eraGmst06` (`src/gmst06.c`), `eraGmst82` (`src/gmst82.c`), `eraGst06`
+//! (`src/gst06.c`), `eraGst06a` (`src/gst06a.c`) and `eraEe06a` (`src/ee06a.c`).
 //!
 //! The Earth rotation angle is the IAU 2000 expression of Capitaine, Guinot & `McCarthy` 2000
 //! (A&A 355, 398), Expression 22, with the time argument in days and the integer part of the
@@ -13,24 +14,31 @@
 //! scope and is ported for one use: the TEME frame of SGP4 output, which AIAA 2006-6753 defines
 //! through GMST 1982 (ADR-0023 section 2, CLK-005). It must not stand in for [`gmst06`].
 //!
-//! **Time scales.** [`era00`] and [`gmst82`] take a two-part **UT1** Julian date. [`gmst06`] takes UT1 (for the
-//! Earth rotation) and **TT** (for the precession part), as ERFA does; using UT1 for both causes
-//! errors of order 100 µas (ERFA's note). These are the raw ERFA-shaped functions: the typed
+//! [`gst06a`] is the Greenwich apparent sidereal time of Wallace & Capitaine (2006, A&A 459,
+//! 981), formed CIO-based as ERA minus the equation of the origins; [`ee06a`] is GAST − GMST.
+//!
+//! **Time scales.** [`era00`] and [`gmst82`] take a two-part **UT1** Julian date. [`gmst06`],
+//! [`gst06`] and [`gst06a`] take UT1 (for the Earth rotation) and **TT** (for the precession
+//! and nutation), as ERFA does; using UT1 for both causes errors of order 100 µas (ERFA's
+//! note). [`ee06a`] takes TT only. These are the raw ERFA-shaped functions: the typed
 //! `Epoch<Ut1>` API is built on them in `ferroastro-frames` once UT1 is obtainable from an EOP
 //! record (ADR-0018 section 5, PHY-025).
 //!
-//! **Numerics.** At `R = f64` both routines perform ERFA's operations in ERFA's order, so the
-//! results are ERFA's. In double-double the two ERA constants `0.779 057 273 264 0` and
+//! **Numerics.** At `R = f64` every routine performs ERFA's operations in ERFA's order, so the
+//! results are ERFA's up to the platform `sin`, `cos` and `atan2` that [`gst06`] reaches through
+//! the nutation, s and the equation of the origins. In double-double the two ERA constants `0.779 057 273 264 0` and
 //! `0.002 737 811 911 354 48`, which the IAU defines as decimals, are exact to 106 bits
 //! (PARITY-CONTRACT.md, acceptable difference 3); the GMST polynomial coefficients are model
 //! values and stay binary64 literals in every backend (PORTING.md, divergence 2), as do the
 //! IAU 1982 coefficients of [`gmst82`]; its seconds-to-radians factor 2π/86400 is exact to the
 //! backend's precision (`ERFA_DS2R` bit for bit in `f64`).
 
+use crate::cio::{eors, s06};
 use crate::consts::{DAYSEC, DJ00, DJC};
 use crate::dtdb::fmod;
+use crate::npb::{bpn2xy, pnm06a};
 use crate::precession::{centuries, das2r, horner};
-use crate::vecmat::anp;
+use crate::vecmat::{Matrix3, anp, anpm};
 use ferroastro_real::Real;
 
 /// ERA at J2000.0 UT1, in revolutions (`0.7790572732640` in ERFA), exact to 106 bits in
@@ -114,6 +122,50 @@ pub fn gmst82<R: Real>(dj1: R, dj2: R) -> R {
 
     // GMST at this UT1.
     anp(ds2r::<R>() * ((a + (b + (c + d * t) * t) * t) + f))
+}
+
+/// Greenwich apparent sidereal time, IAU 2006, given the NPB matrix (ERFA `eraGst06`), radians
+/// in `0 ≤ GAST < 2π`, from the UT1 date `uta + utb`, the TT date `tta + ttb` and the classical
+/// nutation × precession × bias matrix `rnpb`: `anp(ERA − EO)`, with EO from [`eors`] and
+/// [`s06`] at the CIP X, Y of `rnpb`. Apart from the IAU 2006 series for s + XY/2 it is
+/// independent of the precession-nutation model, so any equinox-based NPB matrix may be used.
+#[must_use]
+pub fn gst06<R: Real>(uta: R, utb: R, tta: R, ttb: R, rnpb: &Matrix3<R>) -> R {
+    // Extract CIP coordinates.
+    let (x, y) = bpn2xy(rnpb);
+
+    // The CIO locator, s.
+    let s = s06(tta, ttb, x, y);
+
+    // Greenwich apparent sidereal time.
+    let era = era00(uta, utb);
+    let eors = eors(rnpb, s);
+    anp(era - eors)
+}
+
+/// Greenwich apparent sidereal time, IAU 2006 precession and IAU 2000A nutation (ERFA
+/// `eraGst06a`), radians in `0 ≤ GAST < 2π`, from the UT1 date `uta + utb` and the TT date
+/// `tta + ttb`: [`gst06`] with the matrix of [`pnm06a`].
+#[must_use]
+pub fn gst06a<R: Real>(uta: R, utb: R, tta: R, ttb: R) -> R {
+    // Classical nutation x precession x bias matrix, IAU 2000A.
+    let rnpb = pnm06a(tta, ttb);
+
+    // Greenwich apparent sidereal time.
+    gst06(uta, utb, tta, ttb, &rnpb)
+}
+
+/// Equation of the equinoxes, IAU 2006/2000A (ERFA `eraEe06a`), radians in `±π`, at the TT
+/// date `date1 + date2`: `anpm(gst06a − gmst06)`, both evaluated with UT1 = 0, as ERFA does
+/// (the UT1 parts cancel). GAST = GMST + equation of the equinoxes.
+#[must_use]
+pub fn ee06a<R: Real>(date1: R, date2: R) -> R {
+    // Apparent and mean sidereal times.
+    let gst06a = gst06a(R::ZERO, R::ZERO, date1, date2);
+    let gmst06 = gmst06(R::ZERO, R::ZERO, date1, date2);
+
+    // Equation of the equinoxes.
+    anpm(gst06a - gmst06)
 }
 
 #[cfg(test)]

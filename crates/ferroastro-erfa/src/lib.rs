@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute
 // SPDX-License-Identifier: Apache-2.0
-//! Port of the ERFA calendar, time-scale, IAU 2006 precession/ecliptic, Earth rotation and
-//! IAU 2006/2000A nutation routines, generic over [`Real`] (DEP-009, LIC-004).
+//! Port of the ERFA calendar, time-scale, IAU 2006 precession/ecliptic, Earth rotation,
+//! IAU 2006/2000A nutation, bias-precession-nutation matrix, CIO locator and sidereal-time
+//! routines, generic over [`Real`] (DEP-009, LIC-004).
 //!
 //! # Provenance and licence
 //! The routines are ported from **ERFA 2.0.1** (Essential Routines for Fundamental Astronomy,
@@ -26,13 +27,15 @@
 //!   transformation adds its correction to the part with the smaller magnitude so that a
 //!   "day + fraction" split keeps sub-nanosecond resolution in binary64.
 //! * Monomorphised at `f64`, each routine performs ERFA's operations in ERFA's order, so the results
-//!   are those of the C library up to the platform's `sin` and `cos` (only [`dtdb`], [`nut00a`]
-//!   and [`nut06a`] call them).
+//!   are those of the C library up to the platform's `sin`, `cos` and `atan2` (called by
+//!   [`dtdb`], the rotation helpers, the nutation series, [`s06`] and [`eors`], and through
+//!   them by the matrix and sidereal-time routines).
 //! * With a double-double backend the defined decimal constants (32.184 s, `L_B`, `L_G`,
 //!   `TDB0`) are exact to 106 bits; ERFA's own binary64 roundings of them are not inherited.
 //!   The two IAU 2000 Earth rotation angle constants of [`era00`] are exact to 106 bits too.
 //!   The Fairhead & Bretagnon series coefficients, the [`gmst06`] polynomial, the fundamental
-//!   argument polynomials and the IAU 2000A nutation series stay binary64 literals: the model,
+//!   argument polynomials, the IAU 2000A nutation series and the [`s06`] series stay binary64
+//!   literals: the model,
 //!   not the arithmetic, limits [`dtdb`] (a few ns against numerically integrated ephemerides)
 //!   and [`nut06a`] (a few tens of µas at current epochs, apart from the free core nutation).
 //!
@@ -53,13 +56,16 @@
 #![no_std]
 
 mod cal;
+mod cio;
 mod consts;
 mod dtdb;
 mod dtdb_table;
 mod fundargs;
+mod npb;
 mod nut00a_table;
 mod nutation;
 mod precession;
+mod s06_table;
 mod sidereal;
 mod tai_tt;
 mod tcb_tdb;
@@ -68,8 +74,9 @@ mod tdb_tt;
 mod vecmat;
 
 pub use cal::{Calendar, cal2jd, jd2cal};
+pub use cio::{eo06a, eors, s06};
 pub use consts::{
-    DAYSEC, DJ00, DJC, DJM, DJM0, DJM77, ELB, ELG, TDB0, TTMTAI, elb, elg, tdb0_seconds,
+    DAYSEC, DJ00, DJC, DJM, DJM00, DJM0, DJM77, ELB, ELG, TDB0, TTMTAI, elb, elg, tdb0_seconds,
     ttmtai_seconds,
 };
 pub use dtdb::dtdb;
@@ -77,9 +84,10 @@ pub use fundargs::{
     fad03, fae03, faf03, faju03, fal03, falp03, fama03, fame03, fane03, faom03, fapa03, fasa03,
     faur03, fave03,
 };
+pub use npb::{Pn06, Pn06a, bpn2xy, num06a, numat, pn06, pn06a, pnm06a};
 pub use nutation::{Nutation, nut00a, nut06a};
 pub use precession::{P06e, Pfw06, das2r, eceq06, ecm06, eqec06, fw2m, obl06, p06e, pfw06, pmat06};
-pub use sidereal::{era00, gmst06, gmst82};
+pub use sidereal::{ee06a, era00, gmst06, gmst82, gst06, gst06a};
 pub use tai_tt::{taitt, tttai};
 pub use tcb_tdb::{tcbtdb, tdbtcb};
 pub use tcg_tt::{tcgtt, tttcg};

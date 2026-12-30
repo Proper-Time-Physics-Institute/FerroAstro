@@ -35,7 +35,9 @@ the two apart means a coverage update cannot quietly edit the contract.
   non-zero, and for those routines the status is part of the unit (see "Status").
 - **Acceptable differences** (a closed list):
   1. *Names and shapes.* The `era` prefix is dropped and names are lower case. Output pointers
-     become return values or structs (`P06e`, `Pfw06`, `Calendar`, `Nutation`). `eraIr` becomes a
+     become return values or structs (`P06e`, `Pfw06`, `Calendar`, `Nutation`, `Pn06`, `Pn06a`,
+     and the `(x, y)` pair of `bpn2xy`). `eraCr` (copy an r-matrix) has no counterpart, because
+     the matrix type is `Copy`. `eraIr` becomes a
      constructor (`ir::<R>()` takes no argument). The in-place `eraRx` and `eraRz` take the
      matrix by value and return the result. Statuses that are always 0 are not returned.
   2. *Status integer becomes an error value.* A non-zero ERFA status becomes an `ErfaError`
@@ -53,7 +55,10 @@ the two apart means a coverage update cannot quietly edit the contract.
      and held within the tolerance vectors, is acceptable. In the run measured on 2026-12-13,
      every binary64 compared instant or value showed zero difference, except TT↔TDB (see
      PORTING.md). In the run of 2026-12-28, `nut06a`, which sums 1 365 `sin`/`cos` terms,
-     differed from the golden by one ulp in 4 of its 206 comparisons (PORTING.md). Those zeros
+     differed from the golden by one ulp in 4 of its 206 comparisons (PORTING.md). In the run of
+     2026-12-29, `pnm06a` differed by one ulp in 54 of its 927 element comparisons, `eo06a` by
+     a few ulps in 31 of 103 rows, and `ee06a` by one ulp of a sidereal time (8.9e-16 rad);
+     these are put down to this difference but not traced (PORTING.md, "Sub-step 3 maxima"). Those zeros
      are measurements: the tests enforce the tolerance, not zero.
 - **Unacceptable differences:**
   - any numeric result outside its pre-registered tolerance vector, in either backend;
@@ -88,6 +93,10 @@ the two apart means a coverage update cannot quietly edit the contract.
 | `pmat06`, `ecm06`, ECLIPJ2000 matrix elements | `PYERFA-PMAT06-MAX-DIFF`, `PYERFA-ECM06-MAX-DIFF`, `PYERFA-ECLIPJ2000-MAX-DIFF` | 1e-12 |
 | `era00`, `gmst06` angles, compared modulo 2π | `PYERFA-ERA00-MAX-DIFF`, `PYERFA-GMST06-MAX-DIFF` (`tests/vectors/earth-orientation.toml`) | 1e-12 rad |
 | `nut06a` `Δψ` and `Δε`, compared directly | `PYERFA-NUT06A-MAX-DIFF` (`tests/vectors/earth-orientation.toml`) | 1e-13 rad |
+| `pnm06a` matrix elements | `PYERFA-PNM06A-MAX-DIFF` | 1e-12 |
+| `eo06a`, `ee06a`, compared directly | `PYERFA-EO06A-MAX-DIFF`, `PYERFA-EE06A-MAX-DIFF` | 1e-15 rad |
+| `gst06a`, compared modulo 2π | `PYERFA-GST06A-MAX-DIFF` | 1e-12 rad |
+| `s06` at the golden's `xys06a` X, Y, against the `xys06a_s` column | `PYERFA-XYS06A-S-MAX-DIFF` | 1e-18 rad |
 | `t_erfa_c.c` values | `ERFA-T-*` | ERFA's own `vvd` tolerance for each value |
 
 These are the bounds as the vectors record them. Several are not yet final. The four
@@ -96,7 +105,8 @@ their `tolerance_rationale`. `PYERFA-TT-TAI-MAX-DIFF` is also marked "needs huma
 They come from the work-package briefs and were not derived from measurement. The `era00` and
 `gmst06` bounds (1e-12 rad, ERFA's own `vvd` tolerance) are PROVISIONAL too (ADR-0018 vector PRs
 #88 and #89), and so is the `nut06a` bound (1e-13 rad, ERFA's `vvd` tolerance for
-`t_nut06a`). The `dtdb`,
+`t_nut06a`), and so are the sub-step 3 bounds (each ERFA's `vvd` tolerance for the routine,
+except the `s` row, whose derivation is in its vector). The `dtdb`,
 `jd2cal` and split-order bounds are pre-registered round-off bounds.
 
 Changing any of these values is a golden change (AGENTS.md rule 1, `golden-change` label).
@@ -108,6 +118,7 @@ These checks compare the port with itself, not with ERFA. They are not evidence 
 | Invariant | Vector | Bound |
 |---|---|---|
 | Swapping the parts of a two-part date (and `(JD, 0)` against `(0, JD)`) gives the same instant, in double-double, for the 8 time routines and `dtdb` (`tests/dep009_split_order.rs`) | `ERFA-SPLIT-ORDER-DD-MAX` | 1e-15 s |
+| `gst06a` equals `anpm(era00 − eo06a)`, the difference wrapped to ±π, at every row of the Earth-orientation golden's dates, in `f64` and double-double (PHY-025 (c); `ref009_pyerfa_earth.rs`) | `ERFA-GST-ERA-EO-MAX` | 1e-14 rad |
 
 ## Status
 
@@ -159,3 +170,12 @@ An agent never chooses outcome 2 or 3 silently.
   its `t_erfa_c.c` value only; its coefficients follow divergence 2 (binary64 literals in every
   backend), and its seconds-to-radians factor is 2π/86400, `ERFA_DS2R` bit for bit in `f64`. No
   existing bound or golden changed.
+- 2026-12-29 (M7 sub-step 3, ADR-0018): the harness gains `pnm06a`, `eo06a`, `gst06a`, `ee06a`
+  and `s06` against the Earth-orientation golden with their pre-registered bounds (PROVISIONAL);
+  `s06` is compared at the golden's `xys06a` X and Y against its `xys06a_s` column, under that
+  column's bound. The port invariants gain `ERFA-GST-ERA-EO-MAX`. `Pn06`, `Pn06a` and the
+  `bpn2xy` pair join the shapes of acceptable difference 1, and `eraCr` is noted as having no
+  counterpart. `numat`, `num06a`, `pn06` and `pn06a` are checked against their `t_erfa_c.c`
+  values only. No existing bound or golden changed, and acceptable difference 3 gains no
+  constant: the `s06` series and the frame-bias date `(ERFA_DJM0, ERFA_DJM00)` are binary64
+  values in every backend.

@@ -20,6 +20,8 @@ pub const DJC: f64 = 36_525.0;
 pub const DJM: f64 = 365_250.0;
 /// Julian date of Modified Julian Date zero (`ERFA_DJM0`).
 pub const DJM0: f64 = 2_400_000.5;
+/// MJD of J2000.0 (`ERFA_DJM00`).
+pub const DJM00: f64 = 51_544.5;
 /// MJD of 1977 January 1.0 (`ERFA_DJM77`).
 pub const DJM77: f64 = 43_144.0;
 /// TT − TAI in seconds (`ERFA_TTMTAI`), 32.184 s by definition.
