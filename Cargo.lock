@@ -594,6 +594,7 @@ version = "0.0.0"
 dependencies = [
  "ferroastro-testdata",
  "ferroastro-vectors",
+ "toml 0.8.23",
 ]
 
 [[package]]
