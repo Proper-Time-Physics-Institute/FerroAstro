@@ -1,0 +1,123 @@
+# SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute
+# SPDX-License-Identifier: Apache-2.0
+# IAU 1982 Greenwich mean sidereal time (GMST82), for the multi-epoch check of gmst82 in
+# ferroastro-erfa (CLK-005, ADR-0023 section 2: TEME is defined through GMST82). The coefficients
+# are transcribed from the published expression, IERS Conventions (1996) chapter 5, which quotes
+# Aoki et al. 1982; they are not copied from ERFA. The test
+# crates/ferroastro-erfa/tests/clk005_gmst82_iau1982.rs evaluates the published two-step form
+# (GMST at 0 h UT1, then r times the UT1 interval since 0 h) in double-double at 201 UT1 dates over
+# 1800-2200 (each called in both argument orders) and compares gmst82, which evaluates the polynomial at the instant itself (a different
+# algebraic arrangement), with it. No pyerfa golden is involved (TST-004 does not apply).
+schema_version = 1
+
+[[vector]]
+id = "IAU1982-GMST0H-A"
+requirement = ["CLK-005"]
+quantity = "IAU 1982 GMST at 0 h UT1: constant term (printed as 6h 41m 50s.54841)"
+value = 24110.54841
+unit = "s"
+kind = "defined"
+source = "IERS Conventions (1996) chapter 5, p. 21, expression (i): GMST of 0h UT1 = 6h 41m 50s.54841 + 8640184s.812866 Tu' + 0s.093104 Tu'^2 - 6s.2e-6 Tu'^3, with Tu' = d'u/36525, d'u the days elapsed since 2000 January 1, 12h UT1, taking on values +-0.5, +-1.5, ...; quoted from Aoki et al. 1982. 6 h 41 min 50.54841 s = 24110.54841 s."
+citation = "D. D. McCarthy (ed.), IERS Conventions (1996), IERS Technical Note 21, Observatoire de Paris, July 1996, chapter 5, p. 21 (PDF sha256 b069d42458e77e8255534a475af149254a83c0c8a7869c8004ce4f317a021baa); S. Aoki, B. Guinot, G. H. Kaplan, H. Kinoshita, D. D. McCarthy and P. K. Seidelmann, The New Definition of Universal Time, Astron. Astrophys. 105, 359-361 (1982)"
+retrieved = "2026-12-29"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Defining coefficient of the IAU 1982 UT1 definition, used as an input (rounded once to binary64, as gmst82 does)."
+verified_by = "gmst82 multi-epoch builder agent, 2026-12-29: read from the text of p. 21 of the PDF named in citation; the hours-minutes-seconds form converted by hand (6 x 3600 + 41 x 60 + 50.54841)."
+
+[[vector]]
+id = "IAU1982-GMST0H-B"
+requirement = ["CLK-005"]
+quantity = "IAU 1982 GMST at 0 h UT1: coefficient of Tu' (Julian centuries of UT1 from J2000.0)"
+value = 8640184.812866
+unit = "s"
+kind = "defined"
+source = "IERS Conventions (1996) chapter 5, p. 21, expression (i) (see IAU1982-GMST0H-A); quoted from Aoki et al. 1982."
+citation = "D. D. McCarthy (ed.), IERS Conventions (1996), IERS Technical Note 21, Observatoire de Paris, July 1996, chapter 5, p. 21 (PDF sha256 b069d42458e77e8255534a475af149254a83c0c8a7869c8004ce4f317a021baa); S. Aoki et al., Astron. Astrophys. 105, 359-361 (1982)"
+retrieved = "2026-12-29"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Defining coefficient of the IAU 1982 UT1 definition, used as an input (rounded once to binary64, as gmst82 does)."
+verified_by = "gmst82 multi-epoch builder agent, 2026-12-29: read from the text of p. 21 of the PDF named in citation."
+
+[[vector]]
+id = "IAU1982-GMST0H-C"
+requirement = ["CLK-005"]
+quantity = "IAU 1982 GMST at 0 h UT1: coefficient of Tu'^2"
+value = 0.093104
+unit = "s"
+kind = "defined"
+source = "IERS Conventions (1996) chapter 5, p. 21, expression (i) (see IAU1982-GMST0H-A); quoted from Aoki et al. 1982."
+citation = "D. D. McCarthy (ed.), IERS Conventions (1996), IERS Technical Note 21, Observatoire de Paris, July 1996, chapter 5, p. 21 (PDF sha256 b069d42458e77e8255534a475af149254a83c0c8a7869c8004ce4f317a021baa); S. Aoki et al., Astron. Astrophys. 105, 359-361 (1982)"
+retrieved = "2026-12-29"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Defining coefficient of the IAU 1982 UT1 definition, used as an input (rounded once to binary64, as gmst82 does)."
+verified_by = "gmst82 multi-epoch builder agent, 2026-12-29: read from the text of p. 21 of the PDF named in citation."
+
+[[vector]]
+id = "IAU1982-GMST0H-D"
+requirement = ["CLK-005"]
+quantity = "IAU 1982 GMST at 0 h UT1: coefficient of Tu'^3"
+value = -6.2e-6
+unit = "s"
+kind = "defined"
+source = "IERS Conventions (1996) chapter 5, p. 21, expression (i) (see IAU1982-GMST0H-A), printed as - 6s.2 x 10^-6 Tu'^3; quoted from Aoki et al. 1982."
+citation = "D. D. McCarthy (ed.), IERS Conventions (1996), IERS Technical Note 21, Observatoire de Paris, July 1996, chapter 5, p. 21 (PDF sha256 b069d42458e77e8255534a475af149254a83c0c8a7869c8004ce4f317a021baa); S. Aoki et al., Astron. Astrophys. 105, 359-361 (1982)"
+retrieved = "2026-12-29"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Defining coefficient of the IAU 1982 UT1 definition, used as an input (rounded once to binary64, as gmst82 does)."
+verified_by = "gmst82 multi-epoch builder agent, 2026-12-29: read from the text of p. 21 of the PDF named in citation."
+
+[[vector]]
+id = "IAU1982-RATIO-R0"
+requirement = ["CLK-005"]
+quantity = "ratio r of universal to sidereal time (sidereal seconds per UT1 second), IAU 1982: constant term"
+value = 1.002737909350795
+unit = "1"
+kind = "defined"
+source = "IERS Conventions (1996) chapter 5, p. 21, expression (ii): GMST = GMST of 0h UT1 + r[(UT1 - UTC) + UTC], r = 1.002737909350795 + 5.9006 x 10^-11 Tu' - 5.9 x 10^-15 Tu'^2, the ratio as given by Aoki et al. 1982. It is the derivative of expression (i) to the printed digits: 1 + B/3155760000 = 1.0027379093507954, 2C/3155760000 = 5.90058e-11, 3D/3155760000 = -5.894e-15."
+citation = "D. D. McCarthy (ed.), IERS Conventions (1996), IERS Technical Note 21, Observatoire de Paris, July 1996, chapter 5, p. 21 (PDF sha256 b069d42458e77e8255534a475af149254a83c0c8a7869c8004ce4f317a021baa); S. Aoki et al., Astron. Astrophys. 105, 359-361 (1982)"
+retrieved = "2026-12-29"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Published coefficient of the IAU 1982 expression, used as an input."
+verified_by = "gmst82 multi-epoch builder agent, 2026-12-29: read from the text of p. 21 of the PDF named in citation; the derivative check in source was computed with exact rationals (Python fractions)."
+
+[[vector]]
+id = "IAU1982-RATIO-R1"
+requirement = ["CLK-005"]
+quantity = "ratio r of universal to sidereal time, IAU 1982: coefficient of Tu'"
+value = 5.9006e-11
+unit = "1"
+kind = "defined"
+source = "IERS Conventions (1996) chapter 5, p. 21, expression (ii) (see IAU1982-RATIO-R0); Aoki et al. 1982."
+citation = "D. D. McCarthy (ed.), IERS Conventions (1996), IERS Technical Note 21, Observatoire de Paris, July 1996, chapter 5, p. 21 (PDF sha256 b069d42458e77e8255534a475af149254a83c0c8a7869c8004ce4f317a021baa); S. Aoki et al., Astron. Astrophys. 105, 359-361 (1982)"
+retrieved = "2026-12-29"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Published coefficient of the IAU 1982 expression, used as an input."
+verified_by = "gmst82 multi-epoch builder agent, 2026-12-29: read from the text of p. 21 of the PDF named in citation."
+
+[[vector]]
+id = "IAU1982-RATIO-R2"
+requirement = ["CLK-005"]
+quantity = "ratio r of universal to sidereal time, IAU 1982: coefficient of Tu'^2"
+value = -5.9e-15
+unit = "1"
+kind = "defined"
+source = "IERS Conventions (1996) chapter 5, p. 21, expression (ii) (see IAU1982-RATIO-R0); Aoki et al. 1982."
+citation = "D. D. McCarthy (ed.), IERS Conventions (1996), IERS Technical Note 21, Observatoire de Paris, July 1996, chapter 5, p. 21 (PDF sha256 b069d42458e77e8255534a475af149254a83c0c8a7869c8004ce4f317a021baa); S. Aoki et al., Astron. Astrophys. 105, 359-361 (1982)"
+retrieved = "2026-12-29"
+tolerance = { abs = 0.0 }
+tolerance_rationale = "Published coefficient of the IAU 1982 expression, used as an input."
+verified_by = "gmst82 multi-epoch builder agent, 2026-12-29: read from the text of p. 21 of the PDF named in citation."
+
+[[vector]]
+id = "GMST82-IAU1982-TWO-STEP-MAX-DIFF"
+requirement = ["CLK-005"]
+quantity = "largest |gmst82(UT1) - GMST82 of the published two-step form| (angles modulo 2 pi) over 201 UT1 dates (0 h + fraction of day) spanning Tu' = -2.007..+2.007 (1800-2200), each called in both argument orders, f64 and double-double"
+value = 0.0
+unit = "rad"
+kind = "analytic"
+source = "Closed form evaluated from IAU1982-GMST0H-A..D and IAU1982-RATIO-R0..R2: GMST = A + B Tu' + C Tu'^2 + D Tu'^3 + r(Tu') s, s = UT1 seconds since 0 h, Tu' at 0 h UT1, reduced modulo 86400 s and times 2 pi / 86400 s/rad, in double-double. gmst82 (ERFA arrangement) evaluates the cubic at the instant itself instead. The two differ by the second-order terms the two-step form drops, C delta^2 + D(3 Tu' delta^2 + delta^3) <= 7.0e-11 s with delta <= 1/36525 century, and by the rounding of r to its printed digits, |r_printed - r_derived| s <= (3.7e-16 + 2 x 2.5e-16 + 4 x 6e-18) x 86400 s = 7.7e-11 s; total <= 1.5e-10 s = 1.1e-14 rad. f64 round-off of gmst82 at |Tu'| <= 2 (B Tu' ~ 1.7e7 s, ulp 3.7e-9 s; t itself 1 ulp) is a few times 1e-9 s, below 1e-12 rad. Both sides round the coefficients A..D to the same binary64, so that rounding cancels."
+citation = "IERS Conventions (1996), IERS Technical Note 21, chapter 5, p. 21 (expressions (i) and (ii)); IEEE 754-2019 binary64 (u = 2^-53); Joldes, Muller and Popescu 2017, ACM TOMS 44(2) 15res (double-word arithmetic bounds)"
+retrieved = "2026-12-29"
+tolerance = { abs = 1e-11 }
+tolerance_rationale = "PROVISIONAL. About 10x the f64 round-off estimate and 1000x the form difference; ERFA's own t_gmst82 dval is 1e-12 at one date near J2000, where round-off is smaller. It is 300 times below what an error in the cubic term gives at the ends of the span (|D| Tu'^3 = 5.0e-5 s = 3.6e-9 rad at |Tu'| = 2), so dropping, sign-flipping or misplacing the C or D term fails. The measured maximum per backend is printed; tightening it later is a golden-change."
+verified_by = "gmst82 multi-epoch builder agent, 2026-12-29: budget derived with exact rationals before running the test; the measured maxima are reported in the PR."

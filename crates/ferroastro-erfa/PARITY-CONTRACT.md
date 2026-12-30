@@ -159,3 +159,7 @@ An agent never chooses outcome 2 or 3 silently.
   its `t_erfa_c.c` value only; its coefficients follow divergence 2 (binary64 literals in every
   backend), and its seconds-to-radians factor is 2π/86400, `ERFA_DS2R` bit for bit in `f64`. No
   existing bound or golden changed.
+- 2026-12-29 (CLK-005): `gmst82` gains a multi-epoch check, 201 UT1 dates over 1800–2200 in both
+  backends, against the IAU 1982 expression as published in IERS Conventions (1996) chapter 5
+  (new vectors in `tests/vectors/iau1982-gmst.toml`, bound `GMST82-IAU1982-TWO-STEP-MAX-DIFF`).
+  It is an independent check, not a pyerfa comparison. No existing bound or golden changed.
