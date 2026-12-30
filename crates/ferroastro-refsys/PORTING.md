@@ -20,10 +20,10 @@ skills (`port-to-rust`, `port-from-java`; BSD-3-Clause).
 - **Headers:** every derived file keeps the copyright line of its Java header, verbatim, in an
   `SPDX-FileCopyrightText` line. It also has the institute line, `Apache-2.0`, the "Port of" line
   and the "Modified" line (ORK-002). `tests/ork002_attribution.rs` checks the headers, this table
-  and `NOTICE`: the shared detector of `ferroastro-testdata` first, then the full text of the
-  `NOTICE` section "Third-party code: Orekit 14.0" (its prose, the exact "Derived crates:" list,
-  and Orekit's `NOTICE.txt` line by line), because the shared detector asks that section for four
-  tokens only. The gaps that remain in the shared detector are listed in that test's module
+  and `NOTICE`: the shared detector of `ferroastro-testdata` first, then the `NOTICE` section
+  "Third-party code: Orekit 14.0", compared byte for byte with a text held in the test (its prose
+  and Orekit's quoted `NOTICE.txt`), with its "Derived crates:" list checked against the crates
+  the shared detector finds, because the shared detector asks that section for four tokens only. The gaps that remain in the shared detector are listed in that test's module
   documentation: a derived file with neither its header nor a comment naming Orekit next to a
   porting phrase is not found; any mention of "orekit" in `PORTING.md` or `PARITY-CONTRACT.md`
   makes a port crate; its section bounds follow the first occurrence of the heading text; its
@@ -36,8 +36,6 @@ skills (`port-to-rust`, `port-from-java`; BSD-3-Clause).
   workspace crates, and requires every ferro-fidelity dependency it reaches to be pinned to a full
   commit that this file names. It also fails on a root `[patch]` or `[replace]` entry that could
   redirect a ferro-fidelity dependency to a branch or a path.
-- **NOTICE prose:** the attribution test compares the "Derived crates:" list and the sentence after
-  it exactly, but checks the prose before the list for required phrases only.
 
 ## Files
 
@@ -99,14 +97,18 @@ so that the corpus compares error kinds.
   check of 2026-12-26 ran `from_j2000_day` on all 2³² `i32` offsets, and every result was a valid
   date that formats and converts back. So this error never occurs, and the `Result` of
   `j2000_day`, `mjd`, `day_of_week`, `to_text` and `compare` is always `Ok` for a constructed date.
-  `tests/date_components_sweep.rs` keeps that check: for each offset, `from_j2000_day` is `Ok`,
-  the date converts back to the offset, `DateComponents::new` accepts its fields and gives the
-  same date, and `mjd`, `day_of_week` (1 to 7), `month_enum`, `to_text` and `compare` are `Ok`.
+  `tests/date_components_sweep.rs` keeps that check: for each offset, `from_j2000_day` is `Ok`
+  and gives the date that calendar rules written out in the test give for that offset (Julian to
+  1582-10-04, Gregorian from 1582-10-15, astronomical years, month lengths and leap years per
+  calendar, independent of `DateComponents`), the date converts back to the offset, and `mjd`,
+  `day_of_week` (1 to 7), `month_enum`, `to_text` and `compare` are `Ok`.
   The PR tier runs every 256th offset plus 800 offsets on each side of the extremes and the
   calendar switch points; the full sweep of all 2³² offsets is the `#[ignore]`d
   `nightly_from_j2000_day_every_i32_offset_is_a_valid_date`, run with
   `cargo nextest run -p ferroastro-refsys --cargo-profile release --profile nightly --run-ignored only`
-  (about 35 s on 32 threads, 2026-12-29; it passed).
+  (about 75 s on 32 threads with the independent calendar check, 2026-12-29; it passed). Nothing
+  runs it on a schedule: by the repository's policy, long tests are started by hand (the manual
+  CI `long` job or `tools/run_long_local.sh`).
 - `WidthExceeded` (FA-E1711) cannot be reached from the public API either.
 
 The getters that build neighbouring dates (`calendar_week`, `day_of_year`) return the errors Orekit
