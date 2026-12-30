@@ -6,8 +6,10 @@
 # Aoki et al. 1982; they are not copied from ERFA. The test
 # crates/ferroastro-erfa/tests/clk005_gmst82_iau1982.rs evaluates the published two-step form
 # (GMST at 0 h UT1, then r times the UT1 interval since 0 h) in double-double at 201 UT1 dates over
-# 1800-2200 (each called in both argument orders) and compares gmst82, which evaluates the polynomial at the instant itself (a different
-# algebraic arrangement), with it. No pyerfa golden is involved (TST-004 does not apply).
+# 1800-2200 and compares gmst82 with it, each date called in both argument orders. gmst82
+# evaluates the polynomial at the instant itself, a different algebraic arrangement. The f64 and
+# double-double backends have separate bounds. No pyerfa golden is involved (TST-004 does not
+# apply).
 schema_version = 1
 
 [[vector]]
@@ -111,13 +113,27 @@ verified_by = "gmst82 multi-epoch builder agent, 2026-12-29: read from the text 
 [[vector]]
 id = "GMST82-IAU1982-TWO-STEP-MAX-DIFF"
 requirement = ["CLK-005"]
-quantity = "largest |gmst82(UT1) - GMST82 of the published two-step form| (angles modulo 2 pi) over 201 UT1 dates (0 h + fraction of day) spanning Tu' = -2.007..+2.007 (1800-2200), each called in both argument orders, f64 and double-double"
+quantity = "largest |gmst82(UT1) - GMST82 of the published two-step form| (angles modulo 2 pi) over 201 UT1 dates (0 h + fraction of day) spanning Tu' = -2.007..+2.007 (1800-2200), each called in both argument orders, f64 backend"
 value = 0.0
 unit = "rad"
 kind = "analytic"
-source = "Closed form evaluated from IAU1982-GMST0H-A..D and IAU1982-RATIO-R0..R2: GMST = A + B Tu' + C Tu'^2 + D Tu'^3 + r(Tu') s, s = UT1 seconds since 0 h, Tu' at 0 h UT1, reduced modulo 86400 s and times 2 pi / 86400 s/rad, in double-double. gmst82 (ERFA arrangement) evaluates the cubic at the instant itself instead. The two differ by the second-order terms the two-step form drops, C delta^2 + D(3 Tu' delta^2 + delta^3) <= 7.0e-11 s with delta <= 1/36525 century, and by the rounding of r to its printed digits, |r_printed - r_derived| s <= (3.7e-16 + 2 x 2.5e-16 + 4 x 6e-18) x 86400 s = 7.7e-11 s; total <= 1.5e-10 s = 1.1e-14 rad. f64 round-off of gmst82 at |Tu'| <= 2 (B Tu' ~ 1.7e7 s, ulp 3.7e-9 s; t itself 1 ulp) is a few times 1e-9 s, below 1e-12 rad. Both sides round the coefficients A..D to the same binary64, so that rounding cancels."
+source = "Closed form evaluated from IAU1982-GMST0H-A..D and IAU1982-RATIO-R0..R2: GMST = A + B Tu' + C Tu'^2 + D Tu'^3 + r(Tu') s, s = UT1 seconds since 0 h, Tu' at 0 h UT1, reduced modulo 86400 s and times 2 pi / 86400 s/rad, in double-double. gmst82 (ERFA arrangement) evaluates the cubic at the instant itself instead. The two differ by the second-order terms the two-step form drops, C delta^2 + D(3 Tu' delta^2 + delta^3) <= 7.0e-11 s with delta <= 1/36525 century, and by the rounding of r to its printed digits, |r_printed - r_derived| s <= (3.7e-16 + 2 x 2.5e-16 + 4 x 6e-18) x 86400 s = 7.7e-11 s; total <= 1.5e-10 s = 1.1e-14 rad. Both sides round the coefficients A..D to the same binary64, so that rounding cancels. f64 adds the round-off of gmst82 at |Tu'| <= 2 (B Tu' ~ 1.7e7 s, ulp 3.7e-9 s; t itself 1 ulp): a few times 1e-9 s, below 1e-12 rad, which dominates the 1.1e-14 rad form difference."
 citation = "IERS Conventions (1996), IERS Technical Note 21, chapter 5, p. 21 (expressions (i) and (ii)); IEEE 754-2019 binary64 (u = 2^-53); Joldes, Muller and Popescu 2017, ACM TOMS 44(2) 15res (double-word arithmetic bounds)"
 retrieved = "2026-12-29"
-tolerance = { abs = 1e-11 }
-tolerance_rationale = "PROVISIONAL. About 10x the f64 round-off estimate and 1000x the form difference; ERFA's own t_gmst82 dval is 1e-12 at one date near J2000, where round-off is smaller. It is 300 times below what an error in the cubic term gives at the ends of the span (|D| Tu'^3 = 5.0e-5 s = 3.6e-9 rad at |Tu'| = 2), so dropping, sign-flipping or misplacing the C or D term fails. The measured maximum per backend is printed; tightening it later is a golden-change."
+tolerance = { abs = 2e-12 }
+tolerance_rationale = "PROVISIONAL. Twice the 1e-12 rad f64 round-off ceiling in source (measured 3.8e-13 rad on 2026-12-29); ERFA's own t_gmst82 dval is 1e-12 at one date near J2000, where round-off is smaller. It is 1800 times below what an error in the cubic term gives at the ends of the span (|D| Tu'^3 = 5.0e-5 s = 3.6e-9 rad at |Tu'| = 2), so dropping, sign-flipping or misplacing the C or D term fails. The measured maximum is printed; changing the bound later is a golden-change."
 verified_by = "gmst82 multi-epoch builder agent, 2026-12-29: budget derived with exact rationals before running the test; the measured maxima are reported in the PR."
+
+[[vector]]
+id = "GMST82-IAU1982-TWO-STEP-MAX-DIFF-DD"
+requirement = ["CLK-005"]
+quantity = "largest |gmst82(UT1) - GMST82 of the published two-step form| (angles modulo 2 pi) over 201 UT1 dates (0 h + fraction of day) spanning Tu' = -2.007..+2.007 (1800-2200), each called in both argument orders, double-double backend"
+value = 0.0
+unit = "rad"
+kind = "analytic"
+source = "Closed form evaluated from IAU1982-GMST0H-A..D and IAU1982-RATIO-R0..R2: GMST = A + B Tu' + C Tu'^2 + D Tu'^3 + r(Tu') s, s = UT1 seconds since 0 h, Tu' at 0 h UT1, reduced modulo 86400 s and times 2 pi / 86400 s/rad, in double-double. gmst82 (ERFA arrangement) evaluates the cubic at the instant itself instead. The two differ by the second-order terms the two-step form drops, C delta^2 + D(3 Tu' delta^2 + delta^3) <= 7.0e-11 s with delta <= 1/36525 century, and by the rounding of r to its printed digits, |r_printed - r_derived| s <= (3.7e-16 + 2 x 2.5e-16 + 4 x 6e-18) x 86400 s = 7.7e-11 s; total <= 1.5e-10 s = 1.1e-14 rad. Both sides round the coefficients A..D to the same binary64, so that rounding cancels. Double-double round-off of gmst82 and of the reference (relative about 1e-32 on values below 2e7 s) is below 1e-24 s, negligible, so the budget is the 1.1e-14 rad form difference."
+citation = "IERS Conventions (1996), IERS Technical Note 21, chapter 5, p. 21 (expressions (i) and (ii)); IEEE 754-2019 binary64 (u = 2^-53); Joldes, Muller and Popescu 2017, ACM TOMS 44(2) 15res (double-word arithmetic bounds)"
+retrieved = "2026-12-29"
+tolerance = { abs = 3e-14 }
+tolerance_rationale = "PROVISIONAL. About 2.7 times the 1.1e-14 rad form-difference budget in source (measured 8.9e-15 rad on 2026-12-29). Separate from the f64 bound so that a double-double precision loss fails: computing the seconds-to-radians factor 2 pi / 86400 in binary64 instead of double-double gives 7.3e-14 rad and fails this bound. The measured maximum is printed; changing the bound later is a golden-change."
+verified_by = "gmst82 multi-epoch builder agent, 2026-12-29: budget derived with exact rationals before running the test; the measured maxima and the binary64 2 pi / 86400 mutation are reported in the PR."

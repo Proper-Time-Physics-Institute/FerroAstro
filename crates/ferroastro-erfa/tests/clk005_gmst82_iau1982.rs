@@ -13,8 +13,10 @@
 //! quotes Aoki et al. 1982 (not from ERFA). The reference uses the published two-step form: GMST
 //! at 0 h UT1 from the cubic in `Tu'` taken at 0 h, plus `r(Tu')` times the UT1 seconds since
 //! 0 h. `gmst82` (the ERFA arrangement) instead evaluates the cubic at the instant itself, with
-//! its constant term moved by 12 h. The bound is `GMST82-IAU1982-TWO-STEP-MAX-DIFF`; its budget
-//! covers the second-order terms the two-step form drops. The Julian-date constants `DJ00`
+//! its constant term moved by 12 h. The bounds are `GMST82-IAU1982-TWO-STEP-MAX-DIFF` (`f64`,
+//! set by `f64` round-off) and `GMST82-IAU1982-TWO-STEP-MAX-DIFF-DD` (double-double, set by the
+//! second-order terms the two-step form drops), so the double-double run also catches a loss of
+//! double-double precision. The Julian-date constants `DJ00`
 //! (JD 2451545.0, the 2000 January 1 12 h origin of `Tu'`), `DJC` (36525 days per Julian
 //! century) and `DAYSEC` (86400 s) are definitions, checked against their decimals by the
 //! `consts.rs` unit test.
@@ -93,7 +95,7 @@ fn date(k: i32) -> (f64, f64) {
     (jd0h, frac)
 }
 
-fn run<R: Real>(v: &VectorSet) {
+fn run<R: Real>(v: &VectorSet, id: &str) {
     let model = Iau1982::load(v);
     let (mut max, mut at, mut n) = (0.0_f64, String::new(), 0_usize);
     let mut tu_min_max = (f64::MAX, f64::MIN);
@@ -128,7 +130,6 @@ fn run<R: Real>(v: &VectorSet) {
         tu_min_max.0 < -2.0 && tu_min_max.1 > 2.0,
         "grid spans Tu' {tu_min_max:?}, not beyond ±2 centuries"
     );
-    let id = "GMST82-IAU1982-TWO-STEP-MAX-DIFF";
     println!(
         "{id} {:<14} {n} comparisons, Tu' {:.3}..{:.3}, max |diff| {max:.3e} rad (at {at})",
         R::NAME,
@@ -143,11 +144,11 @@ fn run<R: Real>(v: &VectorSet) {
 /// Verifies: CLK-005
 #[test]
 fn gmst82_matches_the_iau1982_expression_1800_2200_in_f64() {
-    run::<f64>(&vectors());
+    run::<f64>(&vectors(), "GMST82-IAU1982-TWO-STEP-MAX-DIFF");
 }
 
 /// Verifies: CLK-005
 #[test]
 fn gmst82_matches_the_iau1982_expression_1800_2200_in_double_double() {
-    run::<DoubleDouble>(&vectors());
+    run::<DoubleDouble>(&vectors(), "GMST82-IAU1982-TWO-STEP-MAX-DIFF-DD");
 }
