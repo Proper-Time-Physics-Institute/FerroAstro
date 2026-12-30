@@ -348,6 +348,26 @@ The questions W-1 to W-3 were answered on 2026-12-26 and are recorded verbatim.
 3. **What else stays.** The "Leap seconds and UT1−UTC" row of the table in §1 still names the USNO pins (FA #105). Under this amendment, the UT1−UTC values the M7 chain's data-tier validation uses will come from C04 and the USNO EOP values are the viewer's; the Orekit parity inputs keep the USNO pins (item 1, maintainer's reading).
 4. **Open (TODO, at C3 or the M7 EOP PR, whichever comes first).** CLK-005 says "with the pinned EOP" and names no product. No requirement yet states the viewer's live EOP source. Nor does one say how the app gets a current `finals2000A`: fetched on each run like the TLE (Y-3), or the dated pin, which is refused once USNO rewrites the file. Its age limit and the error of predicted values in the stated error (CLK-005, CLK-008) are also unstated. No ID is reserved here; that step drafts the requirement, as a new CLK row or an extension of CLK-005.
 
+## Amendment 2026-12-30: SGP4 equation source, phased scope and small choices
+*Founder decisions of 2026-12-29 and 2026-12-30 (maintainer session questionnaires, answers recorded verbatim).*
+
+The pages of [11] before its appendices do not print the SGP4 equations; they defer to Hoots, Schumacher and Glover (2004) (*J. Guid. Control Dyn.* 27(2):174–185, [doi:10.2514/1.9161](https://doi.org/10.2514/1.9161)) for them. The transcribed specification for the near-Earth crate therefore needed a further source.
+
+1. **Equation source: "Spacetrack Report #3, maths only (Recommended)" (2026-12-29).** The near-Earth equations come from [10], Section 6 (printed pp. 10–15), with the units, constants and symbols of its pp. 3 and 76–78: the mathematics and prose only, never its FORTRAN listing (printed pp. 16–20, not extracted). Pin: `https://celestrak.org/NORAD/documentation/spacetrk.pdf`, retrieved 2026-12-29 (HTTP 200, no redirect), 484 938 bytes, SHA-256 `0ac48df7724b857c14431764a7baa0bf9aa64e570e3941b7244a15cdaea708bd`, 91 PDF pages, marked "APPROVED FOR PUBLIC RELEASE; DISTRIBUTION UNLIMITED". The PDF is not committed (DEP-017). The pages read are summarised in `docs/validation/sgp4-reading-note.md` §8. The crate's coder worked only from the transcribed specification and the registered vectors, and opened neither publication.
+2. **Phased scope: "Phase it: 4 cases first" (2026-12-30).** Three items are settled by neither [10] nor the pages of [11] read: the low-eccentricity drag guard (which terms, what threshold), the error and decay thresholds with their error codes, and what option 'a' changes. The first `ferroastro-sgp4` step therefore covers catalogue numbers 5, 6251, 29238 and 88888, which match every Appendix E row within the registered tolerances. Deferred, with their vectors registered and unchanged:
+
+   | Catalogue | Open item it depends on |
+   |---|---|
+   | 22312 | perigee below 98 km; the "modified eccentricity too low" error trap and the decay threshold (the paper's p. 14 says about 2840 min, Appendix E stops at 474.2 min) |
+   | 28057 | very low eccentricity (8.84×10⁻⁵): the low-eccentricity drag guard |
+   | 28350 | perigee 98–156 km; the "modified eccentricity too low" error-trap threshold |
+   | 28872 | sub-orbital error-handling case: error thresholds and codes |
+   | 29141 | last stages of decay: decay threshold and error codes |
+
+   Where the equations themselves become undefined (for example the mean eccentricity leaving [0, 1)), the crate returns `FA-E1804` ("unsettled") instead of guessing the Appendix E rule. Deep-space element sets return `FA-E1803`. Closing the deferred cases needs a further authorised source (Hoots et al. 2004 is the one [11] defers to) or founder-approved rules checked against the vectors.
+3. **Small choices: "AIAA values, documented (Recommended)" (2026-12-30).** WGS-72 constants of [11] Table 2 at full precision, with `XKE` = 0.07436691613317 as printed there (not the STR#3 value 0.0743669161); `s` and `(q₀ − s)⁴` formed in double precision from the 78 km and 120 km heights that the STR#3 values encode; Kepler tolerance 10⁻¹² with a cap of 10 iterations and every Newton step bounded by 0.95 rad; two-digit epoch-year pivot 57 (57–99 → 1957–1999, 00–56 → 2000–2056); a guard of 1.5×10⁻¹² on 1 + cos i in the long-period term near 180° inclination. Each is recorded in the crate's documentation.
+4. **CLK-007 acceptance** is amended to the phased scope, with a pointer to the deferred items above.
+
 ## Sources
 1. L. Cacciapuoti et al., "Atomic Clock Ensemble in Space", arXiv:2411.02912 (2024); and L. Cacciapuoti, C. Salomon, "Space clocks and fundamental tests: the ACES experiment", Eur. Phys. J. Spec. Top. 172, 57–68 (2009).
 2. ESA, "ACES — Atomic Clock Ensemble in Space", mission page (esa.int), and "ACES finds its home in orbit" (April 2025).
@@ -358,7 +378,7 @@ The questions W-1 to W-3 were answered on 2026-12-26 and are recorded verbatim.
 7. N. Ashby, "Relativity in the Global Positioning System", Living Rev. Relativ. 6, 1 (2003).
 8. ILRS, station site logs (ilrs.gsfc.nasa.gov), including the MéO/Grasse site log (station 7845).
 9. Z. Altamimi et al., ITRF2020 (IGN, itrf.ign.fr), SLR station solutions.
-10. F. R. Hoots, R. L. Roehrich, "Spacetrack Report No. 3: Models for Propagation of NORAD Element Sets", 1980 (distributed by CelesTrak).
+10. F. R. Hoots, R. L. Roehrich, "Spacetrack Report No. 3: Models for Propagation of NORAD Element Sets", 1980 (distributed by CelesTrak, [celestrak.org/NORAD/documentation/spacetrk.pdf](https://celestrak.org/NORAD/documentation/spacetrk.pdf); pinned in the amendment of 2026-12-30).
 11. D. A. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, "Revisiting Spacetrack Report #3", AIAA 2006-6753, AIAA/AAS Astrodynamics Specialist Conference, Keystone CO, 2006 (celestrak.org/publications/AIAA/2006-6753/, with FAQ).
 12. TUM, "Calibration Report Herstmonceux 2016" (ELT calibration device, campaign 23–27 May 2016), asg.ed.tum.de; and the ELT calibration summaries naming Wettzell, Graz, Herstmonceux, Potsdam and Zimmerwald (ILRS 2017 technical workshop poster by J. Eckl et al.; ILRS 21st workshop, Schreiber).
 13. I. Procházka et al., the ELT detector paper in the proceedings of the 2009 IEEE International Frequency Control Symposium (wide field-of-view receiver, 120°); the exact title is an entry check at C2.

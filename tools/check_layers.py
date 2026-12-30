@@ -42,6 +42,8 @@ LAYERS: dict[str, int] = {
     "ferroastro-horizons": 4,
     "ferroastro-analytic": 4,
     "ferroastro-integrators": 4,
+    # Clean-room near-Earth SGP4 (ADR-0023 §2, CLK-007); no workspace dependencies.
+    "ferroastro-sgp4": 4,
     "ferroastro-system": 5,
     # Orekit port lane (ADR-0021 §6): reference systems, O2-O4; above ferroastro-ephem (4),
     # which its bodies (O4) will wrap.
