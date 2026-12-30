@@ -331,8 +331,8 @@ acceptance: >-
   value 0 (ORK-REFSYS-*-MISMATCHES), the row count equals its vector, and the
   data rows hash to the SHA-256 recorded in that vector. Rows of an accepted
   divergence recorded in the parity contract's Triage
-  (docs/strategy/orekit/refsys/PARITY-CONTRACT.md, which moves into the crate
-  with its first code) give the
+  (crates/ferroastro-refsys/PARITY-CONTRACT.md, moved there from
+  docs/strategy/orekit/refsys/ with the crate's first code) give the
   port's documented result instead, and their count equals its registered
   value (ORK-REFSYS-*-DIVERGENCES). A row whose operation the test does not
   know fails the test.
@@ -353,6 +353,12 @@ notes: >-
   and Month.parseMonth, answer quoted: "Reject, record divergence
   (Recommended)". The port keeps ASCII-only parsing; the corpus pins Orekit's
   behaviour on those inputs and the divergence counts are registered.
+  The from_j2000_day sweep (crates/ferroastro-refsys/tests/date_components_sweep.rs)
+  also cites this requirement: it is a property check, not a corpus comparison,
+  showing that DateComponents::from_j2000_day and the calls on its result never
+  return IndexOutOfBounds for any i32 offset (a sample in the PR tier, every
+  offset in the nightly tier). It backs the "Unreachable variants" record in the
+  crate's PORTING.md.
 ```
 
 ### ORK-008 — `ferroastro-refsys` EOP and frames parity (O3)

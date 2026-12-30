@@ -17,6 +17,7 @@ repository.workspace = true
 [dev-dependencies]
 ferroastro-vectors.workspace = true
 ferroastro-testdata.workspace = true
+toml.workspace = true
 
 [lints]
 workspace = true
