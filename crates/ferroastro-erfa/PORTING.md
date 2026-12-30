@@ -143,7 +143,10 @@ split into private `luni_solar` and `planetary` functions (ERFA computes them in
 keeps ERFA's reverse-order summation and its left-to-right argument sums, and their results are
 added as ERFA adds `dpsils + dpsipl`. `s06` sums its five series with a private `series`
 helper, each in ERFA's reverse order and each argument accumulated from zero, left to right, as
-`s06.c` does; it does not reduce the arguments modulo 2π, and neither does ERFA.
+`s06.c` does; it does not reduce the arguments modulo 2π, and neither does ERFA. The tolerance
+bound cannot see the order (summing forward moves `s06` by at most about 3e-23 rad, under its
+1e-18 rad bound), but the `f64` count pin can: forward summation makes 14 of the 103 `s06`
+rows differ from the golden, against the pinned 0 (checked by mutation, 2026-12-29).
 
 The ported routines are used by `ferroastro-time` (time-scale conversions, `cal2jd` and
 `jd2cal`) and `ferroastro-frames` (`ecm06`, `p06e`, `das2r`, `rx`, `ir`, `rxp`, `rxr`, `tr`).
@@ -254,16 +257,24 @@ mostly the rounding of the Delaunay polynomials (about 1e9″, ulp about 1e-12 r
 through the 8e-5 rad main term; rounding in the sum of the terms is only about 1e-18 rad.
 
 **Sub-step 3 maxima.** In `f64`, 54 of the 927 `pnm06a` element comparisons differ from the
-golden, each by one ulp of the element (at most 2.2e-16), and `eo06a` differs in 31 of the 103
-rows (at most 6.9e-18 rad, a few ulps of a 1e-3 rad value). These rows are not only the four
+golden, each by one ulp of the element (at most 2.2e-16), and `eo06a` differs in 30 of the 103
+rows (at most 6.9e-18 rad, a few ulps of a 1e-3 rad value). `ee06a` differs in 1 row, and
+`gst06a` and `s06` in none. These counts, with the 4 of 206 for `nut06a`, are asserted
+exactly by the `f64` tests of `crates/ferroastro-frames/tests/ref009_pyerfa_earth.rs`
+(`F64_DIFFER`: the number of comparisons whose bits differ from the golden), so the figures
+here cannot drift from what the port computes; a change in them fails the test and has to be
+explained here. These rows are not only the four
 rows where `nut06a` differs. `pmat06`, which applies the same `fw2m` to the precession angles
 alone, matched the frames golden bit for bit, so the differences appear once the nutation
 enters the rotation angles of `fw2m` (`sin` and `cos` of other arguments). They come from the
 maths library (acceptable difference 4), as the check below shows. `ee06a` is `anpm(gst06a − gmst06)` with UT1 = 0: two angles of a few
-radians whose difference is about 1e-5 rad, so one ulp of either (8.9e-16 rad above 4 rad)
-appears whole in the result. The measured 8.9e-16 rad in `f64` and 8.6e-16 rad in
-double-double are that ulp; **the headroom under the pre-registered 1e-15 rad is only about
-11 % (`f64`) and 14 % (double-double)**. The `f64` ulp is a maths-library difference
+radians whose difference is about 1e-4 rad, so a one-ulp difference in either appears whole in
+the result. The worst row (k = 11) has a sidereal time of 5.68 rad; one ulp is 2^-50 ≈ 8.9e-16
+rad over all of [4, 2π). The measured 8.9e-16 rad in `f64` is exactly that ulp, and the
+8.6e-16 rad in double-double is just under it. The headroom is structural: `gmst06` matches
+the golden bit for bit, so the `f64` result can be off only by whole ulps of the apparent
+sidereal time, and one such ulp leaves **only about 11 % (`f64`) and 14 % (double-double)
+headroom under the pre-registered 1e-15 rad**. The `f64` ulp is a maths-library difference
 (below); the double-double value is ERFA's own binary64 rounding of the two sidereal times. The
 `gst06a` double-double maximum is the `era00` one (the ERA constants are exact there, ERFA's are
 not).
@@ -275,7 +286,9 @@ pyerfa on the same host. `pfw06` matched exactly. Then pyerfa's `eraFw2m` was gi
 own four angles (its `pfw06` angles plus its `nut06a` Δψ and Δε). It still differed from the
 port's `fw2m` in 54 elements, as many as against the golden, and `eraEors` of that matrix differed from the port's
 `eo06a` in 30 rows. `fw2m` and `eraRz`/`eraRx` perform the same operations in the same order
-(above), so with identical inputs the remaining difference is `sin` and `cos`. pyerfa calls the
+(above), so with identical inputs the remaining difference is `sin` and `cos`. (This
+session was not committed; its two counts, 54 and 30, equal the port-against-golden counts
+that `F64_DIFFER` pins, because pyerfa reproduces the golden bit for bit.) pyerfa calls the
 host C library, and the port's `f64` calls the pinned `libm` crate. That `pmat06` matches
 suggests the two libraries round alike at the precession angles of these epochs; this was not
 checked function by function. Two consequences follow. The port's `f64` values do not depend on
@@ -338,8 +351,14 @@ compared:
 - `ir`, `das2r`, and the constant helpers `ttmtai_seconds`, `elb`, `elg`, `tdb0_seconds` (through
   the time routines and matrices that use them);
 - `falp03` and `fad03` (through `s06`, and so through `eo06a`, `gst06a`, `ee06a` and the
-  `xys06a_s` comparison), which with `nut00a` gives every fundamental argument except
-  `fane03` a check at 103 epochs, 1800–2200, not only at `t_erfa_c.c`'s single t = 0.8;
+  `xys06a_s` comparison), with limited sensitivity: they enter `s06` only through small
+  Fourier amplitudes. A change of 3e-7″ in either t^4 coefficient (about 2e-11 rad at t = 2)
+  moves `s06` by at most about 5e-20 rad, inside every tolerance bound, and passes the
+  `t_erfa_c.c` test at t = 0.8. It is caught only by the `f64` count pin, which requires `s06`
+  to match the golden bit for bit at all 103 rows (43 and 62 rows then differ; mutation check,
+  2026-12-29). With `nut00a`, every fundamental argument except `fane03` is thus exercised at
+  103 epochs, 1800–2200, not only at `t_erfa_c.c`'s single t = 0.8, but for `falp03` and
+  `fad03` that check rests on bit equality, not on a bound;
 - `bpn2xy` and `eors` (through `eo06a` and `gst06a`) and `gst06` (through `gst06a` and
   `ee06a`).
 

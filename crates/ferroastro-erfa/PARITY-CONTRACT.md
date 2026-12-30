@@ -57,8 +57,11 @@ the two apart means a coverage update cannot quietly edit the contract.
      PORTING.md). In the run of 2026-12-28, `nut06a`, which sums 1 365 `sin`/`cos` terms,
      differed from the golden by one ulp in 4 of its 206 comparisons (PORTING.md). In the run of
      2026-12-29, `pnm06a` differed by one ulp in 54 of its 927 element comparisons, `eo06a` by
-     a few ulps in 31 of 103 rows, and `ee06a` by one ulp of a sidereal time (8.9e-16 rad);
-     these are put down to this difference but not traced (PORTING.md, "Sub-step 3 maxima"). Those zeros
+     a few ulps in 30 of 103 rows, and `ee06a` by one ulp of a sidereal time (8.9e-16 rad) in
+     1 of 103 rows. These are traced to the maths library: pyerfa calls the host C library,
+     while the port's binary64 calls the pinned pure-Rust `libm` crate (PORTING.md, "Sub-step 3
+     maxima" and "Where the `f64` ulps come from"; not traced to a single term). The counts
+     are asserted exactly by `F64_DIFFER` in `crates/ferroastro-frames/tests/ref009_pyerfa_earth.rs`. Those zeros
      are measurements: the tests enforce the tolerance, not zero.
 - **Unacceptable differences:**
   - any numeric result outside its pre-registered tolerance vector, in either backend;

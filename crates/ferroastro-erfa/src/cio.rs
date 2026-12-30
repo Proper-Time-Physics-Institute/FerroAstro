@@ -8,7 +8,9 @@
 //! 567; IERS Conventions 2003, chapter 5), consistent with the IAU 2006 (P03) precession and the
 //! IAU 2000A nutation with the P03 adjustments: a polynomial and 66 Fourier terms
 //! ([`crate::s06_table`], generated from `s06.c` by `tools/erfa_s06_table.py`), each series
-//! summed in reverse order, as ERFA does. [`eors`] is Wallace & Capitaine (2006, A&A 459, 981),
+//! summed in reverse order, as ERFA does (no tolerance bound can see the order; the `f64`
+//! bit-difference count in `ferroastro-frames`' `ref009_pyerfa_earth` test does, PORTING.md).
+//! [`eors`] is Wallace & Capitaine (2006, A&A 459, 981),
 //! expression (16): the equation of the origins from an equinox-based NPB matrix and s.
 //!
 //! **Time scale and frames.** Dates are two-part **TT** Julian dates. s is the difference of

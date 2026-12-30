@@ -30,6 +30,10 @@
 //! [`faom03`], [`fapa03`] and [`fame03`] … [`faur03`]; [`crate::s06`] (M7 sub-step 3) uses
 //! [`fal03`], [`falp03`], [`faf03`], [`fad03`], [`faom03`], [`fave03`], [`fae03`] and
 //! [`fapa03`], and is compared through `eo06a`, `gst06a`, `ee06a` and the `xys06a_s` column.
+//! For [`falp03`] and [`fad03`] that check has limited sensitivity: they enter `s06` only
+//! through small Fourier amplitudes, so an error of about 2e-11 rad in either (a t^4
+//! coefficient off by 3e-7″, at t = 2) stays inside every tolerance bound and is caught only
+//! because the `f64` `s06` must match the golden bit for bit (PORTING.md).
 //! **[`fane03`] is checked against `t_erfa_c.c` only**: `nut00a` uses its own MHB2000 Neptune
 //! longitude, and its one ERFA caller in scope, `eraXy06`, arrives in M7 sub-step 4.
 

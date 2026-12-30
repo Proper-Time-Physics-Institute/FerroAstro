@@ -23,6 +23,10 @@
 //! coefficient: `nut06a` exercises `fal03`, `faf03`, `faom03`, `fapa03` and `fame03` … `faur03`,
 //! and `s06` (through `eo06a`, `gst06a`, `ee06a` and the `xys06a_s` column) adds `falp03` and
 //! `fad03`, at 103 TT epochs from 1800 to 2200. `fane03` is used only by `xy06` (sub-step 4).
+//! For `falp03` and `fad03` the tolerance bounds have limited sensitivity (they enter `s06`
+//! through small amplitudes); a t^4-coefficient error of about 2e-11 rad is caught only by the
+//! exact `f64` bit-difference counts (`F64_DIFFER`), which also enforce `s06`'s reverse-order
+//! summation.
 #![allow(
     clippy::unwrap_used,
     clippy::panic,
@@ -42,17 +46,51 @@ const TABLE: &str = "erfa-earth-pyerfa.csv";
 /// date (ADR-0018; the vectors' `source`, and `tools/tests/test_goldens_erfa_earth_pins.py`).
 const GOLDEN_ROWS: usize = 103;
 
+/// How many `f64` comparisons differ from the golden at all (bits not equal), as published in
+/// `crates/ferroastro-erfa/PORTING.md` ("Sub-step 3 maxima") and `PARITY-CONTRACT.md`
+/// (acceptable difference 4). These are integer counts, not tolerances: the vectors' bounds
+/// stay the parity check. The counts pin the published figures so they cannot drift from
+/// what the port computes. The port's `f64` calls the pinned pure-Rust `libm` crate, so they
+/// change only if that pin, the target's arithmetic, the port or the golden changes; update
+/// them together with the two documents.
+struct F64Differ {
+    /// `nut06a`: 206 comparisons (`Δψ` and `Δε` at each row).
+    nut06a: usize,
+    /// `pnm06a`: 927 element comparisons.
+    pnm06a: usize,
+    /// `eo06a`, `gst06a`, `ee06a` and `s06`: 103 row comparisons each.
+    eo06a: usize,
+    gst06a: usize,
+    ee06a: usize,
+    s06: usize,
+}
+
+const F64_DIFFER: F64Differ = F64Differ {
+    nut06a: 4,
+    pnm06a: 54,
+    eo06a: 30,
+    gst06a: 0,
+    ee06a: 1,
+    s06: 0,
+};
+
 #[derive(Default)]
 struct Max {
     value: f64,
     at: String,
     comparisons: usize,
+    /// Comparisons whose difference is not exactly zero (in `f64`: the result's bits differ
+    /// from the golden's).
+    nonzero: usize,
 }
 
 impl Max {
     fn add(&mut self, x: f64, at: impl Fn() -> String) {
         assert!(x.is_finite());
         self.comparisons += 1;
+        if x != 0.0 {
+            self.nonzero += 1;
+        }
         if x > self.value {
             self.value = x;
             self.at = at();
@@ -63,8 +101,8 @@ impl Max {
 fn check(v: &VectorSet, id: &str, backend: &str, m: &Max) {
     let vector = v.get(id).unwrap();
     println!(
-        "{id:<26} {backend:<14} {} comparisons, max |diff| {:.3e} {} (at {})",
-        m.comparisons, m.value, vector.unit, m.at
+        "{id:<26} {backend:<14} {} comparisons, {} nonzero, max |diff| {:.3e} {} (at {})",
+        m.comparisons, m.nonzero, m.value, vector.unit, m.at
     );
     if let Err(e) = vector.check(m.value) {
         panic!("{backend}: {e}");
@@ -168,7 +206,7 @@ fn era00_and_gmst06_stay_in_0_2pi_over_a_ut1_day() {
 /// `nut06a` (`Δψ`, `Δε`) at the golden's TT dates against its `nut06a_dpsi` and `nut06a_deps`
 /// columns; one bound covers both angles, and each is reported with its own maximum. The
 /// angles are small (|Δψ| < 1e-4 rad), so they are compared directly, not modulo 2π.
-fn run_nutation<R: Real>(v: &VectorSet) {
+fn run_nutation<R: Real>(v: &VectorSet) -> usize {
     let g = load(TABLE, v, "PYERFA-NUT06A-MAX-DIFF");
     assert_eq!(
         g.rows.len(),
@@ -200,12 +238,17 @@ fn run_nutation<R: Real>(v: &VectorSet) {
         deps.at
     );
     check(v, "PYERFA-NUT06A-MAX-DIFF", b, &both);
+    both.nonzero
 }
 
 /// Verifies: PHY-024, REF-009, DEP-009
 #[test]
 fn pyerfa_nut06a_golden_f64() {
-    run_nutation::<f64>(&vectors());
+    let differ = run_nutation::<f64>(&vectors());
+    assert_eq!(
+        differ, F64_DIFFER.nut06a,
+        "nut06a: f64 comparisons that differ from the golden (PORTING.md)"
+    );
 }
 
 /// Verifies: PHY-024, REF-009, DEP-009, DEP-007
@@ -231,7 +274,7 @@ fn pyerfa_era00_and_gmst06_goldens_double_double() {
 /// `s06(date, X, Y)` of its own `xy06` X and Y, and the golden stores those X and Y as binary64,
 /// so `s06` of the stored X, Y is the same quantity as the `xys06a_s` column; the bound is that
 /// column's (`PYERFA-XYS06A-S-MAX-DIFF`). The `xy06` X, Y themselves are sub-step 4.
-fn run_npb<R: Real>(v: &VectorSet) {
+fn run_npb<R: Real>(v: &VectorSet) -> F64Differ {
     let g = load(TABLE, v, "PYERFA-PNM06A-MAX-DIFF");
     assert_eq!(
         g.rows.len(),
@@ -290,6 +333,14 @@ fn run_npb<R: Real>(v: &VectorSet) {
     check(v, "PYERFA-GST06A-MAX-DIFF", b, &gst);
     check(v, "PYERFA-EE06A-MAX-DIFF", b, &ee);
     check(v, "PYERFA-XYS06A-S-MAX-DIFF", b, &s);
+    F64Differ {
+        nut06a: 0,
+        pnm06a: pnm.nonzero,
+        eo06a: eo.nonzero,
+        gst06a: gst.nonzero,
+        ee06a: ee.nonzero,
+        s06: s.nonzero,
+    }
 }
 
 /// Self-consistency, not parity (PHY-025 (c)): at every golden row, `gst06a` equals
@@ -318,7 +369,14 @@ fn run_gst_era_eo<R: Real>(v: &VectorSet) {
 /// Verifies: PHY-024, PHY-025, REF-009, DEP-009
 #[test]
 fn pyerfa_pnm06a_eo06a_gst06a_ee06a_s06_goldens_f64() {
-    run_npb::<f64>(&vectors());
+    let got = run_npb::<f64>(&vectors());
+    let want = F64_DIFFER;
+    let msg = "f64 comparisons that differ from the golden (PORTING.md, \"Sub-step 3 maxima\")";
+    assert_eq!(got.pnm06a, want.pnm06a, "pnm06a: {msg}");
+    assert_eq!(got.eo06a, want.eo06a, "eo06a: {msg}");
+    assert_eq!(got.gst06a, want.gst06a, "gst06a: {msg}");
+    assert_eq!(got.ee06a, want.ee06a, "ee06a: {msg}");
+    assert_eq!(got.s06, want.s06, "s06: {msg}");
 }
 
 /// Verifies: PHY-024, PHY-025, REF-009, DEP-009, DEP-007
