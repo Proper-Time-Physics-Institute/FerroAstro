@@ -21,7 +21,9 @@
 //!   mention (a path, for example), not by the "Derived crates:" list;
 //! - its Hipparchus section check excludes one notice by a single name ("Ulf Adams").
 //!
-//! The third test closes the NOTICE gaps for the Orekit section only.
+//! The third test closes the NOTICE gaps for the Orekit section only. Its own gap: the prose
+//! before the "Derived crates:" list is checked for required phrases, not compared in full, so
+//! added prose there passes; the list and the sentence after it are compared exactly.
 
 #![allow(
     clippy::expect_used,
@@ -179,11 +181,17 @@ fn notice_orekit_section_matches_in_full() {
 
     // "Derived crates:" lists exactly the crates that hold Orekit-derived files
     let report = check_workspace_notice(&root).unwrap_or_else(|p| panic!("{p:#?}"));
-    let listed = prose
+    let (listed, tail) = prose
         .split("Derived crates:")
         .nth(1)
-        .and_then(|rest| rest.split('.').next())
+        .and_then(|rest| rest.split_once('.'))
         .expect("a 'Derived crates:' list ending in a full stop");
+    // nothing but the lead-in to the quoted NOTICE may follow the list
+    assert_eq!(
+        tail.trim(),
+        "Orekit's NOTICE.txt follows, verbatim (section 4(d)):",
+        "NOTICE text after the 'Derived crates:' list"
+    );
     let mut listed: Vec<String> = listed.split(',').map(|c| c.trim().to_owned()).collect();
     listed.sort();
     let mut derived = report.crates.clone();

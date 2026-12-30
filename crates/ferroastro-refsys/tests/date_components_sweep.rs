@@ -5,7 +5,8 @@
 //! The claim under test: for every `i32` offset, `from_j2000_day` returns a date that exists
 //! (`DateComponents::new` accepts its fields and gives the same date back), that converts back to
 //! the same offset, and whose `mjd`, `day_of_week`, `month_enum`, `to_text` and `compare` are all
-//! `Ok`. So `RefsysError::IndexOutOfBounds` (FA-E1712) is never returned from these calls.
+//! `Ok`. So `RefsysError::IndexOutOfBounds` (FA-E1712) is never returned from these calls. The
+//! PR-tier test shows this for its sample only; the nightly test shows it for every offset.
 //!
 //! Two tests: a sample of about 2^24 offsets (every 256th offset, each extreme and the
 //! calendar switch points) runs in the PR tier; the full sweep of all 2^32 offsets is

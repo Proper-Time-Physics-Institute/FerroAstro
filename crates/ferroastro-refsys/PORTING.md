@@ -34,7 +34,10 @@ skills (`port-to-rust`, `port-from-java`; BSD-3-Clause).
 - **ferro-fidelity pins** (ORK-009): this unit depends on no ferro-fidelity crate.
   `tests/ork009_ferro_fidelity_pins.rs` follows the crate's non-dev dependencies, through
   workspace crates, and requires every ferro-fidelity dependency it reaches to be pinned to a full
-  commit that this file names.
+  commit that this file names. It also fails on a root `[patch]` or `[replace]` entry that could
+  redirect a ferro-fidelity dependency to a branch or a path.
+- **NOTICE prose:** the attribution test compares the "Derived crates:" list and the sentence after
+  it exactly, but checks the prose before the list for required phrases only.
 
 ## Files
 

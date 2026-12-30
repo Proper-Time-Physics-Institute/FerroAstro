@@ -8,7 +8,10 @@
 //! `[workspace.dependencies]`, and follows workspace path dependencies transitively, so a
 //! ferro-fidelity crate reached through another FerroAstro crate (the `ferroastro-real` shim,
 //! for example) counts too. Every ferro-fidelity git dependency reached must carry a `rev` of
-//! 40 hex digits, and that `rev` must appear in `PORTING.md`.
+//! 40 hex digits, and that `rev` must appear in `PORTING.md`. The root manifest must also hold no
+//! `[patch]` entry for the ferro-fidelity repository or a ferro-fidelity crate, and no `[replace]`
+//! entry for a ferro-fidelity crate, since either could send a pinned dependency to a branch or
+//! a path.
 //!
 //! Gaps: dev-dependencies are not followed (tests are not port modules); a ferro-fidelity crate
 //! reached through a crates.io dependency is not seen (none is published); the PR-description
@@ -122,6 +125,38 @@ fn normalise(p: &Path) -> PathBuf {
     out
 }
 
+/// Root `[patch]` and `[replace]` entries that could redirect a ferro-fidelity dependency.
+fn override_findings(root: &Table) -> Vec<String> {
+    let mut out = Vec::new();
+    let is_ff = |name: &str, entry: &Value| {
+        name.starts_with("ferro-fidelity")
+            || entry
+                .get("package")
+                .and_then(Value::as_str)
+                .is_some_and(|p| p.starts_with("ferro-fidelity"))
+    };
+    if let Some(patch) = root.get("patch").and_then(Value::as_table) {
+        for (source, entries) in patch {
+            let Some(entries) = entries.as_table() else {
+                continue;
+            };
+            for (name, entry) in entries {
+                if source.contains(FF_REPO) || is_ff(name, entry) {
+                    out.push(format!("[patch.{source:?}] overrides {name}"));
+                }
+            }
+        }
+    }
+    if let Some(replace) = root.get("replace").and_then(Value::as_table) {
+        for (spec, entry) in replace {
+            if is_ff(spec, entry) {
+                out.push(format!("[replace] overrides {spec}"));
+            }
+        }
+    }
+    out
+}
+
 /// The ORK-009 findings for these dependencies against the PORTING.md text.
 fn findings(deps: &BTreeSet<(String, String)>, porting: &str) -> Vec<String> {
     let mut out = Vec::new();
@@ -147,7 +182,9 @@ fn every_ferro_fidelity_dependency_is_pinned_and_named_in_porting() {
     let root = normalise(&krate.join("../.."));
     let porting = std::fs::read_to_string(krate.join("PORTING.md")).expect("PORTING.md");
     let deps = ff_dependencies(&root, &krate, &read_manifest);
-    let bad = findings(&deps, &porting);
+    let mut bad = findings(&deps, &porting);
+    let root_manifest: Table = read_manifest(&root).parse().expect("root Cargo.toml");
+    bad.extend(override_findings(&root_manifest));
     assert!(bad.is_empty(), "{bad:#?}");
 }
 
@@ -185,4 +222,24 @@ fn the_pin_check_sees_direct_inherited_and_transitive_ferro_fidelity_dependencie
         ["ferro-fidelity-rot: not pinned to a full commit (rev \"\")"]
     );
     assert_eq!(findings(&deps, "no pin named").len(), 2);
+}
+
+/// Verifies: ORK-009
+#[test]
+fn the_pin_check_rejects_patch_and_replace_overrides_of_ferro_fidelity() {
+    let root: Table = format!(
+        "[patch.\"https://github.com/{FF_REPO}\"]\n\
+         ferro-fidelity-interp = {{ path = \"../ff/interp\" }}\n\
+         [patch.crates-io]\n\
+         alias = {{ package = \"ferro-fidelity-rot\", git = \"https://example.org/x\" }}\n\
+         other = {{ path = \"../other\" }}\n\
+         [replace]\n\
+         \"ferro-fidelity-fft:0.1.0\" = {{ path = \"../ff/fft\" }}\n\
+         \"serde:1.0.0\" = {{ path = \"../serde\" }}\n"
+    )
+    .parse()
+    .expect("synthetic root");
+    let bad = override_findings(&root);
+    assert_eq!(bad.len(), 3, "{bad:#?}");
+    assert_eq!(override_findings(&Table::new()), Vec::<String>::new());
 }
