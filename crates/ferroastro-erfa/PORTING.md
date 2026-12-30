@@ -179,6 +179,17 @@ That is 283 vectors × 2 backends = 566 checks. Each `t_erfa_c.c` test runs a si
 - `src/nutation.rs` unit tests: the `nut00a` table integrity check (row counts and generator
   checksums, above) and a layout check that does not depend on the generator.
 - `src/cio.rs` unit tests: the same two checks for the `s06` tables.
+- `tests/clk005_gmst82_iau1982.rs`: `gmst82` at 201 UT1 dates over 1800–2200 (`Tu'` from
+  −2.007 to +2.007), each called in both argument orders, in `f64` and double-double, against
+  the published IAU 1982 expression evaluated independently in double-double (the two-step
+  form of IERS Conventions (1996) chapter 5: GMST at 0 h UT1, then `r` times the UT1 interval).
+  The coefficients are the vectors `IAU1982-GMST0H-*` and `IAU1982-RATIO-*` in
+  `tests/vectors/iau1982-gmst.toml`, transcribed from that publication, not from ERFA. The
+  bounds are `GMST82-IAU1982-TWO-STEP-MAX-DIFF` for `f64` (2e-12 rad; measured 3.8e-13 rad,
+  2026-12-29) and `GMST82-IAU1982-TWO-STEP-MAX-DIFF-DD` for double-double (3e-14 rad; measured
+  8.9e-15 rad). Both reach the `Tu'²` and `Tu'³` terms that the single `t_erfa_c.c` date near
+  J2000 cannot see, and the double-double bound also fails on a loss of double-double precision
+  (2π/86400 computed in binary64 gives 7.3e-14 rad).
 - **Fundamental arguments against `t_erfa_c.c` (measured 2026-12-28).** The largest deviation
   of the fourteen `fa*03` from their `t_erfa_c.c` values is 5.9e-13 rad in `f64` (`faf03`) and
   7.7e-13 rad in double-double (`fad03`), against ERFA's bound of 1e-12 rad: about 23 %
@@ -324,7 +335,9 @@ No run-both comparison checks the following directly against pyerfa. Apart from 
   - Otherwise it is used only as a helper (`tests/dep009_split_order.rs`).
 - **`tr`.** It is not on any golden path.
 - **`gmst82`** (IAU 1982 GMST, added for TEME, ADR-0023 section 2). It has the `t_erfa_c.c`
-  value only. A `gmst82` column in `tests/goldens/erfa-earth-pyerfa.csv` needs the generator
+  value and the multi-epoch check against the published IAU 1982 expression
+  (`tests/clk005_gmst82_iau1982.rs`, above), which is independent of ERFA but is not a pyerfa
+  comparison. A `gmst82` column in `tests/goldens/erfa-earth-pyerfa.csv` needs the generator
   change to land first (TST-004); it is a follow-up.
 - **`fane03`.** `nut00a` uses its own MHB2000 Neptune longitude, the golden has no
   fundamental-argument column, and its one ERFA caller in scope, `xy06`, arrives in M7

@@ -182,3 +182,8 @@ An agent never chooses outcome 2 or 3 silently.
   values only. No existing bound or golden changed, and acceptable difference 3 gains no
   constant: the `s06` series and the frame-bias date `(ERFA_DJM0, ERFA_DJM00)` are binary64
   values in every backend.
+- 2026-12-29 (CLK-005): `gmst82` gains a multi-epoch check, 201 UT1 dates over 1800–2200 in both
+  backends, against the IAU 1982 expression as published in IERS Conventions (1996) chapter 5
+  (new vectors in `tests/vectors/iau1982-gmst.toml`, bounds `GMST82-IAU1982-TWO-STEP-MAX-DIFF`
+  for `f64` and `GMST82-IAU1982-TWO-STEP-MAX-DIFF-DD` for double-double). It is an independent
+  check, not a pyerfa comparison. No existing bound or golden changed.
