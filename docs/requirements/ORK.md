@@ -331,8 +331,8 @@ acceptance: >-
   value 0 (ORK-REFSYS-*-MISMATCHES), the row count equals its vector, and the
   data rows hash to the SHA-256 recorded in that vector. Rows of an accepted
   divergence recorded in the parity contract's Triage
-  (docs/strategy/orekit/refsys/PARITY-CONTRACT.md, which moves into the crate
-  with its first code) give the
+  (crates/ferroastro-refsys/PARITY-CONTRACT.md, moved there from
+  docs/strategy/orekit/refsys/ with the crate's first code) give the
   port's documented result instead, and their count equals its registered
   value (ORK-REFSYS-*-DIVERGENCES). A row whose operation the test does not
   know fails the test.
