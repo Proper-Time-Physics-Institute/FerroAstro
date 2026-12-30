@@ -38,10 +38,14 @@
 //! * Kepler: tolerance [`KEPLER_TOLERANCE`] (10⁻¹²), cap [`KEPLER_MAX_ITERATIONS`], every step
 //!   bounded by [`KEPLER_MAX_STEP`].
 //! * Epoch-year pivot [`tle::EPOCH_YEAR_PIVOT`] (57).
-//! * Inclination-180° guard [`INCLINATION_180_GUARD`]. Not derived from the specification: the
-//!   value was chosen from the coder's prior general knowledge and equals the one commonly cited
-//!   for the reference SGP4 code. The step bound 0.95 and the pivot 57 also equal that code's
-//!   values, though each has a basis in the sources read (reading note §9.1).
+//! * Inclination-180° guard [`INCLINATION_180_GUARD`] = `√ε / 2` = 2⁻²⁷ (≈ 7.45 × 10⁻⁹) on
+//!   `1 + cos i₀` in S-35b, derived from a stated criterion: the denominator keeps a relative
+//!   rounding error of at most `√ε` (derivation in the constant's documentation). The first
+//!   value, 1.5 × 10⁻¹², was chosen from the coder's prior general knowledge and equals the one
+//!   commonly cited for the reference SGP4 code; it was replaced by the derived value on founder
+//!   decision 2026-12-30 ("Replace with a derived value (Recommended)"). The step bound 0.95 and
+//!   the pivot 57 equal that code's values, though each has a basis in the sources read
+//!   (reading note §9.1).
 //! * Not tested by the vectors: a mutation spot-check found that changing the `134/81` term of
 //!   S-3, the `221` of D4, the `15C₁⁴` term of S-32, or loosening the Kepler tolerance to 10⁻⁶
 //!   stays within tolerance on all four in-scope cases. These high-order terms rest on the

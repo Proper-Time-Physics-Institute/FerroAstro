@@ -29,14 +29,38 @@ pub const KEPLER_MAX_ITERATIONS: u32 = 10;
 /// the "0.9 – 1.0 for the maximum correction" of Vallado et al. (2006, p. 17). It also equals the
 /// value commonly cited for the reference SGP4 code (reading note §9.1).
 pub const KEPLER_MAX_STEP: f64 = 0.95;
-/// Smallest value of `1 + cos i₀` used in the long-period term `𝕃_L` (S-35b). FerroAstro choice:
+/// Smallest value of `1 + cos i₀` used in the long-period term `𝕃_L` (S-35b): `√ε / 2 = 2⁻²⁷`
+/// (≈ 7.45 × 10⁻⁹), with `ε` = [`f64::EPSILON`] = 2⁻⁵². FerroAstro choice, derived below:
 /// Vallado et al. (2006, p. 15) set "a tolerance" near 180° inclination without a value, and no
-/// source read for this crate gives one. **Provenance:** this value is not derived from the
-/// specification. It was chosen from the coder's prior general knowledge and equals the value
-/// commonly cited for the widely used reference SGP4 code (reading note §9.1). Below it the
-/// denominator is clamped; it binds only within about 1e-4° of 180°, so no registered vector
-/// depends on it.
-pub const INCLINATION_180_GUARD: f64 = 1.5e-12;
+/// source read for this crate gives one.
+///
+/// **What it protects.** Of the equations S-1 to S-39, only S-35b divides by `1 + θ`
+/// (`θ = cos i₀`, an epoch value): `𝕃_L = A₃,₀ sin i₀ / (8 k₂ a β²) · e cos ω · (3 + 5θ)/(1 + θ)`.
+/// No initialisation equation and no other propagation equation divides by `1 + θ` or by
+/// `sin i₀`. The guard replaces the denominator by `max(1 + θ, guard)`.
+///
+/// **Criterion.** The computed denominator, and with it the quotient `(3 + 5θ)/(1 + θ)`, must
+/// keep a relative rounding error of at most `√ε` (at least half of the 53 significand bits
+/// correct); below that it is clamped. Every term stays finite either way.
+///
+/// **Derivation.** For `θ ∈ [−1, −½]` adjacent `f64` values are `ε/2` apart. `1 + θ` is then formed
+/// exactly (Sterbenz), so its only error is that of `θ`: below one spacing, `ε/2`, for a
+/// faithfully rounded `cos`. Rounding `i₀` to `f64` adds at most `ε · sin i₀`, below `ε · 2⁻¹³`
+/// inside the clamped band, so negligible. The numerator `3 + 5θ ≈ −2` is accurate to a few `ε`.
+/// The relative error of the quotient is therefore `(ε/2)/(1 + θ)`, and `(ε/2)/(1 + θ) ≤ √ε`
+/// gives `1 + θ ≥ √ε/2 = 2⁻²⁷`. At the guard `|(3 + 5θ)/(1 + θ)| ≤ 2 · 2²⁷ = 2²⁸`, so `𝕃_L` is
+/// bounded by `|A₃,₀ e / (8 k₂ a β²)| · sin i₀ · 2²⁸`, finite for every `e < 1`, `a > 0`.
+///
+/// **Behaviour.** `1 + cos δ ≈ δ²/2` with `δ = 180° − i₀`, so the clamp binds for
+/// `δ < 2⁻¹³ rad` (≈ 0.006 994°): TLE inclinations from 179.9931° to 180.0000°. The clamp is
+/// continuous in `i₀`, and inside the band `𝕃_L` falls to zero with `sin i₀` instead of growing
+/// like `(1 + θ)^(−½)`. The four in-scope cases have `i₀` ≤ 98°, so it never binds for them.
+///
+/// **Provenance.** The first value, 1.5 × 10⁻¹², was chosen from the coder's prior general
+/// knowledge and equals the value commonly cited for the widely used reference SGP4 code. It was
+/// replaced by this derived value on founder decision 2026-12-30 ("Replace with a derived value
+/// (Recommended)"); see reading note §9.1.
+pub const INCLINATION_180_GUARD: f64 = 7.450_580_596_923_828e-9;
 /// Near-Earth/deep-space boundary on the period from the recovered mean motion, minutes
 /// (STR#3 p. 1; sgp4-spec §14.3).
 pub const DEEP_SPACE_PERIOD_MIN: f64 = 225.0;
@@ -86,6 +110,11 @@ pub struct Sgp4 {
     node_drag_coef: f64,
     perigee_height_km: f64,
     simplified: bool,
+}
+
+/// The denominator `1 + θ` of S-35b, clamped from below at [`INCLINATION_180_GUARD`].
+fn guarded_one_plus_theta(theta: f64) -> f64 {
+    (1.0 + theta).max(INCLINATION_180_GUARD)
 }
 
 fn domain(
@@ -402,7 +431,7 @@ impl Sgp4 {
         let n = XKE / (a * a.sqrt());
 
         // S-35: long-period periodics
-        let one_p_theta = (1.0 + self.theta).max(INCLINATION_180_GUARD);
+        let one_p_theta = guarded_one_plus_theta(self.theta);
         let a_xn = e * omega.cos();
         let l_l = A30 * self.sin_i0 / (8.0 * K2 * a * beta2)
             * a_xn
@@ -506,5 +535,80 @@ impl Sgp4 {
             position_km,
             velocity_km_s,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Appendix C example TLE of Vallado et al. (2006), p. 32, used only as a carrier of plausible
+    // near-Earth elements; its inclination is overwritten and no expected value is taken from it.
+    const L1: &str = "1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  4753";
+    const L2: &str = "2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157413667";
+
+    /// The guard is the derived `√ε / 2` (= 2⁻²⁷) exactly.
+    /// Verifies: CLK-007
+    #[test]
+    fn guard_is_half_sqrt_epsilon() {
+        assert_eq!(
+            INCLINATION_180_GUARD.to_bits(),
+            (0.5 * f64::EPSILON.sqrt()).to_bits()
+        );
+        // At the guard the relative rounding error (ε/2)/(1 + θ) equals √ε.
+        let rel = 0.5 * f64::EPSILON / INCLINATION_180_GUARD;
+        assert_eq!(rel.to_bits(), f64::EPSILON.sqrt().to_bits());
+    }
+
+    /// Below the guard the denominator is clamped; at and above it, `1 + θ` is used unchanged.
+    /// Verifies: CLK-007
+    #[test]
+    fn denominator_clamps_only_below_the_guard() {
+        assert_eq!(
+            guarded_one_plus_theta(-1.0).to_bits(),
+            INCLINATION_180_GUARD.to_bits()
+        );
+        let below = -1.0 + 0.5 * INCLINATION_180_GUARD;
+        assert_eq!(
+            guarded_one_plus_theta(below).to_bits(),
+            INCLINATION_180_GUARD.to_bits()
+        );
+        let above = -1.0 + 2.0 * INCLINATION_180_GUARD;
+        assert_eq!(
+            guarded_one_plus_theta(above).to_bits(),
+            (1.0 + above).to_bits()
+        );
+        assert_eq!(guarded_one_plus_theta(0.0).to_bits(), 1.0_f64.to_bits());
+    }
+
+    /// Inclinations inside the clamped band (180° exactly, where `1 + cos i₀` is 0 in `f64`, and
+    /// two TLE-representable values next to it) give finite TEME states over a day.
+    /// Verifies: CLK-007
+    #[test]
+    fn inclinations_within_the_guard_of_180_deg_propagate_finitely() {
+        let base = Tle::parse(L1, L2).unwrap();
+        let band_edge_deg = 180.0 - (2.0 * INCLINATION_180_GUARD).sqrt().to_degrees(); // lint: allow-literal(180° is the singular inclination under test, not an oracle)
+        let inside_band = [180.0, 179.9999, 179.999]; // lint: allow-literal(inclinations inside the guard band, inputs not oracles)
+        for inclination_deg in inside_band {
+            assert!(inclination_deg > band_edge_deg);
+            let theta = inclination_deg.to_radians().cos();
+            assert!(1.0 + theta < INCLINATION_180_GUARD, "{inclination_deg}");
+            let tle = Tle {
+                inclination_deg,
+                ..base
+            };
+            let sgp4 = Sgp4::new(&tle).unwrap();
+            for step in 0..=24 {
+                let t = f64::from(step) * 60.0; // lint: allow-literal(60 min sampling step)
+                let s = sgp4.propagate(t).unwrap();
+                assert!(
+                    s.position_km
+                        .iter()
+                        .chain(s.velocity_km_s.iter())
+                        .all(|x| x.is_finite()),
+                    "{inclination_deg} deg at {t} min: {s:?}"
+                );
+            }
+        }
     }
 }

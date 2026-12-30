@@ -147,15 +147,22 @@ Page 6 of the AIAA paper was displayed in full by its single-page extraction bef
 
 ### 9.1 Values that match the reference code (prior knowledge)
 
-No reference SGP4 code was opened for this crate. Three numeric choices nevertheless equal the values commonly cited for the widely used reference SGP4 code, and the record says so:
+No reference SGP4 code was opened for this crate. Three numeric choices nevertheless equalled the values commonly cited for the widely used reference SGP4 code, and the record says so. One of them has since been replaced:
 
 | Value | Where | Basis in the sources read |
 |---|---|---|
-| 1.5×10⁻¹² guard on 1 + cos i near 180° | `INCLINATION_180_GUARD` | **None.** AIAA p. 15 calls for "a tolerance" without a value (transcribed spec §15.5, C6, §16.2). The value was chosen from the coder's prior general knowledge. |
+| 1.5×10⁻¹² guard on 1 + cos i near 180° (first value, **replaced**) | `INCLINATION_180_GUARD` | **None.** AIAA p. 15 calls for "a tolerance" without a value (transcribed spec §15.5, C6, §16.2). The value was chosen from the coder's prior general knowledge. Replaced on founder decision 2026-12-30, "Replace with a derived value (Recommended)", by the derived √ε/2 = 2⁻²⁷ ≈ 7.45×10⁻⁹ (below). |
 | 0.95 rad bound on each Kepler step | `KEPLER_MAX_STEP` | Within the "0.9 – 1.0" of AIAA p. 17. |
 | Two-digit year pivot 57 | `tle::EPOCH_YEAR_PIVOT` | 1957, the first year of artificial satellites; page 6 prose not used (§9). |
 
-The guard binds only within about 10⁻⁴° of 180° inclination, so no registered vector depends on it. One internal field name that came from the same prior knowledge was renamed to a descriptive one (`node_drag_coef`, the S-29 coefficient). A later step may replace the guard with a value derived from a stated criterion; that would change no in-scope result.
+One internal field name that came from the same prior knowledge was renamed to a descriptive one (`node_drag_coef`, the S-29 coefficient).
+
+**Derived guard (founder decision 2026-12-30, "Replace with a derived value (Recommended)").** Before the pull request opened, a fresh coder derived the guard from the transcribed specification and `f64` arithmetic alone:
+
+- *What it protects.* Of S-1 to S-39, only S-35b divides by 1 + θ (θ = cos i₀): 𝕃_L ∝ sin i₀ · (3 + 5θ)/(1 + θ). No other equation divides by 1 + θ or by sin i₀. The guard replaces the denominator by max(1 + θ, guard).
+- *Criterion.* The denominator, and with it the quotient (3 + 5θ)/(1 + θ), keeps a relative rounding error of at most √ε (ε = 2⁻⁵², `f64::EPSILON`), i.e. at least half of its significand bits are correct. Every term is finite either way.
+- *Derivation.* For θ in [−1, −½] adjacent `f64` values are ε/2 apart and 1 + θ is formed exactly, so its error is that of θ, below ε/2; rounding i₀ adds at most ε·sin i₀ (negligible in the band). (ε/2)/(1 + θ) ≤ √ε gives 1 + θ ≥ √ε/2 = 2⁻²⁷ ≈ 7.45×10⁻⁹.
+- *Behaviour.* With 1 + cos δ ≈ δ²/2 (δ = 180° − i₀), the clamp binds for δ < 2⁻¹³ rad ≈ 0.007°, i.e. TLE inclinations 179.9931° to 180.0000°; there 𝕃_L stays bounded and continuous in i₀. A unit test propagates inclinations of 180°, 179.9999° and 179.999° and checks finite states. The four in-scope cases (inclinations 34° to 98°) are unchanged.
 
 ## 10. Licence basis for the AIAA data
 
