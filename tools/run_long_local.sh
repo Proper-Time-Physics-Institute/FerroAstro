@@ -14,7 +14,8 @@
 # After the nightly tier, `tools/nightly_summary.py` labels each failing test against
 # `ci/nightly-known-failures.toml` (known unchanged / known changed / NEW; WP28, review W3).
 #
-# and writes one log per invocation to target/long-local/<UTC timestamp>-<short sha>.log with the
+# and writes one log per invocation to <cargo target dir>/long-local/<UTC timestamp>-<short sha>.log
+# (normally target/long-local/) with the
 # commit, a dirty-tree flag, the UTC date, the toolchain (rustc -Vv, cargo -V, nextest -V), the
 # data-cache directory and the full test output (the data tests print URL, retrieval date, SHA-256
 # and the Horizons signature.version of every product they use).
@@ -25,7 +26,8 @@
 # (`tools/bench/speed_table.sh --suite wp28`: median of 5 per row, pinned to one P-core, ~1.5 h)
 # and then `nightly_num024_speed_table_is_complete` on the table it wrote. Run it on a quiet
 # machine; the resulting table is published by copying it to docs/validation/speed-tables/.
-# Environment: FA_DATA_DIR (default: target/fa-data). Never set FA_VECTORS_DIR here: the tiers
+# Environment: FA_DATA_DIR (default: $CARGO_TARGET_DIR/fa-data, else target/fa-data, the lookup of
+# ferroastro_testdata::data_dir). Never set FA_VECTORS_DIR here: the tiers
 # must run against the committed vectors (the tests refuse an override; see ferroastro-vectors).
 set -euo pipefail
 
@@ -53,8 +55,16 @@ short="$(git rev-parse --short=12 HEAD)"
 dirty="clean"
 if [[ -n "$(git status --porcelain)" ]]; then dirty="DIRTY (uncommitted changes)"; fi
 stamp="$(date -u +%Y%m%dT%H%M%SZ)"
-mkdir -p target/long-local
-log="target/long-local/${stamp}-${short}.log"
+# The cargo target directory: CARGO_TARGET_DIR, else what `cargo metadata` reports (so an
+# untracked .cargo/config.toml target-dir is honoured), else ./target (tools/cargo_target.py).
+target="$(python3 "$root/tools/cargo_target.py" "$root" 2> /dev/null)" || target=""
+if [[ -z "$target" ]]; then
+  target="${CARGO_TARGET_DIR:-$root/target}"
+  echo "warning: tools/cargo_target.py failed (python3 missing?); using target dir $target" >&2
+fi
+[[ "$target" == /* ]] || target="$root/$target"
+mkdir -p "$target/long-local"
+log="$target/long-local/${stamp}-${short}.log"
 
 {
   echo "# FerroAstro long tiers, local run"
@@ -65,7 +75,7 @@ log="target/long-local/${stamp}-${short}.log"
   echo "rustc:"; rustc -Vv | sed 's/^/  /'
   echo "cargo:       $(cargo -V)"
   echo "nextest:     $(cargo nextest --version 2>/dev/null | head -n1)"
-  echo "FA_DATA_DIR: ${FA_DATA_DIR:-<unset: target/fa-data>}"
+  echo "FA_DATA_DIR: ${FA_DATA_DIR:-<unset: ${CARGO_TARGET_DIR:-target}/fa-data>}"
   echo
 } | tee "$log"
 
@@ -91,7 +101,7 @@ if [[ "$run_nightly" == 1 ]]; then
   # WP28 (review W3): label each nightly failure against ci/nightly-known-failures.toml as known
   # (value unchanged), known (value changed) or NEW. Reporting only: no bound or status changes.
   echo "## nightly summary (ci/nightly-known-failures.toml)" | tee -a "$log"
-  (cd tools && uv run python nightly_summary.py "$root/$log") 2>&1 | tee -a "$log" || true
+  (cd tools && uv run python nightly_summary.py "$log") 2>&1 | tee -a "$log" || true
 fi
 if [[ "$run_data" == 1 ]]; then
   echo "## data tier (network; provenance printed by each test)" | tee -a "$log"
@@ -105,7 +115,7 @@ if [[ "$run_bench" == 1 ]]; then
   if ! tools/bench/speed_table.sh --suite wp28 --run-id "$bench_id" 2>&1 | tee -a "$log"; then
     status=1
   fi
-  table="${FA_BENCH_DIR:-$root/target/bench}/${bench_id}/speed-table.json"
+  table="${FA_BENCH_DIR:-$target/bench}/${bench_id}/speed-table.json"
   if ! FA_BENCH_NUM024_TABLE="$table" cargo nextest run -p ferroastro-bench --profile nightly \
       --run-ignored only -E 'test(nightly_num024_speed_table_is_complete)' 2>&1 | tee -a "$log"; then
     status=1

@@ -15,8 +15,12 @@ reported; a mismatch there is printed but does not change the exit status (the p
 only the feature on/off comparison).
 
 The data products are passed as paths (no network I/O here): header.440 from the cache
-(``$FA_DATA_DIR`` or ``target/fa-data``) and the committed REF-003 sampled states. Their SHA-256
+(``fetch_jpl.data_dir``: ``$FA_DATA_DIR``, else ``$CARGO_TARGET_DIR/fa-data``, else
+``target/fa-data``) and the committed REF-003 sampled states. Their SHA-256
 is printed with the results.
+
+The native build and the default ``--out`` directory live under the workspace's cargo target
+directory (``cargo_target.target_dir``), which may be out of the tree.
 
 Usage: ``uv run python simd_identity.py [--scenario FILE] [--native] [--out DIR]``.
 """
@@ -31,6 +35,9 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
+
+import cargo_target
+import fetch_jpl
 
 ROOT = Path(__file__).resolve().parent.parent
 # M5 review #18 (B1): a Major-only-EIH scenario, so the SoA EIH lanes run for the whole run.
@@ -65,19 +72,20 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def variants(native: bool) -> list[Variant]:
-    """Return the builds to compare."""
+def variants(native: bool, target: Path | None = None) -> list[Variant]:
+    """Return the builds to compare; ``target``: the cargo target directory (None: look it up)."""
     out = [
         Variant("scalar", (), "", None),
         Variant("simd", ("simd",), "", None),
     ]
     if native:
+        base = cargo_target.target_dir(ROOT) if target is None else target
         out.append(
             Variant(
                 "simd-native",
                 ("simd",),
                 "-C target-cpu=native",
-                ROOT / "target" / "wp26-native",
+                base / "wp26-native",
             )
         )
     return out
@@ -147,14 +155,15 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--header", type=Path, default=None)
     p.add_argument("--small-bodies", type=Path, default=SMALL_BODIES)
     p.add_argument("--native", action="store_true", help="also a -C target-cpu=native build")
-    p.add_argument("--out", type=Path, default=ROOT / "target" / "wp26-identity")
+    p.add_argument("--out", type=Path, default=None, help="default: <target dir>/wp26-identity")
     a = p.parse_args(argv)
-    data_dir = Path(os.environ.get("FA_DATA_DIR", ROOT / "target" / "fa-data"))
-    header = a.header or data_dir / "header.440"
+    header = a.header or fetch_jpl.data_dir() / "header.440"
     if not header.is_file():
         print(f"header.440 not found at {header}; fetch it first (tools/fetch_jpl.py)")
         return 2
-    a.out.mkdir(parents=True, exist_ok=True)
+    target = cargo_target.target_dir(ROOT)
+    out_dir = a.out or target / "wp26-identity"
+    out_dir.mkdir(parents=True, exist_ok=True)
     print(f"scenario     : {a.scenario} sha256 {sha256_file(a.scenario)}")
     print(f"header.440   : {header} sha256 {sha256_file(header)}")
     print(f"small bodies : {a.small_bodies} sha256 {sha256_file(a.small_bodies)}")
@@ -167,8 +176,8 @@ def main(argv: list[str] | None = None) -> int:
     ).stdout.strip()
     print(f"commit       : {commit}")
     results = []
-    for v in variants(a.native):
-        r = run_variant(v, a.scenario, header, a.small_bodies, a.out)
+    for v in variants(a.native, target):
+        r = run_variant(v, a.scenario, header, a.small_bodies, out_dir)
         print(f"{v.name}: {r.summary}")
         results.append(r)
     ok, lines = verdict(results)

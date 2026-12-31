@@ -5,7 +5,7 @@
 # WP18 speed-table harness (CI-008, DEP-014, NUM-009). One invocation = one "workflow run": every
 # tool on every bench scenario, >= 5 timed runs each, on this one machine (CI-008: the
 # maintainer's local machine, Journal #10). Outputs under $FA_BENCH_DIR/<run-id>/ (default
-# target/bench): run.json, <tool>/<scenario>/run-<k>/ and speed-table.{json,md}.
+# <cargo target dir>/bench, normally target/bench): run.json, <tool>/<scenario>/run-<k>/ and speed-table.{json,md}.
 #
 #   tools/bench/speed_table.sh [--runs N] [--run-id ID] [--only-ferroastro] [--only SCENARIO]...
 #                              [--suite wp18|wp28] [--pin CPU]
@@ -45,7 +45,15 @@ while [[ $# -gt 0 ]]; do
     *) echo "unknown argument $1" >&2; exit 2 ;;
   esac
 done
-base="${FA_BENCH_DIR:-$root/target/bench}"
+# The cargo target directory: CARGO_TARGET_DIR, else what `cargo metadata` reports (so an
+# untracked .cargo/config.toml target-dir is honoured), else ./target (tools/cargo_target.py).
+target="$(python3 "$root/tools/cargo_target.py" "$root" 2> /dev/null)" || target=""
+if [[ -z "$target" ]]; then
+  target="${CARGO_TARGET_DIR:-$root/target}"
+  echo "warning: tools/cargo_target.py failed (python3 missing?); using target dir $target" >&2
+fi
+[[ "$target" == /* ]] || target="$root/$target"
+base="${FA_BENCH_DIR:-$target/bench}"
 out="$base/$run_id"
 mkdir -p "$out"
 load() { cut -d' ' -f1 /proc/loadavg; }
@@ -82,7 +90,7 @@ if [[ ${#only[@]} -gt 0 ]]; then
 fi
 
 cargo build --release -p ferroastro-bench --example speed_table >&2 || exit 1
-drv="$root/target/release/examples/speed_table"
+drv="$target/release/examples/speed_table"
 pinned=()
 truth_cpus=""
 if [[ -n "$pin" ]]; then

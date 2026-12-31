@@ -32,3 +32,12 @@ def test_band_comes_from_the_vector_and_verdict_uses_medians() -> None:
     assert ok
     _, bad = bench.verdict([10.0, 10.0, 10.0], SLOW, tol)
     assert not bad
+
+
+def test_out_dir_is_unique_per_checkout(tmp_path: Path) -> None:
+    # Checkouts sharing one target directory must not share (and force-remove) worktrees.
+    a = bench.out_dir(tmp_path / "a", tmp_path / "shared")
+    b = bench.out_dir(tmp_path / "b", tmp_path / "shared")
+    assert a != b
+    assert a.parent == b.parent == tmp_path / "shared" / "bench-num006"
+    assert bench.out_dir(tmp_path / "a", tmp_path / "shared") == a
