@@ -3,7 +3,7 @@
 
 # SGP4 reading note: AIAA 2006-6753, Appendices D and E (ADR-0023 step C2, part a)
 
-**Status.** This note records what was read of the SGP4 publication for CLK-007, and how. It goes with the pre-registered SGP4 vectors in [`tests/vectors/sgp4.toml`](../../tests/vectors/sgp4.toml) and the two golden tables they pin. No SGP4 code exists yet, and none was written or read for this step.
+**Status.** This note records what was read of the SGP4 publication for CLK-007, and how. It goes with the pre-registered SGP4 vectors in [`tests/vectors/sgp4.toml`](../../tests/vectors/sgp4.toml) and the two golden tables they pin. Sections 1 to 7 are part a (the vectors; no SGP4 code existed then). Sections 8 to 10 are part C2b (2026-12-29/30): the equation sources read for the near-Earth crate `ferroastro-sgp4`, an incident, and the licence basis. No SGP4 source code in any language was read in either part.
 
 ## 1. The pinned publication
 
@@ -108,6 +108,66 @@ The paper's main text may state the precision its authors expect between impleme
 
 ## 7. Not done in this part of C2
 
-- The SGP4 crate itself (C2, later part).
+- The SGP4 crate itself (C2, later part). Done for the near-Earth branch in part C2b, sections 8 to 10 below.
 - The ADR-0023 entry checks that are also listed under C2: the ELT detector cone half-angle (§3, "The cone"), the cited elevation masks (§3), and the exact title of source [13]. They are left for a later part of C2.
 - A pyerfa differential golden for `gmst82`. This part registers ERFA's own `t_erfa_c.c` value (`ERFA-T-GMST82-VALUE`). Adding a `gmst82` column to `tests/goldens/erfa-earth-pyerfa.csv` needs its generator change to land first (TST-004).
+
+## 8. Part C2b: the equation sources read for the near-Earth crate (2026-12-29)
+
+The near-Earth crate `ferroastro-sgp4` was written by a coder that opened neither publication. A separate reader transcribed a specification from them, and the coder worked only from that specification and the vectors registered in parts a (sections 1 to 7). The specification and its page record are working files, not committed; this section summarises them.
+
+**AIAA 2006-6753 Rev 3, pages 1–33 (pass 1).** The same pinned PDF (section 1; SHA-256 checked again before reading). Pages 1 to 33 were extracted one page at a time with `pdftotext -layout`, in ascending order; from page 8 on, each page was first screened by a script that printed only counts of code markers, and was displayed only when the flags turned out to be prose. Figure 11 (page 30) was also rendered as an image to count the TLE columns. Pages 34 to 94 were not extracted in this pass. Used from these pages: the TLE format and checksum (pp. 4–5, 30–31), the TEME frame (p. 5), the WGS-72 constants of Table 2 (p. 15), the perigee thresholds and case notes of Table 1 (pp. 13–14), the Kepler-solver history (pp. 7, 17), and the Appendix C example (p. 32). The finding of pass 1: these pages do not print the SGP4 equations. Page 4 says that "the complete equations for SGP4/SDP4 are given in Hoots et al. (2004), they are not repeated here" ([doi:10.2514/1.9161](https://doi.org/10.2514/1.9161)).
+
+**Spacetrack Report No. 3, mathematics only (pass 2).** Authorised by the founder on 2026-12-29 ("Spacetrack Report #3, maths only (Recommended)"; ADR-0023, amendment of 2026-12-30). F. R. Hoots and R. L. Roehrich, *Spacetrack Report No. 3: Models for Propagation of NORAD Element Sets*, December 1980, package compiled by T. S. Kelso, 1988.
+
+| Item | Value |
+|---|---|
+| URL | [celestrak.org/NORAD/documentation/spacetrk.pdf](https://celestrak.org/NORAD/documentation/spacetrk.pdf) (HTTP 200, no redirect) |
+| Retrieved | 2026-12-29 |
+| Size, pages | 484 938 bytes, 91 PDF pages (printed page = PDF page − 3 from PDF page 4) |
+| SHA-256 | `0ac48df7724b857c14431764a7baa0bf9aa64e570e3941b7244a15cdaea708bd` |
+| Distribution | "APPROVED FOR PUBLIC RELEASE; DISTRIBUTION UNLIMITED" (PDF page 3) |
+| Committed | **No** (DEP-017) |
+
+Pages read, one page per call, each screened first for FORTRAN markers and then displayed (equation pages also rendered as images to read sub- and superscripts):
+
+| PDF pages | Printed | Content | Used for |
+|---|---|---|---|
+| 1–5 | i–2 | title, contents, distribution statement, introduction (225-minute near/deep rule), compatibility (recovered mean motion) | citation, branch test |
+| 6 (lines 1–15 only) | 3 | end of Section 4: internal units (Earth radii, minutes); reading stopped at the SGP heading | units |
+| 13–18 | 10–15 | Section 6, the SGP4 equations | all near-Earth equations |
+| 79–81 | 76–78 | Section 12, constants and symbols | constants, units |
+| 88 | 85 | Section 14, sample implementation (prose, timing table) | single-precision note |
+
+Not extracted: PDF pages 7–12 (SGP), **19–23 (the SGP4 FORTRAN listing)**, 24–78 (SDP4, SGP8, SDP8, DEEP, driver and function subroutines), 82–87 (sample test cases) and 89–91. No extracted page contained FORTRAN statements; every screening flag was the prose word "COMMON".
+
+## 9. Incident: FORTRAN fragments on AIAA page 6 (pass 1)
+
+Page 6 of the AIAA paper was displayed in full by its single-page extraction before its content was known. It holds two FORTRAN statement fragments for the Greenwich hour angle (constant assignments and a `DMOD` expression), next to prose on time systems and the GMST 1982 formula. These are not SGP4 propagation code. **Nothing from page 6 is used:** not the fragments, not its GMST formula (FerroAstro's `gmst82` comes from ERFA), and not its prose on the two-digit year. For that reason the epoch-year pivot (57) is a registered FerroAstro choice (ADR-0023, amendment of 2026-12-30), not a reading of the paper. After this page, every page was screened for code markers before display. No other page read in either pass contained program source.
+
+### 9.1 Values that match the reference code (prior knowledge)
+
+No reference SGP4 code was opened for this crate. Three numeric choices nevertheless equalled the values commonly cited for the widely used reference SGP4 code, and the record says so. One of them has since been replaced:
+
+| Value | Where | Basis in the sources read |
+|---|---|---|
+| 1.5×10⁻¹² guard on 1 + cos i near 180° (first value, **replaced**) | `INCLINATION_180_GUARD` | **None.** AIAA p. 15 calls for "a tolerance" without a value (transcribed spec §15.5, C6, §16.2). The value was chosen from the coder's prior general knowledge. Replaced on founder decision 2026-12-30, "Replace with a derived value (Recommended)", by the derived √ε/2 = 2⁻²⁷ ≈ 7.45×10⁻⁹ (below). |
+| 0.95 rad bound on each Kepler step | `KEPLER_MAX_STEP` | Within the "0.9 – 1.0" of AIAA p. 17. |
+| Two-digit year pivot 57 | `tle::EPOCH_YEAR_PIVOT` | 1957, the first year of artificial satellites; page 6 prose not used (§9). |
+
+One internal field name that came from the same prior knowledge was renamed to a descriptive one (`node_drag_coef`, the S-29 coefficient).
+
+**Derived guard (founder decision 2026-12-30, "Replace with a derived value (Recommended)").** Before the pull request opened, a fresh coder derived the guard from the transcribed specification and `f64` arithmetic alone:
+
+- *What it protects.* Of S-1 to S-39, only S-35b divides by 1 + θ (θ = cos i₀): 𝕃_L ∝ sin i₀ · (3 + 5θ)/(1 + θ). No other equation divides by 1 + θ or by sin i₀. The guard replaces the denominator by max(1 + θ, guard).
+- *Criterion.* The denominator, and with it the quotient (3 + 5θ)/(1 + θ), keeps a relative rounding error of at most √ε (ε = 2⁻⁵², `f64::EPSILON`), i.e. at least half of its significand bits are correct. Every term is finite either way.
+- *Derivation.* For θ in [−1, −½] adjacent `f64` values are ε/2 apart and 1 + θ is formed exactly, so its error is that of θ, below ε/2; rounding i₀ adds at most ε·sin i₀ (negligible in the band). (ε/2)/(1 + θ) ≤ √ε gives 1 + θ ≥ √ε/2 = 2⁻²⁷ ≈ 7.45×10⁻⁹.
+- *Behaviour.* With 1 + cos δ ≈ δ²/2 (δ = 180° − i₀), the clamp binds for δ < 2⁻¹³ rad ≈ 0.007°, i.e. TLE inclinations 179.9931° to 180.0000°; there 𝕃_L stays bounded and continuous in i₀. A unit test propagates inclinations of 180°, 179.9999° and 179.999° and checks finite states. The four in-scope cases (inclinations 34° to 98°) are unchanged.
+
+## 10. Licence basis for the AIAA data
+
+Founder decision 2026-12-29: "Citation is enough (Recommended)". The basis, a factual summary and not legal advice:
+
+> Neither the AIAA 2006-6753 Rev 3 paper nor its CelesTrak FAQ grants an explicit licence for the paper's text or tabulated results; the FAQ's "no license ... use it for any purpose" statement and its citation request cover the authors' code, which FerroAstro does not use (ADR-0023 §2). FerroAstro does not copy the paper's text. It uses (i) mathematical relations and physical constants, as facts and methods, re-expressed in its own words and code; (ii) the Appendix D test TLEs, which the paper (p. 13) identifies as public CelesTrak element sets, apart from the two STR#3 cases taken from the 1980 U.S. Air Force report; and (iii) the Appendix E numeric results, which are used only as verification references with a full citation and the PDF's SHA-256 pin. The PDF itself is not committed (DEP-017). Following the authors' request, the publication is cited, with a link to [celestrak.org/publications/AIAA/2006-6753/](https://celestrak.org/publications/AIAA/2006-6753/), in the vectors, the golden headers and the crate documentation.
+
+Spacetrack Report No. 3 is marked approved for public release with unlimited distribution. FerroAstro uses its equations, re-expressed in its own code, with citation; no text or listing is copied.

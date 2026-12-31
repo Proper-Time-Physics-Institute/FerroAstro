@@ -302,7 +302,12 @@ acceptance: >-
   velocities within 2e-9 km/s (founder decision 2026-12-28, ADR-0023
   amendment), and
   each published error case with its error code. The deep-space cases are
-  registered as out of scope until a later step.
+  registered as out of scope until a later step. Phased (founder decision
+  2026-12-30, "Phase it: 4 cases first"; ADR-0023 amendment of 2026-12-30):
+  the first step meets this for catalogue numbers 5, 6251, 29238 and 88888;
+  22312, 28057, 28350, 28872 and 29141 and the published error cases wait on
+  the open items listed in that amendment (low-eccentricity drag guard, error
+  and decay thresholds and codes, option 'a').
 source: >-
   ADR-0023 (Decision Outcome 2); founder decision V-5 "TLE at epoch"
   (2026-12-26); Hoots and Roehrich 1980; Vallado et al. 2006.

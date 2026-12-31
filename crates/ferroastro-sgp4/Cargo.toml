@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "ferroastro-sgp4"
+description = "Clean-room near-Earth SGP4 (Hoots and Roehrich 1980; Vallado et al. 2006), TLE in, TEME out (CLK-007)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+
+[dev-dependencies]
+ferroastro-vectors.workspace = true
+
+[lints]
+workspace = true

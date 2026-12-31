@@ -24,6 +24,7 @@
 //! | `FA-E1500`–`FA-E1599` | oracle goldens, `MANIFEST.json` provenance and comparisons (`ferroastro-oracle`) |
 //! | `FA-E1600`–`FA-E1699` | benchmark runs, speed tables and their accuracy columns (`ferroastro-bench`) |
 //! | `FA-E1700`–`FA-E1799` | Orekit port lane, reference systems (`ferroastro-refsys`, which defines its own `RefsysError` and mirrors the strings, as `ferroastro-erfa` does) |
+//! | `FA-E1800`–`FA-E1899` | TLE parsing and near-Earth SGP4 (`ferroastro-sgp4`, which defines its own `Sgp4Error` and mirrors the strings, as `ferroastro-refsys` does; CLK-007) |
 
 use std::fmt;
 

@@ -612,6 +612,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferroastro-sgp4"
+version = "0.0.0"
+dependencies = [
+ "ferroastro-vectors",
+]
+
+[[package]]
 name = "ferroastro-symplectic"
 version = "0.0.0"
 dependencies = [
