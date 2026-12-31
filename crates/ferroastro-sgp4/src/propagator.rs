@@ -344,6 +344,31 @@ impl Sgp4 {
 
     /// TEME position and velocity `tsince_min` minutes after the TLE epoch (S-22 to S-42, S-0b).
     ///
+    /// # Warning
+    ///
+    /// Results are validated only for the four in-scope verification cases (catalogue numbers 5,
+    /// 6251, 29238 and 88888 of Vallado et al. 2006, Appendix E: positions within 1 × 10⁻⁶ km and
+    /// velocities within 2 × 10⁻⁹ km/s), over their printed time spans. An `Ok` result is **not**
+    /// evidence that the state is right. These regimes are unsupported, and the crate does not
+    /// detect them; it returns `FA-E1804` only where an equation becomes undefined, and otherwise
+    /// returns a state:
+    ///
+    /// * very low eccentricity, where the Appendix E mode zeroes some drag terms (threshold and
+    ///   terms unknown; case 28057, `e₀` = 8.84 × 10⁻⁵, gives `Ok` states off by up to
+    ///   1.45 × 10⁻⁵ km);
+    /// * decay and re-entry: there is no decay check, so states below the Earth's surface are
+    ///   returned as `Ok` (case 29141 is off by 30.67 km at 420 min, and at its requested stop,
+    ///   440 min, `|r|` is below the Earth's equatorial radius) until an equation becomes
+    ///   undefined;
+    /// * the "modified eccentricity too low" error trap (cases 22312 and 28350 stop with
+    ///   `FA-E1804` when the mean eccentricity turns negative, not where Appendix E stops);
+    /// * sub-orbital element sets (case 28872 is refused at initialisation only because `η ≥ 1`);
+    /// * whatever option 'a' of the Appendix E mode changes;
+    /// * the deep-space branch (refused by [`Sgp4::new`] with `FA-E1803`);
+    /// * inclinations within about 0.007° of 180°, where the denominator of S-35b is clamped
+    ///   ([`INCLINATION_180_GUARD`]): finite, but not checked against any reference;
+    /// * times far beyond the printed spans (at most 4320 min from epoch in the in-scope cases).
+    ///
     /// # Errors
     /// [`Sgp4Error::NonFinite`] for a non-finite time or result; [`Sgp4Error::Unsettled`] where
     /// the equations become undefined and the Appendix E mode's error or decay trap applies with
@@ -609,6 +634,75 @@ mod tests {
                     "{inclination_deg} deg at {t} min: {s:?}"
                 );
             }
+        }
+    }
+
+    /// Largest TEME position difference, km, between a propagator and the Appendix E rows of
+    /// one catalogue number (golden table `tests/goldens/sgp4-aiaa2006-tcppver.csv`).
+    #[allow(
+        clippy::indexing_slicing,
+        reason = "golden-table columns; a short row is a test failure"
+    )]
+    fn max_position_diff_km(sgp4: &Sgp4, satnum: &str) -> f64 {
+        let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tests/goldens/sgp4-aiaa2006-tcppver.csv");
+        let text = std::fs::read_to_string(path).unwrap();
+        let mut dp = 0.0_f64;
+        for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+            let r: Vec<&str> = line.split(',').collect();
+            if r[1] != satnum {
+                continue;
+            }
+            let f = |i: usize| -> f64 { r[i].parse().unwrap() };
+            let s = sgp4.propagate(f(2)).unwrap();
+            for k in 0..3 {
+                dp = dp.max((s.position_km[k] - f(3 + k)).abs());
+            }
+        }
+        dp
+    }
+
+    /// How large an error in `D₃` (S-20) the in-scope vectors detect.
+    ///
+    /// Of the four in-scope cases only 6251 exercises `D₃`: 29238 and 88888 take the
+    /// simplified-drag form (perigee below 220 km), which drops it, and for case 5 (`B*` ≈ 2.8 ×
+    /// 10⁻⁵) `D₃ ∝ C₁³` is too small to move any printed digit. For 6251 the whole `D₃`
+    /// contribution is about 4.3 × 10⁻⁶ km over its 25 rows, so the 1 × 10⁻⁶ km position budget
+    /// detects a relative error in `D₃` only above roughly 23 %. Dropping `D₃`, or scaling it by
+    /// 0.6 or 1.4, is detected; **a 2.5 % change (about 1 × 10⁻⁷ km) is not**, and no in-scope
+    /// vector can detect it at the registered budget. The test perturbs the private field of a
+    /// built propagator, so production code is unchanged. The undetected band is pinned so that
+    /// it is revisited when a deferred case or another reference exercises `D₃`.
+    ///
+    /// Verifies: CLK-007
+    #[test]
+    fn d3_sensitivity_of_the_in_scope_vectors() {
+        const L1_6251: &str =
+            "1 06251U 62025E   06176.82412014  .00008885  00000-0  12808-3 0  3985";
+        const L2_6251: &str =
+            "2 06251  58.0579  54.0425 0030035 139.1568 221.1854 15.56387291  6774";
+        let base = Sgp4::new(&Tle::parse(L1_6251, L2_6251).unwrap()).unwrap();
+        assert!(!base.simplified_drag());
+        let vectors = ferroastro_vectors::VectorSet::load_canonical().unwrap();
+        let budget = vectors.get("SGP4-AIAA2006-06251-POS-MAX-DIFF").unwrap();
+        let detected = |scale: f64| {
+            let mut p = base;
+            p.d3 *= scale;
+            let dp = max_position_diff_km(&p, "6251");
+            println!("D3 x {scale}: max |dr| = {dp:.3e} km");
+            budget.check(dp).is_err()
+        };
+        assert!(!detected(1.0));
+        let detected_scales = [0.0, 0.6, 1.4]; // lint: allow-literal(perturbation factors of D3, not physical values)
+        let blind_scales = [0.975, 1.025]; // lint: allow-literal(perturbation factors of D3, not physical values)
+        for scale in detected_scales {
+            assert!(detected(scale), "D3 x {scale} must be detected");
+        }
+        for scale in blind_scales {
+            assert!(
+                !detected(scale),
+                "D3 x {scale}: the known blind spot has closed; update the docs"
+            );
         }
     }
 }

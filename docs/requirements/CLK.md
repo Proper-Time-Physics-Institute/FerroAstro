@@ -307,7 +307,14 @@ acceptance: >-
   the first step meets this for catalogue numbers 5, 6251, 29238 and 88888;
   22312, 28057, 28350, 28872 and 29141 and the published error cases wait on
   the open items listed in that amendment (low-eccentricity drag guard, error
-  and decay thresholds and codes, option 'a').
+  and decay thresholds and codes, option 'a'). The first step provides the
+  near-Earth branch only, and its verification covers catalogue numbers 5,
+  6251, 29238 and 88888 only. Until those open items are settled it does
+  not report the published error conditions: it returns FA-E1804 only where
+  an equation becomes undefined, and otherwise returns a state, which for
+  the deferred cases 28057 and 29141 is outside tolerance. The deferred
+  cases are not refused; what each returns today is recorded in that
+  amendment and pinned by the CLK-007 test.
 source: >-
   ADR-0023 (Decision Outcome 2); founder decision V-5 "TLE at epoch"
   (2026-12-26); Hoots and Roehrich 1980; Vallado et al. 2006.

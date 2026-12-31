@@ -80,7 +80,7 @@ Appendix D (page 34) explains the three numbers appended to each line 2: "the ep
 | 23 | 28350 | 2880 min | 1440 min | "Near Earth, perigee = 127.20 (< 156) s4 mod" |
 | 27 | 29141 | 440 min | 420 min | "Last stage of decay - lost in under 420 min" |
 
-What an implementation must return after the last printed time is left to the SGP4 step, which will take it from the paper's text. These vectors register only the printed rows.
+What an implementation must return after the last printed time is left to the SGP4 step, which will take it from the paper's text. These vectors register only the printed rows. (The near-Earth crate's phased step does not settle this; see §5, "Phased".)
 
 `tools/tests/test_goldens_sgp4_aiaa2006.py` checks the table pins, the counts, the TLE structure and checksums, the scope rule and the time grids.
 
@@ -89,6 +89,7 @@ What an implementation must return after the last printed time is left to the SG
 ADR-0023 §2 needs the near-Earth branch only. A case is on the deep-space branch when its period, 1440/n minutes with n the printed mean motion in revolutions per day, is 225 min or more. The nearest cases to that boundary are catalogue 5 (10.82 rev/day, 133 min, near) and 16925 (4.89 rev/day, 295 min, deep), so the difference between the printed (Kozai) mean motion and the recovered (Brouwer) mean motion that SGP4 uses cannot move a case across it.
 
 - **In scope (9):** 5, 6251, 22312, 28057, 28350, 28872, 29141, 29238, 88888.
+  **Phased (founder decision 2026-12-30, "Phase it: 4 cases first").** The near-Earth crate is verified against 5, 6251, 29238 and 88888 only (13, 25, 13 and 13 rows). The other five are deferred (ADR-0023, amendment of 2026-12-30) but **not refused**: today 22312 gives states for its first 22 rows and `FA-E1804` at its last; 28057 gives `Ok` states for all 25 rows, outside tolerance (1.45×10⁻⁵ km); 28350 gives states for its first 9 rows and `FA-E1804` for the last 4; 28872 gives `FA-E1804` at initialisation; 29141 gives `Ok` states for all 22 rows, outside tolerance (30.67 km at 420 min). The CLK-007 test pins these outcomes.
 - **Out of scope (24, registered as such):** 4632, 8195, 9880, 9998, 11801, 14128, 16925, 20413 (twice), 21897, 22674, 23177, 23333, 23599, 24208, 25954, 26900, 26975, 28129, 28623, 28626, 33333, 33334, 33335. Their Appendix E rows are not transcribed in this step.
 
 One observation about an out-of-scope block, recorded without further reading: in the extracted text the 22674 block jumps from 120 min to 2400 min. Whether that gap is in the PDF or comes from the text extraction was not checked.
@@ -153,7 +154,7 @@ No reference SGP4 code was opened for this crate. Three numeric choices neverthe
 |---|---|---|
 | 1.5×10⁻¹² guard on 1 + cos i near 180° (first value, **replaced**) | `INCLINATION_180_GUARD` | **None.** AIAA p. 15 calls for "a tolerance" without a value (transcribed spec §15.5, C6, §16.2). The value was chosen from the coder's prior general knowledge. Replaced on founder decision 2026-12-30, "Replace with a derived value (Recommended)", by the derived √ε/2 = 2⁻²⁷ ≈ 7.45×10⁻⁹ (below). |
 | 0.95 rad bound on each Kepler step | `KEPLER_MAX_STEP` | Within the "0.9 – 1.0" of AIAA p. 17. |
-| Two-digit year pivot 57 | `tle::EPOCH_YEAR_PIVOT` | 1957, the first year of artificial satellites; page 6 prose not used (§9). |
+| Two-digit year pivot 57 | `tle::EPOCH_YEAR_PIVOT` | **None**; 57 has a rationale, not a source: 1957, the first year of artificial satellites. Page 6 prose not used (§9). |
 
 One internal field name that came from the same prior knowledge was renamed to a descriptive one (`node_drag_coef`, the S-29 coefficient).
 
