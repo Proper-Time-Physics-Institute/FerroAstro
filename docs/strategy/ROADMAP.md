@@ -102,8 +102,8 @@ PORTING.md and PARITY-CONTRACT.md.
    `FA-Exxxx` refusals, the data-tier test on the pinned C04 snapshot; PHY-025 (d), (e), PHY-026 (d),
    (e), PHY-027). It may split into a typed-API PR and an EOP PR if review needs it.
 
-Status (2026-12-29): steps 1 and 2 merged (#116, #122); step 3 implemented, not yet merged
-(`eraCr` needs no port: the matrix type is `Copy`); steps 4–6 not started.
+Status (2026-12-30): steps 1–3 merged (#116, #122, #124; `eraCr` needs no port: the matrix type
+is `Copy`); step 4 implemented (with the helper `ry`), not yet merged; steps 5 and 6 not started.
 
 ## Cross-cutting tracks
 

@@ -46,6 +46,48 @@ tolerance_rationale = "PROVISIONAL. ERFA's own per-element acceptance tolerance 
 verified_by = "M7 vector-PR builder agent, 2026-12-13: derived and pre-registered before any port code (ADR-0018 Confirmation step 1); no measurement exists."
 
 [[vector]]
+id = "ERFA-XY06-NPB-CIP-MAX"
+requirement = ["PHY-024"]
+quantity = "largest |xy06 - xys06a| over the CIP coordinates X and Y (series-based xy06 against the angles-based X, Y from the bottom row of pnm06a) at every TT date of tests/goldens/erfa-earth-pyerfa.csv (103 rows, 1800-2200), FerroAstro f64 and double-double"
+value = 0.0
+unit = "rad"
+kind = "analytic"
+source = "Self-consistency of two IAU 2006/2000A routes to the CIP, not parity. ERFA 2.0.1 src/xy06.c note 4: the series-based X, Y of eraXy06 are an alternative to the angles-based method (eraFw2xy, eraXys06a) and 'the two methods agree at the 1 microarcsecond level (at present)'; the t_erfa_c.c values at MJD 53736 (ERFA-T-XY06-* against ERFA-T-XYS06A-*) differ by 3.9e-13 rad in X and 2.8e-12 rad in Y. The difference is a model difference (series truncation of the P03 and IAU 2000A developments against the Fukushima-Williams angles), not round-off, so it grows away from J2000. Measured in the M7 sub-step 4 port PR (2026-12-30, before this bound was written down): 3.25e-11 rad (6.7 microarcseconds), largest in X at the row near 2184, the same in f64 and double-double."
+citation = "ERFA 2.0.1 (liberfa/erfa v2.0.1, BSD-3-Clause), src/xy06.c note 4 and src/t_erfa_c.c t_xy06, t_xys06a; Capitaine, N. & Wallace, P.T., 2006, A&A 450, 855 (the X, Y series and the angles-based method; documentation only)"
+retrieved = "2026-12-30"
+tolerance = { abs = 1e-10 }
+tolerance_rationale = "PROVISIONAL (ADR-0018). Founder-approved on 2026-12-30 (questionnaire answer 'Approve 1e-10 rad'), as a bound set after measurement. Registered in the M7 sub-step 4 port PR rather than before any port code, a deviation from ADR-0018 Confirmation step 1 that the founder accepted on 2026-12-30 ('Keep in this PR, flagged'). The 1 microarcsecond of ERFA's note (4.8e-12 rad) holds near J2000 only, and the golden reaches 1800 and 2200. 1e-10 rad (21 microarcseconds) is about 3x the measured 3.25e-11 rad and still far below the model's own accuracy (tens of microarcseconds, ERFA nut06a notes). It catches a wrong sign, a wrong power of t or a missing term of amplitude >= 1e-10 rad (about 20 microarcseconds) in either route, in particular in the polynomial and the largest xy06 amplitudes (the 18.6-year terms, about 9.2 arcsec). Smaller amplitudes are covered by the table checksum and the t_erfa_c.c values, not by this bound; so is fane03, which only xy06 calls and only through small planetary amplitudes (adding 0.5 rad to it moves X by 2.0e-12 rad: caught by ERFA-T-XY06-X, not by this bound; mutation check, 2026-12-30)."
+verified_by = "M7 sub-step 4 port builder agent, 2026-12-30: measured 3.25e-11 rad over the 103 golden rows in f64 and double-double before choosing the bound; the founder approved the bound on 2026-12-30."
+
+[[vector]]
+id = "ERFA-C2IXYS-ROTATION-MAX"
+requirement = ["PHY-024"]
+quantity = "largest of |(M M^T - I)_ij| and |M_3j - (X, Y, sqrt(1 - X^2 - Y^2))_j| for M = c2i06a(TT) (X, Y from xys06a) and M = c2ixys(X + dX, Y + dY, s) (the golden's synthetic dX, dY) at every row of tests/goldens/erfa-earth-pyerfa.csv, FerroAstro f64"
+value = 0.0
+unit = "1"
+kind = "analytic"
+source = "Self-consistency, not parity: c2ixys forms Rz(-(E+s)) Ry(d) Rz(E) with E = atan2(Y, X) and d = atan(sqrt(r2/(1-r2))), r2 = X^2 + Y^2 (ERFA 2.0.1 src/c2ixys.c), a product of three rotations, so M is orthonormal and its bottom row is the CIP unit vector (X, Y, sqrt(1 - X^2 - Y^2)) (IERS Conventions 2010, chapter 5, eq. 5.10). In binary64 each element of the three-rotation product carries a few ulp of 1 and each element of M M^T a few more: estimate <= 10 ulp(1) = 2.2e-15."
+citation = "IERS Conventions (2010), IERS TN 36, chapter 5, eq. 5.10 (documentation only); ERFA 2.0.1 (liberfa/erfa v2.0.1, BSD-3-Clause) src/c2ixys.c; IEEE 754-2019 binary64 (ulp(1) = 2.2e-16)"
+retrieved = "2026-12-30"
+tolerance = { abs = 2e-15 }
+tolerance_rationale = "PROVISIONAL (ADR-0018). Registered in the M7 sub-step 4 port PR, not before any port code: a deviation from ADR-0018 Confirmation step 1, kept in this PR and flagged by founder decision of 2026-12-30. About the round-off estimate (9 ulp of 1); the measured maximum on 2026-12-30 was 4.4e-16 (2 ulp). A wrong rotation axis, a sign error in E, d or s, or a d computed as asin instead of atan of the tangent moves the bottom row by >= |X| ~ 1e-3 or breaks orthonormality at that level, twelve orders above the bound."
+verified_by = "M7 sub-step 4 port builder agent, 2026-12-30: bound from the round-off estimate; measured 4.4e-16 over the 103 golden rows."
+
+[[vector]]
+id = "ERFA-C2IXYS-ROTATION-DD-MAX"
+requirement = ["PHY-024", "DEP-007"]
+quantity = "as ERFA-C2IXYS-ROTATION-MAX, FerroAstro double-double"
+value = 0.0
+unit = "1"
+kind = "analytic"
+source = "Self-consistency, not parity, as ERFA-C2IXYS-ROTATION-MAX. In double-double (unit round-off u = 2^-106 ~ 1.2e-32) the elements of the three-rotation product, M M^T and the CIP unit vector carry a few tens of u, plus the error of the double-double sin, cos, atan2, atan and sqrt of ferro-fidelity-real."
+citation = "Hida, Li & Bailey (2001), double-double arithmetic (u = 2^-106); ERFA 2.0.1 (liberfa/erfa v2.0.1, BSD-3-Clause) src/c2ixys.c; IERS Conventions (2010), IERS TN 36, chapter 5, eq. 5.10 (documentation only)"
+retrieved = "2026-12-30"
+tolerance = { abs = 1e-29 }
+tolerance_rationale = "PROVISIONAL (ADR-0018). Registered in the M7 sub-step 4 port PR, not before any port code: a deviation from ADR-0018 Confirmation step 1, kept in this PR and flagged by founder decision of 2026-12-30. About 800 u, room for the double-double transcendental functions; the measured maximum on 2026-12-30 was 4.7e-32. It fails on any loss of double-double precision in c2ixys or ry (a binary64 sin, cos, atan or sqrt leaves errors of about 1e-17), which the f64 bound cannot see."
+verified_by = "M7 sub-step 4 port builder agent, 2026-12-30: bound from the round-off estimate; measured 4.7e-32 over the 103 golden rows."
+
+[[vector]]
 id = "GCRS-ITRS-ROUNDTRIP-F64-MAX"
 requirement = ["PHY-026"]
 quantity = "largest Euclidean norm |v - (ITRS -> GCRS -> ITRS)(v)| for unit vectors v through the typed ferroastro-frames API, at every row of tests/goldens/erfa-earth-pyerfa.csv with its synthetic EOP, in f64"
