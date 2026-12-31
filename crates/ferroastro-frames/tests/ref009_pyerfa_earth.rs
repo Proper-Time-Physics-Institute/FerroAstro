@@ -458,9 +458,10 @@ fn add_matrix<R: Real>(
 /// differ from ERFA's binary64 X, Y by up to about 2e-16 rad (ERFA's own rounding, as for
 /// `pnm06a`), and |X| reaches 0.02 rad, so s moves by up to about 2e-18 rad against the golden
 /// (measured 1.09e-18 rad, 2026-12-30): above the 1e-18 rad bound although the port is not at
-/// fault. The double-double check of that vector stays `s06` at the golden's own X, Y
-/// (`run_npb`), which removes the X, Y rounding; the end-to-end double-double value is printed.
-/// PORTING.md ("Sub-step 4 maxima") records this.
+/// fault: `s06` at the golden's own X, Y agrees to 5.65e-21 rad in double-double. The
+/// double-double check of that vector stays that sub-step 3 check (`run_npb`), which removes the
+/// X, Y rounding; the end-to-end double-double value is printed. Founder decision of 2026-12-30
+/// ("Keep f64-only, document"); PORTING.md ("Sub-step 4 maxima") records it.
 fn run_cip<R: Real>(v: &VectorSet, s_end_to_end: bool) -> F64Differ {
     let g = load(TABLE, v, "PYERFA-XYS06A-MAX-DIFF");
     assert_eq!(
@@ -582,6 +583,48 @@ fn xy06_agrees_with_the_npb_matrix_cip_at_every_golden_row() {
     let v = vectors();
     run_xy06_npb::<f64>(&v);
     run_xy06_npb::<DoubleDouble>(&v);
+}
+
+/// FNV-1a 64-bit hash of the `f64` bits of `xy06`'s X and Y, row by row (X then Y, each as a
+/// little-endian `u64`), at the TT dates of the golden's 103 rows. Regression pin, not parity:
+/// the golden has no `xy06` column, and the 1e-10 rad bound of `ERFA-XY06-NPB-CIP-MAX` cannot see
+/// the operation order. The pin can: summing the polynomial from t⁰ up, walking each
+/// frequency's amplitudes forwards, or adding the planetary terms into the luni-solar total each
+/// change the hash (mutation check, 2026-12-30). Recorded offline by the review of the first
+/// sub-step 4 commit (not committed, no golden change): the port's `f64` X, Y equal pyerfa
+/// 2.0.1.5's `xy06` bit for bit in 202 of these 206 values, and the other 4 differ by at most
+/// 4.4e-21 rad (maths library, PARITY-CONTRACT.md acceptable difference 4). A changed hash means
+/// the port, the `libm` pin or the target's arithmetic changed: re-check against pyerfa before
+/// updating it, and update PORTING.md ("Sub-step 4 maxima") with it.
+const XY06_F64_BITS_FNV1A64: u64 = 0x84c8_768d_bb19_546b; // lint: allow-literal(FNV-1a hash of computed bits, a regression pin, not a physical value)
+
+/// Verifies: PHY-024, DEP-009
+#[test]
+fn xy06_f64_bits_at_the_golden_dates_match_the_pin() {
+    const FNV_OFFSET: u64 = 0xcbf2_9ce4_8422_2325; // lint: allow-literal(FNV-1a 64 offset basis, not a physical value)
+    const FNV_PRIME: u64 = 0x0000_0100_0000_01b3; // lint: allow-literal(FNV-1a 64 prime, not a physical value)
+    let v = vectors();
+    let g = load(TABLE, &v, "PYERFA-XYS06A-MAX-DIFF");
+    assert_eq!(
+        g.rows.len(),
+        GOLDEN_ROWS,
+        "ADR-0018: the golden has 103 epochs"
+    );
+    let mut h = FNV_OFFSET;
+    for row in &g.rows {
+        let (x, y) = xy06(g.f(row, "tt1"), g.f(row, "tt2"));
+        for b in [x, y].iter().flat_map(|w| w.to_bits().to_le_bytes()) {
+            h = (h ^ u64::from(b)).wrapping_mul(FNV_PRIME);
+        }
+    }
+    println!(
+        "xy06 f64 bits FNV-1a64 over {} rows: {h:#018x}",
+        g.rows.len()
+    );
+    assert_eq!(
+        h, XY06_F64_BITS_FNV1A64,
+        "xy06 f64 bits changed at the golden dates (see the pin's doc comment and PORTING.md)"
+    );
 }
 
 /// Self-consistency, not parity: `c2ixys` and `c2i06a` are rotation matrices. At every golden

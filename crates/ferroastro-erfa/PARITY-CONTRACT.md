@@ -202,10 +202,13 @@ An agent never chooses outcome 2 or 3 silently.
   with their pre-registered bounds (PROVISIONAL). The end-to-end s is checked in `f64` only: in
   double-double it differs from the golden by up to 1.09e-18 rad through −XY/2 of ERFA's binary64
   X, Y (PORTING.md), above the 1e-18 rad bound, so the double-double check of that bound stays
-  `s06` at the golden's X, Y. `xy06` has no golden column; it is checked against its `t_erfa_c.c`
+  `s06` at the golden's X, Y (agreeing to 5.65e-21 rad); founder decision of 2026-12-30, "Keep
+  f64-only, document". `xy06` has no golden column; it is checked against its `t_erfa_c.c`
   values and, as a port invariant, against the angles-based X, Y. The port invariants gain
   `ERFA-XY06-NPB-CIP-MAX`, `ERFA-C2IXYS-ROTATION-MAX` and `ERFA-C2IXYS-ROTATION-DD-MAX`, new
-  vectors written in the port PR (not pre-registered by the M7 entry PRs). The `xy06` pair and
+  vectors written in the port PR (not pre-registered by the M7 entry PRs; the founder kept them
+  in this PR, flagged, and approved the 1e-10 rad bound, 2026-12-30). A regression pin hashes
+  the `f64` bits of `xy06` at the golden dates, so its ERFA operation order is enforced. The `xy06` pair and
   the `xys06a` triple join the shapes of acceptable difference 1, `eraRy` the in-place rotations,
   and `atan` the transcendental functions of acceptable difference 4. No existing bound or golden
   changed, and acceptable difference 3 gains no constant: the `xy06` series are binary64 values

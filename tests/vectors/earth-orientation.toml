@@ -56,8 +56,8 @@ source = "Self-consistency of two IAU 2006/2000A routes to the CIP, not parity. 
 citation = "ERFA 2.0.1 (liberfa/erfa v2.0.1, BSD-3-Clause), src/xy06.c note 4 and src/t_erfa_c.c t_xy06, t_xys06a; Capitaine, N. & Wallace, P.T., 2006, A&A 450, 855 (the X, Y series and the angles-based method; documentation only)"
 retrieved = "2026-12-30"
 tolerance = { abs = 1e-10 }
-tolerance_rationale = "PROVISIONAL (ADR-0018), and registered in the port PR rather than before it: the 1 microarcsecond of ERFA's note (4.8e-12 rad) holds near J2000 only, and the golden reaches 1800 and 2200. 1e-10 rad (21 microarcseconds) is about 3x the measured 3.25e-11 rad and still far below the model's own accuracy (tens of microarcseconds, ERFA nut06a notes). It catches a wrong sign, a wrong power of t or a missing term of amplitude >= 1e-10 rad (about 20 microarcseconds) in either route, in particular in the polynomial and the largest xy06 amplitudes (the 18.6-year terms, about 9.2 arcsec). Smaller amplitudes are covered by the table checksum and the t_erfa_c.c values, not by this bound; so is fane03, which only xy06 calls and only through small planetary amplitudes (adding 0.5 rad to it moves X by 2.0e-12 rad: caught by ERFA-T-XY06-X, not by this bound; mutation check, 2026-12-30)."
-verified_by = "M7 sub-step 4 port builder agent, 2026-12-30: measured 3.25e-11 rad over the 103 golden rows in f64 and double-double before choosing the bound; needs a maintainer's approval as a post-measurement bound."
+tolerance_rationale = "PROVISIONAL (ADR-0018). Founder-approved on 2026-12-30 (questionnaire answer 'Approve 1e-10 rad'), as a bound set after measurement. Registered in the M7 sub-step 4 port PR rather than before any port code, a deviation from ADR-0018 Confirmation step 1 that the founder accepted on 2026-12-30 ('Keep in this PR, flagged'). The 1 microarcsecond of ERFA's note (4.8e-12 rad) holds near J2000 only, and the golden reaches 1800 and 2200. 1e-10 rad (21 microarcseconds) is about 3x the measured 3.25e-11 rad and still far below the model's own accuracy (tens of microarcseconds, ERFA nut06a notes). It catches a wrong sign, a wrong power of t or a missing term of amplitude >= 1e-10 rad (about 20 microarcseconds) in either route, in particular in the polynomial and the largest xy06 amplitudes (the 18.6-year terms, about 9.2 arcsec). Smaller amplitudes are covered by the table checksum and the t_erfa_c.c values, not by this bound; so is fane03, which only xy06 calls and only through small planetary amplitudes (adding 0.5 rad to it moves X by 2.0e-12 rad: caught by ERFA-T-XY06-X, not by this bound; mutation check, 2026-12-30)."
+verified_by = "M7 sub-step 4 port builder agent, 2026-12-30: measured 3.25e-11 rad over the 103 golden rows in f64 and double-double before choosing the bound; the founder approved the bound on 2026-12-30."
 
 [[vector]]
 id = "ERFA-C2IXYS-ROTATION-MAX"
@@ -70,7 +70,7 @@ source = "Self-consistency, not parity: c2ixys forms Rz(-(E+s)) Ry(d) Rz(E) with
 citation = "IERS Conventions (2010), IERS TN 36, chapter 5, eq. 5.10 (documentation only); ERFA 2.0.1 (liberfa/erfa v2.0.1, BSD-3-Clause) src/c2ixys.c; IEEE 754-2019 binary64 (ulp(1) = 2.2e-16)"
 retrieved = "2026-12-30"
 tolerance = { abs = 2e-15 }
-tolerance_rationale = "PROVISIONAL (ADR-0018), registered in the port PR. About the round-off estimate (9 ulp of 1); the measured maximum on 2026-12-30 was 4.4e-16 (2 ulp). A wrong rotation axis, a sign error in E, d or s, or a d computed as asin instead of atan of the tangent moves the bottom row by >= |X| ~ 1e-3 or breaks orthonormality at that level, twelve orders above the bound."
+tolerance_rationale = "PROVISIONAL (ADR-0018). Registered in the M7 sub-step 4 port PR, not before any port code: a deviation from ADR-0018 Confirmation step 1, kept in this PR and flagged by founder decision of 2026-12-30. About the round-off estimate (9 ulp of 1); the measured maximum on 2026-12-30 was 4.4e-16 (2 ulp). A wrong rotation axis, a sign error in E, d or s, or a d computed as asin instead of atan of the tangent moves the bottom row by >= |X| ~ 1e-3 or breaks orthonormality at that level, twelve orders above the bound."
 verified_by = "M7 sub-step 4 port builder agent, 2026-12-30: bound from the round-off estimate; measured 4.4e-16 over the 103 golden rows."
 
 [[vector]]
@@ -84,7 +84,7 @@ source = "Self-consistency, not parity, as ERFA-C2IXYS-ROTATION-MAX. In double-d
 citation = "Hida, Li & Bailey (2001), double-double arithmetic (u = 2^-106); ERFA 2.0.1 (liberfa/erfa v2.0.1, BSD-3-Clause) src/c2ixys.c; IERS Conventions (2010), IERS TN 36, chapter 5, eq. 5.10 (documentation only)"
 retrieved = "2026-12-30"
 tolerance = { abs = 1e-29 }
-tolerance_rationale = "PROVISIONAL (ADR-0018), registered in the port PR. About 800 u, room for the double-double transcendental functions; the measured maximum on 2026-12-30 was 4.7e-32. It fails on any loss of double-double precision in c2ixys or ry (a binary64 sin, cos, atan or sqrt leaves errors of about 1e-17), which the f64 bound cannot see."
+tolerance_rationale = "PROVISIONAL (ADR-0018). Registered in the M7 sub-step 4 port PR, not before any port code: a deviation from ADR-0018 Confirmation step 1, kept in this PR and flagged by founder decision of 2026-12-30. About 800 u, room for the double-double transcendental functions; the measured maximum on 2026-12-30 was 4.7e-32. It fails on any loss of double-double precision in c2ixys or ry (a binary64 sin, cos, atan or sqrt leaves errors of about 1e-17), which the f64 bound cannot see."
 verified_by = "M7 sub-step 4 port builder agent, 2026-12-30: bound from the round-off estimate; measured 4.7e-32 over the 103 golden rows."
 
 [[vector]]

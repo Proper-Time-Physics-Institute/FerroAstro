@@ -349,8 +349,12 @@ above: ERFA's own rounding of the `pnm06a` elements, which double-double does no
 at fault: `s06` at the golden's own X, Y differs by at most 5.7e-21 rad in double-double. The
 test therefore checks the end-to-end s against `PYERFA-XYS06A-S-MAX-DIFF` in `f64` only, keeps
 `s06` at the golden X, Y as the double-double check of that bound, and prints the double-double
-end-to-end value. Whether the bound should get a separate double-double end-to-end row is open
-(follow-up 8).
+end-to-end value. **Founder decision, 2026-12-30** ("Keep f64-only, document"): the end-to-end
+`xys06a` s is asserted against the binary64 pyerfa reference in `f64` only. In double-double it
+is not, because the 1.09e-18 rad against the 1e-18 rad bound is ERFA's binary64 rounding of X and
+Y carried through −XY/2, not a port error; `s06` evaluated at the golden's own X, Y agrees to
+5.65e-21 rad in double-double, and that sub-step 3 check (`run_npb`) remains the double-double
+check of `PYERFA-XYS06A-S-MAX-DIFF`.
 
 **`xy06` against the NPB matrix (port invariant).** `xy06` has no golden column, so it is
 compared with the angles-based X, Y of the port's own `xys06a` at the 103 golden dates
@@ -358,12 +362,25 @@ compared with the angles-based X, Y of the port's own `xys06a` at the 103 golden
 k = 96, near 2184), the same in both backends: a model difference, not round-off, which ERFA's
 note 4 puts at 1 µas at present (the `t_erfa_c.c` date gives 3.9e-13 rad in X and 2.8e-12 rad in
 Y) and which grows away from J2000. The bound was written in this PR after the measurement; it
-was not pre-registered (see the vector's rationale). It sees the polynomial and the large
+was not pre-registered. The founder approved it on 2026-12-30, and decided the same day that the
+three new invariant vectors stay in this PR with the deviation from ADR-0018 Confirmation step 1
+flagged in their rationale. It sees the polynomial and the large
 amplitudes; it does **not** see `fane03`: adding 0.5 rad to `fane03` moves X by 2.0e-12 rad,
 which this bound passes and `ERFA-T-XY06-X` (1e-15 rad) catches (mutation check, 2026-12-30).
 `c2i06a` and `c2ixys` are also checked to be rotations whose bottom row is the CIP vector
 they were built from (`ERFA-C2IXYS-ROTATION-MAX`, 2e-15, measured 4.4e-16 in `f64`;
 `ERFA-C2IXYS-ROTATION-DD-MAX`, 1e-29, measured 4.7e-32 in double-double).
+
+**`xy06` operation-order pin.** Neither the `t_erfa_c.c` tolerance nor the invariant above can
+see `xy06`'s summation order. `ref009_pyerfa_earth.rs::xy06_f64_bits_at_the_golden_dates_match_the_pin`
+hashes the `f64` bits of X and Y at the 103 golden TT dates (FNV-1a 64,
+`0x84c8768dbb19546b`, 2026-12-30). It is a regression pin, not parity, and adds no golden. Each
+of three order-only mutants (polynomial summed from t⁰ up; amplitudes of a frequency walked
+forwards; planetary terms added into the luni-solar total) passes every other test and fails the
+pin (mutation check, 2026-12-30). The review of the first sub-step 4 commit compared these
+values offline with pyerfa 2.0.1.5's `xy06`: 202 of the 206 are bit-identical and 4 differ by at
+most 4.4e-21 rad (maths library; not committed). A change of the hash has to be re-checked
+against pyerfa and recorded here.
 
 **Where the `f64` ulps come from (checked 2026-12-29).** On one x86_64 host (glibc 2.39), pyerfa
 2.0.1.5 reproduced every `nut06a`, `pnm06a`, `eo06a` and `ee06a` value of the golden bit for bit,
@@ -544,10 +561,8 @@ These are kept on purpose. A later cleanup must not "tidy" them away.
 7. Add golden columns for `num06a` and the `pn06a` matrices (M7 sub-step 3 routines with
    `t_erfa_c.c` values only), and an `xy06` column (sub-step 4 did not settle `fane03`: its
    invariant cannot see it). Both need the generator change to land first (TST-004).
-8. Decide whether `PYERFA-XYS06A-S-MAX-DIFF` (1e-18 rad) should also bound the end-to-end
-   `xys06a` s in double-double (measured 1.09e-18 rad, from ERFA's binary64 X, Y; "Sub-step 4
-   maxima"), which needs a separate row or a golden change, or whether `s06` at the golden X, Y
-   stays the double-double check.
+8. ~~Decide how to bound the end-to-end `xys06a` s in double-double.~~ Decided 2026-12-30:
+   `f64` only, documented ("Sub-step 4 maxima").
 
 ## Verification
 
