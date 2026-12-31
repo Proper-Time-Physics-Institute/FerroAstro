@@ -7,14 +7,17 @@
 //! `fapa03`) and the IAU 2000A and IAU 2006/2000A nutations (`nut00a`, `nut06a`) (M7 sub-step
 //! 2), and the bias-precession-nutation matrices, the CIO locator, the equation of the origins
 //! and the apparent sidereal time (`numat`, `num06a`, `pn06`, `pn06a`, `pnm06a`, `bpn2xy`,
-//! `s06`, `eors`, `eo06a`, `gst06`, `gst06a`, `ee06a`) (M7 sub-step 3), reproduce ERFA 2.0.1's
-//! own reference values (`src/t_erfa_c.c`), in `f64` and in double-double (ADR-0018).
+//! `s06`, `eors`, `eo06a`, `gst06`, `gst06a`, `ee06a`) (M7 sub-step 3), and the CIP X, Y and the
+//! celestial-to-intermediate matrix (`xy06`, `xys06a`, `c2ixys`, `c2i06a`, and the helper `ry`)
+//! (M7 sub-step 4), reproduce ERFA 2.0.1's own reference values (`src/t_erfa_c.c`), in `f64` and
+//! in double-double (ADR-0018).
 //!
 //! Expected values and tolerances are the vectors `ERFA-T-ERA00-VALUE`, `ERFA-T-GMST06-VALUE`,
 //! `ERFA-T-GMST82-VALUE`, `ERFA-T-FA*03-VALUE`, `ERFA-T-NUT00A-*`, `ERFA-T-NUT06A-*`, and
 //! `ERFA-T-NUMAT-*`, `ERFA-T-NUM06A-*`, `ERFA-T-PN06-*`, `ERFA-T-PN06A-*`, `ERFA-T-PNM06A-*`,
 //! `ERFA-T-BPN2XY-*`, `ERFA-T-S06-VALUE`, `ERFA-T-EORS-VALUE`, `ERFA-T-EO06A-VALUE`,
-//! `ERFA-T-GST06-VALUE`, `ERFA-T-GST06A-VALUE` and `ERFA-T-EE06A-VALUE` in
+//! `ERFA-T-GST06-VALUE`, `ERFA-T-GST06A-VALUE`, `ERFA-T-EE06A-VALUE`, and `ERFA-T-XY06-*`,
+//! `ERFA-T-XYS06A-*`, `ERFA-T-C2IXYS-*`, `ERFA-T-C2I06A-*` and `ERFA-T-RY-*` in
 //! `tests/vectors/erfa-t_erfa_c-earth.toml`, extracted from `t_erfa_c.c`
 //! (`vvd(val, valok, dval)`). The call arguments are repeated here, each line marked with its
 //! `t_erfa_c.c` origin.
@@ -29,9 +32,9 @@
 )]
 
 use ferroastro_erfa::{
-    Matrix3, bpn2xy, ee06a, eo06a, eors, era00, fad03, fae03, faf03, faju03, fal03, falp03, fama03,
-    fame03, fane03, faom03, fapa03, fasa03, faur03, fave03, gmst06, gmst82, gst06, gst06a, num06a,
-    numat, nut00a, nut06a, pn06, pn06a, pnm06a, s06,
+    Matrix3, bpn2xy, c2i06a, c2ixys, ee06a, eo06a, eors, era00, fad03, fae03, faf03, faju03, fal03,
+    falp03, fama03, fame03, fane03, faom03, fapa03, fasa03, faur03, fave03, gmst06, gmst82, gst06,
+    gst06a, num06a, numat, nut00a, nut06a, pn06, pn06a, pnm06a, ry, s06, xy06, xys06a,
 };
 use ferroastro_real::{DoubleDouble, Real};
 use ferroastro_vectors::VectorSet;
@@ -278,6 +281,53 @@ fn run_npb<R: Real>(v: &VectorSet) {
     // t_ee06a: eraEe06a(2400000.5, 53736.0)
     let ee = ee06a::<R>(d(2_400_000.5), d(53_736.0)); // lint: allow-literal(t_erfa_c.c t_ee06a input)
     check(v, "ERFA-T-EE06A-VALUE", b, ee.to_f64());
+}
+
+fn run_cip<R: Real>(v: &VectorSet) {
+    let b = R::NAME;
+    // t_xy06: eraXy06(2400000.5, 53736.0, &x, &y)
+    let (x, y) = xy06::<R>(d(2_400_000.5), d(53_736.0)); // lint: allow-literal(t_erfa_c.c t_xy06 input)
+    check(v, "ERFA-T-XY06-X", b, x.to_f64());
+    check(v, "ERFA-T-XY06-Y", b, y.to_f64());
+
+    // t_xys06a: eraXys06a(2400000.5, 53736.0, &x, &y, &s)
+    let (x, y, s) = xys06a::<R>(d(2_400_000.5), d(53_736.0)); // lint: allow-literal(t_erfa_c.c t_xys06a input)
+    check(v, "ERFA-T-XYS06A-X", b, x.to_f64());
+    check(v, "ERFA-T-XYS06A-Y", b, y.to_f64());
+    check(v, "ERFA-T-XYS06A-S", b, s.to_f64());
+
+    // t_c2ixys: x, y, s as below; eraC2ixys(x, y, s, rc2i)
+    let m = c2ixys::<R>(
+        d(0.579_130_848_670_601_100_0e-3), // lint: allow-literal(t_erfa_c.c t_c2ixys x)
+        d(0.402_057_981_673_296_121_9e-4), // lint: allow-literal(t_erfa_c.c t_c2ixys y)
+        d(-0.122_004_084_847_227_197_8e-7), // lint: allow-literal(t_erfa_c.c t_c2ixys s)
+    );
+    check_matrix(v, "ERFA-T-C2IXYS-", &m);
+
+    // t_c2i06a: eraC2i06a(2400000.5, 53736.0, rc2i)
+    let m = c2i06a::<R>(d(2_400_000.5), d(53_736.0)); // lint: allow-literal(t_erfa_c.c t_c2i06a input)
+    check_matrix(v, "ERFA-T-C2I06A-", &m);
+
+    // t_ry: theta and r as below; eraRy(theta, r)
+    let r: Matrix3<R> = [
+        [d(2.0), d(3.0), d(2.0)], // lint: allow-literal(t_erfa_c.c t_ry r[0])
+        [d(3.0), d(2.0), d(3.0)], // lint: allow-literal(t_erfa_c.c t_ry r[1])
+        [d(3.0), d(4.0), d(5.0)], // lint: allow-literal(t_erfa_c.c t_ry r[2])
+    ];
+    let m = ry(d::<R>(0.345_678_9), r); // lint: allow-literal(t_erfa_c.c t_ry theta)
+    check_matrix(v, "ERFA-T-RY-", &m);
+}
+
+/// Verifies: PHY-024, DEP-009, LIC-004
+#[test]
+fn cip_xy_and_celestial_to_intermediate_match_t_erfa_c_in_f64() {
+    run_cip::<f64>(&vectors());
+}
+
+/// Verifies: PHY-024, DEP-009, LIC-004
+#[test]
+fn cip_xy_and_celestial_to_intermediate_match_t_erfa_c_in_double_double() {
+    run_cip::<DoubleDouble>(&vectors());
 }
 
 /// Verifies: PHY-024, PHY-025, DEP-009, LIC-004

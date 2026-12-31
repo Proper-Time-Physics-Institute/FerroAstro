@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute
 // SPDX-License-Identifier: Apache-2.0
 //! Port of the ERFA calendar, time-scale, IAU 2006 precession/ecliptic, Earth rotation,
-//! IAU 2006/2000A nutation, bias-precession-nutation matrix, CIO locator and sidereal-time
-//! routines, generic over [`Real`] (DEP-009, LIC-004).
+//! IAU 2006/2000A nutation, bias-precession-nutation matrix, CIP X, Y, CIO locator,
+//! celestial-to-intermediate matrix and sidereal-time routines, generic over [`Real`] (DEP-009,
+//! LIC-004).
 //!
 //! # Provenance and licence
 //! The routines are ported from **ERFA 2.0.1** (Essential Routines for Fundamental Astronomy,
@@ -27,17 +28,16 @@
 //!   transformation adds its correction to the part with the smaller magnitude so that a
 //!   "day + fraction" split keeps sub-nanosecond resolution in binary64.
 //! * Monomorphised at `f64`, each routine performs ERFA's operations in ERFA's order, so the results
-//!   are those of the C library up to the pinned `libm` crate's `sin`, `cos` and `atan2` (called by
-//!   [`dtdb`], the rotation helpers, the nutation series, [`s06`] and [`eors`], and through
-//!   them by the matrix and sidereal-time routines).
+//!   are those of the C library up to the pinned `libm` crate's `sin`, `cos`, `atan2` and `atan`
+//!   (called by [`dtdb`], the rotation helpers, the nutation series, [`s06`], [`xy06`], [`eors`]
+//!   and [`c2ixys`], and through them by the matrix and sidereal-time routines).
 //! * With a double-double backend the defined decimal constants (32.184 s, `L_B`, `L_G`,
 //!   `TDB0`) are exact to 106 bits; ERFA's own binary64 roundings of them are not inherited.
 //!   The two IAU 2000 Earth rotation angle constants of [`era00`] are exact to 106 bits too.
 //!   The Fairhead & Bretagnon series coefficients, the [`gmst06`] polynomial, the fundamental
-//!   argument polynomials, the IAU 2000A nutation series and the [`s06`] series stay binary64
-//!   literals: the model,
-//!   not the arithmetic, limits [`dtdb`] (a few ns against numerically integrated ephemerides)
-//!   and [`nut06a`] (a few tens of µas at current epochs, apart from the free core nutation).
+//!   argument polynomials, the IAU 2000A nutation series and the [`s06`] and [`xy06`] series
+//!   stay binary64 literals: the model, not the arithmetic, limits [`dtdb`] (a few ns against
+//!   numerically integrated ephemerides) and [`nut06a`] (a few tens of µas at current epochs, apart from the free core nutation).
 //!
 //! # Status codes
 //! ERFA's non-zero statuses become [`ErfaError`] values with stable `FA-E08xx` codes, which
@@ -57,6 +57,7 @@
 
 mod cal;
 mod cio;
+mod cip;
 mod consts;
 mod dtdb;
 mod dtdb_table;
@@ -72,9 +73,11 @@ mod tcb_tdb;
 mod tcg_tt;
 mod tdb_tt;
 mod vecmat;
+mod xy06_table;
 
 pub use cal::{Calendar, cal2jd, jd2cal};
 pub use cio::{eo06a, eors, s06};
+pub use cip::{c2i06a, c2ixys, xy06, xys06a};
 pub use consts::{
     DAYSEC, DJ00, DJC, DJM, DJM00, DJM0, DJM77, ELB, ELG, TDB0, TTMTAI, elb, elg, tdb0_seconds,
     ttmtai_seconds,
@@ -92,7 +95,7 @@ pub use tai_tt::{taitt, tttai};
 pub use tcb_tdb::{tcbtdb, tdbtcb};
 pub use tcg_tt::{tcgtt, tttcg};
 pub use tdb_tt::{tdbtt, tttdb};
-pub use vecmat::{Matrix3, anp, anpm, c2s, ir, rx, rxp, rxr, rz, s2c, tr, trxp};
+pub use vecmat::{Matrix3, anp, anpm, c2s, ir, rx, rxp, rxr, ry, rz, s2c, tr, trxp};
 
 use core::fmt;
 

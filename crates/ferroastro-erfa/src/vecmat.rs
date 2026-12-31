@@ -2,14 +2,15 @@
 // SPDX-FileCopyrightText: 2026 Proper-Time Physics Institute
 // SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause
 //! Vector and rotation-matrix helpers: ports of ERFA 2.0.1 `eraIr` (`src/ir.c`), `eraRx`
-//! (`src/rx.c`), `eraRz` (`src/rz.c`), `eraRxr` (`src/rxr.c`), `eraTr` (`src/tr.c`), `eraRxp`
-//! (`src/rxp.c`), `eraTrxp` (`src/trxp.c`), `eraS2c` (`src/s2c.c`), `eraC2s` (`src/c2s.c`),
-//! `eraAnp` (`src/anp.c`) and `eraAnpm` (`src/anpm.c`).
+//! (`src/rx.c`), `eraRy` (`src/ry.c`), `eraRz` (`src/rz.c`), `eraRxr` (`src/rxr.c`), `eraTr`
+//! (`src/tr.c`), `eraRxp` (`src/rxp.c`), `eraTrxp` (`src/trxp.c`), `eraS2c` (`src/s2c.c`),
+//! `eraC2s` (`src/c2s.c`), `eraAnp` (`src/anp.c`) and `eraAnpm` (`src/anpm.c`).
 //!
 //! Matrices are `[[R; 3]; 3]` indexed `[row][column]`, as ERFA's `double r[3][3]`. ERFA's
-//! in-place routines (`eraRx`, `eraRz`, `eraIr`) take the matrix by value and return the result
-//! here. The operations are ERFA's, in ERFA's order (no fused multiply-add), so in `f64` the
-//! results are bitwise those of the C library up to the platform's `sin`, `cos` and `atan2`.
+//! in-place routines (`eraRx`, `eraRy`, `eraRz`, `eraIr`) take the matrix by value and return
+//! the result here. The operations are ERFA's, in ERFA's order (no fused multiply-add), so in
+//! `f64` the results are bitwise those of the C library up to the platform's `sin`, `cos` and
+//! `atan2`.
 
 use ferroastro_real::Real;
 
@@ -40,6 +41,26 @@ pub fn rx<R: Real>(phi: R, r: Matrix3<R>) -> Matrix3<R> {
         -s * r1[2] + c * r2[2],
     ];
     [r0, row1, row2]
+}
+
+/// Rotate an r-matrix about the y-axis by `theta` (ERFA `eraRy`): returns `Ry(theta) · r`. A
+/// positive `theta` rotates the axes anticlockwise as seen looking towards the origin from
+/// positive y.
+#[must_use]
+pub fn ry<R: Real>(theta: R, r: Matrix3<R>) -> Matrix3<R> {
+    let (s, c) = (theta.sin(), theta.cos());
+    let [r0, r1, r2] = r;
+    let row0 = [
+        c * r0[0] - s * r2[0],
+        c * r0[1] - s * r2[1],
+        c * r0[2] - s * r2[2],
+    ];
+    let row2 = [
+        s * r0[0] + c * r2[0],
+        s * r0[1] + c * r2[1],
+        s * r0[2] + c * r2[2],
+    ];
+    [row0, r1, row2]
 }
 
 /// Rotate an r-matrix about the z-axis by `psi` (ERFA `eraRz`): returns `Rz(psi) · r`. A positive
