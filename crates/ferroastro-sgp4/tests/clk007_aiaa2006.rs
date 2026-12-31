@@ -52,7 +52,8 @@ enum Today {
     /// The first `ok_rows` rows give states within the registered tolerances; every later row
     /// returns `FA-E1804`.
     StatesThenUnsettled { ok_rows: usize },
-    /// Every row gives an `Ok` state, and the largest position difference exceeds its tolerance:
+    /// Every row gives an `Ok` state, and the largest position and velocity differences both
+    /// exceed their tolerances:
     /// the crate returns a wrong state, not an error.
     WrongStates,
 }
@@ -279,6 +280,10 @@ fn deferred_cases_are_explicitly_out_of_scope() {
             Today::WrongStates => {
                 assert_eq!(ok_rows, rows.len(), "{satnum}: every row returns Ok");
                 assert!(!within("POS", dp), "{satnum}: {dp} km is within tolerance");
+                assert!(
+                    !within("VEL", dv),
+                    "{satnum}: {dv} km/s is within tolerance"
+                );
             }
         }
     }

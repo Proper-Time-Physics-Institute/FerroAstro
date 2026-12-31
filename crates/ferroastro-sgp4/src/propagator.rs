@@ -357,8 +357,9 @@ impl Sgp4 {
     ///   terms unknown; case 28057, `e₀` = 8.84 × 10⁻⁵, gives `Ok` states off by up to
     ///   1.45 × 10⁻⁵ km);
     /// * decay and re-entry: there is no decay check, so states below the Earth's surface are
-    ///   returned as `Ok` (case 29141 is off by 30.67 km at 420 min and below the surface at 440
-    ///   min) until an equation becomes undefined;
+    ///   returned as `Ok` (case 29141 is off by 30.67 km at 420 min, and at its requested stop,
+    ///   440 min, `|r|` is below the Earth's equatorial radius) until an equation becomes
+    ///   undefined;
     /// * the "modified eccentricity too low" error trap (cases 22312 and 28350 stop with
     ///   `FA-E1804` when the mean eccentricity turns negative, not where Appendix E stops);
     /// * sub-orbital element sets (case 28872 is refused at initialisation only because `η ≥ 1`);

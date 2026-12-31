@@ -40,7 +40,8 @@
 //!     last 4 (from 1080 min), negative mean eccentricity;
 //!   - 28872: `FA-E1804` from [`Sgp4::new`] (`η ≥ 1`);
 //!   - 29141: `Ok` states for all 22 rows, outside tolerance (30.67 km and 0.037 km/s at 420
-//!     min), and `Ok` states below the Earth's surface after that (no decay check).
+//!     min), and an `Ok` state with `|r|` below the Earth's equatorial radius at its requested
+//!     stop (440 min; no decay check).
 //!
 //!   See the `# Warning` on [`Sgp4::propagate`].
 //!
