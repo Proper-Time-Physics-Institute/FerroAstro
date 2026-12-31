@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import json
 import subprocess
 import tomllib
 from collections.abc import Callable
@@ -154,8 +155,21 @@ def test_fixture_manifest_drops_deleted_key() -> None:
 Run = Callable[..., subprocess.CompletedProcess[str]]
 
 
-def _fake_clippy(results: dict[str, tuple[int, str]]) -> Run:
+def _fake_clippy(
+    results: dict[str, tuple[int, str]],
+    metadata: subprocess.CompletedProcess[str] | None = None,
+    calls: list[list[str]] | None = None,
+) -> Run:
+    """Fake ``subprocess.run``: clippy answers from ``results``; ``cargo metadata`` from
+    ``metadata`` (None: cargo is missing). Every argv is appended to ``calls``."""
+
     def run(argv: list[str], **_: object) -> subprocess.CompletedProcess[str]:
+        if calls is not None:
+            calls.append(argv)
+        if argv[:2] == ["cargo", "metadata"]:
+            if metadata is None:
+                raise FileNotFoundError(argv[0])
+            return metadata
         crate = Path(argv[argv.index("--manifest-path") + 1]).parent.name
         code, stderr = results[crate]
         return subprocess.CompletedProcess(argv, code, "", stderr)
@@ -196,6 +210,7 @@ def test_canary_verdicts(
     results = dict(OK_RESULTS)
     if crate is not None and result is not None:
         results[crate] = result
+    monkeypatch.setenv("CARGO_TARGET_DIR", str(tmp_path / "out"))
     monkeypatch.setattr(subprocess, "run", _fake_clippy(results))
     findings = lint_canary.run_canaries(root)
     if expect is None:
@@ -203,3 +218,55 @@ def test_canary_verdicts(
     else:
         assert len(findings) == 1
         assert expect in findings[0]
+
+
+def _clippy_target_dirs(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    metadata: subprocess.CompletedProcess[str] | None,
+) -> tuple[Path, set[str], list[list[str]]]:
+    """Run the canaries with a fake cargo; return the root and the ``--target-dir`` values."""
+    (tmp_path / "repo").mkdir()
+    root = make_repo(tmp_path / "repo")
+    for canary in lint_canary.CANARIES:
+        src = root / lint_canary.CANARY_DIR / canary.name
+        src.mkdir(parents=True)
+        (src / "lib.rs").write_text("//! fixture\n", encoding="utf-8")
+    calls: list[list[str]] = []
+    monkeypatch.setattr(subprocess, "run", _fake_clippy(dict(OK_RESULTS), metadata, calls))
+    assert lint_canary.run_canaries(root) == []
+    dirs = {argv[argv.index("--target-dir") + 1] for argv in calls if "clippy" in argv}
+    return root, dirs, calls
+
+
+# Verifies: STD-003
+def test_canaries_build_under_cargo_target_dir(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("CARGO_TARGET_DIR", str(tmp_path / "elsewhere"))
+    _, dirs, calls = _clippy_target_dirs(tmp_path, monkeypatch, None)
+    assert dirs == {str(tmp_path / "elsewhere" / "lint-canary")}
+    assert not any(argv[:2] == ["cargo", "metadata"] for argv in calls)
+
+
+# Verifies: STD-003
+def test_canaries_build_under_config_file_target_dir(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A `[build] target-dir` in .cargo/config.toml is visible only through cargo metadata.
+    monkeypatch.delenv("CARGO_TARGET_DIR", raising=False)
+    configured = tmp_path / "configured"
+    meta = subprocess.CompletedProcess(
+        ["cargo", "metadata"], 0, json.dumps({"target_directory": str(configured)}), ""
+    )
+    _, dirs, _ = _clippy_target_dirs(tmp_path, monkeypatch, meta)
+    assert dirs == {str(configured / "lint-canary")}
+
+
+# Verifies: STD-003
+def test_canaries_build_under_repo_target_by_default(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("CARGO_TARGET_DIR", raising=False)
+    root, dirs, _ = _clippy_target_dirs(tmp_path, monkeypatch, None)
+    assert dirs == {str(root / "target" / "lint-canary")}

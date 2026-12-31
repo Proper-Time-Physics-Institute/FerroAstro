@@ -38,12 +38,13 @@
 #   directory writable; rebound and erfa run with --network none, jpl needs the network to fetch.
 # * The image digest (docker image Id) and the runner commit are passed in FA_ORACLE_IMAGE_DIGEST
 #   and FA_ORACLE_RUNNER_SHA, so every MANIFEST.json entry is complete (CI-003).
-# Environment: FA_DATA_DIR (default target/fa-data) holds header.440 and the other JPL products.
+# Environment: FA_DATA_DIR (default $CARGO_TARGET_DIR/fa-data, else target/fa-data: the lookup of
+# ferroastro_testdata::data_dir) holds header.440 and the other JPL products.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$root"
-data="${FA_DATA_DIR:-$root/target/fa-data}"
+data="${FA_DATA_DIR:-${CARGO_TARGET_DIR:-$root/target}/fa-data}"
 
 usage() { sed -n '6,15p' "${BASH_SOURCE[0]}" | sed 's/^# *//' >&2; exit 2; }
 

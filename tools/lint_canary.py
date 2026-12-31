@@ -35,9 +35,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import cargo_target
+
 ROOT = Path(__file__).resolve().parent.parent
 CANARY_DIR = Path("tools") / "canary"
-TARGET_DIR = Path("target") / "lint-canary"
+#: Subdirectory of the workspace's cargo target directory (``cargo_target.target_dir``) that the
+#: canaries build into, so an out-of-tree target directory is honoured.
+TARGET_SUBDIR = "lint-canary"
 
 # (lint table, lint name, required level) checked in the root [workspace.lints].
 REQUIRED_LINTS: tuple[tuple[str, str, str], ...] = (
@@ -176,6 +180,7 @@ def _lint_named(output: str, lint: str) -> bool:
 
 def run_canaries(root: Path = ROOT) -> list[str]:
     """Build each fixture with ``cargo clippy`` and return findings for unexpected results."""
+    target = cargo_target.target_dir(root) / TARGET_SUBDIR
     root_data = tomllib.loads((root / "Cargo.toml").read_text(encoding="utf-8"))
     findings: list[str] = []
     with tempfile.TemporaryDirectory(prefix="fa-lint-canary-") as tmp:
@@ -196,7 +201,7 @@ def run_canaries(root: Path = ROOT) -> list[str]:
                     "--manifest-path",
                     str(crate / "Cargo.toml"),
                     "--target-dir",
-                    str(root / TARGET_DIR),
+                    str(target),
                 ],
                 cwd=root,
                 capture_output=True,
