@@ -29,7 +29,20 @@
 //!   thresholds and error codes, and whatever option 'a' changes. Neither source states them.
 //!   The crate applies Spacetrack Report No. 3's equations without those rules, and returns
 //!   [`Sgp4Error::Unsettled`] (`FA-E1804`) only where the equations themselves become undefined.
-//!   Cases 22312, 28057, 28350, 28872 and 29141 depend on these rules and are deferred.
+//!   It does **not** detect the regimes those rules govern, and elsewhere returns a state.
+//! * Deferred: cases 22312, 28057, 28350, 28872 and 29141 depend on these rules. They are not
+//!   refused. Over their Appendix E rows the crate returns today (pinned by the CLK-007 test):
+//!   - 22312: states within tolerance for the first 22 rows, then `FA-E1804` at the last printed
+//!     row (474.2028672 min), where the mean eccentricity of S-30 has become negative;
+//!   - 28057: `Ok` states for all 25 rows, outside tolerance (largest differences 1.45 × 10⁻⁵ km
+//!     and 7.9 × 10⁻⁹ km/s);
+//!   - 28350: states within tolerance for the first 9 rows (to 960 min), then `FA-E1804` for the
+//!     last 4 (from 1080 min), negative mean eccentricity;
+//!   - 28872: `FA-E1804` from [`Sgp4::new`] (`η ≥ 1`);
+//!   - 29141: `Ok` states for all 22 rows, outside tolerance (30.67 km and 0.037 km/s at 420
+//!     min), and `Ok` states below the Earth's surface after that (no decay check).
+//!
+//!   See the `# Warning` on [`Sgp4::propagate`].
 //!
 //! # FerroAstro choices (founder decision 2026-12-30, "AIAA values, documented (Recommended)")
 //!
@@ -44,11 +57,15 @@
 //!   value, 1.5 × 10⁻¹², was chosen from the coder's prior general knowledge and equals the one
 //!   commonly cited for the reference SGP4 code; it was replaced by the derived value on founder
 //!   decision 2026-12-30 ("Replace with a derived value (Recommended)"). The step bound 0.95 and
-//!   the pivot 57 equal that code's values, though each has a basis in the sources read
-//!   (reading note §9.1).
+//!   the pivot 57 equal that code's values. The step bound has a basis in the sources read (the
+//!   "0.9 – 1.0" of AIAA p. 17); the pivot 57 has a rationale (1957, the first year of artificial
+//!   satellites), not a source (reading note §9.1).
 //! * Not tested by the vectors: a mutation spot-check found that changing the `134/81` term of
 //!   S-3, the `221` of D4, the `15C₁⁴` term of S-32, or loosening the Kepler tolerance to 10⁻⁶
-//!   stays within tolerance on all four in-scope cases. These high-order terms rest on the
+//!   stays within tolerance on all four in-scope cases. Nor is a small error in `D₃` (S-20)
+//!   detected: only 6251 exercises it, its whole `D₃` contribution is about 4.3 × 10⁻⁶ km, so
+//!   the 1 × 10⁻⁶ km budget catches relative errors above roughly 23 % but not, for example,
+//!   2.5 % (about 1 × 10⁻⁷ km; pinned by a unit test). These high-order terms rest on the
 //!   transcription alone.
 //! * Perigee-band boundaries: "between 98 and 156 km" is read as `98 ≤ h < 156`; the regimes join
 //!   continuously, so the choice only affects rounding.

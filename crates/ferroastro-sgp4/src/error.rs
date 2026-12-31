@@ -52,9 +52,12 @@ pub enum Sgp4Error {
         /// The period `2π/n''` in minutes.
         period_min: f64,
     },
-    /// `FA-E1804`: the Appendix E mode applies a guard, error trap or decay check here whose rule
-    /// the equation sources do not settle (ADR-0023, amendment of 2026-12-30: the low-eccentricity
-    /// drag guard, the error and decay thresholds). The crate stops instead of guessing.
+    /// `FA-E1804`: an equation became undefined (mean eccentricity outside `[0, 1)`, `a ≤ 0`,
+    /// `p_L ≤ 0`, `r ≤ 0`, `η ≥ 1`, `e₀ = 0`) in a regime where the Appendix E mode applies a
+    /// guard, error trap or decay check whose rule the equation sources do not settle (ADR-0023,
+    /// amendment of 2026-12-30: the low-eccentricity drag guard, the error and decay thresholds).
+    /// The crate stops there instead of guessing. It does not detect those regimes before an
+    /// equation fails: there it returns a state (see the `# Warning` on [`crate::Sgp4::propagate`]).
     Unsettled {
         /// Which open item applies.
         item: &'static str,

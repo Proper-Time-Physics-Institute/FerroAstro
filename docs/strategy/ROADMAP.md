@@ -132,8 +132,15 @@ Status (2026-12-29): steps 1 and 2 merged (#116, #122); step 3 implemented, not 
   **C2 part a** (2026-12-28): AIAA 2006-6753 Rev 3 pinned by SHA-256 with its reading note
   (`docs/validation/sgp4-reading-note.md`; Appendices D and E only), the near-Earth verification
   cases registered in `tests/vectors/sgp4.toml` (deep-space cases out of scope), and `gmst82` ported
-  with its `t_erfa_c.c` value. Left for later parts of C2: the SGP4 crate, and the entry checks of the
-  ELT cone half-angle, the elevation masks and the title of source [13].
+  with its `t_erfa_c.c` value. **C2 part b** (2026-12-30, #127): the `ferroastro-sgp4` crate, near-Earth
+  SGP4 from Spacetrack Report No. 3's equations, phased to four cases (founder decision 2026-12-30,
+  "Phase it: 4 cases first"): catalogue numbers 5, 6251, 29238 and 88888 match every Appendix E row
+  within 1×10⁻⁶ km and 2×10⁻⁹ km/s. The other five near-Earth cases (22312, 28057, 28350, 28872, 29141)
+  and the published error conditions wait on the open items of the ADR-0023 amendment of 2026-12-30
+  (low-eccentricity drag guard, error and decay thresholds and codes, option 'a'). They are not
+  refused: 28057 and 29141 return states outside tolerance (ADR-0023 amendment, table). Left for later
+  parts of C2: those deferred cases, and the entry checks of the ELT cone half-angle, the elevation
+  masks and the title of source [13].
 - **ferro-fidelity crates**: `ferro-fidelity-real` since ADR-0017 and, since 2026-12-23, `ferro-fidelity-fft` for the
   Park-2017 frequency search (ferro-fidelity ROADMAP 8.5; founder decision 2026-12-21), both pinned at one
   ferro-fidelity commit (ADR-0017 amendment). `ferro-fidelity-ode`, `-lsq` and `-dual` are not yet used
