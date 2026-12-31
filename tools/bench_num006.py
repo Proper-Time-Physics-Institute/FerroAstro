@@ -3,14 +3,15 @@
 """NUM-006 "f64 path unchanged": benchmark the f64 IAS15 step before and after a refactor.
 
 The script checks out two revisions into detached git worktrees under
-``<target>/bench-num006/`` (``<target>``: the workspace's cargo target directory,
-``cargo_target.target_dir``, normally ``target/``): a baseline (default: the last commit before
-the ``Real`` refactor of the integrator) and a candidate (default: ``HEAD``). It copies the
-baseline's ``crates/ferroastro-ladder/benches/two_body.rs`` into both, so the measured code
-path is the same benchmark source, and then runs the Criterion benchmark
-``ias15_sun_mercury/propagate_1_julian_year`` (about 317 IAS15 steps of the Newtonian
-Sun + Mercury problem) alternately, baseline then candidate, ``--rounds`` times (default 5).
-Each round reads Criterion's median estimate from ``estimates.json``.
+``<target>/bench-num006/<key>/`` (``<target>``: the workspace's cargo target directory,
+``cargo_target.target_dir``, normally ``target/``; ``<key>``: a hash of this checkout's path, so
+checkouts that share one target directory never remove each other's worktrees): a baseline (default:
+the last commit before the ``Real`` refactor of the integrator) and a candidate (default: ``HEAD``).
+It copies the baseline's ``crates/ferroastro-ladder/benches/two_body.rs`` into both, so the measured
+code path is the same benchmark source, and then runs the Criterion benchmark
+``ias15_sun_mercury/propagate_1_julian_year`` (about 317 IAS15 steps of the Newtonian Sun + Mercury
+problem) alternately, baseline then candidate, ``--rounds`` times (default 5). Each round reads
+Criterion's median estimate from ``estimates.json``.
 
 The verdict compares the median of the baseline medians with the median of the candidate
 medians. The pass band comes from vector ``NUM006-F64-BENCH-RATIO`` in
@@ -21,12 +22,13 @@ Usage::
 
     uv run python bench_num006.py [--baseline REV] [--candidate REV] [--rounds N]
 
-The output is a log and a JSON summary in ``<target>/bench-num006/``.
+The output is a log and a JSON summary in ``<target>/bench-num006/<key>/``.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import platform
@@ -45,6 +47,17 @@ OUT_SUBDIR = "bench-num006"
 BENCH_FILE = Path("crates/ferroastro-ladder/benches/two_body.rs")
 BENCH_ID = "ias15_sun_mercury/propagate_1_julian_year"
 DEFAULT_BASELINE = "c5fd5a0"
+
+
+def out_dir(root: Path = ROOT, target: Path | None = None) -> Path:
+    """``<target>/bench-num006/<key>``, ``<key>`` a hash of ``root``.
+
+    The target directory may be shared by several checkouts (a cargo config can route them all to
+    one place), and ``worktree`` force-removes its paths, so each checkout gets its own subtree.
+    """
+    base = cargo_target.target_dir(root) if target is None else target
+    key = hashlib.sha256(str(root.resolve()).encode()).hexdigest()[:12]
+    return base / OUT_SUBDIR / key
 
 
 def git(*args: str, cwd: Path = ROOT) -> str:
@@ -127,7 +140,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     tolerance = band() if args.tolerance is None else args.tolerance
-    out = cargo_target.target_dir(ROOT) / OUT_SUBDIR
+    out = out_dir()
     out.mkdir(parents=True, exist_ok=True)
     base_sha = git("rev-parse", args.baseline)
     cand_sha = git("rev-parse", args.candidate)

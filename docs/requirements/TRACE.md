@@ -9,7 +9,7 @@
 
 - Requirements: **164** (draft 150, implemented 2, verified 12)
 - `verification: test` requirements cited by at least one test: **103 / 134**
-- Citing tests: **1434**; vectors referencing a requirement: **1825**
+- Citing tests: **1433**; vectors referencing a requirement: **1825**
 - Gate evidence (ADR-0010): **15** requirements name a gate; **8** counted, **7** `gate (unpinned)`; `verification: test` requirements covered by a counted gate alone: **6**
 
 ## Test evidence
@@ -35,7 +35,7 @@
 | [STD-006](STD.md) | draft | high | test | — | — |
 | [STD-007](STD.md) | draft | medium | test | — | — |
 | [STD-008](STD.md) | draft | medium | test | — | — |
-| [STD-009](STD.md) | draft | low | test | `tools/tests/test_cargo_target.py::_crate`<br>`tools/tests/test_license_guard.py::test_fake_gpl_metadata_trips_the_guard`<br>`tools/tests/test_license_guard.py::test_installed_tools_environment_is_clean` | — |
+| [STD-009](STD.md) | draft | low | test | `tools/tests/test_license_guard.py::test_fake_gpl_metadata_trips_the_guard`<br>`tools/tests/test_license_guard.py::test_installed_tools_environment_is_clean` | — |
 | [STD-010](STD.md) | draft | high | test | — | — |
 | [STD-011](STD.md) | draft | low | test | — | — |
 | [STD-012](STD.md) | draft | medium | test | `tools/tests/test_lints.py::test_workflow_lint`<br>`tools/tests/test_repo_meta.py::test_real_workflows_pass_the_workflow_lint` | — |

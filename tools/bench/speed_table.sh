@@ -48,7 +48,10 @@ done
 # The cargo target directory: CARGO_TARGET_DIR, else what `cargo metadata` reports (so an
 # untracked .cargo/config.toml target-dir is honoured), else ./target (tools/cargo_target.py).
 target="$(python3 "$root/tools/cargo_target.py" "$root" 2> /dev/null)" || target=""
-[[ -n "$target" ]] || target="${CARGO_TARGET_DIR:-$root/target}"
+if [[ -z "$target" ]]; then
+  target="${CARGO_TARGET_DIR:-$root/target}"
+  echo "warning: tools/cargo_target.py failed (python3 missing?); using target dir $target" >&2
+fi
 [[ "$target" == /* ]] || target="$root/$target"
 base="${FA_BENCH_DIR:-$target/bench}"
 out="$base/$run_id"

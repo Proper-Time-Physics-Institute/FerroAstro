@@ -7,7 +7,8 @@ in a (possibly untracked) ``.cargo/config.toml``, so a tool that reads build out
 scratch files next to it, must not assume ``<repo>/target``. The lookup order is:
 
 1. ``CARGO_TARGET_DIR``, when set and non-empty (a relative value is taken relative to the
-   workspace root, where the tools run cargo);
+   workspace root, where the tools run cargo); an empty value counts as unset and is removed
+   from the environment cargo sees (cargo itself rejects an empty one);
 2. ``target_directory`` from ``cargo metadata --format-version 1 --no-deps`` run in the workspace
    root (this sees every cargo config file and the environment, exactly as a build would);
 3. ``<root>/target``, when cargo is missing or the call fails.
@@ -71,7 +72,8 @@ def target_dir(root: Path = ROOT, env: Mapping[str, str] | None = None) -> Path:
     if override := environ.get("CARGO_TARGET_DIR"):
         path = Path(override)
         return path if path.is_absolute() else root / path
-    return _from_metadata(root, environ) or root / "target"
+    cargo_env = {k: v for k, v in environ.items() if k != "CARGO_TARGET_DIR"}
+    return _from_metadata(root, cargo_env) or root / "target"
 
 
 def main(argv: list[str] | None = None) -> int:

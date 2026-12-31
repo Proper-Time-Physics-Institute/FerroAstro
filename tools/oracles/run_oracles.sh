@@ -45,6 +45,7 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$root"
 data="${FA_DATA_DIR:-${CARGO_TARGET_DIR:-$root/target}/fa-data}"
+[[ "$data" == /* ]] || data="$root/$data" # docker -v needs an absolute path
 
 usage() { sed -n '6,15p' "${BASH_SOURCE[0]}" | sed 's/^# *//' >&2; exit 2; }
 
